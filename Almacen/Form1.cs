@@ -48,5 +48,18 @@ namespace Almacen
             tileDetector.TextAlign = ContentAlignment.MiddleRight;
             tileDetector.Font = new Font("Segoe UI", 18, FontStyle.Bold);
         }
+
+        private void inventarioToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            // Valores de prueba (después reemplázalos con los reales del login)
+            int idUsuario = 1;  // ID del usuario que inició sesión
+            string nombreUsuario = "María López";  // Nombre del usuario
+
+            //frmCargaInventario inventarioForm = new frmCargaInventario(idUsuario, nombreUsuario);
+            //inventarioForm.Show();
+
+            CargaInventariosform inventariosform2 = new CargaInventariosform();
+            inventariosform2.Show();
+        }
     }
 }
