@@ -73,6 +73,163 @@ namespace Almacen
                 }
             }
         }
+        /// <summary>
+        /// Ejecuta una consulta SELECT y devuelve un resultado con información de error
+        /// </summary>
+        public DataTable ExecuteSelectQueryWithUserFriendlyError(string query, out string errorMessage, NpgsqlParameter[] parameters = null)
+        {
+            errorMessage = null;
+
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                try
+                {
+                    connection.Open();
+                    using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
+                    {
+                        if (parameters != null)
+                        {
+                            command.Parameters.AddRange(parameters);
+                        }
+
+                        NpgsqlDataAdapter adapter = new NpgsqlDataAdapter(command);
+                        DataTable dataTable = new DataTable();
+                        adapter.Fill(dataTable);
+                        return dataTable;
+                    }
+                }
+                catch (PostgresException ex)
+                {
+                    errorMessage = ObtenerMensajeAmigablePostgresError(ex);
+                    return null;
+                }
+                catch (Exception ex)
+                {
+                    errorMessage = ObtenerMensajeAmigableError(ex);
+                    return null;
+                }
+            }
+        }
+        /// <summary>
+        /// Ejecuta una consulta que devuelve un escalar y captura errores
+        /// </summary>
+        public int ExecuteScalarIntWithError(string query, out string errorMessage, NpgsqlParameter[] parameters = null)
+        {
+            errorMessage = null;
+
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                try
+                {
+                    connection.Open();
+                    using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
+                    {
+                        if (parameters != null)
+                        {
+                            command.Parameters.AddRange(parameters);
+                        }
+
+                        object result = command.ExecuteScalar();
+                        return result != null ? Convert.ToInt32(result) : -1;
+                    }
+                }
+                catch (PostgresException ex)
+                {
+                    errorMessage = ObtenerMensajeAmigablePostgresError(ex);
+                    return -1;
+                }
+                catch (Exception ex)
+                {
+                    errorMessage = ObtenerMensajeAmigableError(ex);
+                    return -1;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Convierte errores de PostgreSQL en mensajes entendibles para el usuario
+        /// </summary>
+        private string ObtenerMensajeAmigablePostgresError(PostgresException ex)
+        {
+            string mensaje = "";
+
+            switch (ex.SqlState)
+            {
+                case "23505": // Unique violation
+                    if (ex.ConstraintName?.Contains("uq_cajon_op_lote") == true)
+                    {
+                        mensaje = "❌ No se puede registrar el cajón porque YA EXISTE un cajón con el mismo número de cajón, OP y Lote.\n\n" +
+                                  "Verifique los datos e intente nuevamente.";
+                    }
+                    else
+                    {
+                        mensaje = $"❌ Error de datos duplicados: {ex.MessageText}\n\n" +
+                                  "Ya existe un registro con estos valores. Verifique la información.";
+                    }
+                    break;
+
+                case "23503": // Foreign key violation
+                    if (ex.ConstraintName?.Contains("id_usuario") == true || ex.ConstraintName?.Contains("id_estado") == true)
+                    {
+                        mensaje = "❌ Error de referencia: El valor seleccionado no existe en los catálogos del sistema.\n\n" +
+                                  "Por favor, verifique que el estado, ubicación o usuario sean válidos.";
+                    }
+                    else
+                    {
+                        mensaje = $"❌ Error de referencia: {ex.MessageText}\n\n" +
+                                  "Uno de los valores seleccionados no existe en el sistema.";
+                    }
+                    break;
+
+                case "23502": // Not null violation
+                    mensaje = "❌ Error: Hay campos obligatorios que no fueron completados.\n\n" +
+                              "Por favor, verifique que todos los campos requeridos estén llenos.";
+                    break;
+
+                case "22P02": // Invalid text representation
+                    mensaje = "❌ Error: El formato de los datos no es válido.\n\n" +
+                              "Verifique que los números sean correctos (use punto decimal, no coma).";
+                    break;
+
+                default:
+                    mensaje = $"❌ Error en la base de datos: {ex.MessageText}\n\n" +
+                              $"Código de error: {ex.SqlState}\n\n" +
+                              "Contacte al administrador del sistema si el problema persiste.";
+                    break;
+            }
+
+            return mensaje;
+        }
+
+        /// <summary>
+        /// Convierte errores generales en mensajes entendibles
+        /// </summary>
+        private string ObtenerMensajeAmigableError(Exception ex)
+        {
+            string mensajeError = ex.Message.ToLower();
+
+            if (mensajeError.Contains("connection") || mensajeError.Contains("network") || mensajeError.Contains("timeout"))
+            {
+                return "⚠️ Error de conexión con la base de datos.\n\n" +
+                       "Verifique su conexión a internet y que el servidor esté disponible.\n\n" +
+                       $"Detalle técnico: {ex.Message}";
+            }
+            else if (mensajeError.Contains("unique") || mensajeError.Contains("uq_cajon_op_lote"))
+            {
+                return "❌ No se puede registrar el cajón porque YA EXISTE un cajón con el mismo número de cajón, OP y Lote.\n\n" +
+                       "Cada cajón debe tener una combinación única de número, OP y lote.";
+            }
+            else if (mensajeError.Contains("foreign key") || mensajeError.Contains("fk_"))
+            {
+                return "❌ Error de referencia: El valor seleccionado no existe en el sistema.\n\n" +
+                       "Verifique que el estado, ubicación o usuario sean correctos.";
+            }
+            else
+            {
+                return $"❌ Error inesperado: {ex.Message}\n\n" +
+                       "Contacte al administrador del sistema si el problema persiste.";
+            }
+        }
 
         // Agrega estos métodos a tu clase DatabaseHelper
         public int ExecuteScalarInt(string query, NpgsqlParameter[] parameters = null)

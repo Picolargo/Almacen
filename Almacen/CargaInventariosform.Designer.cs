@@ -76,7 +76,7 @@
             this.descripcion = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.id_estado = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.ubicacion_combo = new System.Windows.Forms.DataGridViewComboBoxColumn();
-            this.tipo_carga = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.tipo_carga = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.estado_combo = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.tabControl.SuspendLayout();
             this.tabIndividual.SuspendLayout();
@@ -555,6 +555,7 @@
             this.btnEliminarFila.Text = "🗑️ ELIMINAR FILA";
             this.btnEliminarFila.UseSelectable = true;
             this.btnEliminarFila.UseStyleColors = true;
+            this.btnEliminarFila.Click += new System.EventHandler(this.btnEliminarFila_Click);
             // 
             // btnAgregarFila
             // 
@@ -566,9 +567,11 @@
             this.btnAgregarFila.Text = "➕ AGREGAR FILA";
             this.btnAgregarFila.UseSelectable = true;
             this.btnAgregarFila.UseStyleColors = true;
+            this.btnAgregarFila.Click += new System.EventHandler(this.btnAgregarFila_Click);
             // 
             // dgvCajones
             // 
+            this.dgvCajones.AllowUserToAddRows = false;
             this.dgvCajones.AllowUserToResizeRows = false;
             this.dgvCajones.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvCajones.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -651,6 +654,7 @@
             this.metroButton1.Text = "✅ PROCESAR CARGA COMPLETA";
             this.metroButton1.UseSelectable = true;
             this.metroButton1.UseStyleColors = true;
+            this.metroButton1.Click += new System.EventHandler(this.metroButton1_Click);
             // 
             // no_cajon
             // 
@@ -710,7 +714,13 @@
             // tipo_carga
             // 
             this.tipo_carga.HeaderText = "Tipo Carga";
+            this.tipo_carga.Items.AddRange(new object[] {
+            "inicial",
+            "adicional",
+            "ajuste"});
             this.tipo_carga.Name = "tipo_carga";
+            this.tipo_carga.Resizable = System.Windows.Forms.DataGridViewTriState.True;
+            this.tipo_carga.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
             // 
             // estado_combo
             // 
@@ -786,7 +796,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn descripcion;
         private System.Windows.Forms.DataGridViewTextBoxColumn id_estado;
         private System.Windows.Forms.DataGridViewComboBoxColumn ubicacion_combo;
-        private System.Windows.Forms.DataGridViewTextBoxColumn tipo_carga;
+        private System.Windows.Forms.DataGridViewComboBoxColumn tipo_carga;
         private System.Windows.Forms.DataGridViewComboBoxColumn estado_combo;
     }
 }

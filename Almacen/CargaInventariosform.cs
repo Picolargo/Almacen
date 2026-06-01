@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -18,12 +19,13 @@ namespace Almacen
     {
         // ==================== VARIABLES ====================
         string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
-        private string connString = "Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
         private int idUsuarioActual;
         private string nombreUsuarioActual;
-        private DataTable dtCajones;
-        public CargaInventariosform()
+        //private DataTable dtCajones;
+        public CargaInventariosform(int idUsuario, string nombreUsuario)
         {
+            this.idUsuarioActual = idUsuario;
+            this.nombreUsuarioActual = nombreUsuario;
             InitializeComponent();
             CargarCombos();
         }
@@ -157,8 +159,8 @@ namespace Almacen
             // Cambiar a la tab de carga masiva
             tabControl.SelectedTab = tabMasiva;
 
-            MetroMessageBox.Show(this, "Cajón agregado a la lista", "Agregado",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            //MetroMessageBox.Show(this, "Cajón agregado a la lista", "Agregado",
+            //    MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnLimpiar_Click(object sender, EventArgs e)
@@ -179,6 +181,179 @@ namespace Almacen
             {
                 dgvCajones.Rows.Clear();
                 lblTotalRegistros.Text = "Total registros: 0";
+            }
+        }
+
+        private void btnAgregarFila_Click(object sender, EventArgs e)
+        {
+            dgvCajones.Rows.Add();
+            lblTotalRegistros.Text = $"Total registros: {dgvCajones.Rows.Count}";
+        }
+
+        private void btnEliminarFila_Click(object sender, EventArgs e)
+        {
+            if (dgvCajones.SelectedRows.Count > 0)
+            {
+                foreach (DataGridViewRow row in dgvCajones.SelectedRows)
+                {
+                    if (!row.IsNewRow)
+                    {
+                        dgvCajones.Rows.RemoveAt(row.Index);
+                    }
+                }
+                lblTotalRegistros.Text = $"Total registros: {dgvCajones.Rows.Count}";
+            }
+        }
+
+        private void metroButton1_Click(object sender, EventArgs e)
+        {
+            ProcesarCargaCompleta();
+        }
+        private void ProcesarCargaCompleta()
+        {
+            if (dgvCajones.Rows.Count == 0)
+            {
+                MetroMessageBox.Show(this, "No hay registros para procesar. Agregue al menos un cajón.", "Validación",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult result = MetroMessageBox.Show(this,
+                $"¿Está seguro de procesar {dgvCajones.Rows.Count} cajones?\n\nEsta acción creará los registros en el inventario del sistema.",
+                "Confirmar Carga", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            if (result != DialogResult.Yes) return;
+
+            try
+            {
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+                int registrosProcesados = 0;
+                List<string> errores = new List<string>();
+
+                foreach (DataGridViewRow row in dgvCajones.Rows)
+                {
+                    if (row.IsNewRow) continue;
+
+                    int noCajon = Convert.ToInt32(row.Cells["no_cajon"].Value);
+                    string op = row.Cells["op"].Value.ToString();
+                    string lote = row.Cells["lote"].Value.ToString();
+
+                    // Construir lista de parámetros
+                    var parameters = new List<NpgsqlParameter>();
+
+                    parameters.Add(new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = noCajon });
+                    parameters.Add(new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = op });
+                    parameters.Add(new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote });
+                    parameters.Add(new NpgsqlParameter("@kilos", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = Convert.ToDecimal(row.Cells["kilos"].Value) });
+                    parameters.Add(new NpgsqlParameter("@fecha_produccion", NpgsqlTypes.NpgsqlDbType.Date) { Value = Convert.ToDateTime(row.Cells["fecha_produccion"].Value) });
+                    parameters.Add(new NpgsqlParameter("@descripcion", NpgsqlTypes.NpgsqlDbType.Text) { Value = row.Cells["descripcion"].Value?.ToString() ?? "" });
+                    parameters.Add(new NpgsqlParameter("@id_estado", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(row.Cells["estado_combo"].Value) });
+                    parameters.Add(new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = row.Cells["ubicacion_combo"].Value.ToString() });
+                    parameters.Add(new NpgsqlParameter("@tipo_carga", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = row.Cells["tipo_carga"].Value.ToString() });
+                    parameters.Add(new NpgsqlParameter("@id_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual });
+                    parameters.Add(new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = $"Carga desde formulario por {nombreUsuarioActual}" });
+
+                    // Costo (opcional)
+                    if (row.Cells["costo"].Value == null || row.Cells["costo"].Value == DBNull.Value)
+                    {
+                        parameters.Add(new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = DBNull.Value });
+                    }
+                    else
+                    {
+                        parameters.Add(new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = Convert.ToDecimal(row.Cells["costo"].Value) });
+                    }
+
+                    // Humedad (opcional)
+                    if (row.Cells["humedad"].Value == null || row.Cells["humedad"].Value == DBNull.Value)
+                    {
+                        parameters.Add(new NpgsqlParameter("@humedad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = DBNull.Value });
+                    }
+                    else
+                    {
+                        parameters.Add(new NpgsqlParameter("@humedad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = Convert.ToDecimal(row.Cells["humedad"].Value) });
+                    }
+
+                    string queryInsert = @"
+                INSERT INTO carga_inventario (
+                    no_cajon, op, lote, kilos, costo, humedad, 
+                    fecha_produccion, descripcion, id_estado, ubicacion, 
+                    tipo_carga, id_usuario, observaciones
+                ) VALUES (
+                    @no_cajon, @op, @lote, @kilos, @costo, @humedad,
+                    @fecha_produccion, @descripcion, @id_estado, @ubicacion,
+                    @tipo_carga, @id_usuario, @observaciones
+                ) RETURNING id_carga";
+
+                    // ✅ Ejecutar INSERT y capturar error si ocurre
+                    string errorMessage;
+                    int idCargaActual = dbHelper.ExecuteScalarIntWithError(queryInsert, out errorMessage, parameters.ToArray());
+
+                    if (idCargaActual > 0)
+                    {
+                        // Procesar la carga individual
+                        string sqlProcesar = "SELECT procesar_carga_inventario(@p_id_carga)";
+                        NpgsqlParameter[] parametersProcesar = new NpgsqlParameter[]
+                        {
+                    new NpgsqlParameter("@p_id_carga", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idCargaActual }
+                        };
+
+                        // ✅ Ejecutar proceso y capturar error si ocurre
+                        DataTable resultado = dbHelper.ExecuteSelectQueryWithUserFriendlyError(sqlProcesar, out errorMessage, parametersProcesar);
+
+                        if (resultado == null && !string.IsNullOrEmpty(errorMessage))
+                        {
+                            errores.Add($"❌ Cajón {noCajon} (OP: {op}, Lote: {lote}): {errorMessage}");
+                        }
+                        else
+                        {
+                            registrosProcesados++;
+                        }
+                    }
+                    else if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        errores.Add($"❌ Cajón {noCajon} (OP: {op}, Lote: {lote}): {errorMessage}");
+                    }
+                }
+
+                // ✅ Mostrar resumen final (sin mostrar mensajes individuales durante el proceso)
+                string mensajeFinal = $"📊 RESULTADO DE CARGA\n\n";
+                mensajeFinal += $"✅ Procesados correctamente: {registrosProcesados} cajones\n";
+
+                if (errores.Count > 0)
+                {
+                    mensajeFinal += $"❌ Con errores: {errores.Count} cajones\n\n";
+                    mensajeFinal += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+                    mensajeFinal += "📋 DETALLE DE ERRORES:\n";
+                    mensajeFinal += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+                    mensajeFinal += string.Join("\n", errores);
+                }
+                else
+                {
+                    mensajeFinal += $"\n✨ El inventario ha sido actualizado exitosamente.";
+                    dgvCajones.Rows.Clear();
+                    lblTotalRegistros.Text = "Total registros: 0";
+                }
+
+                MessageBox.Show(mensajeFinal, "Resultado de Carga",
+                    MessageBoxButtons.OK, errores.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+
+                // Solo preguntar si continuar si no hubo errores o si el usuario quiere intentar de nuevo
+                if (registrosProcesados > 0 || errores.Count > 0)
+                {
+                    DialogResult continuar = MetroMessageBox.Show(this,
+                        "¿Desea realizar otra carga de inventario?",
+                        "Continuar", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                    if (continuar != DialogResult.Yes)
+                    {
+                        this.Close();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error general al procesar la carga: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
