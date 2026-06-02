@@ -18,36 +18,249 @@ namespace Almacen
     public partial class Form1 : MetroForm
     {
         string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
+        private DatabaseHelper dbHelper;
         public Form1()
         {
             InitializeComponent();
-            CrearTarjetas();
+            dbHelper = new DatabaseHelper(connectionString);
+            // Cargar tarjetas al iniciar el formulario
+            CargarTarjetasEstados();
         }
-        private void CrearTarjetas()
+        /// <summary>
+        /// Carga dinámicamente las tarjetas (MetroTile) en el panel pnl_categorias
+        /// basado en TODOS los estados activos de la tabla cat_estados
+        /// </summary>
+        private void CargarTarjetasEstados()
         {
-            // ==================== TARJETA 1: TOTAL ====================
-            tileTotal.Style = MetroColorStyle.Blue;
-            tileTotal.Text = "📦 156\nCAJONES TOTALES";
-            tileTotal.TextAlign = ContentAlignment.MiddleRight;
-            tileTotal.Font = new Font("Segoe UI", 18, FontStyle.Bold);
+            try
+            {
+                // 1. Obtener TODOS los estados activos
+                DataTable dtEstados = ObtenerEstadosConColores();
 
-            // ==================== TARJETA 2: LIBERADOS ====================
-            tileLiberados.Style = MetroColorStyle.Green;
-            tileLiberados.Text = "✅ 98\nLIBERADOS";
-            tileLiberados.TextAlign = ContentAlignment.MiddleRight;
-            tileLiberados.Font = new Font("Segoe UI", 18, FontStyle.Bold);
+                if (dtEstados == null || dtEstados.Rows.Count == 0)
+                {
+                    MostrarMensajeSinDatos();
+                    return;
+                }
 
-            // ==================== TARJETA 3: POLILLA ====================
-            tilePolilla.Style = MetroColorStyle.Orange;
-            tilePolilla.Text = "🐛 23\nCON POLILLA";
-            tilePolilla.TextAlign = ContentAlignment.MiddleRight;
-            tilePolilla.Font = new Font("Segoe UI", 18, FontStyle.Bold);
+                // 2. Obtener el conteo de cajones por estado
+                Dictionary<string, int> conteoPorEstado = ObtenerConteoPorEstado();
 
-            // ==================== TARJETA 4: DETECTOR ====================
-            tileDetector.Style = MetroColorStyle.Purple;
-            tileDetector.Text = "🔍 35\nEN DETECTOR DE METALES";
-            tileDetector.TextAlign = ContentAlignment.MiddleRight;
-            tileDetector.Font = new Font("Segoe UI", 18, FontStyle.Bold);
+                // 3. Obtener el total de cajones en inventario
+                int totalCajones = ObtenerTotalCajones();
+
+                // 4. Limpiar el panel antes de agregar nuevas tarjetas
+                pnl_categorias.Controls.Clear();
+
+                // 5. Variables para posicionamiento
+                int x = 10;
+                int y = 5;
+                int ancho = 230;
+                int alto = 90;
+                int espacio = 15;
+
+                // 6. Crear tarjeta de TOTAL
+                CrearTarjetaTotal(x, y, ancho, alto, totalCajones);
+                x += ancho + espacio;
+
+                // 7. Crear tarjetas para CADA estado activo
+                foreach (DataRow row in dtEstados.Rows)
+                {
+                    string nombreEstado = row["nombre"].ToString();
+                    string colorHex = row["color_hex"]?.ToString();
+
+                    int cantidad = conteoPorEstado.ContainsKey(nombreEstado) ? conteoPorEstado[nombreEstado] : 0;
+
+                    // Verificar si hay espacio en la fila actual
+                    if (x + ancho > pnl_categorias.Width - 20)
+                    {
+                        x = 10;
+                        y += alto + espacio;
+                    }
+
+                    CrearTarjetaEstado(x, y, ancho, alto, nombreEstado, cantidad, colorHex);
+                    x += ancho + espacio;
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this, $"Error al cargar tarjetas: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Obtiene TODOS los estados activos desde cat_estados
+        /// </summary>
+        private DataTable ObtenerEstadosConColores()
+        {
+            string query = @"
+                SELECT 
+                    id_estado, 
+                    nombre, 
+                    tipo, 
+                    color_hex, 
+                    es_liberado
+                FROM cat_estados 
+                WHERE activo = TRUE 
+                ORDER BY nombre";
+
+            return dbHelper.ExecuteSelectQuery(query);
+        }
+
+        /// <summary>
+        /// Obtiene el conteo de cajones por estado actual
+        /// </summary>
+        private Dictionary<string, int> ObtenerConteoPorEstado()
+        {
+            Dictionary<string, int> conteo = new Dictionary<string, int>();
+
+            string query = @"
+                SELECT est.nombre as estado, COUNT(*) as cantidad
+                FROM estados_contenedor ec
+                JOIN cat_estados est ON ec.id_estado = est.id_estado
+                WHERE ec.es_actual = TRUE
+                GROUP BY est.nombre";
+
+            DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+            if (dt != null)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    string estado = row["estado"].ToString();
+                    int cantidad = Convert.ToInt32(row["cantidad"]);
+                    conteo[estado] = cantidad;
+                }
+            }
+
+            return conteo;
+        }
+
+        /// <summary>
+        /// Obtiene el total de cajones en inventario
+        /// </summary>
+        private int ObtenerTotalCajones()
+        {
+            string query = @"
+                SELECT COUNT(*) as total
+                FROM estados_contenedor
+                WHERE es_actual = TRUE";
+
+            DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+            if (dt != null && dt.Rows.Count > 0)
+            {
+                return Convert.ToInt32(dt.Rows[0]["total"]);
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// Crea la tarjeta especial de TOTAL
+        /// </summary>
+        private void CrearTarjetaTotal(int x, int y, int ancho, int alto, int total)
+        {
+            MetroTile tile = new MetroTile();
+            tile.Size = new Size(ancho, alto);
+            tile.Location = new Point(x, y);
+            tile.Style = MetroFramework.MetroColorStyle.Blue;
+            tile.Text = $"{total}\nCAJONES TOTALES";
+            tile.TextAlign = ContentAlignment.MiddleCenter;
+            tile.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            tile.UseTileImage = false;
+
+            tile.Click += (s, e) => MostrarInventarioPorEstado("TODOS");
+
+            pnl_categorias.Controls.Add(tile);
+        }
+
+        /// <summary>
+        /// Crea una tarjeta de estado (MetroTile) dinámicamente
+        /// </summary>
+        private void CrearTarjetaEstado(int x, int y, int ancho, int alto, string estado, int cantidad, string colorHex)
+        {
+            MetroTile tile = new MetroTile();
+            tile.Size = new Size(ancho, alto);
+            tile.Location = new Point(x, y);
+            tile.Text = $"{cantidad}\n{estado.ToUpper()}";
+            tile.TextAlign = ContentAlignment.MiddleCenter;
+            tile.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            tile.UseTileImage = false;
+
+            // Configurar color según color_hex de la BD
+            if (!string.IsNullOrEmpty(colorHex))
+            {
+                try
+                {
+                    Color color = ColorTranslator.FromHtml(colorHex);
+                    tile.BackColor = color;
+                    tile.UseCustomBackColor = true;
+
+                    // Texto blanco si el color es oscuro
+                    if (EsColorOscuro(color))
+                        tile.ForeColor = Color.White;
+                    else
+                        tile.ForeColor = Color.Black;
+                }
+                catch
+                {
+                    tile.Style = MetroFramework.MetroColorStyle.Blue;
+                }
+            }
+            else
+            {
+                tile.Style = MetroFramework.MetroColorStyle.Blue;
+            }
+
+            // Evento click para filtrar inventario por este estado
+            tile.Click += (s, e) => MostrarInventarioPorEstado(estado);
+
+            // Tooltip con información adicional
+            //MetroFramework.MetroToolTip toolTip = new MetroFramework.MetroToolTip();
+            toolTip.SetToolTip(tile, $"Ver todos los cajones con estado: {estado}\nCantidad: {cantidad} cajones");
+
+            pnl_categorias.Controls.Add(tile);
+        }
+
+        /// <summary>
+        /// Determina si un color es oscuro (para elegir texto blanco o negro)
+        /// </summary>
+        private bool EsColorOscuro(Color color)
+        {
+            // Fórmula de luminosidad perceptiva
+            double luminosidad = (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255;
+            return luminosidad < 0.5;
+        }
+
+        /// <summary>
+        /// Muestra mensaje cuando no hay estados configurados
+        /// </summary>
+        private void MostrarMensajeSinDatos()
+        {
+            Label lblMensaje = new Label();
+            lblMensaje.Text = "No hay estados configurados en el catálogo.\nPor favor, agregue estados a la tabla cat_estados.";
+            lblMensaje.TextAlign = ContentAlignment.MiddleCenter;
+            lblMensaje.Location = new Point(10, 10);
+            lblMensaje.Size = new Size(pnl_categorias.Width - 20, 100);
+            lblMensaje.Font = new Font("Segoe UI", 10);
+            lblMensaje.ForeColor = Color.Gray;
+            pnl_categorias.Controls.Add(lblMensaje);
+        }
+
+        /// <summary>
+        /// Muestra el inventario filtrado por estado
+        /// </summary>
+        private void MostrarInventarioPorEstado(string estado)
+        {
+            // Aquí puedes abrir un formulario que muestre los cajones filtrados por estado
+            // Por ejemplo:
+            // frmInventarioPorEstado frm = new frmInventarioPorEstado(estado);
+            // frm.ShowDialog();
+
+            MetroFramework.MetroMessageBox.Show(this, $"Mostrando inventario para: {estado}", "Filtro",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void inventarioToolStripMenuItem1_Click(object sender, EventArgs e)
@@ -143,15 +356,15 @@ namespace Almacen
                 }
             }
         }
-
-        /// <summary>
-        /// Determina si un color es oscuro para elegir texto blanco o negro
-        /// </summary>
-        private bool EsColorOscuro(Color color)
+        private void btnActualizarTarjetas_Click_1(object sender, EventArgs e)
         {
-            // Fórmula de luminosidad
-            double luminosidad = (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255;
-            return luminosidad < 0.5;
+            CargarTarjetasEstados();
+        }
+
+        private void categoriaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            categorias_form categoriasForm = new categorias_form();
+            categoriasForm.Show();
         }
     }
 }

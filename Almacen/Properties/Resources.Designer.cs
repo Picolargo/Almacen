@@ -83,9 +83,39 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap logopicolargo_pet {
+            get {
+                object obj = ResourceManager.GetObject("logopicolargo_pet", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap menu_12637182 {
+            get {
+                object obj = ResourceManager.GetObject("menu_12637182", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap pen_to_square_solid {
             get {
                 object obj = ResourceManager.GetObject("pen-to-square-solid", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap refresh_5774720 {
+            get {
+                object obj = ResourceManager.GetObject("refresh_5774720", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

@@ -122,6 +122,12 @@
     <Compile Include="CargaInventariosform.Designer.cs">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
     </Compile>
+    <Compile Include="categorias_form.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="categorias_form.Designer.cs">
+      <DependentUpon>categorias_form.cs</DependentUpon>
+    </Compile>
     <Compile Include="Clases\DatabaseHelper.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
@@ -129,16 +135,13 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmCargaInventario.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="frmCargaInventario.Designer.cs">
-      <DependentUpon>frmCargaInventario.cs</DependentUpon>
-    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="CargaInventariosform.resx">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="categorias_form.resx">
+      <DependentUpon>categorias_form.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
@@ -178,6 +181,15 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\list-check-solid.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\menu_12637182.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\refresh_5774720.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\logopicolargo_pet.jpg" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

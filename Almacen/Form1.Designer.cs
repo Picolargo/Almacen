@@ -35,12 +35,10 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
             this.metroLabel1 = new MetroFramework.Controls.MetroLabel();
-            this.tileDetector = new MetroFramework.Controls.MetroTile();
-            this.tilePolilla = new MetroFramework.Controls.MetroTile();
-            this.tileLiberados = new MetroFramework.Controls.MetroTile();
-            this.tileTotal = new MetroFramework.Controls.MetroTile();
             this.tab_principal = new MetroFramework.Controls.MetroTabControl();
             this.metroTabPage1 = new MetroFramework.Controls.MetroTabPage();
+            this.btnActualizarTarjetas = new System.Windows.Forms.Button();
+            this.pnl_categorias = new System.Windows.Forms.Panel();
             this.panel2 = new System.Windows.Forms.Panel();
             this.materialCard2 = new MaterialSkin.Controls.MaterialCard();
             this.grid_Inventario = new MetroFramework.Controls.MetroGrid();
@@ -52,6 +50,8 @@
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.inventarioToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.inventarioToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            this.categoriaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolTip = new MetroFramework.Components.MetroToolTip();
             this.tab_principal.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
             this.panel2.SuspendLayout();
@@ -75,45 +75,6 @@
             this.metroLabel1.TabIndex = 7;
             this.metroLabel1.Text = "REQUISICIONES PENDIENTES ";
             // 
-            // tileDetector
-            // 
-            this.tileDetector.ActiveControl = null;
-            this.tileDetector.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.tileDetector.Location = new System.Drawing.Point(753, 39);
-            this.tileDetector.Name = "tileDetector";
-            this.tileDetector.Size = new System.Drawing.Size(240, 90);
-            this.tileDetector.TabIndex = 6;
-            this.tileDetector.UseSelectable = true;
-            // 
-            // tilePolilla
-            // 
-            this.tilePolilla.ActiveControl = null;
-            this.tilePolilla.Location = new System.Drawing.Point(507, 39);
-            this.tilePolilla.Name = "tilePolilla";
-            this.tilePolilla.Size = new System.Drawing.Size(240, 90);
-            this.tilePolilla.TabIndex = 4;
-            this.tilePolilla.UseSelectable = true;
-            // 
-            // tileLiberados
-            // 
-            this.tileLiberados.ActiveControl = null;
-            this.tileLiberados.Location = new System.Drawing.Point(261, 39);
-            this.tileLiberados.Name = "tileLiberados";
-            this.tileLiberados.Size = new System.Drawing.Size(240, 90);
-            this.tileLiberados.TabIndex = 2;
-            this.tileLiberados.UseSelectable = true;
-            // 
-            // tileTotal
-            // 
-            this.tileTotal.ActiveControl = null;
-            this.tileTotal.Location = new System.Drawing.Point(15, 39);
-            this.tileTotal.Name = "tileTotal";
-            this.tileTotal.Size = new System.Drawing.Size(240, 90);
-            this.tileTotal.TabIndex = 0;
-            this.tileTotal.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.tileTotal.TileImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.tileTotal.UseSelectable = true;
-            // 
             // tab_principal
             // 
             this.tab_principal.Controls.Add(this.metroTabPage1);
@@ -123,7 +84,7 @@
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
             this.tab_principal.SelectedIndex = 0;
-            this.tab_principal.Size = new System.Drawing.Size(1229, 896);
+            this.tab_principal.Size = new System.Drawing.Size(1332, 896);
             this.tab_principal.TabIndex = 1;
             this.tab_principal.UseSelectable = true;
             // 
@@ -131,19 +92,17 @@
             // 
             this.metroTabPage1.AutoScroll = true;
             this.metroTabPage1.BackColor = System.Drawing.SystemColors.Control;
+            this.metroTabPage1.Controls.Add(this.btnActualizarTarjetas);
+            this.metroTabPage1.Controls.Add(this.pnl_categorias);
             this.metroTabPage1.Controls.Add(this.panel2);
             this.metroTabPage1.Controls.Add(this.panel1);
-            this.metroTabPage1.Controls.Add(this.tileDetector);
-            this.metroTabPage1.Controls.Add(this.tilePolilla);
-            this.metroTabPage1.Controls.Add(this.tileTotal);
-            this.metroTabPage1.Controls.Add(this.tileLiberados);
             this.metroTabPage1.HorizontalScrollbar = true;
             this.metroTabPage1.HorizontalScrollbarBarColor = true;
             this.metroTabPage1.HorizontalScrollbarHighlightOnWheel = false;
             this.metroTabPage1.HorizontalScrollbarSize = 10;
             this.metroTabPage1.Location = new System.Drawing.Point(4, 38);
             this.metroTabPage1.Name = "metroTabPage1";
-            this.metroTabPage1.Size = new System.Drawing.Size(1221, 854);
+            this.metroTabPage1.Size = new System.Drawing.Size(1324, 854);
             this.metroTabPage1.TabIndex = 0;
             this.metroTabPage1.Text = "Almacen";
             this.metroTabPage1.VerticalScrollbar = true;
@@ -151,10 +110,33 @@
             this.metroTabPage1.VerticalScrollbarHighlightOnWheel = false;
             this.metroTabPage1.VerticalScrollbarSize = 10;
             // 
+            // btnActualizarTarjetas
+            // 
+            this.btnActualizarTarjetas.BackColor = System.Drawing.Color.White;
+            this.btnActualizarTarjetas.BackgroundImage = global::Almacen.Properties.Resources.refresh_5774720;
+            this.btnActualizarTarjetas.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnActualizarTarjetas.FlatAppearance.BorderSize = 0;
+            this.btnActualizarTarjetas.Location = new System.Drawing.Point(1144, 15);
+            this.btnActualizarTarjetas.Name = "btnActualizarTarjetas";
+            this.btnActualizarTarjetas.Size = new System.Drawing.Size(54, 45);
+            this.btnActualizarTarjetas.TabIndex = 14;
+            this.btnActualizarTarjetas.UseVisualStyleBackColor = false;
+            this.btnActualizarTarjetas.Click += new System.EventHandler(this.btnActualizarTarjetas_Click_1);
+            // 
+            // pnl_categorias
+            // 
+            this.pnl_categorias.AutoScroll = true;
+            this.pnl_categorias.BackColor = System.Drawing.Color.White;
+            this.pnl_categorias.Location = new System.Drawing.Point(15, 15);
+            this.pnl_categorias.Name = "pnl_categorias";
+            this.pnl_categorias.Padding = new System.Windows.Forms.Padding(6);
+            this.pnl_categorias.Size = new System.Drawing.Size(1123, 219);
+            this.pnl_categorias.TabIndex = 12;
+            // 
             // panel2
             // 
             this.panel2.Controls.Add(this.materialCard2);
-            this.panel2.Location = new System.Drawing.Point(17, 462);
+            this.panel2.Location = new System.Drawing.Point(17, 553);
             this.panel2.Name = "panel2";
             this.panel2.Padding = new System.Windows.Forms.Padding(2);
             this.panel2.Size = new System.Drawing.Size(1125, 289);
@@ -180,6 +162,7 @@
             // 
             this.grid_Inventario.AllowUserToAddRows = false;
             this.grid_Inventario.AllowUserToDeleteRows = false;
+            this.grid_Inventario.AllowUserToResizeRows = false;
             this.grid_Inventario.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.grid_Inventario.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.grid_Inventario.BorderStyle = System.Windows.Forms.BorderStyle.None;
@@ -238,7 +221,7 @@
             // panel1
             // 
             this.panel1.Controls.Add(this.materialCard1);
-            this.panel1.Location = new System.Drawing.Point(15, 158);
+            this.panel1.Location = new System.Drawing.Point(15, 249);
             this.panel1.Name = "panel1";
             this.panel1.Padding = new System.Windows.Forms.Padding(2);
             this.panel1.Size = new System.Drawing.Size(1125, 289);
@@ -311,7 +294,7 @@
             this.metroTabPage2.HorizontalScrollbarSize = 10;
             this.metroTabPage2.Location = new System.Drawing.Point(4, 38);
             this.metroTabPage2.Name = "metroTabPage2";
-            this.metroTabPage2.Size = new System.Drawing.Size(1221, 854);
+            this.metroTabPage2.Size = new System.Drawing.Size(1324, 854);
             this.metroTabPage2.TabIndex = 1;
             this.metroTabPage2.Text = "Producción";
             this.metroTabPage2.VerticalScrollbarBarColor = true;
@@ -326,14 +309,15 @@
             this.menuStrip1.Location = new System.Drawing.Point(20, 60);
             this.menuStrip1.Name = "menuStrip1";
             this.menuStrip1.RenderMode = System.Windows.Forms.ToolStripRenderMode.System;
-            this.menuStrip1.Size = new System.Drawing.Size(1229, 24);
+            this.menuStrip1.Size = new System.Drawing.Size(1332, 24);
             this.menuStrip1.TabIndex = 2;
             this.menuStrip1.Text = "menuStrip1";
             // 
             // inventarioToolStripMenuItem
             // 
             this.inventarioToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.inventarioToolStripMenuItem1});
+            this.inventarioToolStripMenuItem1,
+            this.categoriaToolStripMenuItem});
             this.inventarioToolStripMenuItem.Image = global::Almacen.Properties.Resources.pen_to_square_solid;
             this.inventarioToolStripMenuItem.Name = "inventarioToolStripMenuItem";
             this.inventarioToolStripMenuItem.Size = new System.Drawing.Size(65, 20);
@@ -347,11 +331,25 @@
             this.inventarioToolStripMenuItem1.Text = "Inventario";
             this.inventarioToolStripMenuItem1.Click += new System.EventHandler(this.inventarioToolStripMenuItem1_Click);
             // 
+            // categoriaToolStripMenuItem
+            // 
+            this.categoriaToolStripMenuItem.Image = global::Almacen.Properties.Resources.menu_12637182;
+            this.categoriaToolStripMenuItem.Name = "categoriaToolStripMenuItem";
+            this.categoriaToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.categoriaToolStripMenuItem.Text = "Categorias";
+            this.categoriaToolStripMenuItem.Click += new System.EventHandler(this.categoriaToolStripMenuItem_Click);
+            // 
+            // toolTip
+            // 
+            this.toolTip.Style = MetroFramework.MetroColorStyle.Blue;
+            this.toolTip.StyleManager = null;
+            this.toolTip.Theme = MetroFramework.MetroThemeStyle.Light;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1269, 1000);
+            this.ClientSize = new System.Drawing.Size(1372, 1000);
             this.Controls.Add(this.tab_principal);
             this.Controls.Add(this.menuStrip1);
             this.MainMenuStrip = this.menuStrip1;
@@ -377,10 +375,6 @@
         }
 
         #endregion
-        private MetroFramework.Controls.MetroTile tileTotal;
-        private MetroFramework.Controls.MetroTile tileLiberados;
-        private MetroFramework.Controls.MetroTile tilePolilla;
-        private MetroFramework.Controls.MetroTile tileDetector;
         private MetroFramework.Controls.MetroLabel metroLabel1;
         private MetroFramework.Controls.MetroTabControl tab_principal;
         private MetroFramework.Controls.MetroTabPage metroTabPage1;
@@ -395,6 +389,10 @@
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem inventarioToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem inventarioToolStripMenuItem1;
+        private System.Windows.Forms.Panel pnl_categorias;
+        private MetroFramework.Components.MetroToolTip toolTip;
+        private System.Windows.Forms.ToolStripMenuItem categoriaToolStripMenuItem;
+        private System.Windows.Forms.Button btnActualizarTarjetas;
     }
 }
 
