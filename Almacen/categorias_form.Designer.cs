@@ -28,9 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panel1 = new System.Windows.Forms.Panel();
             this.card_cat = new MaterialSkin.Controls.MaterialCard();
             this.grid_cat = new MetroFramework.Controls.MetroGrid();
@@ -41,12 +41,15 @@
             this.btnEliminar = new MetroFramework.Controls.MetroButton();
             this.txtCodigo = new MetroFramework.Controls.MetroTextBox();
             this.txtNombre = new MetroFramework.Controls.MetroTextBox();
-            this.chkEsLiberado = new MetroFramework.Controls.MetroCheckBox();
             this.chkActivo = new MetroFramework.Controls.MetroCheckBox();
             this.btnCancelar = new MetroFramework.Controls.MetroButton();
             this.materialDivider2 = new MaterialSkin.Controls.MaterialDivider();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.lbl_color = new MetroFramework.Controls.MetroLabel();
+            this.lbl_tipo = new MetroFramework.Controls.MetroLabel();
+            this.lbl_nombre = new MetroFramework.Controls.MetroLabel();
+            this.lbl_codigo = new MetroFramework.Controls.MetroLabel();
             this.cmbTipo = new System.Windows.Forms.ComboBox();
             this.panel1.SuspendLayout();
             this.card_cat.SuspendLayout();
@@ -85,27 +88,28 @@
             this.grid_cat.AllowUserToAddRows = false;
             this.grid_cat.AllowUserToDeleteRows = false;
             this.grid_cat.AllowUserToResizeRows = false;
+            this.grid_cat.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.grid_cat.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.grid_cat.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.grid_cat.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.grid_cat.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.grid_cat.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_cat.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.grid_cat.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.grid_cat.DefaultCellStyle = dataGridViewCellStyle8;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.grid_cat.DefaultCellStyle = dataGridViewCellStyle2;
             this.grid_cat.Dock = System.Windows.Forms.DockStyle.Fill;
             this.grid_cat.EnableHeadersVisualStyles = false;
             this.grid_cat.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -113,14 +117,14 @@
             this.grid_cat.Location = new System.Drawing.Point(14, 14);
             this.grid_cat.Name = "grid_cat";
             this.grid_cat.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.grid_cat.RowHeadersDefaultCellStyle = dataGridViewCellStyle9;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_cat.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             this.grid_cat.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_cat.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.grid_cat.Size = new System.Drawing.Size(1093, 257);
@@ -129,7 +133,7 @@
             // 
             // radColorBox1
             // 
-            this.radColorBox1.Location = new System.Drawing.Point(260, 353);
+            this.radColorBox1.Location = new System.Drawing.Point(393, 353);
             this.radColorBox1.Name = "radColorBox1";
             this.radColorBox1.Size = new System.Drawing.Size(134, 24);
             this.radColorBox1.TabIndex = 12;
@@ -148,7 +152,7 @@
             // 
             // btnNuevo
             // 
-            this.btnNuevo.Location = new System.Drawing.Point(493, 354);
+            this.btnNuevo.Location = new System.Drawing.Point(662, 355);
             this.btnNuevo.Name = "btnNuevo";
             this.btnNuevo.Size = new System.Drawing.Size(75, 23);
             this.btnNuevo.TabIndex = 14;
@@ -158,7 +162,7 @@
             // 
             // btnGuardar
             // 
-            this.btnGuardar.Location = new System.Drawing.Point(493, 392);
+            this.btnGuardar.Location = new System.Drawing.Point(662, 393);
             this.btnGuardar.Name = "btnGuardar";
             this.btnGuardar.Size = new System.Drawing.Size(75, 23);
             this.btnGuardar.TabIndex = 15;
@@ -168,7 +172,7 @@
             // 
             // btnEliminar
             // 
-            this.btnEliminar.Location = new System.Drawing.Point(493, 431);
+            this.btnEliminar.Location = new System.Drawing.Point(662, 432);
             this.btnEliminar.Name = "btnEliminar";
             this.btnEliminar.Size = new System.Drawing.Size(75, 23);
             this.btnEliminar.TabIndex = 16;
@@ -192,11 +196,10 @@
             this.txtCodigo.CustomButton.Visible = false;
             this.txtCodigo.FontSize = MetroFramework.MetroTextBoxSize.Medium;
             this.txtCodigo.Lines = new string[0];
-            this.txtCodigo.Location = new System.Drawing.Point(53, 353);
+            this.txtCodigo.Location = new System.Drawing.Point(134, 358);
             this.txtCodigo.MaxLength = 32767;
             this.txtCodigo.Name = "txtCodigo";
             this.txtCodigo.PasswordChar = '\0';
-            this.txtCodigo.PromptText = "Codigo";
             this.txtCodigo.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtCodigo.SelectedText = "";
             this.txtCodigo.SelectionLength = 0;
@@ -205,7 +208,6 @@
             this.txtCodigo.Size = new System.Drawing.Size(134, 23);
             this.txtCodigo.TabIndex = 17;
             this.txtCodigo.UseSelectable = true;
-            this.txtCodigo.WaterMark = "Codigo";
             this.txtCodigo.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtCodigo.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
             // 
@@ -225,11 +227,10 @@
             this.txtNombre.CustomButton.Visible = false;
             this.txtNombre.FontSize = MetroFramework.MetroTextBoxSize.Medium;
             this.txtNombre.Lines = new string[0];
-            this.txtNombre.Location = new System.Drawing.Point(53, 396);
+            this.txtNombre.Location = new System.Drawing.Point(134, 397);
             this.txtNombre.MaxLength = 32767;
             this.txtNombre.Name = "txtNombre";
             this.txtNombre.PasswordChar = '\0';
-            this.txtNombre.PromptText = "Nombre";
             this.txtNombre.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtNombre.SelectedText = "";
             this.txtNombre.SelectionLength = 0;
@@ -238,24 +239,13 @@
             this.txtNombre.Size = new System.Drawing.Size(134, 23);
             this.txtNombre.TabIndex = 18;
             this.txtNombre.UseSelectable = true;
-            this.txtNombre.WaterMark = "Nombre";
             this.txtNombre.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtNombre.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // chkEsLiberado
-            // 
-            this.chkEsLiberado.AutoSize = true;
-            this.chkEsLiberado.Location = new System.Drawing.Point(260, 396);
-            this.chkEsLiberado.Name = "chkEsLiberado";
-            this.chkEsLiberado.Size = new System.Drawing.Size(79, 15);
-            this.chkEsLiberado.TabIndex = 22;
-            this.chkEsLiberado.Text = "¿Liberado?";
-            this.chkEsLiberado.UseSelectable = true;
             // 
             // chkActivo
             // 
             this.chkActivo.AutoSize = true;
-            this.chkActivo.Location = new System.Drawing.Point(260, 439);
+            this.chkActivo.Location = new System.Drawing.Point(393, 401);
             this.chkActivo.Name = "chkActivo";
             this.chkActivo.Size = new System.Drawing.Size(57, 15);
             this.chkActivo.TabIndex = 23;
@@ -264,7 +254,7 @@
             // 
             // btnCancelar
             // 
-            this.btnCancelar.Location = new System.Drawing.Point(493, 469);
+            this.btnCancelar.Location = new System.Drawing.Point(662, 470);
             this.btnCancelar.Name = "btnCancelar";
             this.btnCancelar.Size = new System.Drawing.Size(75, 23);
             this.btnCancelar.TabIndex = 24;
@@ -276,7 +266,7 @@
             // 
             this.materialDivider2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.materialDivider2.Depth = 0;
-            this.materialDivider2.Location = new System.Drawing.Point(53, 498);
+            this.materialDivider2.Location = new System.Drawing.Point(69, 499);
             this.materialDivider2.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialDivider2.Name = "materialDivider2";
             this.materialDivider2.Size = new System.Drawing.Size(920, 5);
@@ -295,6 +285,10 @@
             // panel2
             // 
             this.panel2.BackColor = System.Drawing.Color.White;
+            this.panel2.Controls.Add(this.lbl_color);
+            this.panel2.Controls.Add(this.lbl_tipo);
+            this.panel2.Controls.Add(this.lbl_nombre);
+            this.panel2.Controls.Add(this.lbl_codigo);
             this.panel2.Controls.Add(this.cmbTipo);
             this.panel2.Controls.Add(this.panel1);
             this.panel2.Controls.Add(this.pictureBox1);
@@ -306,7 +300,6 @@
             this.panel2.Controls.Add(this.btnGuardar);
             this.panel2.Controls.Add(this.chkActivo);
             this.panel2.Controls.Add(this.btnEliminar);
-            this.panel2.Controls.Add(this.chkEsLiberado);
             this.panel2.Controls.Add(this.txtCodigo);
             this.panel2.Controls.Add(this.txtNombre);
             this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -314,6 +307,42 @@
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(1308, 725);
             this.panel2.TabIndex = 29;
+            // 
+            // lbl_color
+            // 
+            this.lbl_color.AutoSize = true;
+            this.lbl_color.Location = new System.Drawing.Point(345, 358);
+            this.lbl_color.Name = "lbl_color";
+            this.lbl_color.Size = new System.Drawing.Size(42, 19);
+            this.lbl_color.TabIndex = 34;
+            this.lbl_color.Text = "Color";
+            // 
+            // lbl_tipo
+            // 
+            this.lbl_tipo.AutoSize = true;
+            this.lbl_tipo.Location = new System.Drawing.Point(69, 440);
+            this.lbl_tipo.Name = "lbl_tipo";
+            this.lbl_tipo.Size = new System.Drawing.Size(35, 19);
+            this.lbl_tipo.TabIndex = 33;
+            this.lbl_tipo.Text = "Tipo";
+            // 
+            // lbl_nombre
+            // 
+            this.lbl_nombre.AutoSize = true;
+            this.lbl_nombre.Location = new System.Drawing.Point(69, 397);
+            this.lbl_nombre.Name = "lbl_nombre";
+            this.lbl_nombre.Size = new System.Drawing.Size(59, 19);
+            this.lbl_nombre.TabIndex = 32;
+            this.lbl_nombre.Text = "Nombre";
+            // 
+            // lbl_codigo
+            // 
+            this.lbl_codigo.AutoSize = true;
+            this.lbl_codigo.Location = new System.Drawing.Point(69, 358);
+            this.lbl_codigo.Name = "lbl_codigo";
+            this.lbl_codigo.Size = new System.Drawing.Size(53, 19);
+            this.lbl_codigo.TabIndex = 31;
+            this.lbl_codigo.Text = "Codigo";
             // 
             // cmbTipo
             // 
@@ -323,7 +352,7 @@
             "plaga",
             "fumigacion",
             "liberado"});
-            this.cmbTipo.Location = new System.Drawing.Point(53, 439);
+            this.cmbTipo.Location = new System.Drawing.Point(134, 440);
             this.cmbTipo.Name = "cmbTipo";
             this.cmbTipo.Size = new System.Drawing.Size(134, 21);
             this.cmbTipo.TabIndex = 30;
@@ -360,12 +389,15 @@
         private MetroFramework.Controls.MetroButton btnEliminar;
         private MetroFramework.Controls.MetroTextBox txtCodigo;
         private MetroFramework.Controls.MetroTextBox txtNombre;
-        private MetroFramework.Controls.MetroCheckBox chkEsLiberado;
         private MetroFramework.Controls.MetroCheckBox chkActivo;
         private MetroFramework.Controls.MetroButton btnCancelar;
         private MaterialSkin.Controls.MaterialDivider materialDivider2;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Panel panel2;
         private System.Windows.Forms.ComboBox cmbTipo;
+        private MetroFramework.Controls.MetroLabel lbl_color;
+        private MetroFramework.Controls.MetroLabel lbl_tipo;
+        private MetroFramework.Controls.MetroLabel lbl_nombre;
+        private MetroFramework.Controls.MetroLabel lbl_codigo;
     }
 }

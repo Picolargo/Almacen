@@ -84,7 +84,7 @@
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
             this.tab_principal.SelectedIndex = 0;
-            this.tab_principal.Size = new System.Drawing.Size(1332, 896);
+            this.tab_principal.Size = new System.Drawing.Size(1332, 908);
             this.tab_principal.TabIndex = 1;
             this.tab_principal.UseSelectable = true;
             // 
@@ -102,7 +102,7 @@
             this.metroTabPage1.HorizontalScrollbarSize = 10;
             this.metroTabPage1.Location = new System.Drawing.Point(4, 38);
             this.metroTabPage1.Name = "metroTabPage1";
-            this.metroTabPage1.Size = new System.Drawing.Size(1324, 854);
+            this.metroTabPage1.Size = new System.Drawing.Size(1324, 866);
             this.metroTabPage1.TabIndex = 0;
             this.metroTabPage1.Text = "Almacen";
             this.metroTabPage1.VerticalScrollbar = true;
@@ -294,7 +294,7 @@
             this.metroTabPage2.HorizontalScrollbarSize = 10;
             this.metroTabPage2.Location = new System.Drawing.Point(4, 38);
             this.metroTabPage2.Name = "metroTabPage2";
-            this.metroTabPage2.Size = new System.Drawing.Size(1324, 854);
+            this.metroTabPage2.Size = new System.Drawing.Size(1324, 866);
             this.metroTabPage2.TabIndex = 1;
             this.metroTabPage2.Text = "Producción";
             this.metroTabPage2.VerticalScrollbarBarColor = true;
@@ -327,7 +327,7 @@
             // 
             this.inventarioToolStripMenuItem1.Image = global::Almacen.Properties.Resources.list_check_solid;
             this.inventarioToolStripMenuItem1.Name = "inventarioToolStripMenuItem1";
-            this.inventarioToolStripMenuItem1.Size = new System.Drawing.Size(180, 22);
+            this.inventarioToolStripMenuItem1.Size = new System.Drawing.Size(130, 22);
             this.inventarioToolStripMenuItem1.Text = "Inventario";
             this.inventarioToolStripMenuItem1.Click += new System.EventHandler(this.inventarioToolStripMenuItem1_Click);
             // 
@@ -335,7 +335,7 @@
             // 
             this.categoriaToolStripMenuItem.Image = global::Almacen.Properties.Resources.menu_12637182;
             this.categoriaToolStripMenuItem.Name = "categoriaToolStripMenuItem";
-            this.categoriaToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.categoriaToolStripMenuItem.Size = new System.Drawing.Size(130, 22);
             this.categoriaToolStripMenuItem.Text = "Categorias";
             this.categoriaToolStripMenuItem.Click += new System.EventHandler(this.categoriaToolStripMenuItem_Click);
             // 
@@ -349,7 +349,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1372, 1000);
+            this.ClientSize = new System.Drawing.Size(1372, 1012);
             this.Controls.Add(this.tab_principal);
             this.Controls.Add(this.menuStrip1);
             this.MainMenuStrip = this.menuStrip1;

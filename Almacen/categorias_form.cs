@@ -48,123 +48,20 @@ namespace Almacen
                         codigo,
                         nombre,
                         tipo,
-                        es_liberado,
                         color_hex,
                         activo,
                         TO_CHAR(created_at, 'DD/MM/YYYY HH24:MI') as fecha_creacion
                     FROM cat_estados 
                     ORDER BY nombre";
                 dbHelper.LoadDataIntoDataGridView(query, grid_cat);
-                
-                //AplicarColoresDesdeColumna();
-                //DataTable dt = dbHelper.ExecuteSelectQuery(query);
+                grid_cat.Columns["id_estado"].Visible = false;
 
-                //if (dt != null && dt.Rows.Count > 0)
-                //{
-                //    grid_cat.DataSource = dt;
-                //    grid_cat.ClearSelection();
-                //    // Ocultar columnas que no se muestran
-                //    if (grid_cat.Columns.Contains("id_estado"))
-                //        grid_cat.Columns["id_estado"].Visible = false;
-
-                //    // Configurar cabeceras
-                //    if (grid_cat.Columns.Contains("codigo"))
-                //        grid_cat.Columns["codigo"].HeaderText = "CÓDIGO";
-
-                //    if (grid_cat.Columns.Contains("nombre"))
-                //        grid_cat.Columns["nombre"].HeaderText = "NOMBRE";
-
-                //    if (grid_cat.Columns.Contains("tipo"))
-                //        grid_cat.Columns["tipo"].HeaderText = "TIPO";
-
-                //    if (grid_cat.Columns.Contains("es_liberado"))
-                //    {
-                //        grid_cat.Columns["es_liberado"].HeaderText = "¿LIBERADO?";
-                //        grid_cat.Columns["es_liberado"].Width = 80;
-                //    }
-
-                //    if (grid_cat.Columns.Contains("color_hex"))
-                //        grid_cat.Columns["color_hex"].HeaderText = "COLOR";
-
-                //    if (grid_cat.Columns.Contains("activo"))
-                //        grid_cat.Columns["activo"].HeaderText = "ACTIVO";
-
-                //    if (grid_cat.Columns.Contains("fecha_creacion"))
-                //        grid_cat.Columns["fecha_creacion"].HeaderText = "FECHA CREACIÓN";
-
-                //    // Aplicar colores de fondo
-                //    AplicarColoresDesdeColumna();
-                //}
-                //else
-                //{
-                //    grid_cat.DataSource = null;
-                //}
             }
             catch (Exception ex)
             {
                 MetroFramework.MetroMessageBox.Show(this, $"Error al cargar estados: {ex.Message}",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-        /// <summary>
-        /// Configura el DataGridView
-        /// </summary>
-        private void ConfigurarGrid()
-        {
-            grid_cat.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            grid_cat.AllowUserToAddRows = false;
-            grid_cat.AllowUserToDeleteRows = false;
-            grid_cat.ReadOnly = true;
-            grid_cat.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            grid_cat.MultiSelect = false;
-
-            // Estilo de las celdas
-            grid_cat.DefaultCellStyle.Font = new Font("Segoe UI", 10);
-
-            // Estilo de cabeceras
-            grid_cat.EnableHeadersVisualStyles = false;
-            grid_cat.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);
-            grid_cat.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(52, 73, 94);
-            grid_cat.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-        }
-
-        /// <summary>
-        /// Aplica colores de fondo a cada fila según color_hex
-        /// </summary>
-        private void AplicarColoresDesdeColumna()
-        {
-            if (grid_cat.Rows.Count == 0) return;
-            if (!grid_cat.Columns.Contains("color_hex")) return;
-
-            foreach (DataGridViewRow row in grid_cat.Rows)
-            {
-                if (row.Cells["color_hex"].Value != null && row.Cells["color_hex"].Value != DBNull.Value)
-                {
-                    string colorHex = row.Cells["color_hex"].Value.ToString();
-
-                    if (!string.IsNullOrEmpty(colorHex))
-                    {
-                        try
-                        {
-                            Color colorFondo = ColorTranslator.FromHtml(colorHex);
-                            row.DefaultCellStyle.BackColor = colorFondo;
-                            row.DefaultCellStyle.ForeColor = EsColorOscuro(colorFondo) ? Color.White : Color.Black;
-                        }
-                        catch
-                        {
-                            row.DefaultCellStyle.BackColor = Color.White;
-                        }
-                    }
-                }
-            }
-        }
-        /// <summary>
-        /// Determina si un color es oscuro
-        /// </summary>
-        private bool EsColorOscuro(Color color)
-        {
-            double luminosidad = (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255;
-            return luminosidad < 0.5;
         }
 
         /// <summary>
@@ -175,7 +72,6 @@ namespace Almacen
             txtCodigo.Text = "";
             txtNombre.Text = "";
             cmbTipo.SelectedIndex = -1;
-            chkEsLiberado.Checked = false;
             chkActivo.Checked = true;
 
             // Resetear el RadColorBox a un color por defecto
@@ -203,7 +99,6 @@ namespace Almacen
             txtCodigo.Text = row.Cells["codigo"].Value?.ToString();
             txtNombre.Text = row.Cells["nombre"].Value?.ToString();
             cmbTipo.SelectedItem = row.Cells["tipo"].Value?.ToString();
-            chkEsLiberado.Checked = Convert.ToBoolean(row.Cells["es_liberado"].Value);
             chkActivo.Checked = Convert.ToBoolean(row.Cells["activo"].Value);
 
             // Cargar color en RadColorBox
@@ -307,7 +202,6 @@ namespace Almacen
                         SET codigo = @codigo,
                             nombre = @nombre,
                             tipo = @tipo,
-                            es_liberado = @es_liberado,
                             color_hex = @color_hex,
                             activo = @activo
                         WHERE id_estado = @id_estado";
@@ -317,7 +211,6 @@ namespace Almacen
                         new NpgsqlParameter("@codigo", txtCodigo.Text.ToUpper()),
                         new NpgsqlParameter("@nombre", txtNombre.Text),
                         new NpgsqlParameter("@tipo", cmbTipo.SelectedItem.ToString()),
-                        new NpgsqlParameter("@es_liberado", chkEsLiberado.Checked),
                         new NpgsqlParameter("@color_hex", colorHex),
                         new NpgsqlParameter("@activo", chkActivo.Checked),
                         new NpgsqlParameter("@id_estado", currentIdEstado)
@@ -342,8 +235,8 @@ namespace Almacen
                 {
                     // Modo INSERCIÓN
                     string query = @"
-                        INSERT INTO cat_estados (codigo, nombre, tipo, es_liberado, color_hex, activo)
-                        VALUES (@codigo, @nombre, @tipo, @es_liberado, @color_hex, @activo)
+                        INSERT INTO cat_estados (codigo, nombre, tipo, color_hex, activo)
+                        VALUES (@codigo, @nombre, @tipo, @color_hex, @activo)
                         RETURNING id_estado";
 
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
@@ -351,7 +244,6 @@ namespace Almacen
                         new NpgsqlParameter("@codigo", txtCodigo.Text.ToUpper()),
                         new NpgsqlParameter("@nombre", txtNombre.Text),
                         new NpgsqlParameter("@tipo", cmbTipo.SelectedItem.ToString()),
-                        new NpgsqlParameter("@es_liberado", chkEsLiberado.Checked),
                         new NpgsqlParameter("@color_hex", colorHex),
                         new NpgsqlParameter("@activo", chkActivo.Checked)
                     };

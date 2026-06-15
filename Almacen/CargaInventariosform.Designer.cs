@@ -29,12 +29,27 @@
         private void InitializeComponent()
         {
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tabControl = new MetroFramework.Controls.MetroTabControl();
+            this.tabInventario = new System.Windows.Forms.TabPage();
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.btn_edit_inventario = new MetroFramework.Controls.MetroButton();
+            this.PNL_dgInventario = new System.Windows.Forms.Panel();
+            this.materialCard2 = new MaterialSkin.Controls.MaterialCard();
+            this.grid_Inventario = new MetroFramework.Controls.MetroGrid();
+            this.btn_delete_inventario = new MetroFramework.Controls.MetroButton();
             this.tabIndividual = new MetroFramework.Controls.MetroTabPage();
             this.pnlIndividual = new System.Windows.Forms.Panel();
+            this.metroLabel2 = new MetroFramework.Controls.MetroLabel();
+            this.cmbTurno = new MetroFramework.Controls.MetroComboBox();
+            this.lblCostoReferencia = new MetroFramework.Controls.MetroLabel();
+            this.metroLabel1 = new MetroFramework.Controls.MetroLabel();
+            this.cmbTipoContenedor = new MetroFramework.Controls.MetroComboBox();
             this.btnLimpiar = new MetroFramework.Controls.MetroButton();
             this.btnAgregar = new MetroFramework.Controls.MetroButton();
             this.txtDescripcion = new MetroFramework.Controls.MetroTextBox();
@@ -64,10 +79,9 @@
             this.btnEliminarFila = new MetroFramework.Controls.MetroButton();
             this.btnAgregarFila = new MetroFramework.Controls.MetroButton();
             this.dgvCajones = new MetroFramework.Controls.MetroGrid();
-            this.pnlInferior = new MetroFramework.Controls.MetroPanel();
-            this.metroButton1 = new MetroFramework.Controls.MetroButton();
             this.no_cajon = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.op = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.contenedor_combo = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.lote = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.kilos = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.costo = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -78,7 +92,16 @@
             this.ubicacion_combo = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.tipo_carga = new System.Windows.Forms.DataGridViewComboBoxColumn();
             this.estado_combo = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.turno_combo = new System.Windows.Forms.DataGridViewComboBoxColumn();
+            this.pnlInferior = new MetroFramework.Controls.MetroPanel();
+            this.metroButton1 = new MetroFramework.Controls.MetroButton();
+            this.tabTrazabilidad = new System.Windows.Forms.TabPage();
             this.tabControl.SuspendLayout();
+            this.tabInventario.SuspendLayout();
+            this.panel1.SuspendLayout();
+            this.PNL_dgInventario.SuspendLayout();
+            this.materialCard2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grid_Inventario)).BeginInit();
             this.tabIndividual.SuspendLayout();
             this.pnlIndividual.SuspendLayout();
             this.tabMasiva.SuspendLayout();
@@ -88,15 +111,135 @@
             // 
             // tabControl
             // 
+            this.tabControl.Controls.Add(this.tabInventario);
             this.tabControl.Controls.Add(this.tabIndividual);
             this.tabControl.Controls.Add(this.tabMasiva);
+            this.tabControl.Controls.Add(this.tabTrazabilidad);
             this.tabControl.Dock = System.Windows.Forms.DockStyle.Top;
             this.tabControl.Location = new System.Drawing.Point(10, 60);
             this.tabControl.Name = "tabControl";
-            this.tabControl.SelectedIndex = 1;
+            this.tabControl.SelectedIndex = 0;
             this.tabControl.Size = new System.Drawing.Size(1116, 488);
             this.tabControl.TabIndex = 0;
             this.tabControl.UseSelectable = true;
+            this.tabControl.SelectedIndexChanged += new System.EventHandler(this.tabControl_SelectedIndexChanged);
+            // 
+            // tabInventario
+            // 
+            this.tabInventario.BackColor = System.Drawing.Color.White;
+            this.tabInventario.Controls.Add(this.panel1);
+            this.tabInventario.Location = new System.Drawing.Point(4, 38);
+            this.tabInventario.Name = "tabInventario";
+            this.tabInventario.Size = new System.Drawing.Size(1108, 446);
+            this.tabInventario.TabIndex = 2;
+            this.tabInventario.Text = "📄 Inventario";
+            // 
+            // panel1
+            // 
+            this.panel1.Controls.Add(this.btn_edit_inventario);
+            this.panel1.Controls.Add(this.PNL_dgInventario);
+            this.panel1.Controls.Add(this.btn_delete_inventario);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(1108, 446);
+            this.panel1.TabIndex = 26;
+            // 
+            // btn_edit_inventario
+            // 
+            this.btn_edit_inventario.Location = new System.Drawing.Point(20, 409);
+            this.btn_edit_inventario.Name = "btn_edit_inventario";
+            this.btn_edit_inventario.Size = new System.Drawing.Size(120, 35);
+            this.btn_edit_inventario.Style = MetroFramework.MetroColorStyle.Green;
+            this.btn_edit_inventario.TabIndex = 25;
+            this.btn_edit_inventario.Text = "✅ EDITAR";
+            this.btn_edit_inventario.UseSelectable = true;
+            this.btn_edit_inventario.UseStyleColors = true;
+            this.btn_edit_inventario.Click += new System.EventHandler(this.btn_edit_inventario_Click);
+            // 
+            // PNL_dgInventario
+            // 
+            this.PNL_dgInventario.Controls.Add(this.materialCard2);
+            this.PNL_dgInventario.Dock = System.Windows.Forms.DockStyle.Top;
+            this.PNL_dgInventario.Location = new System.Drawing.Point(0, 0);
+            this.PNL_dgInventario.Name = "PNL_dgInventario";
+            this.PNL_dgInventario.Padding = new System.Windows.Forms.Padding(2);
+            this.PNL_dgInventario.Size = new System.Drawing.Size(1108, 395);
+            this.PNL_dgInventario.TabIndex = 12;
+            // 
+            // materialCard2
+            // 
+            this.materialCard2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.materialCard2.Controls.Add(this.grid_Inventario);
+            this.materialCard2.Depth = 0;
+            this.materialCard2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialCard2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.materialCard2.Location = new System.Drawing.Point(2, 2);
+            this.materialCard2.Margin = new System.Windows.Forms.Padding(14);
+            this.materialCard2.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialCard2.Name = "materialCard2";
+            this.materialCard2.Padding = new System.Windows.Forms.Padding(14);
+            this.materialCard2.Size = new System.Drawing.Size(1104, 391);
+            this.materialCard2.TabIndex = 10;
+            // 
+            // grid_Inventario
+            // 
+            this.grid_Inventario.AllowUserToAddRows = false;
+            this.grid_Inventario.AllowUserToDeleteRows = false;
+            this.grid_Inventario.AllowUserToResizeRows = false;
+            this.grid_Inventario.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.grid_Inventario.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.grid_Inventario.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.grid_Inventario.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.grid_Inventario.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_Inventario.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            this.grid_Inventario.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.grid_Inventario.Cursor = System.Windows.Forms.Cursors.Default;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.grid_Inventario.DefaultCellStyle = dataGridViewCellStyle2;
+            this.grid_Inventario.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grid_Inventario.EnableHeadersVisualStyles = false;
+            this.grid_Inventario.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.grid_Inventario.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.grid_Inventario.Location = new System.Drawing.Point(14, 14);
+            this.grid_Inventario.Name = "grid_Inventario";
+            this.grid_Inventario.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_Inventario.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            this.grid_Inventario.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.grid_Inventario.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.grid_Inventario.Size = new System.Drawing.Size(1076, 363);
+            this.grid_Inventario.TabIndex = 8;
+            this.grid_Inventario.SelectionChanged += new System.EventHandler(this.grid_Inventario_SelectionChanged);
+            // 
+            // btn_delete_inventario
+            // 
+            this.btn_delete_inventario.Location = new System.Drawing.Point(146, 409);
+            this.btn_delete_inventario.Name = "btn_delete_inventario";
+            this.btn_delete_inventario.Size = new System.Drawing.Size(120, 35);
+            this.btn_delete_inventario.TabIndex = 24;
+            this.btn_delete_inventario.Text = "🗑️ ELIMINAR";
+            this.btn_delete_inventario.UseSelectable = true;
+            this.btn_delete_inventario.Click += new System.EventHandler(this.btn_delete_inventario_Click);
             // 
             // tabIndividual
             // 
@@ -116,6 +259,11 @@
             // pnlIndividual
             // 
             this.pnlIndividual.BackColor = System.Drawing.Color.White;
+            this.pnlIndividual.Controls.Add(this.metroLabel2);
+            this.pnlIndividual.Controls.Add(this.cmbTurno);
+            this.pnlIndividual.Controls.Add(this.lblCostoReferencia);
+            this.pnlIndividual.Controls.Add(this.metroLabel1);
+            this.pnlIndividual.Controls.Add(this.cmbTipoContenedor);
             this.pnlIndividual.Controls.Add(this.btnLimpiar);
             this.pnlIndividual.Controls.Add(this.btnAgregar);
             this.pnlIndividual.Controls.Add(this.txtDescripcion);
@@ -145,9 +293,64 @@
             this.pnlIndividual.Size = new System.Drawing.Size(1060, 450);
             this.pnlIndividual.TabIndex = 2;
             // 
+            // metroLabel2
+            // 
+            this.metroLabel2.AutoSize = true;
+            this.metroLabel2.Location = new System.Drawing.Point(405, 247);
+            this.metroLabel2.Name = "metroLabel2";
+            this.metroLabel2.Size = new System.Drawing.Size(41, 19);
+            this.metroLabel2.TabIndex = 28;
+            this.metroLabel2.Text = "Turno";
+            // 
+            // cmbTurno
+            // 
+            this.cmbTurno.FormattingEnabled = true;
+            this.cmbTurno.ItemHeight = 23;
+            this.cmbTurno.Items.AddRange(new object[] {
+            "1",
+            "2",
+            "3"});
+            this.cmbTurno.Location = new System.Drawing.Point(565, 247);
+            this.cmbTurno.Name = "cmbTurno";
+            this.cmbTurno.Size = new System.Drawing.Size(200, 29);
+            this.cmbTurno.TabIndex = 27;
+            this.cmbTurno.UseSelectable = true;
+            // 
+            // lblCostoReferencia
+            // 
+            this.lblCostoReferencia.AutoSize = true;
+            this.lblCostoReferencia.Location = new System.Drawing.Point(166, 257);
+            this.lblCostoReferencia.Name = "lblCostoReferencia";
+            this.lblCostoReferencia.Size = new System.Drawing.Size(25, 19);
+            this.lblCostoReferencia.TabIndex = 26;
+            this.lblCostoReferencia.Text = "    ";
+            // 
+            // metroLabel1
+            // 
+            this.metroLabel1.AutoSize = true;
+            this.metroLabel1.Location = new System.Drawing.Point(405, 196);
+            this.metroLabel1.Name = "metroLabel1";
+            this.metroLabel1.Size = new System.Drawing.Size(83, 19);
+            this.metroLabel1.TabIndex = 25;
+            this.metroLabel1.Text = "Contenedor:";
+            // 
+            // cmbTipoContenedor
+            // 
+            this.cmbTipoContenedor.FormattingEnabled = true;
+            this.cmbTipoContenedor.ItemHeight = 23;
+            this.cmbTipoContenedor.Items.AddRange(new object[] {
+            "Cajon",
+            "Caja",
+            "Bolsa"});
+            this.cmbTipoContenedor.Location = new System.Drawing.Point(565, 196);
+            this.cmbTipoContenedor.Name = "cmbTipoContenedor";
+            this.cmbTipoContenedor.Size = new System.Drawing.Size(200, 29);
+            this.cmbTipoContenedor.TabIndex = 24;
+            this.cmbTipoContenedor.UseSelectable = true;
+            // 
             // btnLimpiar
             // 
-            this.btnLimpiar.Location = new System.Drawing.Point(350, 340);
+            this.btnLimpiar.Location = new System.Drawing.Point(366, 375);
             this.btnLimpiar.Name = "btnLimpiar";
             this.btnLimpiar.Size = new System.Drawing.Size(120, 35);
             this.btnLimpiar.TabIndex = 23;
@@ -157,7 +360,7 @@
             // 
             // btnAgregar
             // 
-            this.btnAgregar.Location = new System.Drawing.Point(150, 340);
+            this.btnAgregar.Location = new System.Drawing.Point(166, 375);
             this.btnAgregar.Name = "btnAgregar";
             this.btnAgregar.Size = new System.Drawing.Size(180, 35);
             this.btnAgregar.TabIndex = 22;
@@ -180,7 +383,7 @@
             this.txtDescripcion.CustomButton.UseSelectable = true;
             this.txtDescripcion.CustomButton.Visible = false;
             this.txtDescripcion.Lines = new string[0];
-            this.txtDescripcion.Location = new System.Drawing.Point(150, 260);
+            this.txtDescripcion.Location = new System.Drawing.Point(166, 295);
             this.txtDescripcion.MaxLength = 32767;
             this.txtDescripcion.Multiline = true;
             this.txtDescripcion.Name = "txtDescripcion";
@@ -199,7 +402,7 @@
             // lblDescripcion
             // 
             this.lblDescripcion.AutoSize = true;
-            this.lblDescripcion.Location = new System.Drawing.Point(20, 260);
+            this.lblDescripcion.Location = new System.Drawing.Point(36, 295);
             this.lblDescripcion.Name = "lblDescripcion";
             this.lblDescripcion.Size = new System.Drawing.Size(126, 19);
             this.lblDescripcion.TabIndex = 20;
@@ -213,7 +416,7 @@
             "inicial",
             "adicional",
             "ajuste"});
-            this.cmbTipoCarga.Location = new System.Drawing.Point(150, 220);
+            this.cmbTipoCarga.Location = new System.Drawing.Point(166, 220);
             this.cmbTipoCarga.Name = "cmbTipoCarga";
             this.cmbTipoCarga.Size = new System.Drawing.Size(200, 29);
             this.cmbTipoCarga.TabIndex = 19;
@@ -232,7 +435,7 @@
             // 
             this.cmbUbicacion.FormattingEnabled = true;
             this.cmbUbicacion.ItemHeight = 23;
-            this.cmbUbicacion.Location = new System.Drawing.Point(510, 180);
+            this.cmbUbicacion.Location = new System.Drawing.Point(565, 147);
             this.cmbUbicacion.Name = "cmbUbicacion";
             this.cmbUbicacion.Size = new System.Drawing.Size(200, 29);
             this.cmbUbicacion.TabIndex = 17;
@@ -241,7 +444,7 @@
             // lblUbicacion
             // 
             this.lblUbicacion.AutoSize = true;
-            this.lblUbicacion.Location = new System.Drawing.Point(400, 180);
+            this.lblUbicacion.Location = new System.Drawing.Point(405, 150);
             this.lblUbicacion.Name = "lblUbicacion";
             this.lblUbicacion.Size = new System.Drawing.Size(69, 19);
             this.lblUbicacion.TabIndex = 16;
@@ -251,7 +454,7 @@
             // 
             this.cmbEstado.FormattingEnabled = true;
             this.cmbEstado.ItemHeight = 23;
-            this.cmbEstado.Location = new System.Drawing.Point(150, 180);
+            this.cmbEstado.Location = new System.Drawing.Point(166, 180);
             this.cmbEstado.Name = "cmbEstado";
             this.cmbEstado.Size = new System.Drawing.Size(200, 29);
             this.cmbEstado.TabIndex = 15;
@@ -268,8 +471,8 @@
             // 
             // dtpFechaProduccion
             // 
-            this.dtpFechaProduccion.Location = new System.Drawing.Point(150, 140);
-            this.dtpFechaProduccion.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaProduccion.Location = new System.Drawing.Point(166, 140);
+            this.dtpFechaProduccion.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaProduccion.Name = "dtpFechaProduccion";
             this.dtpFechaProduccion.Size = new System.Drawing.Size(200, 29);
             this.dtpFechaProduccion.TabIndex = 13;
@@ -298,7 +501,7 @@
             this.txtHumedad.CustomButton.UseSelectable = true;
             this.txtHumedad.CustomButton.Visible = false;
             this.txtHumedad.Lines = new string[0];
-            this.txtHumedad.Location = new System.Drawing.Point(510, 100);
+            this.txtHumedad.Location = new System.Drawing.Point(565, 100);
             this.txtHumedad.MaxLength = 32767;
             this.txtHumedad.Name = "txtHumedad";
             this.txtHumedad.PasswordChar = '\0';
@@ -316,7 +519,7 @@
             // lblHumedad
             // 
             this.lblHumedad.AutoSize = true;
-            this.lblHumedad.Location = new System.Drawing.Point(350, 100);
+            this.lblHumedad.Location = new System.Drawing.Point(405, 100);
             this.lblHumedad.Name = "lblHumedad";
             this.lblHumedad.Size = new System.Drawing.Size(93, 19);
             this.lblHumedad.TabIndex = 10;
@@ -337,7 +540,7 @@
             this.txtCosto.CustomButton.UseSelectable = true;
             this.txtCosto.CustomButton.Visible = false;
             this.txtCosto.Lines = new string[0];
-            this.txtCosto.Location = new System.Drawing.Point(150, 100);
+            this.txtCosto.Location = new System.Drawing.Point(166, 100);
             this.txtCosto.MaxLength = 32767;
             this.txtCosto.Name = "txtCosto";
             this.txtCosto.PasswordChar = '\0';
@@ -376,7 +579,7 @@
             this.txtKilos.CustomButton.UseSelectable = true;
             this.txtKilos.CustomButton.Visible = false;
             this.txtKilos.Lines = new string[0];
-            this.txtKilos.Location = new System.Drawing.Point(510, 60);
+            this.txtKilos.Location = new System.Drawing.Point(565, 60);
             this.txtKilos.MaxLength = 32767;
             this.txtKilos.Name = "txtKilos";
             this.txtKilos.PasswordChar = '\0';
@@ -394,7 +597,7 @@
             // lblKilos
             // 
             this.lblKilos.AutoSize = true;
-            this.lblKilos.Location = new System.Drawing.Point(350, 60);
+            this.lblKilos.Location = new System.Drawing.Point(405, 60);
             this.lblKilos.Name = "lblKilos";
             this.lblKilos.Size = new System.Drawing.Size(64, 19);
             this.lblKilos.TabIndex = 6;
@@ -415,7 +618,7 @@
             this.txtLote.CustomButton.UseSelectable = true;
             this.txtLote.CustomButton.Visible = false;
             this.txtLote.Lines = new string[0];
-            this.txtLote.Location = new System.Drawing.Point(150, 60);
+            this.txtLote.Location = new System.Drawing.Point(166, 60);
             this.txtLote.MaxLength = 32767;
             this.txtLote.Name = "txtLote";
             this.txtLote.PasswordChar = '\0';
@@ -454,7 +657,7 @@
             this.txtOP.CustomButton.UseSelectable = true;
             this.txtOP.CustomButton.Visible = false;
             this.txtOP.Lines = new string[0];
-            this.txtOP.Location = new System.Drawing.Point(510, 20);
+            this.txtOP.Location = new System.Drawing.Point(565, 20);
             this.txtOP.MaxLength = 32767;
             this.txtOP.Name = "txtOP";
             this.txtOP.PasswordChar = '\0';
@@ -468,11 +671,13 @@
             this.txtOP.UseSelectable = true;
             this.txtOP.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtOP.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtOP.TextChanged += new System.EventHandler(this.txtOP_TextChanged);
+            this.txtOP.Leave += new System.EventHandler(this.txtOP_Leave);
             // 
             // lblOP
             // 
             this.lblOP.AutoSize = true;
-            this.lblOP.Location = new System.Drawing.Point(350, 20);
+            this.lblOP.Location = new System.Drawing.Point(405, 20);
             this.lblOP.Name = "lblOP";
             this.lblOP.Size = new System.Drawing.Size(151, 19);
             this.lblOP.TabIndex = 2;
@@ -493,7 +698,7 @@
             this.txtNoCajon.CustomButton.UseSelectable = true;
             this.txtNoCajon.CustomButton.Visible = false;
             this.txtNoCajon.Lines = new string[0];
-            this.txtNoCajon.Location = new System.Drawing.Point(150, 20);
+            this.txtNoCajon.Location = new System.Drawing.Point(166, 20);
             this.txtNoCajon.MaxLength = 32767;
             this.txtNoCajon.Name = "txtNoCajon";
             this.txtNoCajon.PasswordChar = '\0';
@@ -513,9 +718,9 @@
             this.lblNoCajon.AutoSize = true;
             this.lblNoCajon.Location = new System.Drawing.Point(20, 20);
             this.lblNoCajon.Name = "lblNoCajon";
-            this.lblNoCajon.Size = new System.Drawing.Size(118, 19);
+            this.lblNoCajon.Size = new System.Drawing.Size(140, 19);
             this.lblNoCajon.TabIndex = 0;
-            this.lblNoCajon.Text = "Número de Cajón:";
+            this.lblNoCajon.Text = "Número de Empaque:";
             // 
             // tabMasiva
             // 
@@ -578,18 +783,19 @@
             this.dgvCajones.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvCajones.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.dgvCajones.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvCajones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvCajones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
             this.dgvCajones.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvCajones.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.no_cajon,
             this.op,
+            this.contenedor_combo,
             this.lote,
             this.kilos,
             this.costo,
@@ -599,67 +805,39 @@
             this.id_estado,
             this.ubicacion_combo,
             this.tipo_carga,
-            this.estado_combo});
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvCajones.DefaultCellStyle = dataGridViewCellStyle3;
+            this.estado_combo,
+            this.turno_combo});
+            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvCajones.DefaultCellStyle = dataGridViewCellStyle6;
             this.dgvCajones.EnableHeadersVisualStyles = false;
             this.dgvCajones.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.dgvCajones.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.dgvCajones.Location = new System.Drawing.Point(20, 20);
             this.dgvCajones.Name = "dgvCajones";
             this.dgvCajones.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvCajones.RowHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvCajones.RowHeadersDefaultCellStyle = dataGridViewCellStyle7;
             this.dgvCajones.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.dgvCajones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvCajones.Size = new System.Drawing.Size(1040, 350);
             this.dgvCajones.TabIndex = 2;
             // 
-            // pnlInferior
-            // 
-            this.pnlInferior.Controls.Add(this.metroButton1);
-            this.pnlInferior.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlInferior.HorizontalScrollbarBarColor = true;
-            this.pnlInferior.HorizontalScrollbarHighlightOnWheel = false;
-            this.pnlInferior.HorizontalScrollbarSize = 10;
-            this.pnlInferior.Location = new System.Drawing.Point(10, 548);
-            this.pnlInferior.Name = "pnlInferior";
-            this.pnlInferior.Size = new System.Drawing.Size(1116, 154);
-            this.pnlInferior.Style = MetroFramework.MetroColorStyle.White;
-            this.pnlInferior.TabIndex = 1;
-            this.pnlInferior.UseStyleColors = true;
-            this.pnlInferior.VerticalScrollbarBarColor = true;
-            this.pnlInferior.VerticalScrollbarHighlightOnWheel = false;
-            this.pnlInferior.VerticalScrollbarSize = 10;
-            // 
-            // metroButton1
-            // 
-            this.metroButton1.Location = new System.Drawing.Point(20, 15);
-            this.metroButton1.Name = "metroButton1";
-            this.metroButton1.Size = new System.Drawing.Size(250, 45);
-            this.metroButton1.Style = MetroFramework.MetroColorStyle.Green;
-            this.metroButton1.TabIndex = 24;
-            this.metroButton1.Text = "✅ PROCESAR CARGA COMPLETA";
-            this.metroButton1.UseSelectable = true;
-            this.metroButton1.UseStyleColors = true;
-            this.metroButton1.Click += new System.EventHandler(this.metroButton1_Click);
-            // 
             // no_cajon
             // 
-            dataGridViewCellStyle2.NullValue = null;
-            this.no_cajon.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle5.NullValue = null;
+            this.no_cajon.DefaultCellStyle = dataGridViewCellStyle5;
             this.no_cajon.HeaderText = "No. Cajón";
             this.no_cajon.Name = "no_cajon";
             // 
@@ -667,6 +845,15 @@
             // 
             this.op.HeaderText = "OP";
             this.op.Name = "op";
+            // 
+            // contenedor_combo
+            // 
+            this.contenedor_combo.HeaderText = "Contenedor";
+            this.contenedor_combo.Items.AddRange(new object[] {
+            "Cajon",
+            "Caja",
+            "Bolsa"});
+            this.contenedor_combo.Name = "contenedor_combo";
             // 
             // lote
             // 
@@ -727,6 +914,52 @@
             this.estado_combo.HeaderText = "Estado";
             this.estado_combo.Name = "estado_combo";
             // 
+            // turno_combo
+            // 
+            this.turno_combo.HeaderText = "Turno";
+            this.turno_combo.Items.AddRange(new object[] {
+            "1",
+            "2",
+            "3"});
+            this.turno_combo.Name = "turno_combo";
+            // 
+            // pnlInferior
+            // 
+            this.pnlInferior.Controls.Add(this.metroButton1);
+            this.pnlInferior.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlInferior.HorizontalScrollbarBarColor = true;
+            this.pnlInferior.HorizontalScrollbarHighlightOnWheel = false;
+            this.pnlInferior.HorizontalScrollbarSize = 10;
+            this.pnlInferior.Location = new System.Drawing.Point(10, 548);
+            this.pnlInferior.Name = "pnlInferior";
+            this.pnlInferior.Size = new System.Drawing.Size(1116, 154);
+            this.pnlInferior.Style = MetroFramework.MetroColorStyle.White;
+            this.pnlInferior.TabIndex = 1;
+            this.pnlInferior.UseStyleColors = true;
+            this.pnlInferior.VerticalScrollbarBarColor = true;
+            this.pnlInferior.VerticalScrollbarHighlightOnWheel = false;
+            this.pnlInferior.VerticalScrollbarSize = 10;
+            // 
+            // metroButton1
+            // 
+            this.metroButton1.Location = new System.Drawing.Point(20, 15);
+            this.metroButton1.Name = "metroButton1";
+            this.metroButton1.Size = new System.Drawing.Size(250, 45);
+            this.metroButton1.Style = MetroFramework.MetroColorStyle.Green;
+            this.metroButton1.TabIndex = 24;
+            this.metroButton1.Text = "✅ PROCESAR CARGA COMPLETA";
+            this.metroButton1.UseSelectable = true;
+            this.metroButton1.UseStyleColors = true;
+            this.metroButton1.Click += new System.EventHandler(this.metroButton1_Click);
+            // 
+            // tabTrazabilidad
+            // 
+            this.tabTrazabilidad.Location = new System.Drawing.Point(4, 38);
+            this.tabTrazabilidad.Name = "tabTrazabilidad";
+            this.tabTrazabilidad.Size = new System.Drawing.Size(1108, 446);
+            this.tabTrazabilidad.TabIndex = 3;
+            this.tabTrazabilidad.Text = "📜 TRAZABILIDAD COMPLETA";
+            // 
             // CargaInventariosform
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -739,6 +972,11 @@
             this.Text = "CARGA DE INVENTARIO";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.tabControl.ResumeLayout(false);
+            this.tabInventario.ResumeLayout(false);
+            this.panel1.ResumeLayout(false);
+            this.PNL_dgInventario.ResumeLayout(false);
+            this.materialCard2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.grid_Inventario)).EndInit();
             this.tabIndividual.ResumeLayout(false);
             this.pnlIndividual.ResumeLayout(false);
             this.pnlIndividual.PerformLayout();
@@ -786,8 +1024,14 @@
         private MetroFramework.Controls.MetroLabel lblTotalRegistros;
         private MetroFramework.Controls.MetroPanel pnlInferior;
         private MetroFramework.Controls.MetroButton metroButton1;
+        private MetroFramework.Controls.MetroComboBox cmbTipoContenedor;
+        private MetroFramework.Controls.MetroLabel metroLabel1;
+        private MetroFramework.Controls.MetroLabel lblCostoReferencia;
+        private MetroFramework.Controls.MetroLabel metroLabel2;
+        private MetroFramework.Controls.MetroComboBox cmbTurno;
         private System.Windows.Forms.DataGridViewTextBoxColumn no_cajon;
         private System.Windows.Forms.DataGridViewTextBoxColumn op;
+        private System.Windows.Forms.DataGridViewComboBoxColumn contenedor_combo;
         private System.Windows.Forms.DataGridViewTextBoxColumn lote;
         private System.Windows.Forms.DataGridViewTextBoxColumn kilos;
         private System.Windows.Forms.DataGridViewTextBoxColumn costo;
@@ -798,5 +1042,14 @@
         private System.Windows.Forms.DataGridViewComboBoxColumn ubicacion_combo;
         private System.Windows.Forms.DataGridViewComboBoxColumn tipo_carga;
         private System.Windows.Forms.DataGridViewComboBoxColumn estado_combo;
+        private System.Windows.Forms.DataGridViewComboBoxColumn turno_combo;
+        private System.Windows.Forms.TabPage tabInventario;
+        private System.Windows.Forms.Panel PNL_dgInventario;
+        private MaterialSkin.Controls.MaterialCard materialCard2;
+        private MetroFramework.Controls.MetroGrid grid_Inventario;
+        private MetroFramework.Controls.MetroButton btn_delete_inventario;
+        private System.Windows.Forms.Panel panel1;
+        private MetroFramework.Controls.MetroButton btn_edit_inventario;
+        private System.Windows.Forms.TabPage tabTrazabilidad;
     }
 }

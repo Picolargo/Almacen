@@ -3,6 +3,7 @@ using MaterialSkin.Controls;
 using MetroFramework;
 using MetroFramework.Controls;
 using MetroFramework.Forms;
+using Npgsql;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -99,8 +100,7 @@ namespace Almacen
                     id_estado, 
                     nombre, 
                     tipo, 
-                    color_hex, 
-                    es_liberado
+                    color_hex
                 FROM cat_estados 
                 WHERE activo = TRUE 
                 ORDER BY nombre";
@@ -250,19 +250,170 @@ namespace Almacen
         }
 
         /// <summary>
-        /// Muestra el inventario filtrado por estado
+        /// Filtra el inventario por el estado seleccionado o muestra todos
         /// </summary>
+        /// <param name="estado">Nombre del estado o "TODOS" para mostrar todo</param>
         private void MostrarInventarioPorEstado(string estado)
         {
-            // Aquí puedes abrir un formulario que muestre los cajones filtrados por estado
-            // Por ejemplo:
-            // frmInventarioPorEstado frm = new frmInventarioPorEstado(estado);
-            // frm.ShowDialog();
-
-            MetroFramework.MetroMessageBox.Show(this, $"Mostrando inventario para: {estado}", "Filtro",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                if (estado == "TODOS")
+                {
+                    // Recargar todo el inventario sin filtro
+                    CargarInventario();
+                }
+                else
+                {
+                    // Filtrar el inventario por el estado seleccionado
+                    FiltrarInventarioPorEstado(estado);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this, $"Error al filtrar inventario: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
+        /// <summary>
+        /// Filtra el inventario por un estado específico
+        /// </summary>
+        private void FiltrarInventarioPorEstado(string estado)
+        {
+            try
+            {
+                string query = @"
+            SELECT 
+                v.no_cajon as CAJON,
+                v.op as OP,
+                v.lote as LOTE,
+                v.kilos as KILOS,
+                v.costo as COSTO,
+                v.humedad as HUMEDAD,
+                v.estado as ESTADO,
+                v.ubicacion as UBICACION,
+                TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO,
+                c.color_hex as COLOR_HEX
+            FROM v_estado_actual v
+            INNER JOIN cat_estados c ON v.estado = c.nombre
+            WHERE v.estado = @estado
+            ORDER BY v.ultimo_cambio ASC";
 
+                NpgsqlParameter[] parameters = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@estado", estado)
+                };
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query, parameters);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    grid_Inventario.DataSource = dt;
+
+                    // Configurar cabeceras
+                    ConfigurarCabecerasInventario();
+
+                    // Aplicar colores
+                    AplicarColoresFiltrados(dt);
+
+                    // Mostrar mensaje con el total de registros
+                   // toolStripStatusLabel1.Text = $"📊 Mostrando: {estado} | Total: {dt.Rows.Count} cajones";
+                }
+                else
+                {
+                    grid_Inventario.DataSource = null;
+                    //toolStripStatusLabel1.Text = $"📊 Mostrando: {estado} | Total: 0 cajones";
+
+                    MetroFramework.MetroMessageBox.Show(this, $"No hay cajones con el estado '{estado}'",
+                        "Sin resultados", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+
+                // Limpiar selección
+                grid_Inventario.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al filtrar por estado: {ex.Message}", ex);
+            }
+        }
+        /// <summary>
+        /// Aplica colores a las filas filtradas
+        /// </summary>
+        private void AplicarColoresFiltrados(DataTable dt)
+        {
+            foreach (DataGridViewRow row in grid_Inventario.Rows)
+            {
+                if (row.Cells["COLOR_HEX"].Value != null && row.Cells["COLOR_HEX"].Value != DBNull.Value)
+                {
+                    string colorHex = row.Cells["COLOR_HEX"].Value.ToString();
+
+                    if (!string.IsNullOrEmpty(colorHex))
+                    {
+                        try
+                        {
+                            Color colorFondo = ColorTranslator.FromHtml(colorHex);
+                            row.DefaultCellStyle.BackColor = colorFondo;
+                            row.DefaultCellStyle.ForeColor = EsColorOscuro(colorFondo) ? Color.White : Color.Black;
+                        }
+                        catch
+                        {
+                            row.DefaultCellStyle.BackColor = Color.White;
+                        }
+                    }
+                }
+            }
+        }
+        /// <summary>
+        /// Configura las cabeceras del grid de inventario
+        /// </summary>
+        private void ConfigurarCabecerasInventario()
+        {
+            if (grid_Inventario.Columns.Contains("CAJON"))
+                grid_Inventario.Columns["CAJON"].HeaderText = "CAJÓN";
+
+            if (grid_Inventario.Columns.Contains("OP"))
+                grid_Inventario.Columns["OP"].HeaderText = "OP";
+
+            if (grid_Inventario.Columns.Contains("LOTE"))
+                grid_Inventario.Columns["LOTE"].HeaderText = "LOTE";
+
+            if (grid_Inventario.Columns.Contains("KILOS"))
+                grid_Inventario.Columns["KILOS"].HeaderText = "KILOS";
+
+            if (grid_Inventario.Columns.Contains("ESTADO"))
+                grid_Inventario.Columns["ESTADO"].HeaderText = "ESTADO";
+
+            if (grid_Inventario.Columns.Contains("UBICACION"))
+                grid_Inventario.Columns["UBICACION"].HeaderText = "UBICACIÓN";
+
+            if (grid_Inventario.Columns.Contains("ULTIMO_CAMBIO"))
+                grid_Inventario.Columns["ULTIMO_CAMBIO"].HeaderText = "ÚLTIMO CAMBIO";
+
+            // Ocultar columna de color
+            if (grid_Inventario.Columns.Contains("COLOR_HEX"))
+                grid_Inventario.Columns["COLOR_HEX"].Visible = false;
+
+            // Ajustar anchos
+            if (grid_Inventario.Columns.Contains("CAJON"))
+                grid_Inventario.Columns["CAJON"].Width = 70;
+
+            if (grid_Inventario.Columns.Contains("OP"))
+                grid_Inventario.Columns["OP"].Width = 80;
+
+            if (grid_Inventario.Columns.Contains("LOTE"))
+                grid_Inventario.Columns["LOTE"].Width = 100;
+
+            if (grid_Inventario.Columns.Contains("KILOS"))
+                grid_Inventario.Columns["KILOS"].Width = 70;
+
+            if (grid_Inventario.Columns.Contains("ESTADO"))
+                grid_Inventario.Columns["ESTADO"].Width = 130;
+
+            if (grid_Inventario.Columns.Contains("UBICACION"))
+                grid_Inventario.Columns["UBICACION"].Width = 120;
+
+            if (grid_Inventario.Columns.Contains("ULTIMO_CAMBIO"))
+                grid_Inventario.Columns["ULTIMO_CAMBIO"].Width = 130;
+        }
         private void inventarioToolStripMenuItem1_Click(object sender, EventArgs e)
         {
             // Valores de prueba (después reemplázalos con los reales del login)
