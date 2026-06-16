@@ -23,9 +23,10 @@ namespace Almacen
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
             InitializeComponent();
-            CargarCombos();
 
+            CargarCombos();
             CargarInventario();
+            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
 
             if (tabControl.SelectedIndex == 0)
             {
@@ -37,6 +38,116 @@ namespace Almacen
             }
 
         }
+        private void CargarTrazabilidadGeneral(DateTime fechaInicio, DateTime fechaFin, string filtro = "")
+        {
+            try
+            {
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+
+                // ✅ Consulta SIN la columna activo (usando eliminación física)
+                string query = @"
+            SELECT 
+                TO_CHAR(m.fecha_movimiento, 'DD/MM/YYYY HH24:MI:SS') as FECHA_HORA,
+                m.clasificacion as CLASIFICACION,
+                m.tipo_movimiento as TIPO_MOVIMIENTO,
+                c.no_cajon as CAJON,
+                c.op as OP,
+                c.lote as LOTE,
+                c.kilos as KILOS,
+                m.responsable as RESPONSABLE,
+                m.turno as TURNO,
+                m.observaciones as OBSERVACIONES,
+                CASE 
+                    WHEN m.tipo_movimiento = 'CargaInicial' THEN '📥 Carga Inicial'
+                    WHEN m.tipo_movimiento = 'Recepcion' THEN '📥 Recepción/Ajuste'
+                    WHEN m.tipo_movimiento = 'Produccion' THEN '📥 Entrada desde Producción'
+                    WHEN m.tipo_movimiento = 'Embarques' THEN '📤 Salida a Embarques'
+                    WHEN m.tipo_movimiento = 'Eliminacion' THEN '🗑️ ELIMINACIÓN'
+                    ELSE m.tipo_movimiento
+                END as MOVIMIENTO_DESCRIPCION,
+                CASE 
+                    WHEN m.tipo_movimiento = 'Eliminacion' THEN '🗑️ ELIMINADO'
+                    WHEN c.id_contenedor IS NULL THEN '⚠️ NO ENCONTRADO'
+                    ELSE '✅ ACTIVO'
+                END as ESTADO_ACTUAL
+            FROM movimientos m
+            LEFT JOIN contenedores c ON m.id_contenedor = c.id_contenedor
+            WHERE m.fecha_movimiento BETWEEN @fechaInicio AND @fechaFin + INTERVAL '1 day'
+        ";
+
+                // Agregar filtro de búsqueda si existe
+                if (!string.IsNullOrWhiteSpace(filtro))
+                {
+                    query += @" AND (c.no_cajon::TEXT ILIKE @filtro 
+                      OR c.op ILIKE @filtro 
+                      OR c.lote ILIKE @filtro
+                      OR m.responsable ILIKE @filtro)";
+                }
+
+                query += " ORDER BY m.fecha_movimiento DESC";
+
+                var parameters = new List<NpgsqlParameter>
+        {
+            new NpgsqlParameter("@fechaInicio", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaInicio.Date },
+            new NpgsqlParameter("@fechaFin", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaFin.Date }
+        };
+
+                if (!string.IsNullOrWhiteSpace(filtro))
+                {
+                    parameters.Add(new NpgsqlParameter("@filtro", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = $"%{filtro}%" });
+                }
+
+                dbHelper.LoadDataIntoDataGridView(query, gridTrazabilidadGeneral, parameters.ToArray());
+
+                // Configurar colores según tipo de movimiento
+                foreach (DataGridViewRow row in gridTrazabilidadGeneral.Rows)
+                {
+                    string tipoMovimiento = row.Cells["TIPO_MOVIMIENTO"]?.Value?.ToString();
+
+                    if (tipoMovimiento == "Eliminacion")
+                    {
+                        row.DefaultCellStyle.BackColor = Color.LightCoral;
+                        row.DefaultCellStyle.ForeColor = Color.DarkRed;
+                        row.DefaultCellStyle.Font = new Font(gridTrazabilidadGeneral.Font, FontStyle.Bold);
+                    }
+                    else if (tipoMovimiento == "CargaInicial")
+                    {
+                        row.DefaultCellStyle.BackColor = Color.LightGreen;
+                    }
+                    else if (tipoMovimiento == "Recepcion")
+                    {
+                        row.DefaultCellStyle.BackColor = Color.LightYellow;
+                    }
+                    else if (tipoMovimiento == "Embarques")
+                    {
+                        row.DefaultCellStyle.BackColor = Color.LightBlue;
+                    }
+                    else if (tipoMovimiento == "Produccion")
+                    {
+                        row.DefaultCellStyle.BackColor = Color.Lavender;
+                    }
+                }
+
+                // Mostrar total de registros
+                int totalRegistros = gridTrazabilidadGeneral.Rows.Count;
+                int totalEliminaciones = 0;
+
+                foreach (DataGridViewRow row in gridTrazabilidadGeneral.Rows)
+                {
+                    if (row.Cells["TIPO_MOVIMIENTO"]?.Value?.ToString() == "Eliminacion")
+                        totalEliminaciones++;
+                }
+
+                this.tabTrazabilidad.Text = $"📜 TRAZABILIDAD ({totalRegistros} movimientos - {totalEliminaciones} eliminaciones)";
+
+                gridTrazabilidadGeneral.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar trazabilidad: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
         private void CargarInventario()
         {
             try
@@ -44,35 +155,38 @@ namespace Almacen
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
                 string query = @"
-    SELECT 
-        no_cajon as CAJON,
-        op as OP,
-        lote as LOTE,
-        kilos as KILOS,
-        costo as COSTO,
-        humedad as HUMEDAD,
-        estado as ESTADO,
-        ubicacion as UBICACION,
-        TO_CHAR(ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO,
-        tipo_movimiento as TIPO_MOVIMIENTO,
-        ultimo_usuario as ULTIMO_USUARIO
-    FROM v_inventario_trazabilidad
-    ORDER BY ultimo_cambio ASC";
+SELECT 
+    no_cajon as CAJON,
+    op as OP,
+    lote as LOTE,
+    kilos as KILOS,
+    costo as COSTO,
+    humedad as HUMEDAD,
+    estado as ESTADO,
+    ubicacion as UBICACION,
+    TO_CHAR(ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO,
+    tipo_movimiento as TIPO_MOVIMIENTO,
+    ultimo_usuario as ULTIMO_USUARIO
+FROM v_inventario_trazabilidad
+ORDER BY ultimo_cambio ASC";
 
                 dbHelper.LoadDataIntoDataGridView(query, grid_Inventario);
 
-                // Opcional: Dar formato a la columna TIPO_MOVIMIENTO
-                if (grid_Inventario.Columns.Contains("TIPO_MOVIMIENTO"))
-                {
-                    grid_Inventario.Columns["TIPO_MOVIMIENTO"].Width = 200;
-                }
+                // ✅ Esperar a que el DataGridView termine de cargar
+                Application.DoEvents();
 
-                if (grid_Inventario.Columns.Contains("ULTIMO_USUARIO"))
-                {
-                    grid_Inventario.Columns["ULTIMO_USUARIO"].Width = 180;
-                }
+                // ✅ Verificar que la columna exista ANTES de acceder a ella
+                //if (grid_Inventario.Columns.Contains("TIPO_MOVIMIENTO"))
+                //{
+                //    grid_Inventario.Columns["TIPO_MOVIMIENTO"].Width = 200;
+                //}
 
-                grid_Inventario.ClearSelection();
+                //if (grid_Inventario.Columns.Contains("ULTIMO_USUARIO"))
+                //{
+                //    grid_Inventario.Columns["ULTIMO_USUARIO"].Width = 180;
+                //}
+
+                //grid_Inventario.ClearSelection();
             }
             catch (Exception ex)
             {
@@ -928,19 +1042,20 @@ namespace Almacen
             string lote = filaSeleccionada.Cells["LOTE"].Value?.ToString();
             string estado = filaSeleccionada.Cells["ESTADO"].Value?.ToString();
             string ubicacion = filaSeleccionada.Cells["UBICACION"].Value?.ToString();
+            string kilos = filaSeleccionada.Cells["KILOS"].Value?.ToString();
 
-            DialogResult result = MetroMessageBox.Show(this,
+            DialogResult result = MessageBox.Show(
                 $"⚠️ ¿Está SEGURO de eliminar el siguiente registro?\n\n" +
                 $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
                 $"📦 Cajón: {cajon}\n" +
                 $"🏷️ OP: {op}\n" +
                 $"📋 Lote: {lote}\n" +
-                $"⚖️ Kilos: {filaSeleccionada.Cells["KILOS"].Value}\n" +
+                $"⚖️ Kilos: {kilos}\n" +
                 $"📌 Estado actual: {estado}\n" +
                 $"📍 Ubicación: {ubicacion}\n" +
                 $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
                 $"❌ ESTA ACCIÓN ES IRREVERSIBLE\n" +
-                $"Se eliminará el contenedor y todo su historial de movimientos.\n" +
+                $"Se marcará como ELIMINADO (no será visible en inventario activo).\n" +
                 $"La eliminación quedará registrada en la trazabilidad con tipo 'Eliminacion'.\n\n" +
                 $"¿Desea continuar?",
                 "Confirmar Eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
@@ -955,47 +1070,189 @@ namespace Almacen
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
-                // Usar la función de PostgreSQL para eliminar con trazabilidad
-                string sqlEliminar = "SELECT public.eliminar_contenedor(@p_no_cajon, @p_op, @p_lote, @p_id_usuario, @p_observaciones)";
+                // 1. Obtener el id_contenedor
+                string queryGetId = @"
+            SELECT id_contenedor 
+            FROM contenedores 
+            WHERE no_cajon = @no_cajon AND op = @op AND lote = @lote AND (activo IS NULL OR activo = TRUE)";
 
-                string observaciones = $"Eliminación solicitada por {nombreUsuarioActual}\n" +
-                                       $"Estado al eliminar: {estado}\n" +
-                                       $"Ubicación al eliminar: {ubicacion}";
-
-                NpgsqlParameter[] parameters = new NpgsqlParameter[]
+                NpgsqlParameter[] parametersGetId = new NpgsqlParameter[]
                 {
-            new NpgsqlParameter("@p_no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajon) },
-            new NpgsqlParameter("@p_op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = op },
-            new NpgsqlParameter("@p_lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
-            new NpgsqlParameter("@p_id_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-            new NpgsqlParameter("@p_observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = observaciones }
+            new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajon) },
+            new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = op },
+            new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote }
                 };
 
-                string errorMessage;
-                DataTable resultado = dbHelper.ExecuteSelectQueryWithUserFriendlyError(sqlEliminar, out errorMessage, parameters);
+                DataTable dt = dbHelper.ExecuteSelectQuery(queryGetId, parametersGetId);
 
-                if (resultado != null && resultado.Rows.Count > 0)
+                if (dt == null || dt.Rows.Count == 0)
                 {
-                    string mensaje = resultado.Rows[0][0].ToString();
-
-                    if (mensaje.StartsWith("✅"))
-                    {
-                        MetroMessageBox.Show(this, mensaje, "Eliminación Exitosa",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                        // Recargar inventario
-                        CargarInventario();
-                        filaSeleccionada = null;
-                    }
-                    else
-                    {
-                        MetroMessageBox.Show(this, mensaje, "Error",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+                    MetroMessageBox.Show(this, "No se encontró el registro en la base de datos.", "Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
-                else if (!string.IsNullOrEmpty(errorMessage))
+
+                int idContenedor = Convert.ToInt32(dt.Rows[0]["id_contenedor"]);
+                string turnoEliminacion = ObtenerTurnoActual();
+
+                // ✅ 2. Obtener datos del contenedor (CORREGIDO - sin id_estado)
+                string queryGetDatos = @"
+            SELECT c.costo, c.humedad, c.fecha_produccion, c.descripcion, c.id_tipo_contenedor,
+                   ec.id_estado, ec.ubicacion
+            FROM contenedores c
+            LEFT JOIN estados_contenedor ec ON c.id_contenedor = ec.id_contenedor AND ec.es_actual = TRUE
+            WHERE c.id_contenedor = @id_contenedor";
+
+                NpgsqlParameter[] parametersGetDatos = new NpgsqlParameter[]
                 {
-                    MetroMessageBox.Show(this, $"Error al eliminar: {errorMessage}", "Error",
+            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
+                };
+
+                DataTable dtDatos = dbHelper.ExecuteSelectQuery(queryGetDatos, parametersGetDatos);
+
+                object costo = DBNull.Value;
+                object humedad = DBNull.Value;
+                object fechaProduccion = DBNull.Value;
+                string descripcion = "";
+                int idEstado = 1; // Valor por defecto
+                object idTipoContenedor = DBNull.Value;
+                string ubicacionActual = ubicacion;
+
+                if (dtDatos != null && dtDatos.Rows.Count > 0)
+                {
+                    costo = dtDatos.Rows[0]["costo"] ?? DBNull.Value;
+                    humedad = dtDatos.Rows[0]["humedad"] ?? DBNull.Value;
+                    fechaProduccion = dtDatos.Rows[0]["fecha_produccion"] ?? DateTime.Now.Date;
+                    descripcion = dtDatos.Rows[0]["descripcion"]?.ToString() ?? "";
+                    idEstado = dtDatos.Rows[0]["id_estado"] != DBNull.Value ? Convert.ToInt32(dtDatos.Rows[0]["id_estado"]) : 1;
+                    idTipoContenedor = dtDatos.Rows[0]["id_tipo_contenedor"] ?? DBNull.Value;
+                    if (dtDatos.Rows[0]["ubicacion"] != DBNull.Value)
+                        ubicacionActual = dtDatos.Rows[0]["ubicacion"].ToString();
+                }
+
+                // ✅ 3. Registrar en carga_inventario como ajuste (trazabilidad histórica)
+                string queryInsertCarga = @"
+            INSERT INTO carga_inventario (
+                no_cajon, op, lote, kilos, costo, humedad, 
+                fecha_produccion, descripcion, id_estado, ubicacion, 
+                tipo_carga, id_usuario, observaciones, id_tipo_contenedor, turno
+            ) VALUES (
+                @no_cajon, @op, @lote, @kilos, @costo, @humedad,
+                @fecha_produccion, @descripcion, @id_estado, @ubicacion,
+                'ajuste', @id_usuario, @observaciones, @id_tipo_contenedor, @turno
+            )";
+
+                string observaciones = $"🗑️ ELIMINACIÓN LÓGICA por {nombreUsuarioActual}\n" +
+                                       $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                                       $"📦 Cajón: {cajon}\n" +
+                                       $"🏷️ OP: {op}\n" +
+                                       $"📋 Lote: {lote}\n" +
+                                       $"⚖️ Kilos: {kilos}\n" +
+                                       $"📌 Estado al eliminar: {estado}\n" +
+                                       $"📍 Ubicación al eliminar: {ubicacionActual}\n" +
+                                       $"🕒 Fecha eliminación: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+
+                NpgsqlParameter[] parametersCarga = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajon) },
+            new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = op },
+            new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
+            new NpgsqlParameter("@kilos", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = Convert.ToDecimal(kilos) },
+            new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo },
+            new NpgsqlParameter("@humedad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = humedad },
+            new NpgsqlParameter("@fecha_produccion", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaProduccion },
+            new NpgsqlParameter("@descripcion", NpgsqlTypes.NpgsqlDbType.Text) { Value = $"ELIMINADO: {descripcion}" },
+            new NpgsqlParameter("@id_estado", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEstado },
+            new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = ubicacionActual },
+            new NpgsqlParameter("@id_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+            new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = observaciones },
+            new NpgsqlParameter("@id_tipo_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idTipoContenedor },
+            new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = turnoEliminacion }
+                };
+
+                dbHelper.ExecuteNonQuery(queryInsertCarga, parametersCarga);
+
+                // 4. Registrar movimiento de ELIMINACIÓN
+                string queryMovimiento = @"
+            INSERT INTO movimientos (
+                id_contenedor, clasificacion, tipo_movimiento, responsable, observaciones, turno
+            ) VALUES (
+                @id_contenedor, 'Salida', 'Eliminacion', @responsable, @observaciones, @turno
+            )";
+
+                NpgsqlParameter[] parametersMovimiento = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor },
+            new NpgsqlParameter("@responsable", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreUsuarioActual },
+            new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = observaciones },
+            new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = turnoEliminacion }
+                };
+
+                dbHelper.ExecuteNonQuery(queryMovimiento, parametersMovimiento);
+
+                // 5. Desactivar el estado actual
+                string queryDesactivarEstado = @"
+            UPDATE estados_contenedor 
+            SET es_actual = FALSE 
+            WHERE id_contenedor = @id_contenedor AND es_actual = TRUE";
+
+                NpgsqlParameter[] parametersDesactivar = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
+                };
+
+                dbHelper.ExecuteNonQuery(queryDesactivarEstado, parametersDesactivar);
+
+                // 6. Marcar contenedor como INACTIVO (eliminación lógica)
+                string queryUpdateActivo = @"
+            UPDATE contenedores 
+            SET activo = FALSE 
+            WHERE id_contenedor = @id_contenedor";
+
+                NpgsqlParameter[] parametersUpdate = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
+                };
+
+                int filasAfectadas = dbHelper.ExecuteNonQuery(queryUpdateActivo, parametersUpdate);
+
+                if (filasAfectadas > 0)
+                {
+                    string mensajeExito =
+                        $"✅ ELIMINACIÓN LÓGICA EXITOSA\n\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                        $"📦 Cajón: {cajon}\n" +
+                        $"🏷️ OP: {op}\n" +
+                        $"📋 Lote: {lote}\n" +
+                        $"⚖️ Kilos: {kilos} kg\n" +
+                        $"📌 Estado: {estado}\n" +
+                        $"📍 Ubicación: {ubicacionActual}\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                        $"👤 Eliminado por: {nombreUsuarioActual}\n" +
+                        $"🕒 Fecha: {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n" +
+                        $"🔄 Turno: {turnoEliminacion}\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                        $"🗑️ El registro ha sido marcado como ELIMINADO.\n" +
+                        $"Ya no será visible en el inventario activo,\n" +
+                        $"pero permanece en la trazabilidad para auditoría.";
+
+                    MessageBox.Show(mensajeExito, "Eliminación Exitosa",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // Recargar inventario (solo activos)
+                    CargarInventario();
+
+                    // Recargar trazabilidad (todos)
+                    if (tabTrazabilidad != null)
+                    {
+                        CargarTrazabilidadGeneral(dtpFechaInicio.Value, dtpFechaFin.Value, txtBuscarTrazabilidad.Text);
+                    }
+
+                    filaSeleccionada = null;
+                }
+                else
+                {
+                    MetroMessageBox.Show(this, "No se pudo eliminar el registro. Intente nuevamente.", "Error",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
@@ -1009,6 +1266,59 @@ namespace Almacen
                 // Rehabilitar botones
                 btn_delete_inventario.Enabled = true;
                 btn_edit_inventario.Enabled = true;
+            }
+        }
+
+
+        private void btnFiltrarTrazabilidad_Click(object sender, EventArgs e)
+        {
+            CargarTrazabilidadGeneral(dtpFechaInicio.Value, dtpFechaFin.Value, txtBuscarTrazabilidad.Text);
+        }
+
+        private void btnExportarTrazabilidad_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Archivos CSV|*.csv";
+                saveFileDialog.Title = "Exportar Trazabilidad";
+                saveFileDialog.FileName = $"Trazabilidad_Completa_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(saveFileDialog.FileName, false, System.Text.Encoding.UTF8))
+                    {
+                        // Escribir encabezados
+                        for (int i = 0; i < gridTrazabilidadGeneral.Columns.Count; i++)
+                        {
+                            sw.Write(gridTrazabilidadGeneral.Columns[i].HeaderText);
+                            if (i < gridTrazabilidadGeneral.Columns.Count - 1)
+                                sw.Write(",");
+                        }
+                        sw.WriteLine();
+
+                        // Escribir datos
+                        foreach (DataGridViewRow row in gridTrazabilidadGeneral.Rows)
+                        {
+                            for (int i = 0; i < gridTrazabilidadGeneral.Columns.Count; i++)
+                            {
+                                string valor = row.Cells[i].Value?.ToString()?.Replace(",", ";") ?? "";
+                                sw.Write(valor);
+                                if (i < gridTrazabilidadGeneral.Columns.Count - 1)
+                                    sw.Write(",");
+                            }
+                            sw.WriteLine();
+                        }
+                    }
+
+                    MetroMessageBox.Show(this, $"Trazabilidad exportada correctamente a:\n{saveFileDialog.FileName}",
+                        "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
