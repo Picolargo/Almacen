@@ -26,9 +26,10 @@ namespace Almacen
 
             CargarCombos();
             CargarInventario();
-            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
+            // CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
+            tabControl.SelectedIndex = 0;
 
-            if (tabControl.SelectedIndex == 0)
+            if (tabControl.SelectedIndex == 0|| tabControl.SelectedIndex == 3)
             {
                 pnlInferior.Visible = false;
             }
@@ -838,6 +839,8 @@ ORDER BY ultimo_cambio ASC";
         private void metroButton1_Click(object sender, EventArgs e)
         {
             ProcesarCargaCompleta();
+            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
+            CargarInventario();
         }
 
         private void txtOP_Leave(object sender, EventArgs e)
@@ -901,7 +904,7 @@ ORDER BY ultimo_cambio ASC";
 
         private void tabControl_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if(tabControl.SelectedIndex == 0) 
+            if(tabControl.SelectedIndex == 0 || tabControl.SelectedIndex == 3) 
             {
                 pnlInferior.Visible = false;
             }
@@ -1320,6 +1323,23 @@ ORDER BY ultimo_cambio ASC";
                 MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void btnBorrarFiltro_Click(object sender, EventArgs e)
+        {
+            // Limpiar los controles de filtro (ajusta según tus controles)
+            txtBuscarTrazabilidad.Text = string.Empty;
+            dtpFechaInicio.Value = DateTime.Now.AddDays(-30);
+            dtpFechaFin.Value = DateTime.Now;
+
+            // Cargar todas las trazabilidades
+            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
+        }
+
+        private void CargaInventariosform_Load(object sender, EventArgs e)
+        {
+            // Cargar todas las trazabilidades
+            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
         }
     }
 }
