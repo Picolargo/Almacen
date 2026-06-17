@@ -20,7 +20,7 @@ namespace Almacen
     {
         string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
         private DatabaseHelper dbHelper;
-        public Form1()
+        public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring)
         {
             InitializeComponent();
             dbHelper = new DatabaseHelper(connectionString);
@@ -423,7 +423,7 @@ namespace Almacen
             //frmCargaInventario inventarioForm = new frmCargaInventario(idUsuario, nombreUsuario);
             //inventarioForm.Show();
 
-            CargaInventariosform inventariosform2 = new CargaInventariosform(idUsuario, nombreUsuario);
+            CargaInventariosform inventariosform2 = new CargaInventariosform(this, idUsuario, nombreUsuario);
             inventariosform2.Show();
         }
 
@@ -431,7 +431,7 @@ namespace Almacen
         {
             CargarInventario();
         }
-        private void CargarInventario()
+        public void CargarInventario()
         {
             try
             {
@@ -440,19 +440,20 @@ namespace Almacen
                 // ✅ Incluir el color_hex en la consulta
                 string query = @"
             SELECT 
-                v.no_cajon as CAJON,
-                v.op as OP,
-                v.lote as LOTE,
-                v.kilos as KILOS,
-                v.costo as COSTO,
-                v.humedad as HUMEDAD,
-                v.estado as ESTADO,
-                v.ubicacion as UBICACION,
-                TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO,
-                c.color_hex as COLOR_HEX
-            FROM v_estado_actual v
-            INNER JOIN cat_estados c ON v.estado = c.nombre
-            ORDER BY v.ultimo_cambio ASC";
+    v.no_cajon as CAJON,
+    v.op as OP,
+    v.lote as LOTE,
+    v.kilos as KILOS,
+    v.costo as COSTO,
+    v.humedad as HUMEDAD,
+    v.estado as ESTADO,
+    u.nombre as UBICACION,
+    TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO,
+    c.color_hex as COLOR_HEX
+FROM v_estado_actual v
+INNER JOIN cat_estados c ON v.estado = c.nombre
+INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
+ORDER BY v.ultimo_cambio ASC";
 
                 dbHelper.LoadDataIntoDataGridView(query, grid_Inventario);
                 grid_Inventario.ClearSelection();

@@ -365,14 +365,6 @@ namespace Almacen
             LimpiarFormulario();
         }
 
-        //private void btnActualizar_Click(object sender, EventArgs e)
-        //{
-        //    CargarEstados();
-        //    LimpiarFormulario();
-        //    MetroFramework.MetroMessageBox.Show(this, "Datos actualizados",
-        //        "Actualización", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        //}
-
         private void categorias_form_Load(object sender, EventArgs e)
         {
             grid_cat.ClearSelection();

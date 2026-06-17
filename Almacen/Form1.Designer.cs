@@ -37,7 +37,6 @@
             this.metroLabel1 = new MetroFramework.Controls.MetroLabel();
             this.tab_principal = new MetroFramework.Controls.MetroTabControl();
             this.metroTabPage1 = new MetroFramework.Controls.MetroTabPage();
-            this.btnActualizarTarjetas = new System.Windows.Forms.Button();
             this.pnl_categorias = new System.Windows.Forms.Panel();
             this.panel2 = new System.Windows.Forms.Panel();
             this.materialCard2 = new MaterialSkin.Controls.MaterialCard();
@@ -48,10 +47,12 @@
             this.grid_req = new MetroFramework.Controls.MetroGrid();
             this.metroTabPage2 = new MetroFramework.Controls.MetroTabPage();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
+            this.toolTip = new MetroFramework.Components.MetroToolTip();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.btnActualizarTarjetas = new System.Windows.Forms.Button();
             this.inventarioToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.inventarioToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
             this.categoriaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolTip = new MetroFramework.Components.MetroToolTip();
             this.tab_principal.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
             this.panel2.SuspendLayout();
@@ -61,6 +62,7 @@
             this.materialCard1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_req)).BeginInit();
             this.menuStrip1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
             // metroLabel1
@@ -92,6 +94,7 @@
             // 
             this.metroTabPage1.AutoScroll = true;
             this.metroTabPage1.BackColor = System.Drawing.SystemColors.Control;
+            this.metroTabPage1.Controls.Add(this.pictureBox1);
             this.metroTabPage1.Controls.Add(this.btnActualizarTarjetas);
             this.metroTabPage1.Controls.Add(this.pnl_categorias);
             this.metroTabPage1.Controls.Add(this.panel2);
@@ -109,19 +112,6 @@
             this.metroTabPage1.VerticalScrollbarBarColor = true;
             this.metroTabPage1.VerticalScrollbarHighlightOnWheel = false;
             this.metroTabPage1.VerticalScrollbarSize = 10;
-            // 
-            // btnActualizarTarjetas
-            // 
-            this.btnActualizarTarjetas.BackColor = System.Drawing.Color.White;
-            this.btnActualizarTarjetas.BackgroundImage = global::Almacen.Properties.Resources.refresh_5774720;
-            this.btnActualizarTarjetas.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnActualizarTarjetas.FlatAppearance.BorderSize = 0;
-            this.btnActualizarTarjetas.Location = new System.Drawing.Point(1144, 15);
-            this.btnActualizarTarjetas.Name = "btnActualizarTarjetas";
-            this.btnActualizarTarjetas.Size = new System.Drawing.Size(54, 45);
-            this.btnActualizarTarjetas.TabIndex = 14;
-            this.btnActualizarTarjetas.UseVisualStyleBackColor = false;
-            this.btnActualizarTarjetas.Click += new System.EventHandler(this.btnActualizarTarjetas_Click_1);
             // 
             // pnl_categorias
             // 
@@ -313,6 +303,34 @@
             this.menuStrip1.TabIndex = 2;
             this.menuStrip1.Text = "menuStrip1";
             // 
+            // toolTip
+            // 
+            this.toolTip.Style = MetroFramework.MetroColorStyle.Blue;
+            this.toolTip.StyleManager = null;
+            this.toolTip.Theme = MetroFramework.MetroThemeStyle.Light;
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Image = global::Almacen.Properties.Resources._5173015_eye_focus_internet_scan_security_icon;
+            this.pictureBox1.Location = new System.Drawing.Point(1205, 249);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(100, 50);
+            this.pictureBox1.TabIndex = 15;
+            this.pictureBox1.TabStop = false;
+            // 
+            // btnActualizarTarjetas
+            // 
+            this.btnActualizarTarjetas.BackColor = System.Drawing.Color.White;
+            this.btnActualizarTarjetas.BackgroundImage = global::Almacen.Properties.Resources.refresh_5774720;
+            this.btnActualizarTarjetas.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnActualizarTarjetas.FlatAppearance.BorderSize = 0;
+            this.btnActualizarTarjetas.Location = new System.Drawing.Point(1144, 15);
+            this.btnActualizarTarjetas.Name = "btnActualizarTarjetas";
+            this.btnActualizarTarjetas.Size = new System.Drawing.Size(54, 45);
+            this.btnActualizarTarjetas.TabIndex = 14;
+            this.btnActualizarTarjetas.UseVisualStyleBackColor = false;
+            this.btnActualizarTarjetas.Click += new System.EventHandler(this.btnActualizarTarjetas_Click_1);
+            // 
             // inventarioToolStripMenuItem
             // 
             this.inventarioToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -339,12 +357,6 @@
             this.categoriaToolStripMenuItem.Text = "Categorias";
             this.categoriaToolStripMenuItem.Click += new System.EventHandler(this.categoriaToolStripMenuItem_Click);
             // 
-            // toolTip
-            // 
-            this.toolTip.Style = MetroFramework.MetroColorStyle.Blue;
-            this.toolTip.StyleManager = null;
-            this.toolTip.Theme = MetroFramework.MetroThemeStyle.Light;
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -369,6 +381,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.grid_req)).EndInit();
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -393,6 +406,7 @@
         private MetroFramework.Components.MetroToolTip toolTip;
         private System.Windows.Forms.ToolStripMenuItem categoriaToolStripMenuItem;
         private System.Windows.Forms.Button btnActualizarTarjetas;
+        private System.Windows.Forms.PictureBox pictureBox1;
     }
 }
 

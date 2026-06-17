@@ -15,11 +15,13 @@ namespace Almacen
         string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
         private int idUsuarioActual;
         private string nombreUsuarioActual;
+        private Form1 formPrincipal;
         // ✅ Variables para el modo edición
         private bool esModoEdicion = false;
         private DataGridViewRow filaSeleccionada = null;
-        public CargaInventariosform(int idUsuario, string nombreUsuario)
+        public CargaInventariosform(Form1 formPrincipal, int idUsuario, string nombreUsuario)
         {
+            this.formPrincipal = formPrincipal;
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
             InitializeComponent();
@@ -157,19 +159,19 @@ namespace Almacen
 
                 string query = @"
 SELECT 
-    no_cajon as CAJON,
-    op as OP,
-    lote as LOTE,
-    kilos as KILOS,
-    costo as COSTO,
-    humedad as HUMEDAD,
-    estado as ESTADO,
-    ubicacion as UBICACION,
-    TO_CHAR(ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO,
-    tipo_movimiento as TIPO_MOVIMIENTO,
-    ultimo_usuario as ULTIMO_USUARIO
-FROM v_inventario_trazabilidad
-ORDER BY ultimo_cambio ASC";
+    v.no_cajon as CAJON,
+    v.op as OP,
+    v.lote as LOTE,
+    v.kilos as KILOS,
+    v.costo as COSTO,
+    v.humedad as HUMEDAD,
+    v.estado as ESTADO,
+    u.nombre as UBICACION,
+    TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO
+FROM v_estado_actual v
+INNER JOIN cat_estados c ON v.estado = c.nombre
+INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
+ORDER BY v.ultimo_cambio ASC";
 
                 dbHelper.LoadDataIntoDataGridView(query, grid_Inventario);
 
@@ -841,7 +843,19 @@ ORDER BY ultimo_cambio ASC";
             ProcesarCargaCompleta();
             CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
             CargarInventario();
+            // Actualizar el grid del Form1
+            ActualizarGridPrincipal();
         }
+        // Método para actualizar el grid del Form1
+        private void ActualizarGridPrincipal()
+        {
+            if (formPrincipal != null && !formPrincipal.IsDisposed)
+            {
+                // Llamar al método público de Form1 para recargar el inventario
+                formPrincipal.CargarInventario();
+            }
+        }
+
 
         private void txtOP_Leave(object sender, EventArgs e)
         {
@@ -1008,7 +1022,7 @@ ORDER BY ultimo_cambio ASC";
             txtOP.Enabled = false;
             txtLote.Enabled = false;
 
-            MetroMessageBox.Show(this, $"Editando registro:\nCajón: {cajonOriginal}\nOP: {opOriginal}\nLote: {loteOriginal}\n\nComplete los cambios y presione 'ACTUALIZAR INVENTARIO'.\nEl tipo de carga será 'ajuste' para mantener trazabilidad.",
+            MessageBox.Show($"Editando registro:\nCajón: {cajonOriginal}\nOP: {opOriginal}\nLote: {loteOriginal}\n\nComplete los cambios y presione 'ACTUALIZAR INVENTARIO'.\nEl tipo de carga será 'ajuste' para mantener trazabilidad.",
                 "Modo Edición", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
