@@ -116,6 +116,7 @@
             this.grid_cat.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.grid_cat.Location = new System.Drawing.Point(14, 14);
             this.grid_cat.Name = "grid_cat";
+            this.grid_cat.ReadOnly = true;
             this.grid_cat.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
@@ -135,7 +136,7 @@
             // 
             this.radColorBox1.Location = new System.Drawing.Point(393, 353);
             this.radColorBox1.Name = "radColorBox1";
-            this.radColorBox1.Size = new System.Drawing.Size(134, 24);
+            this.radColorBox1.Size = new System.Drawing.Size(134, 25);
             this.radColorBox1.TabIndex = 12;
             this.radColorBox1.ThemeName = "Fluent";
             // 

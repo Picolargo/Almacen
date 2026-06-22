@@ -99,6 +99,7 @@
             this.tabTrazabilidad = new System.Windows.Forms.TabPage();
             this.pnlTrazabilidad = new System.Windows.Forms.Panel();
             this.pnlFiltrosTrazabilidad = new System.Windows.Forms.Panel();
+            this.btnBorrarFiltro = new MetroFramework.Controls.MetroButton();
             this.btnExportarTrazabilidad = new MetroFramework.Controls.MetroButton();
             this.lblFechaFin = new MetroFramework.Controls.MetroLabel();
             this.lblFechaInicio = new MetroFramework.Controls.MetroLabel();
@@ -112,7 +113,6 @@
             this.gridTrazabilidadGeneral = new MetroFramework.Controls.MetroGrid();
             this.pnlInferior = new MetroFramework.Controls.MetroPanel();
             this.metroButton1 = new MetroFramework.Controls.MetroButton();
-            this.btnBorrarFiltro = new MetroFramework.Controls.MetroButton();
             this.tabControl.SuspendLayout();
             this.tabInventario.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -239,6 +239,7 @@
             this.grid_Inventario.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.grid_Inventario.Location = new System.Drawing.Point(14, 14);
             this.grid_Inventario.Name = "grid_Inventario";
+            this.grid_Inventario.ReadOnly = true;
             this.grid_Inventario.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
@@ -272,7 +273,7 @@
             this.tabIndividual.HorizontalScrollbarSize = 10;
             this.tabIndividual.Location = new System.Drawing.Point(4, 38);
             this.tabIndividual.Name = "tabIndividual";
-            this.tabIndividual.Size = new System.Drawing.Size(1108, 446);
+            this.tabIndividual.Size = new System.Drawing.Size(1148, 446);
             this.tabIndividual.TabIndex = 0;
             this.tabIndividual.Text = "📝 CARGA INDIVIDUAL";
             this.tabIndividual.VerticalScrollbarBarColor = true;
@@ -495,7 +496,7 @@
             // dtpFechaProduccion
             // 
             this.dtpFechaProduccion.Location = new System.Drawing.Point(166, 140);
-            this.dtpFechaProduccion.MinimumSize = new System.Drawing.Size(4, 29);
+            this.dtpFechaProduccion.MinimumSize = new System.Drawing.Size(0, 29);
             this.dtpFechaProduccion.Name = "dtpFechaProduccion";
             this.dtpFechaProduccion.Size = new System.Drawing.Size(200, 29);
             this.dtpFechaProduccion.TabIndex = 13;
@@ -538,6 +539,7 @@
             this.txtHumedad.UseSelectable = true;
             this.txtHumedad.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtHumedad.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtHumedad.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtHumedad_KeyPress);
             // 
             // lblHumedad
             // 
@@ -616,6 +618,7 @@
             this.txtKilos.UseSelectable = true;
             this.txtKilos.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtKilos.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtKilos.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtKilos_KeyPress);
             // 
             // lblKilos
             // 
@@ -735,6 +738,7 @@
             this.txtNoCajon.UseSelectable = true;
             this.txtNoCajon.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtNoCajon.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtNoCajon.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtNoCajon_KeyPress);
             // 
             // lblNoCajon
             // 
@@ -756,7 +760,7 @@
             this.tabMasiva.HorizontalScrollbarSize = 10;
             this.tabMasiva.Location = new System.Drawing.Point(4, 38);
             this.tabMasiva.Name = "tabMasiva";
-            this.tabMasiva.Size = new System.Drawing.Size(1108, 446);
+            this.tabMasiva.Size = new System.Drawing.Size(1148, 446);
             this.tabMasiva.TabIndex = 1;
             this.tabMasiva.Text = "📋 CARGA MASIVA";
             this.tabMasiva.VerticalScrollbarBarColor = true;
@@ -952,7 +956,7 @@
             this.tabTrazabilidad.Controls.Add(this.pnlTrazabilidad);
             this.tabTrazabilidad.Location = new System.Drawing.Point(4, 38);
             this.tabTrazabilidad.Name = "tabTrazabilidad";
-            this.tabTrazabilidad.Size = new System.Drawing.Size(1108, 446);
+            this.tabTrazabilidad.Size = new System.Drawing.Size(1148, 446);
             this.tabTrazabilidad.TabIndex = 3;
             this.tabTrazabilidad.Text = "📜 TRAZABILIDAD COMPLETA";
             // 
@@ -963,7 +967,7 @@
             this.pnlTrazabilidad.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlTrazabilidad.Location = new System.Drawing.Point(0, 0);
             this.pnlTrazabilidad.Name = "pnlTrazabilidad";
-            this.pnlTrazabilidad.Size = new System.Drawing.Size(1108, 446);
+            this.pnlTrazabilidad.Size = new System.Drawing.Size(1148, 446);
             this.pnlTrazabilidad.TabIndex = 26;
             // 
             // pnlFiltrosTrazabilidad
@@ -980,8 +984,20 @@
             this.pnlFiltrosTrazabilidad.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.pnlFiltrosTrazabilidad.Location = new System.Drawing.Point(0, 315);
             this.pnlFiltrosTrazabilidad.Name = "pnlFiltrosTrazabilidad";
-            this.pnlFiltrosTrazabilidad.Size = new System.Drawing.Size(1108, 131);
+            this.pnlFiltrosTrazabilidad.Size = new System.Drawing.Size(1148, 131);
             this.pnlFiltrosTrazabilidad.TabIndex = 14;
+            // 
+            // btnBorrarFiltro
+            // 
+            this.btnBorrarFiltro.Location = new System.Drawing.Point(502, 60);
+            this.btnBorrarFiltro.Name = "btnBorrarFiltro";
+            this.btnBorrarFiltro.Size = new System.Drawing.Size(100, 29);
+            this.btnBorrarFiltro.Style = MetroFramework.MetroColorStyle.Orange;
+            this.btnBorrarFiltro.TabIndex = 30;
+            this.btnBorrarFiltro.Text = "🧹 Limpiar Filtros";
+            this.btnBorrarFiltro.UseSelectable = true;
+            this.btnBorrarFiltro.UseStyleColors = true;
+            this.btnBorrarFiltro.Click += new System.EventHandler(this.btnBorrarFiltro_Click);
             // 
             // btnExportarTrazabilidad
             // 
@@ -1037,7 +1053,7 @@
             // dtpFechaFin
             // 
             this.dtpFechaFin.Location = new System.Drawing.Point(402, 10);
-            this.dtpFechaFin.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaFin.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaFin.Name = "dtpFechaFin";
             this.dtpFechaFin.Size = new System.Drawing.Size(200, 29);
             this.dtpFechaFin.TabIndex = 14;
@@ -1045,7 +1061,7 @@
             // dtpFechaInicio
             // 
             this.dtpFechaInicio.Location = new System.Drawing.Point(110, 10);
-            this.dtpFechaInicio.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaInicio.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaInicio.Name = "dtpFechaInicio";
             this.dtpFechaInicio.Size = new System.Drawing.Size(200, 29);
             this.dtpFechaInicio.TabIndex = 13;
@@ -1087,7 +1103,7 @@
             this.panel2.Location = new System.Drawing.Point(0, 0);
             this.panel2.Name = "panel2";
             this.panel2.Padding = new System.Windows.Forms.Padding(2);
-            this.panel2.Size = new System.Drawing.Size(1108, 300);
+            this.panel2.Size = new System.Drawing.Size(1148, 300);
             this.panel2.TabIndex = 13;
             // 
             // materialCard1
@@ -1102,7 +1118,7 @@
             this.materialCard1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard1.Name = "materialCard1";
             this.materialCard1.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard1.Size = new System.Drawing.Size(1104, 296);
+            this.materialCard1.Size = new System.Drawing.Size(1144, 296);
             this.materialCard1.TabIndex = 10;
             // 
             // gridTrazabilidadGeneral
@@ -1151,7 +1167,7 @@
             this.gridTrazabilidadGeneral.RowHeadersDefaultCellStyle = dataGridViewCellStyle10;
             this.gridTrazabilidadGeneral.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridTrazabilidadGeneral.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridTrazabilidadGeneral.Size = new System.Drawing.Size(1076, 268);
+            this.gridTrazabilidadGeneral.Size = new System.Drawing.Size(1116, 268);
             this.gridTrazabilidadGeneral.TabIndex = 8;
             // 
             // pnlInferior
@@ -1182,18 +1198,6 @@
             this.metroButton1.UseSelectable = true;
             this.metroButton1.UseStyleColors = true;
             this.metroButton1.Click += new System.EventHandler(this.metroButton1_Click);
-            // 
-            // btnBorrarFiltro
-            // 
-            this.btnBorrarFiltro.Location = new System.Drawing.Point(502, 60);
-            this.btnBorrarFiltro.Name = "btnBorrarFiltro";
-            this.btnBorrarFiltro.Size = new System.Drawing.Size(100, 29);
-            this.btnBorrarFiltro.Style = MetroFramework.MetroColorStyle.Orange;
-            this.btnBorrarFiltro.TabIndex = 30;
-            this.btnBorrarFiltro.Text = "🧹 Limpiar Filtros";
-            this.btnBorrarFiltro.UseSelectable = true;
-            this.btnBorrarFiltro.UseStyleColors = true;
-            this.btnBorrarFiltro.Click += new System.EventHandler(this.btnBorrarFiltro_Click);
             // 
             // CargaInventariosform
             // 

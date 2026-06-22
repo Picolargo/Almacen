@@ -18,11 +18,21 @@ namespace Almacen
 {
     public partial class Form1 : MetroForm
     {
-        string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
+        //string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
+        private string connectionString = string.Empty;
+        private string no_empledo;
+        private string nom_empledo;
+        private int ID_usuario_var;
+        private string nivel_var;
         private DatabaseHelper dbHelper;
-        public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring)
+        public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring_var)
         {
             InitializeComponent();
+            no_empledo = var_no_empledo;
+            nom_empledo=var_nom_empledo;
+            ID_usuario_var = ID_usuario;
+            nivel_var = nivel;
+            connectionString = conexionstring_var;
             dbHelper = new DatabaseHelper(connectionString);
             // Cargar tarjetas al iniciar el formulario
             CargarTarjetasEstados();
@@ -416,14 +426,11 @@ namespace Almacen
         }
         private void inventarioToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            // Valores de prueba (después reemplázalos con los reales del login)
-            int idUsuario = 1;  // ID del usuario que inició sesión
-            string nombreUsuario = "María López";  // Nombre del usuario
 
             //frmCargaInventario inventarioForm = new frmCargaInventario(idUsuario, nombreUsuario);
             //inventarioForm.Show();
 
-            CargaInventariosform inventariosform2 = new CargaInventariosform(this, idUsuario, nombreUsuario);
+            CargaInventariosform inventariosform2 = new CargaInventariosform(this, ID_usuario_var, nom_empledo);
             inventariosform2.Show();
         }
 
@@ -517,6 +524,17 @@ ORDER BY v.ultimo_cambio ASC";
         {
             categorias_form categoriasForm = new categorias_form();
             categoriasForm.Show();
+        }
+
+        private void Form1_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            Application.Exit();
+        }
+
+        private void materialToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            CatUbicacionesForm catUbicacionesForm = new CatUbicacionesForm(ID_usuario_var, nom_empledo);
+            catUbicacionesForm.Show();
         }
     }
 }

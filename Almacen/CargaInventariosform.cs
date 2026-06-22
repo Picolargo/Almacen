@@ -1,10 +1,13 @@
 ﻿using MetroFramework;
 using MetroFramework.Forms;
 using Npgsql;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 
 namespace Almacen
@@ -678,8 +681,81 @@ ORDER BY v.ultimo_cambio ASC";
 
         private void btnAgregarFila_Click(object sender, EventArgs e)
         {
-            dgvCajones.Rows.Add();
-            lblTotalRegistros.Text = $"Total registros: {dgvCajones.Rows.Count}";
+            try
+            {
+                // Verificar si hay filas en el DataGridView
+                if (dgvCajones.Rows.Count == 0)
+                {
+                    // Si no hay filas, agregar una nueva con "No. Cajón" = 1
+                    int rowIndex = dgvCajones.Rows.Add();
+                    dgvCajones.Rows[rowIndex].Cells["no_cajon"].Value = 1;
+                }
+                else
+                {
+                    // Obtener la última fila (la más reciente)
+                    DataGridViewRow ultimaFila = dgvCajones.Rows[dgvCajones.Rows.Count - 1];
+
+                    // Obtener el valor actual de "No. Cajón" de la última fila
+                    int ultimoNumeroCajon = 0;
+                    if (ultimaFila.Cells["no_cajon"].Value != null &&
+                        ultimaFila.Cells["no_cajon"].Value != DBNull.Value &&
+                        !string.IsNullOrEmpty(ultimaFila.Cells["no_cajon"].Value.ToString()))
+                    {
+                        int.TryParse(ultimaFila.Cells["no_cajon"].Value.ToString(), out ultimoNumeroCajon);
+                    }
+
+                    // Agregar nueva fila
+                    int rowIndex = dgvCajones.Rows.Add();
+                    DataGridViewRow nuevaFila = dgvCajones.Rows[rowIndex];
+
+                    // Asignar "No. Cajón" = último + 1
+                    nuevaFila.Cells["no_cajon"].Value = ultimoNumeroCajon + 1;
+
+                    // Función auxiliar para copiar valores de forma segura
+                    CopiarValorCelda(ultimaFila, nuevaFila, "op");
+                    CopiarValorCelda(ultimaFila, nuevaFila, "contenedor_combo");
+                    CopiarValorCelda(ultimaFila, nuevaFila, "lote");
+                    CopiarValorCelda(ultimaFila, nuevaFila, "fecha_produccion");
+                    CopiarValorCelda(ultimaFila, nuevaFila, "tipo_carga");
+                    CopiarValorCelda(ultimaFila, nuevaFila, "estado_combo");
+                    CopiarValorCelda(ultimaFila, nuevaFila, "turno_combo");
+
+                    // Opcional: Copiar también kilos, costo, etc.
+                    // CopiarValorCelda(ultimaFila, nuevaFila, "kilos");
+                    // CopiarValorCelda(ultimaFila, nuevaFila, "costo");
+                }
+
+                // Actualizar el contador de registros
+                lblTotalRegistros.Text = $"Total registros: {dgvCajones.Rows.Count}";
+
+                // Hacer scroll y seleccionar la nueva fila
+                int nuevaFilaIndex = dgvCajones.Rows.Count - 1;
+                dgvCajones.FirstDisplayedScrollingRowIndex = nuevaFilaIndex;
+                dgvCajones.Rows[nuevaFilaIndex].Selected = true;
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this,
+                    $"Error al agregar la fila: {ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+        // Método auxiliar para copiar valores de forma segura
+        private void CopiarValorCelda(DataGridViewRow filaOrigen, DataGridViewRow filaDestino, string nombreColumna)
+        {
+            if (filaOrigen.Cells[nombreColumna] != null &&
+                filaOrigen.Cells[nombreColumna].Value != null &&
+                filaOrigen.Cells[nombreColumna].Value != DBNull.Value)
+            {
+                filaDestino.Cells[nombreColumna].Value = filaOrigen.Cells[nombreColumna].Value;
+            }
+            else
+            {
+                // Si el valor es nulo, dejar la celda vacía o con un valor predeterminado
+                filaDestino.Cells[nombreColumna].Value = null;
+            }
         }
 
         private void btnEliminarFila_Click(object sender, EventArgs e)
@@ -1297,45 +1373,98 @@ ORDER BY v.ultimo_cambio ASC";
             try
             {
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
-                saveFileDialog.Filter = "Archivos CSV|*.csv";
+                saveFileDialog.Filter = "Libro de Excel|*.xlsx";
                 saveFileDialog.Title = "Exportar Trazabilidad";
-                saveFileDialog.FileName = $"Trazabilidad_Completa_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+                saveFileDialog.FileName = $"Trazabilidad_Completa_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
 
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    using (System.IO.StreamWriter sw = new System.IO.StreamWriter(saveFileDialog.FileName, false, System.Text.Encoding.UTF8))
+                    //ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                    // Configurar licencia de EPPlus
+                    ExcelPackage.License.SetNonCommercialPersonal("Reporte");
+
+                    using (var package = new ExcelPackage())
                     {
-                        // Escribir encabezados
+                        var worksheet = package.Workbook.Worksheets.Add("Trazabilidad");
+
+                        // TÍTULO
+                        worksheet.Cells["A1"].Value = "REPORTE DE TRAZABILIDAD";
+                        worksheet.Cells["A1:L1"].Merge = true;
+                        worksheet.Cells["A1"].Style.Font.Size = 16;
+                        worksheet.Cells["A1"].Style.Font.Bold = true;
+                        worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+                        // FECHA
+                        worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                        worksheet.Cells["A2:L2"].Merge = true;
+                        worksheet.Cells["A2"].Style.Font.Size = 10;
+                        worksheet.Cells["A2"].Style.Font.Italic = true;
+
+                        // ENCABEZADOS
+                        int rowHeader = 4;
                         for (int i = 0; i < gridTrazabilidadGeneral.Columns.Count; i++)
                         {
-                            sw.Write(gridTrazabilidadGeneral.Columns[i].HeaderText);
-                            if (i < gridTrazabilidadGeneral.Columns.Count - 1)
-                                sw.Write(",");
+                            var cell = worksheet.Cells[rowHeader, i + 1];
+                            cell.Value = gridTrazabilidadGeneral.Columns[i].HeaderText;
+                            cell.Style.Font.Bold = true;
+                            cell.Style.Font.Color.SetColor(Color.White);
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
                         }
-                        sw.WriteLine();
 
-                        // Escribir datos
+                        // DATOS
+                        int rowData = rowHeader + 1;
                         foreach (DataGridViewRow row in gridTrazabilidadGeneral.Rows)
                         {
+                            if (row.IsNewRow) continue;
+
                             for (int i = 0; i < gridTrazabilidadGeneral.Columns.Count; i++)
                             {
-                                string valor = row.Cells[i].Value?.ToString()?.Replace(",", ";") ?? "";
-                                sw.Write(valor);
-                                if (i < gridTrazabilidadGeneral.Columns.Count - 1)
-                                    sw.Write(",");
+                                var cell = worksheet.Cells[rowData, i + 1];
+                                string valor = row.Cells[i].Value?.ToString() ?? "";
+                                cell.Value = valor;
+
+                                // Color según estado
+                                if (gridTrazabilidadGeneral.Columns[i].Name == "estado_actual")
+                                {
+                                    if (valor.Contains("ACTIVO"))
+                                    {
+                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(198, 239, 206));
+                                    }
+                                    else if (valor.Contains("ELIMINADO"))
+                                    {
+                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 199, 206));
+                                    }
+                                }
                             }
-                            sw.WriteLine();
+                            rowData++;
                         }
+
+                        // AJUSTAR COLUMNAS
+                        worksheet.Cells.AutoFitColumns();
+
+                        // GUARDAR
+                        package.SaveAs(new FileInfo(saveFileDialog.FileName));
                     }
 
-                    MetroMessageBox.Show(this, $"Trazabilidad exportada correctamente a:\n{saveFileDialog.FileName}",
-                        "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MetroMessageBox.Show(this,
+                        $"✅ Trazabilidad exportada correctamente",
+                        "Exportación Exitosa",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}", "Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MetroMessageBox.Show(this,
+                    $"Error al exportar: {ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -1354,6 +1483,69 @@ ORDER BY v.ultimo_cambio ASC";
         {
             // Cargar todas las trazabilidades
             CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
+        }
+
+        private void txtNoCajon_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // Permite solo dígitos y control
+            if (!char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+
+            // Opcional: Evita que comience con cero
+            if (e.KeyChar == '0' && txtNoCajon.Text.Length == 0)
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtKilos_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // Permitir dígitos, punto decimal y teclas de control
+            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '.' && !char.IsControl(e.KeyChar))
+            {
+                e.Handled = true; // Bloquea la pulsación
+                return;
+            }
+
+            // Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && txtKilos.Text.Contains("."))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            // Opcional: Evitar que el punto sea el primer carácter
+            if (e.KeyChar == '.' && txtKilos.Text.Length == 0)
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
+        private void txtHumedad_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // Permitir dígitos, punto decimal y teclas de control
+            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '.' && !char.IsControl(e.KeyChar))
+            {
+                e.Handled = true; // Bloquea la pulsación
+                return;
+            }
+
+            // Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && txtKilos.Text.Contains("."))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            // Opcional: Evitar que el punto sea el primer carácter
+            if (e.KeyChar == '.' && txtKilos.Text.Length == 0)
+            {
+                e.Handled = true;
+                return;
+            }
         }
     }
 }

@@ -20,6 +20,7 @@ namespace Almacen
         private Image image2;
         private Image image3;
         string connectionString = string.Empty;
+        private string connectionEmpleadoString = string.Empty;
         private bool showingImage3 = false;
         private float transitionProgress = 0f;
         private const float TransitionSpeed = 0.1f;
@@ -35,6 +36,11 @@ namespace Almacen
             image1 = Properties.Resources._5172968_disable_eye_hidden_hide_internet_icon;
             image2 = Properties.Resources._5173015_eye_focus_internet_scan_security_icon;
             image3 = Properties.Resources._5172950_business_eye_focus_internet_security_icon;
+            //configurar formulario
+            this.StartPosition = FormStartPosition.CenterParent;
+            //this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
         }
         private void InitializeAnimation()
         {
@@ -131,6 +137,20 @@ namespace Almacen
 
         private void Coneccion_Server_Load(object sender, EventArgs e)
         {
+            // Cargar configuración guardada si existe
+            string var_servidor = Almacen.Properties.Settings.Default.Servidor;
+            string var_usuario = Almacen.Properties.Settings.Default.Usuario;
+            string var_password = Almacen.Properties.Settings.Default.Contrasena;
+
+            if (!string.IsNullOrEmpty(var_servidor))
+                txt_server.Text = var_servidor;
+            if (!string.IsNullOrEmpty(var_usuario))
+                txt_user.Text = var_usuario;
+            if (!string.IsNullOrEmpty(var_password))
+                txt_contrasena.Text = var_password;
+
+            // Enfocar el primer campo
+            txt_server.Focus();
         }
 
         private void pictureBox4_Click(object sender, EventArgs e)
@@ -197,34 +217,89 @@ namespace Almacen
 
         private void btn_save_Click(object sender, EventArgs e)
         {
+            // Validar campos
+            if (string.IsNullOrEmpty(txt_server.Text) ||
+                string.IsNullOrEmpty(txt_user.Text) ||
+                string.IsNullOrEmpty(txt_contrasena.Text))
+            {
+                MetroFramework.MetroMessageBox.Show(this,
+                    "Todos los campos son obligatorios.",
+                    "Validación",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Guardar configuración
             Almacen.Properties.Settings.Default.Servidor = txt_server.Text;
             Almacen.Properties.Settings.Default.Usuario = txt_user.Text;
             Almacen.Properties.Settings.Default.Contrasena = txt_contrasena.Text;
             Almacen.Properties.Settings.Default.Save();
 
+            // Construir cadena de conexión
             string var_servidor = Almacen.Properties.Settings.Default.Servidor;
             string var_password = Almacen.Properties.Settings.Default.Contrasena;
             string var_usuario = Almacen.Properties.Settings.Default.Usuario;
 
-            // Construir la cadena de conexión
             connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Reporteo";
-            coneccion();
-            if (bandera_coneccion)
+            connectionEmpleadoString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Empleados";
+
+            // Probar conexión
+            ProbarConexion();
+        }
+
+        private void ProbarConexion()
+        {
+            try
             {
-                if (this.Owner != null && !this.Owner.IsDisposed)
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+
+                if (dbHelper.TestConnection())
                 {
-                    this.Hide();
-                    this.Owner.Show();
-                    this.Owner.BringToFront();
+                    bandera_coneccion = true;
+
+                    MetroFramework.MetroMessageBox.Show(this,
+                        "✅ Conexión exitosa con la base de datos.",
+                        "Prueba de conexión",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+
+                    // ✅ Cerrar el formulario con resultado OK
+                    this.DialogResult = DialogResult.OK;
+                    this.Close();
                 }
                 else
                 {
-                    // fallback: si el Login fue cerrado/disposed, crea uno nuevo
-                    var login = new login();
-                    login.Show();
-                    this.Hide();
+                    bandera_coneccion = false;
+
+                    MetroFramework.MetroMessageBox.Show(this,
+                        "❌ No se pudo establecer la conexión con la base de datos.\n\n" +
+                        "Verifique los datos ingresados o su conexión de red.",
+                        "Prueba de conexión",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+
+                    // No cerrar el formulario, permitir que el usuario corrija
+                    txt_server.Focus();
+                    txt_server.SelectAll();
                 }
             }
+            catch (Exception ex)
+            {
+                bandera_coneccion = false;
+                MetroFramework.MetroMessageBox.Show(this,
+                    $"⚠️ Error al conectar: {ex.Message}",
+                    "Error de conexión",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void btn_cancelar_Click(object sender, EventArgs e)
+        {
+            // ✅ Cerrar con resultado Cancel
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
         }
     }
 }

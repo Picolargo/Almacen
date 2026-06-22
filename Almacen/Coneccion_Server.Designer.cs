@@ -33,6 +33,7 @@
             this.txt_contrasena = new MetroFramework.Controls.MetroTextBox();
             this.btn_save = new System.Windows.Forms.Button();
             this.pictureBox4 = new System.Windows.Forms.PictureBox();
+            this.btn_cancelar = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).BeginInit();
             this.SuspendLayout();
             // 
@@ -117,6 +118,7 @@
             this.txt_contrasena.CustomButton.TabIndex = 1;
             this.txt_contrasena.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
             this.txt_contrasena.CustomButton.UseSelectable = true;
+            this.txt_contrasena.CustomButton.Visible = false;
             this.txt_contrasena.FontSize = MetroFramework.MetroTextBoxSize.Tall;
             this.txt_contrasena.Lines = new string[0];
             this.txt_contrasena.Location = new System.Drawing.Point(93, 155);
@@ -167,11 +169,27 @@
             this.pictureBox4.MouseEnter += new System.EventHandler(this.pictureBox4_MouseEnter);
             this.pictureBox4.MouseLeave += new System.EventHandler(this.pictureBox4_MouseLeave);
             // 
+            // btn_cancelar
+            // 
+            this.btn_cancelar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(118)))), ((int)(((byte)(210)))));
+            this.btn_cancelar.FlatAppearance.BorderSize = 0;
+            this.btn_cancelar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btn_cancelar.Font = new System.Drawing.Font("Bahnschrift", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btn_cancelar.ForeColor = System.Drawing.Color.White;
+            this.btn_cancelar.Location = new System.Drawing.Point(93, 238);
+            this.btn_cancelar.Name = "btn_cancelar";
+            this.btn_cancelar.Size = new System.Drawing.Size(164, 31);
+            this.btn_cancelar.TabIndex = 11;
+            this.btn_cancelar.Text = "Cancelar";
+            this.btn_cancelar.UseVisualStyleBackColor = false;
+            this.btn_cancelar.Click += new System.EventHandler(this.btn_cancelar_Click);
+            // 
             // Coneccion_Server
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(363, 282);
+            this.Controls.Add(this.btn_cancelar);
             this.Controls.Add(this.pictureBox4);
             this.Controls.Add(this.btn_save);
             this.Controls.Add(this.txt_contrasena);
@@ -193,5 +211,6 @@
         private MetroFramework.Controls.MetroTextBox txt_contrasena;
         private System.Windows.Forms.Button btn_save;
         private System.Windows.Forms.PictureBox pictureBox4;
+        private System.Windows.Forms.Button btn_cancelar;
     }
 }

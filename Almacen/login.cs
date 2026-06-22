@@ -25,8 +25,8 @@ namespace Almacen
         private bool isHovering = false;
         private bool showingImage3 = false;
         //variable para la conexión a la base de datos
-        // string connectionString = "Host=localhost;Username=postgres;Password=Picolargo789;Database=Reporteo";
         string connectionString = string.Empty;
+        string connectionEmpleadoString = string.Empty;
 
 
         // seccion para activar el drag en el formulario
@@ -185,6 +185,7 @@ namespace Almacen
             {
                 // Construir la cadena de conexión
                 connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Almacen";
+                connectionEmpleadoString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Empleados";
             }
             else
             {
@@ -199,7 +200,7 @@ namespace Almacen
 
             try
             {
-                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionEmpleadoString);
 
                 // Usar la nueva versión que maneja errores de conexión
                 bool isValid = dbHelper.ValidateUser(txt_user_name.Text, txt_password.Text, out string errorMessage);
@@ -327,8 +328,6 @@ namespace Almacen
 
         private void login_Shown(object sender, EventArgs e)
         {
-
-            //cambiar_servidor();
             string var_servidor = Almacen.Properties.Settings.Default.Servidor;
             string var_password = Almacen.Properties.Settings.Default.Contrasena;
             string var_usuario = Almacen.Properties.Settings.Default.Usuario;
@@ -337,15 +336,69 @@ namespace Almacen
             {
                 // Construir la cadena de conexión
                 connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Reporteo";
+                connectionEmpleadoString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Empleados";
+
+                // ✅ Probar la conexión automáticamente
+                TestearConexion();
             }
             else
             {
                 // Si no hay configuración guardada, abrir el formulario de conexión
-                var frm = new Coneccion_Server();
-                frm.Owner = this;      // <-- importante
-                frm.TopMost = true;
-                frm.Show();
-                this.Hide();
+                AbrirFormularioConexion();
+            }
+        }
+
+        private void TestearConexion()
+        {
+            DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+            if (dbHelper.TestConnection())
+            {
+                // Conexión exitosa, mostrar login normalmente
+                this.Visible = true;
+                this.BringToFront();
+            }
+            else
+            {
+                // Si falla la conexión, abrir formulario de configuración
+                AbrirFormularioConexion();
+            }
+        }
+
+        private void AbrirFormularioConexion()
+        {
+            // ✅ Usar ShowDialog en lugar de Show para que sea modal
+            var frm = new Coneccion_Server();
+            frm.Owner = this;
+            frm.StartPosition = FormStartPosition.CenterParent;
+
+            // Ocultar el login mientras se configura
+            this.Visible = false;
+
+            // Mostrar el formulario de conexión como diálogo modal
+            DialogResult result = frm.ShowDialog(this);
+
+            // Después de cerrar el formulario de conexión
+            if (result == DialogResult.OK)
+            {
+                // ✅ Si la conexión fue exitosa, mostrar el login
+                this.Visible = true;
+                this.BringToFront();
+
+                // Recargar la configuración
+                string var_servidor = Almacen.Properties.Settings.Default.Servidor;
+                string var_password = Almacen.Properties.Settings.Default.Contrasena;
+                string var_usuario = Almacen.Properties.Settings.Default.Usuario;
+
+                if (!string.IsNullOrEmpty(var_servidor) && !string.IsNullOrEmpty(var_password) && !string.IsNullOrEmpty(var_usuario))
+                {
+                    connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Almacen";
+                    connectionEmpleadoString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Empleados";
+                }
+            }
+            else
+            {
+                // Si el usuario canceló, cerrar la aplicación
+                Application.Exit();
             }
         }
     }
