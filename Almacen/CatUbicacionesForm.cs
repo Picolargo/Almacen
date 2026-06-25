@@ -135,30 +135,6 @@ namespace Almacen
             }
         }
 
-        private void gridUbicaciones_SelectionChanged(object sender, EventArgs e)
-        {
-            if (gridUbicaciones.SelectedRows.Count > 0)
-            {
-                DataGridViewRow row = gridUbicaciones.SelectedRows[0];
-
-                idUbicacionEdit = Convert.ToInt32(row.Cells["id_ubicacion"].Value);
-                txtNombre.Text = row.Cells["nombre"].Value?.ToString();
-                nombreOriginal = txtNombre.Text;
-                chkActivo.Checked = Convert.ToBoolean(row.Cells["activo"].Value);
-                lblTitulo.Text = $"✏️ EDITANDO: {txtNombre.Text}";
-                // Seleccionar el tipo en el ComboBox
-                if (row.Cells["tipo"].Value != DBNull.Value)
-                {
-                    int idTipo = Convert.ToInt32(row.Cells["tipo"].Value);
-                    cmbTipo.SelectedValue = idTipo;
-                }
-
-                isEditMode = true;
-                lblInfo.Visible = false;
-                btnEliminar.Enabled = true;
-            }
-        }
-
         private void LimpiarFormulario()
         {
             txtNombre.Clear();
@@ -168,10 +144,23 @@ namespace Almacen
             isEditMode = false;
             idUbicacionEdit = 0;
             lblInfo.Visible = false;
-            btnEliminar.Enabled = true;
+            btnNuevo.Enabled = true;
+            btnGuardar.Enabled = false;
+            btnCancelar.Enabled = false;
+            btnEliminar.Enabled = false;
+            txtNombre.Enabled = false;
+            cmbTipo.Enabled = false;
+            chkActivo.Enabled = false;
             gridUbicaciones.ClearSelection();
             lblTitulo.Text = "📋 UBICACIONES";
             txtNombre.Focus();
+        }
+
+        private void CatUbicacionesForm_Load(object sender, EventArgs e)
+        {
+            CargarTipos();
+            CargarUbicaciones();
+            LimpiarFormulario();
         }
 
         private void btnNuevo_Click(object sender, EventArgs e)
@@ -179,6 +168,9 @@ namespace Almacen
             LimpiarFormulario();
             btnGuardar.Enabled = true;
             btnCancelar.Enabled = true;
+            txtNombre.Enabled = true;
+            cmbTipo.Enabled = true;
+            chkActivo.Enabled = true;
             txtNombre.Focus();
         }
 
@@ -211,15 +203,15 @@ namespace Almacen
                     // ==================== UPDATE ====================
                     // Verificar si el nombre ya existe (excepto el mismo registro)
                     string queryCheck = @"
-                        SELECT COUNT(*) 
-                        FROM cat_ubicaciones 
-                        WHERE nombre = @nombre 
-                        AND id_ubicacion != @id_ubicacion";
+            SELECT COUNT(*) 
+            FROM cat_ubicaciones 
+            WHERE nombre = @nombre 
+            AND id_ubicacion != @id_ubicacion";
 
                     NpgsqlParameter[] paramCheck = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreLimpio },
-                        new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
+            new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreLimpio },
+            new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
                     };
 
                     int existe = dbHelper.ExecuteScalarInt(queryCheck, paramCheck);
@@ -236,18 +228,18 @@ namespace Almacen
                     }
 
                     string query = @"
-                        UPDATE cat_ubicaciones 
-                        SET nombre = @nombre,
-                            tipo = @tipo,
-                            activo = @activo
-                        WHERE id_ubicacion = @id_ubicacion";
+            UPDATE cat_ubicaciones 
+            SET nombre = @nombre,
+                tipo = @tipo,
+                activo = @activo
+            WHERE id_ubicacion = @id_ubicacion";
 
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreLimpio },
-                        new NpgsqlParameter("@tipo", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cmbTipo.SelectedValue) },
-                        new NpgsqlParameter("@activo", NpgsqlTypes.NpgsqlDbType.Boolean) { Value = chkActivo.Checked },
-                        new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
+            new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreLimpio },
+            new NpgsqlParameter("@tipo", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cmbTipo.SelectedValue) },
+            new NpgsqlParameter("@activo", NpgsqlTypes.NpgsqlDbType.Boolean) { Value = chkActivo.Checked },
+            new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
                     };
 
                     int filasAfectadas = dbHelper.ExecuteNonQuery(query, parameters);
@@ -272,7 +264,7 @@ namespace Almacen
                     string queryCheck = "SELECT COUNT(*) FROM cat_ubicaciones WHERE nombre = @nombre";
                     NpgsqlParameter[] paramCheck = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreLimpio }
+            new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreLimpio }
                     };
 
                     int existe = dbHelper.ExecuteScalarInt(queryCheck, paramCheck);
@@ -289,14 +281,14 @@ namespace Almacen
                     }
 
                     string query = @"
-                        INSERT INTO cat_ubicaciones (nombre, tipo, activo)
-                        VALUES (@nombre, @tipo, @activo)";
+            INSERT INTO cat_ubicaciones (nombre, tipo, activo)
+            VALUES (@nombre, @tipo, @activo)";
 
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreLimpio },
-                        new NpgsqlParameter("@tipo", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cmbTipo.SelectedValue) },
-                        new NpgsqlParameter("@activo", NpgsqlTypes.NpgsqlDbType.Boolean) { Value = chkActivo.Checked }
+            new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreLimpio },
+            new NpgsqlParameter("@tipo", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cmbTipo.SelectedValue) },
+            new NpgsqlParameter("@activo", NpgsqlTypes.NpgsqlDbType.Boolean) { Value = chkActivo.Checked }
                     };
 
                     int filasAfectadas = dbHelper.ExecuteNonQuery(query, parameters);
@@ -336,14 +328,14 @@ namespace Almacen
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
                 string queryCheck = @"
-                    SELECT COUNT(*) 
-                    FROM estados_contenedor 
-                    WHERE ubicacion = (SELECT nombre FROM cat_ubicaciones WHERE id_ubicacion = @id_ubicacion)
-                    AND es_actual = TRUE";
+        SELECT COUNT(*) 
+        FROM estados_contenedor 
+        WHERE ubicacion = (SELECT nombre FROM cat_ubicaciones WHERE id_ubicacion = @id_ubicacion)
+        AND es_actual = TRUE";
 
                 NpgsqlParameter[] paramCheck = new NpgsqlParameter[]
                 {
-                    new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
+        new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
                 };
 
                 int contenedoresAsociados = dbHelper.ExecuteScalarInt(queryCheck, paramCheck);
@@ -362,7 +354,7 @@ namespace Almacen
                         string queryDesactivar = "UPDATE cat_ubicaciones SET activo = FALSE WHERE id_ubicacion = @id_ubicacion";
                         NpgsqlParameter[] paramDesactivar = new NpgsqlParameter[]
                         {
-                            new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
+                new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
                         };
 
                         dbHelper.ExecuteNonQuery(queryDesactivar, paramDesactivar);
@@ -387,7 +379,7 @@ namespace Almacen
                     string queryDelete = "DELETE FROM cat_ubicaciones WHERE id_ubicacion = @id_ubicacion";
                     NpgsqlParameter[] paramDelete = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
+            new NpgsqlParameter("@id_ubicacion", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUbicacionEdit }
                     };
 
                     int filasAfectadas = dbHelper.ExecuteNonQuery(queryDelete, paramDelete);
@@ -418,13 +410,6 @@ namespace Almacen
             LimpiarFormulario();
         }
 
-        //private void btnActualizar_Click(object sender, EventArgs e)
-        //{
-        //    CargarTipos();
-        //    CargarUbicaciones();
-        //    LimpiarFormulario();
-        //}
-
         private void btnGestionarTipos_Click(object sender, EventArgs e)
         {
             // Abrir el formulario de gestión de tipos
@@ -436,11 +421,32 @@ namespace Almacen
             CargarUbicaciones();
         }
 
-        private void CatUbicacionesForm_Load(object sender, EventArgs e)
+        private void gridUbicaciones_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            CargarTipos();
-            CargarUbicaciones();
-            LimpiarFormulario();
+            if (gridUbicaciones.SelectedRows.Count > 0)
+            {
+                DataGridViewRow row = gridUbicaciones.SelectedRows[0];
+
+                idUbicacionEdit = Convert.ToInt32(row.Cells["id_ubicacion"].Value);
+                txtNombre.Text = row.Cells["nombre"].Value?.ToString();
+                nombreOriginal = txtNombre.Text;
+                chkActivo.Checked = Convert.ToBoolean(row.Cells["activo"].Value);
+                lblTitulo.Text = $"✏️ EDITANDO: {txtNombre.Text}";
+                // Seleccionar el tipo en el ComboBox
+                if (row.Cells["tipo"].Value != DBNull.Value)
+                {
+                    int idTipo = Convert.ToInt32(row.Cells["tipo"].Value);
+                    cmbTipo.SelectedValue = idTipo;
+                }
+
+                isEditMode = true;
+                lblInfo.Visible = false;
+                btnGuardar.Enabled = true;
+                btnCancelar.Enabled = true;
+                txtNombre.Enabled = true;
+                cmbTipo.Enabled = true;
+                chkActivo.Enabled = true;
+            }
         }
     }
 }

@@ -31,10 +31,16 @@ namespace Almacen
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CatUbicacionesForm));
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlFormulario = new System.Windows.Forms.Panel();
+            this.btnGestionarTipos = new System.Windows.Forms.Button();
+            this.btnCancelar = new System.Windows.Forms.Button();
+            this.btnEliminar = new System.Windows.Forms.Button();
+            this.btnGuardar = new System.Windows.Forms.Button();
+            this.btnNuevo = new System.Windows.Forms.Button();
             this.lblNombre = new MetroFramework.Controls.MetroLabel();
             this.txtNombre = new MetroFramework.Controls.MetroTextBox();
             this.lblTipo = new MetroFramework.Controls.MetroLabel();
@@ -45,13 +51,8 @@ namespace Almacen
             this.pnlGrid = new System.Windows.Forms.Panel();
             this.gridUbicaciones = new MetroFramework.Controls.MetroGrid();
             this.metroPanel1 = new MetroFramework.Controls.MetroPanel();
-            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.btnNuevo = new MetroFramework.Controls.MetroButton();
-            this.btnGuardar = new MetroFramework.Controls.MetroButton();
-            this.btnEliminar = new MetroFramework.Controls.MetroButton();
-            this.btnCancelar = new MetroFramework.Controls.MetroButton();
-            this.btnGestionarTipos = new MetroFramework.Controls.MetroButton();
             this.lblTitulo = new MetroFramework.Controls.MetroLabel();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.pnlFormulario.SuspendLayout();
             this.pnlGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridUbicaciones)).BeginInit();
@@ -62,6 +63,11 @@ namespace Almacen
             // 
             this.pnlFormulario.BackColor = System.Drawing.Color.WhiteSmoke;
             this.pnlFormulario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlFormulario.Controls.Add(this.btnGestionarTipos);
+            this.pnlFormulario.Controls.Add(this.btnCancelar);
+            this.pnlFormulario.Controls.Add(this.btnEliminar);
+            this.pnlFormulario.Controls.Add(this.btnGuardar);
+            this.pnlFormulario.Controls.Add(this.btnNuevo);
             this.pnlFormulario.Controls.Add(this.lblNombre);
             this.pnlFormulario.Controls.Add(this.txtNombre);
             this.pnlFormulario.Controls.Add(this.lblTipo);
@@ -69,16 +75,69 @@ namespace Almacen
             this.pnlFormulario.Controls.Add(this.lblActivo);
             this.pnlFormulario.Controls.Add(this.chkActivo);
             this.pnlFormulario.Controls.Add(this.lblInfo);
-            this.pnlFormulario.Controls.Add(this.btnNuevo);
-            this.pnlFormulario.Controls.Add(this.btnGuardar);
-            this.pnlFormulario.Controls.Add(this.btnEliminar);
-            this.pnlFormulario.Controls.Add(this.btnCancelar);
-            this.pnlFormulario.Controls.Add(this.btnGestionarTipos);
             this.pnlFormulario.Location = new System.Drawing.Point(20, 55);
             this.pnlFormulario.Name = "pnlFormulario";
             this.pnlFormulario.Padding = new System.Windows.Forms.Padding(15);
             this.pnlFormulario.Size = new System.Drawing.Size(340, 360);
             this.pnlFormulario.TabIndex = 1;
+            // 
+            // btnGestionarTipos
+            // 
+            this.btnGestionarTipos.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnGestionarTipos.Image = global::Almacen.Properties.Resources.adjust_9055031;
+            this.btnGestionarTipos.Location = new System.Drawing.Point(234, 239);
+            this.btnGestionarTipos.Name = "btnGestionarTipos";
+            this.btnGestionarTipos.Size = new System.Drawing.Size(38, 38);
+            this.btnGestionarTipos.TabIndex = 13;
+            this.btnGestionarTipos.UseVisualStyleBackColor = true;
+            this.btnGestionarTipos.Click += new System.EventHandler(this.btnGestionarTipos_Click);
+            // 
+            // btnCancelar
+            // 
+            this.btnCancelar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnCancelar.Enabled = false;
+            this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_9055122;
+            this.btnCancelar.Location = new System.Drawing.Point(175, 239);
+            this.btnCancelar.Name = "btnCancelar";
+            this.btnCancelar.Size = new System.Drawing.Size(38, 38);
+            this.btnCancelar.TabIndex = 12;
+            this.btnCancelar.UseVisualStyleBackColor = true;
+            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
+            // 
+            // btnEliminar
+            // 
+            this.btnEliminar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnEliminar.Enabled = false;
+            this.btnEliminar.Image = ((System.Drawing.Image)(resources.GetObject("btnEliminar.Image")));
+            this.btnEliminar.Location = new System.Drawing.Point(124, 239);
+            this.btnEliminar.Name = "btnEliminar";
+            this.btnEliminar.Size = new System.Drawing.Size(38, 38);
+            this.btnEliminar.TabIndex = 11;
+            this.btnEliminar.UseVisualStyleBackColor = true;
+            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
+            // 
+            // btnGuardar
+            // 
+            this.btnGuardar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnGuardar.Enabled = false;
+            this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
+            this.btnGuardar.Location = new System.Drawing.Point(68, 239);
+            this.btnGuardar.Name = "btnGuardar";
+            this.btnGuardar.Size = new System.Drawing.Size(38, 38);
+            this.btnGuardar.TabIndex = 10;
+            this.btnGuardar.UseVisualStyleBackColor = true;
+            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
+            // 
+            // btnNuevo
+            // 
+            this.btnNuevo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnNuevo.Image = ((System.Drawing.Image)(resources.GetObject("btnNuevo.Image")));
+            this.btnNuevo.Location = new System.Drawing.Point(15, 239);
+            this.btnNuevo.Name = "btnNuevo";
+            this.btnNuevo.Size = new System.Drawing.Size(38, 38);
+            this.btnNuevo.TabIndex = 9;
+            this.btnNuevo.UseVisualStyleBackColor = true;
+            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
             // 
             // lblNombre
             // 
@@ -103,6 +162,7 @@ namespace Almacen
             this.txtNombre.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
             this.txtNombre.CustomButton.UseSelectable = true;
             this.txtNombre.CustomButton.Visible = false;
+            this.txtNombre.Enabled = false;
             this.txtNombre.Lines = new string[0];
             this.txtNombre.Location = new System.Drawing.Point(15, 45);
             this.txtNombre.MaxLength = 32767;
@@ -132,6 +192,7 @@ namespace Almacen
             // 
             // cmbTipo
             // 
+            this.cmbTipo.Enabled = false;
             this.cmbTipo.ItemHeight = 23;
             this.cmbTipo.Location = new System.Drawing.Point(15, 105);
             this.cmbTipo.Name = "cmbTipo";
@@ -152,6 +213,7 @@ namespace Almacen
             // 
             this.chkActivo.Checked = true;
             this.chkActivo.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.chkActivo.Enabled = false;
             this.chkActivo.Location = new System.Drawing.Point(15, 165);
             this.chkActivo.Name = "chkActivo";
             this.chkActivo.Size = new System.Drawing.Size(100, 25);
@@ -191,22 +253,22 @@ namespace Almacen
             this.gridUbicaciones.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.gridUbicaciones.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.gridUbicaciones.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle10.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle10.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle10.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridUbicaciones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle10;
-            dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle11.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle11.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle11.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle11.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle11.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridUbicaciones.DefaultCellStyle = dataGridViewCellStyle11;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridUbicaciones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridUbicaciones.DefaultCellStyle = dataGridViewCellStyle8;
             this.gridUbicaciones.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gridUbicaciones.EnableHeadersVisualStyles = false;
             this.gridUbicaciones.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -215,19 +277,19 @@ namespace Almacen
             this.gridUbicaciones.Name = "gridUbicaciones";
             this.gridUbicaciones.ReadOnly = true;
             this.gridUbicaciones.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle12.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle12.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle12.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle12.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle12.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle12.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridUbicaciones.RowHeadersDefaultCellStyle = dataGridViewCellStyle12;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridUbicaciones.RowHeadersDefaultCellStyle = dataGridViewCellStyle9;
             this.gridUbicaciones.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridUbicaciones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.gridUbicaciones.Size = new System.Drawing.Size(438, 348);
             this.gridUbicaciones.TabIndex = 0;
-            this.gridUbicaciones.SelectionChanged += new System.EventHandler(this.gridUbicaciones_SelectionChanged);
+            this.gridUbicaciones.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridUbicaciones_CellClick);
             // 
             // metroPanel1
             // 
@@ -245,80 +307,6 @@ namespace Almacen
             this.metroPanel1.VerticalScrollbarBarColor = true;
             this.metroPanel1.VerticalScrollbarHighlightOnWheel = false;
             this.metroPanel1.VerticalScrollbarSize = 10;
-            // 
-            // btnNuevo
-            // 
-            this.btnNuevo.BackgroundImage = global::Almacen.Properties.Resources.add_9055000;
-            this.btnNuevo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnNuevo.FontSize = MetroFramework.MetroButtonSize.Medium;
-            this.btnNuevo.Location = new System.Drawing.Point(15, 237);
-            this.btnNuevo.Name = "btnNuevo";
-            this.btnNuevo.Size = new System.Drawing.Size(38, 38);
-            this.btnNuevo.Style = MetroFramework.MetroColorStyle.Blue;
-            this.btnNuevo.TabIndex = 4;
-            this.toolTip1.SetToolTip(this.btnNuevo, "Nueva Ubicación");
-            this.btnNuevo.UseSelectable = true;
-            this.btnNuevo.UseStyleColors = true;
-            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
-            // 
-            // btnGuardar
-            // 
-            this.btnGuardar.BackgroundImage = global::Almacen.Properties.Resources.save_9584668;
-            this.btnGuardar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnGuardar.Enabled = false;
-            this.btnGuardar.Location = new System.Drawing.Point(68, 237);
-            this.btnGuardar.Name = "btnGuardar";
-            this.btnGuardar.Size = new System.Drawing.Size(38, 35);
-            this.btnGuardar.Style = MetroFramework.MetroColorStyle.Green;
-            this.btnGuardar.TabIndex = 5;
-            this.toolTip1.SetToolTip(this.btnGuardar, "Guardar");
-            this.btnGuardar.UseSelectable = true;
-            this.btnGuardar.UseStyleColors = true;
-            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
-            // 
-            // btnEliminar
-            // 
-            this.btnEliminar.BackgroundImage = global::Almacen.Properties.Resources.trash_9054975;
-            this.btnEliminar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnEliminar.Enabled = false;
-            this.btnEliminar.Location = new System.Drawing.Point(121, 238);
-            this.btnEliminar.Name = "btnEliminar";
-            this.btnEliminar.Size = new System.Drawing.Size(38, 38);
-            this.btnEliminar.Style = MetroFramework.MetroColorStyle.Red;
-            this.btnEliminar.TabIndex = 6;
-            this.toolTip1.SetToolTip(this.btnEliminar, "Borrar");
-            this.btnEliminar.UseSelectable = true;
-            this.btnEliminar.UseStyleColors = true;
-            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
-            // 
-            // btnCancelar
-            // 
-            this.btnCancelar.BackgroundImage = global::Almacen.Properties.Resources.close_9055083;
-            this.btnCancelar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnCancelar.Enabled = false;
-            this.btnCancelar.Location = new System.Drawing.Point(174, 238);
-            this.btnCancelar.Name = "btnCancelar";
-            this.btnCancelar.Size = new System.Drawing.Size(38, 38);
-            this.btnCancelar.Style = MetroFramework.MetroColorStyle.Orange;
-            this.btnCancelar.TabIndex = 7;
-            this.toolTip1.SetToolTip(this.btnCancelar, "Cancelar");
-            this.btnCancelar.UseSelectable = true;
-            this.btnCancelar.UseStyleColors = true;
-            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
-            // 
-            // btnGestionarTipos
-            // 
-            this.btnGestionarTipos.BackgroundImage = global::Almacen.Properties.Resources.notes_3447669;
-            this.btnGestionarTipos.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnGestionarTipos.Location = new System.Drawing.Point(227, 239);
-            this.btnGestionarTipos.Name = "btnGestionarTipos";
-            this.btnGestionarTipos.Size = new System.Drawing.Size(38, 38);
-            this.btnGestionarTipos.Style = MetroFramework.MetroColorStyle.Teal;
-            this.btnGestionarTipos.TabIndex = 8;
-            this.toolTip1.SetToolTip(this.btnGestionarTipos, "Gestionar tipos de ubicación");
-            this.btnGestionarTipos.UseSelectable = true;
-            this.btnGestionarTipos.UseStyleColors = true;
-            this.btnGestionarTipos.Click += new System.EventHandler(this.btnGestionarTipos_Click);
             // 
             // lblTitulo
             // 
@@ -364,16 +352,16 @@ namespace Almacen
         private MetroFramework.Controls.MetroLabel lblActivo;
         private MetroFramework.Controls.MetroCheckBox chkActivo;
         private MetroFramework.Controls.MetroLabel lblInfo;
-        private MetroFramework.Controls.MetroButton btnNuevo;
-        private MetroFramework.Controls.MetroButton btnGuardar;
-        private MetroFramework.Controls.MetroButton btnEliminar;
-        private MetroFramework.Controls.MetroButton btnCancelar;
-        private MetroFramework.Controls.MetroButton btnGestionarTipos;
         //private System.Windows.Forms.ToolTip toolTip = new System.Windows.Forms.ToolTip();
 
         #endregion
 
         private ToolTip toolTip1;
         private MetroFramework.Controls.MetroLabel lblTitulo;
+        private Button btnNuevo;
+        private Button btnGuardar;
+        private Button btnEliminar;
+        private Button btnCancelar;
+        private Button btnGestionarTipos;
     }
 }

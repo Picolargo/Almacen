@@ -135,6 +135,12 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AlmacenForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AlmacenForm.Designer.cs">
+      <DependentUpon>AlmacenForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="CargaInventariosform.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -167,6 +173,12 @@
     <Compile Include="Coneccion_Server.Designer.cs">
       <DependentUpon>Coneccion_Server.cs</DependentUpon>
     </Compile>
+    <Compile Include="CostosOPForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CostosOPForm.Designer.cs">
+      <DependentUpon>CostosOPForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -181,6 +193,9 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="AlmacenForm.resx">
+      <DependentUpon>AlmacenForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="CargaInventariosform.resx">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
     </EmbeddedResource>
@@ -195,6 +210,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Coneccion_Server.resx">
       <DependentUpon>Coneccion_Server.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CostosOPForm.resx">
+      <DependentUpon>CostosOPForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
@@ -282,6 +300,33 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\notes_3447669.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\add_90550001.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\check_9055077.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\trash_90549751.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\forbidden_9055122.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\adjust_9055031.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\money_8366542.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\file_14969617.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\funnel_603183.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\search_18292229.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

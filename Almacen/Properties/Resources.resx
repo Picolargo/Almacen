@@ -121,8 +121,11 @@
   <data name="5172991_internet_lock_locked_padlock_password_icon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\5172991_internet_lock_locked_padlock_password_icon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="refresh_5774720" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\refresh_5774720.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="add_9055000" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\add_9055000.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\add_90550001.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="boxes_9644035" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\boxes_96440351.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -130,20 +133,23 @@
   <data name="5172950_business_eye_focus_internet_security_icon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\5172950_business_eye_focus_internet_security_icon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="refresh_5774720" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\refresh_5774720.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="pen-to-square-solid" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\pen-to-square-solid.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="5ecf0bf1fd9cb2672c1cbdc8_icon256.fw" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\5ecf0bf1fd9cb2672c1cbdc8_icon256.fw.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="notes_3447669" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\notes_3447669.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="5173015_eye_focus_internet_scan_security_icon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\5173015_eye_focus_internet_scan_security_icon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="close_9055083" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\close_9055083.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="money_8366542" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\money_8366542.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="pen-to-square-solid" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\pen-to-square-solid.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="funnel_603183" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\funnel_603183.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="adjust_9055031" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\adjust_9055031.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="user" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\user.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -154,22 +160,31 @@
   <data name="list-check-solid" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\list-check-solid.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="forbidden_9055122" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\forbidden_9055122.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="trash_9054975" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\trash_9054975.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+    <value>..\Resources\trash_90549751.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="check_9055077" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\check_9055077.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="menu_12637182" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\menu_12637182.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="file_14969617" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\file_14969617.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="logopicolargo_pet" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\logopicolargo_pet.jpg;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="save_9584668" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\save_9584668.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="5ecf0bf1fd9cb2672c1cbdc8_icon256.fw" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\5ecf0bf1fd9cb2672c1cbdc8_icon256.fw.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="5172968_disable_eye_hidden_hide_internet_icon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\5172968_disable_eye_hidden_hide_internet_icon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="notes_3447669" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\notes_3447669.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="search_18292229" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\search_18292229.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

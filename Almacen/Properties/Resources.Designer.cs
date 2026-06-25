@@ -123,6 +123,16 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap adjust_9055031 {
+            get {
+                object obj = ResourceManager.GetObject("adjust_9055031", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap boxes_9644035 {
             get {
                 object obj = ResourceManager.GetObject("boxes_9644035", resourceCulture);
@@ -133,9 +143,39 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap close_9055083 {
+        internal static System.Drawing.Bitmap check_9055077 {
             get {
-                object obj = ResourceManager.GetObject("close_9055083", resourceCulture);
+                object obj = ResourceManager.GetObject("check_9055077", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap file_14969617 {
+            get {
+                object obj = ResourceManager.GetObject("file_14969617", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap forbidden_9055122 {
+            get {
+                object obj = ResourceManager.GetObject("forbidden_9055122", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap funnel_603183 {
+            get {
+                object obj = ResourceManager.GetObject("funnel_603183", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -183,6 +223,16 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap money_8366542 {
+            get {
+                object obj = ResourceManager.GetObject("money_8366542", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap notes_3447669 {
             get {
                 object obj = ResourceManager.GetObject("notes_3447669", resourceCulture);
@@ -213,9 +263,9 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap save_9584668 {
+        internal static System.Drawing.Bitmap search_18292229 {
             get {
-                object obj = ResourceManager.GetObject("save_9584668", resourceCulture);
+                object obj = ResourceManager.GetObject("search_18292229", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
