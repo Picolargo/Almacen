@@ -4,11 +4,14 @@ using MetroFramework;
 using MetroFramework.Controls;
 using MetroFramework.Forms;
 using Npgsql;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -44,7 +47,6 @@ namespace Almacen
         private void Form1_Load(object sender, EventArgs e)
         {
             CargarInventario();
-
         }
         public void CargarInventario()
         {
@@ -52,42 +54,51 @@ namespace Almacen
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
-                // ✅ Consulta para obtener los datos agrupados por OP
                 string query = @"
             SELECT 
                 v.op as OP,
                 SUM(v.kilos) as TOTAL_KILOS,
                 COUNT(v.no_cajon) as TOTAL_CAJONES,
-                MIN(v.ultimo_cambio) as MAS_ANTIGUO,
-                MAX(v.ultimo_cambio) as MAS_RECIENTE
+                MIN(ci.fecha_produccion) as MAS_ANTIGUO,
+                MAX(ci.fecha_produccion) as MAS_RECIENTE
             FROM v_estado_actual v
             INNER JOIN cat_estados c ON v.estado = c.nombre
             INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
+            INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
+                AND con.op = v.op 
+                AND con.lote = v.lote
+                AND con.activo = TRUE
+            INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
+                AND ci.op = v.op 
+                AND ci.lote = v.lote
+                AND ci.fecha_carga = (
+                    SELECT MAX(fecha_carga) 
+                    FROM carga_inventario ci2 
+                    WHERE ci2.no_cajon = v.no_cajon 
+                        AND ci2.op = v.op 
+                        AND ci2.lote = v.lote
+                )
             WHERE v.estado = 'Liberado'
+              AND NOT EXISTS (
+                  SELECT 1 
+                  FROM movimientos m
+                  WHERE m.id_contenedor = con.id_contenedor
+                  AND m.tipo_movimiento IN ('Produccion', 'Embarques')
+              )
               AND NOT EXISTS (
                   SELECT 1 
                   FROM requisicion_detalle rd
                   INNER JOIN requisiciones r ON rd.id_requisicion = r.id_requisicion
-                  WHERE rd.id_contenedor = (
-                      SELECT id_contenedor 
-                      FROM contenedores 
-                      WHERE no_cajon = v.no_cajon 
-                        AND op = v.op 
-                        AND lote = v.lote
-                  )
+                  WHERE rd.id_contenedor = con.id_contenedor
                   AND r.estado_requisicion IN ('Pendiente', 'En preparacion', 'Entregada')
               )
             GROUP BY v.op
             HAVING SUM(v.kilos) > 0
             ORDER BY v.op ASC";
 
-                // ✅ Obtener datos en un DataTable
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
-                // ✅ Crear un nuevo DataTable con la misma estructura para agregar la fila de total
                 DataTable dtConTotal = new DataTable();
-
-                // Agregar las mismas columnas que la consulta
                 dtConTotal.Columns.Add("OP", typeof(string));
                 dtConTotal.Columns.Add("TOTAL_KILOS", typeof(decimal));
                 dtConTotal.Columns.Add("TOTAL_CAJONES", typeof(int));
@@ -97,12 +108,10 @@ namespace Almacen
                 decimal totalKilos = 0;
                 int totalCajones = 0;
 
-                // ✅ Copiar los datos al nuevo DataTable y calcular totales
                 if (dt != null && dt.Rows.Count > 0)
                 {
                     foreach (DataRow row in dt.Rows)
                     {
-                        // Copiar fila
                         DataRow newRow = dtConTotal.NewRow();
                         newRow["OP"] = row["OP"].ToString();
                         newRow["TOTAL_KILOS"] = Convert.ToDecimal(row["TOTAL_KILOS"]);
@@ -111,12 +120,10 @@ namespace Almacen
                         newRow["MAS_RECIENTE"] = row["MAS_RECIENTE"] != DBNull.Value ? Convert.ToDateTime(row["MAS_RECIENTE"]) : (object)DBNull.Value;
                         dtConTotal.Rows.Add(newRow);
 
-                        // Sumar totales
                         totalKilos += Convert.ToDecimal(row["TOTAL_KILOS"]);
                         totalCajones += Convert.ToInt32(row["TOTAL_CAJONES"]);
                     }
 
-                    // ✅ Agregar fila de total al DataTable
                     DataRow totalRow = dtConTotal.NewRow();
                     totalRow["OP"] = "📊 TOTAL GENERAL";
                     totalRow["TOTAL_KILOS"] = totalKilos;
@@ -126,11 +133,8 @@ namespace Almacen
                     dtConTotal.Rows.Add(totalRow);
                 }
 
-                // ✅ Asignar el DataTable al grid
                 grid_Inventario.DataSource = dtConTotal;
                 grid_Inventario.ClearSelection();
-
-                // ✅ Configurar diseño del grid
                 ConfigurarGridResumen();
             }
             catch (Exception ex)
@@ -139,7 +143,7 @@ namespace Almacen
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-      
+
         private void ConfigurarGridResumen()
         {
             if (grid_Inventario.Columns.Contains("OP"))
@@ -163,15 +167,15 @@ namespace Almacen
 
             if (grid_Inventario.Columns.Contains("MAS_ANTIGUO"))
             {
-                grid_Inventario.Columns["MAS_ANTIGUO"].HeaderText = "Más Antiguo";
-                grid_Inventario.Columns["MAS_ANTIGUO"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                grid_Inventario.Columns["MAS_ANTIGUO"].HeaderText = "Producción Más Antigua";
+                grid_Inventario.Columns["MAS_ANTIGUO"].DefaultCellStyle.Format = "dd/MM/yyyy";
                 grid_Inventario.Columns["MAS_ANTIGUO"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
 
             if (grid_Inventario.Columns.Contains("MAS_RECIENTE"))
             {
-                grid_Inventario.Columns["MAS_RECIENTE"].HeaderText = "Más Reciente";
-                grid_Inventario.Columns["MAS_RECIENTE"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                grid_Inventario.Columns["MAS_RECIENTE"].HeaderText = "Producción Más Reciente";
+                grid_Inventario.Columns["MAS_RECIENTE"].DefaultCellStyle.Format = "dd/MM/yyyy";
                 grid_Inventario.Columns["MAS_RECIENTE"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
 
@@ -214,6 +218,417 @@ namespace Almacen
         {
             CostosOPForm costosOPForm = new CostosOPForm(ID_usuario_var, nom_empledo);
             costosOPForm.Show();
+        }
+
+        private void cmbTipoFiltroInventario_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string seleccion = cmbTipoFiltroInventario.SelectedItem?.ToString() ?? "Todos los registros";
+
+            switch (seleccion)
+            {
+                case "Todos los registros":
+                    txtFiltroOPInventario.Enabled = false;
+                    dtpFechaDesdeInventario.Enabled = false;
+                    dtpFechaHastaInventario.Enabled = false;
+                    txtFiltroOPInventario.Clear();
+                    break;
+
+                case "Por OP":
+                    txtFiltroOPInventario.Enabled = true;
+                    dtpFechaDesdeInventario.Enabled = false;
+                    dtpFechaHastaInventario.Enabled = false;
+                    txtFiltroOPInventario.Focus();
+                    break;
+
+                case "Por rango de fechas":
+                    txtFiltroOPInventario.Enabled = false;
+                    dtpFechaDesdeInventario.Enabled = true;
+                    dtpFechaHastaInventario.Enabled = true;
+                    dtpFechaDesdeInventario.Focus();
+                    break;
+
+                case "Por OP y rango de fechas":
+                    txtFiltroOPInventario.Enabled = true;
+                    dtpFechaDesdeInventario.Enabled = true;
+                    dtpFechaHastaInventario.Enabled = true;
+                    txtFiltroOPInventario.Focus();
+                    break;
+            }
+        }
+
+        private void btnFiltrarInventario_Click(object sender, EventArgs e)
+        {
+            string seleccion = cmbTipoFiltroInventario.SelectedItem?.ToString() ?? "Todos los registros";
+            string opFiltro = "";
+            DateTime? fechaDesde = null;
+            DateTime? fechaHasta = null;
+
+            switch (seleccion)
+            {
+                case "Todos los registros":
+                    break;
+
+                case "Por OP":
+                    opFiltro = txtFiltroOPInventario.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(opFiltro))
+                    {
+                        MetroMessageBox.Show(this, "Ingrese una OP para filtrar.", "Validación",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtFiltroOPInventario.Focus();
+                        return;
+                    }
+                    break;
+
+                case "Por rango de fechas":
+                    fechaDesde = dtpFechaDesdeInventario.Value;
+                    fechaHasta = dtpFechaHastaInventario.Value;
+                    if (fechaDesde > fechaHasta)
+                    {
+                        MetroMessageBox.Show(this, "La fecha 'Desde' no puede ser mayor que 'Hasta'.", "Validación",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        dtpFechaDesdeInventario.Focus();
+                        return;
+                    }
+                    break;
+
+                case "Por OP y rango de fechas":
+                    opFiltro = txtFiltroOPInventario.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(opFiltro))
+                    {
+                        MetroMessageBox.Show(this, "Ingrese una OP para filtrar.", "Validación",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtFiltroOPInventario.Focus();
+                        return;
+                    }
+
+                    fechaDesde = dtpFechaDesdeInventario.Value;
+                    fechaHasta = dtpFechaHastaInventario.Value;
+                    if (fechaDesde > fechaHasta)
+                    {
+                        MetroMessageBox.Show(this, "La fecha 'Desde' no puede ser mayor que 'Hasta'.", "Validación",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        dtpFechaDesdeInventario.Focus();
+                        return;
+                    }
+                    break;
+            }
+
+            CargarInventarioConFiltros(opFiltro, fechaDesde, fechaHasta);
+        }
+
+        private void btnLimpiarFiltrosInventario_Click(object sender, EventArgs e)
+        {
+            cmbTipoFiltroInventario.SelectedIndex = 0;
+            txtFiltroOPInventario.Clear();
+            dtpFechaDesdeInventario.Value = DateTime.Now.AddYears(-1);
+            dtpFechaHastaInventario.Value = DateTime.Now;
+
+            txtFiltroOPInventario.Enabled = false;
+            dtpFechaDesdeInventario.Enabled = false;
+            dtpFechaHastaInventario.Enabled = false;
+
+            CargarInventario();
+        }
+        public void CargarInventarioConFiltros(string opFiltro = "", DateTime? fechaDesde = null, DateTime? fechaHasta = null)
+        {
+            try
+            {
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+
+                string query = @"
+            SELECT 
+                v.op as OP,
+                SUM(v.kilos) as TOTAL_KILOS,
+                COUNT(v.no_cajon) as TOTAL_CAJONES,
+                MIN(ci.fecha_produccion) as MAS_ANTIGUO,
+                MAX(ci.fecha_produccion) as MAS_RECIENTE
+            FROM v_estado_actual v
+            INNER JOIN cat_estados c ON v.estado = c.nombre
+            INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
+            INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
+                AND con.op = v.op 
+                AND con.lote = v.lote
+                AND con.activo = TRUE
+            INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
+                AND ci.op = v.op 
+                AND ci.lote = v.lote
+                AND ci.fecha_carga = (
+                    SELECT MAX(fecha_carga) 
+                    FROM carga_inventario ci2 
+                    WHERE ci2.no_cajon = v.no_cajon 
+                        AND ci2.op = v.op 
+                        AND ci2.lote = v.lote
+                )
+            WHERE v.estado = 'Liberado'
+              -- ✅ Excluir contenedores que ya salieron a Producción o Embarques
+              AND NOT EXISTS (
+                  SELECT 1 
+                  FROM movimientos m
+                  WHERE m.id_contenedor = con.id_contenedor
+                  AND m.tipo_movimiento IN ('Produccion', 'Embarques')
+              )
+              -- ✅ Excluir contenedores asignados a requisiciones (pendientes o en proceso)
+              AND NOT EXISTS (
+                  SELECT 1 
+                  FROM requisicion_detalle rd
+                  INNER JOIN requisiciones r ON rd.id_requisicion = r.id_requisicion
+                  WHERE rd.id_contenedor = con.id_contenedor
+                  AND r.estado_requisicion IN ('Pendiente', 'En preparacion', 'Entregada')
+              )";
+
+                // ✅ Aplicar filtros solo si tienen valor (AHORA sobre fecha_produccion)
+                if (!string.IsNullOrWhiteSpace(opFiltro))
+                {
+                    query += $" AND v.op ILIKE '%{opFiltro}%'";
+                }
+
+                if (fechaDesde.HasValue)
+                {
+                    query += $" AND ci.fecha_produccion >= '{fechaDesde.Value:yyyy-MM-dd}'";
+                }
+
+                if (fechaHasta.HasValue)
+                {
+                    query += $" AND ci.fecha_produccion <= '{fechaHasta.Value:yyyy-MM-dd}'";
+                }
+
+                query += @"
+            GROUP BY v.op
+            HAVING SUM(v.kilos) > 0
+            ORDER BY v.op ASC";
+
+                // ✅ Obtener datos en un DataTable
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                // ✅ Crear un nuevo DataTable con la misma estructura para agregar la fila de total
+                DataTable dtConTotal = new DataTable();
+                dtConTotal.Columns.Add("OP", typeof(string));
+                dtConTotal.Columns.Add("TOTAL_KILOS", typeof(decimal));
+                dtConTotal.Columns.Add("TOTAL_CAJONES", typeof(int));
+                dtConTotal.Columns.Add("MAS_ANTIGUO", typeof(DateTime));
+                dtConTotal.Columns.Add("MAS_RECIENTE", typeof(DateTime));
+
+                decimal totalKilos = 0;
+                int totalCajones = 0;
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        DataRow newRow = dtConTotal.NewRow();
+                        newRow["OP"] = row["OP"].ToString();
+                        newRow["TOTAL_KILOS"] = Convert.ToDecimal(row["TOTAL_KILOS"]);
+                        newRow["TOTAL_CAJONES"] = Convert.ToInt32(row["TOTAL_CAJONES"]);
+                        newRow["MAS_ANTIGUO"] = row["MAS_ANTIGUO"] != DBNull.Value ? Convert.ToDateTime(row["MAS_ANTIGUO"]) : (object)DBNull.Value;
+                        newRow["MAS_RECIENTE"] = row["MAS_RECIENTE"] != DBNull.Value ? Convert.ToDateTime(row["MAS_RECIENTE"]) : (object)DBNull.Value;
+                        dtConTotal.Rows.Add(newRow);
+
+                        totalKilos += Convert.ToDecimal(row["TOTAL_KILOS"]);
+                        totalCajones += Convert.ToInt32(row["TOTAL_CAJONES"]);
+                    }
+
+                    // Agregar fila de total
+                    DataRow totalRow = dtConTotal.NewRow();
+                    totalRow["OP"] = "📊 TOTAL GENERAL";
+                    totalRow["TOTAL_KILOS"] = totalKilos;
+                    totalRow["TOTAL_CAJONES"] = totalCajones;
+                    totalRow["MAS_ANTIGUO"] = DBNull.Value;
+                    totalRow["MAS_RECIENTE"] = DBNull.Value;
+                    dtConTotal.Rows.Add(totalRow);
+                }
+
+                grid_Inventario.DataSource = dtConTotal;
+                grid_Inventario.ClearSelection();
+                ConfigurarGridResumen();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar inventario: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnExportarExcelInventario_Click(object sender, EventArgs e)
+        {
+            if (grid_Inventario.Rows.Count == 0)
+            {
+                MetroMessageBox.Show(this, "No hay datos para exportar.", "Información",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Libro de Excel|*.xlsx";
+                saveFileDialog.Title = "Exportar Inventario por OP";
+                saveFileDialog.FileName = $"Inventario_OP_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    ExcelPackage.License.SetNonCommercialPersonal("InventarioOP");
+                    int totalRegistros = 0;
+                    decimal sumatoriaKilos = 0;
+                    int sumatoriaCajones = 0;
+                    using (var package = new ExcelPackage())
+                    {
+                        var worksheet = package.Workbook.Worksheets.Add("Inventario por OP");
+
+                        // ========== TÍTULO ==========
+                        worksheet.Cells["A1"].Value = "📦 INVENTARIO POR OP";
+                        worksheet.Cells["A1:E1"].Merge = true;
+                        worksheet.Cells["A1"].Style.Font.Size = 18;
+                        worksheet.Cells["A1"].Style.Font.Bold = true;
+                        worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                        worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                        worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Row(1).Height = 35;
+
+                        // ========== SUBTÍTULO CON FILTROS ==========
+                        string filtros = "Todos los registros";
+                        string seleccion = cmbTipoFiltroInventario.SelectedItem?.ToString() ?? "Todos los registros";
+                        if (!string.IsNullOrWhiteSpace(txtFiltroOPInventario.Text))
+                            filtros = $"OP: {txtFiltroOPInventario.Text}";
+                        if (dtpFechaDesdeInventario.Value != DateTime.Now.AddYears(-1) || dtpFechaHastaInventario.Value != DateTime.Now)
+                            filtros += $" | Fechas: {dtpFechaDesdeInventario.Value:dd/MM/yyyy} - {dtpFechaHastaInventario.Value:dd/MM/yyyy}";
+
+                        worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Filtros aplicados: {filtros}";
+                        worksheet.Cells["A2:E2"].Merge = true;
+                        worksheet.Cells["A2"].Style.Font.Size = 10;
+                        worksheet.Cells["A2"].Style.Font.Italic = true;
+                        worksheet.Row(2).Height = 20;
+
+                        // ========== ENCABEZADOS ==========
+                        int rowHeader = 4;
+                        string[] headers = { "OP", "Total Kilos", "Cajones", "Más Antiguo", "Más Reciente" };
+                        string[] columns = { "OP", "TOTAL_KILOS", "TOTAL_CAJONES", "MAS_ANTIGUO", "MAS_RECIENTE" };
+
+                        for (int i = 0; i < headers.Length; i++)
+                        {
+                            var cell = worksheet.Cells[rowHeader, i + 1];
+                            cell.Value = headers[i];
+                            cell.Style.Font.Bold = true;
+                            cell.Style.Font.Size = 11;
+                            cell.Style.Font.Color.SetColor(Color.White);
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        }
+                        worksheet.Row(rowHeader).Height = 25;
+
+                        // ========== DATOS ==========
+                        int rowData = rowHeader + 1;
+                        
+
+                        foreach (DataGridViewRow row in grid_Inventario.Rows)
+                        {
+                            if (row.IsNewRow) continue;
+
+                            string op = row.Cells["OP"].Value?.ToString() ?? "";
+                            bool esTotal = op.Contains("TOTAL GENERAL");
+
+                            for (int i = 0; i < columns.Length; i++)
+                            {
+                                var cell = worksheet.Cells[rowData, i + 1];
+                                object valor = row.Cells[columns[i]].Value;
+
+                                if (valor == null || valor == DBNull.Value)
+                                {
+                                    cell.Value = "";
+                                }
+                                else
+                                {
+                                    cell.Value = valor;
+                                }
+
+                                // Alineación
+                                if (i == 1 || i == 2) // Kilos y Cajones
+                                {
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                                    if (i == 1)
+                                        cell.Style.Numberformat.Format = "#,##0.00";
+                                }
+                                else if (i == 3 || i == 4) // Fechas
+                                {
+                                    if (valor != null && valor != DBNull.Value && DateTime.TryParse(valor.ToString(), out DateTime fecha))
+                                    {
+                                        cell.Value = fecha;
+                                        cell.Style.Numberformat.Format = "dd/MM/yyyy HH:mm";
+                                    }
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                }
+                                else
+                                {
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                                }
+
+                                cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                                // Estilo para la fila de total
+                                if (esTotal)
+                                {
+                                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 235, 156));
+                                    cell.Style.Font.Bold = true;
+                                }
+                            }
+
+                            if (!esTotal)
+                            {
+                                totalRegistros++;
+                                if (decimal.TryParse(row.Cells["TOTAL_KILOS"].Value?.ToString(), out decimal kilos))
+                                    sumatoriaKilos += kilos;
+                                if (int.TryParse(row.Cells["TOTAL_CAJONES"].Value?.ToString(), out int cajones))
+                                    sumatoriaCajones += cajones;
+                            }
+
+                            rowData++;
+                        }
+
+                        // ========== PIE DE PÁGINA CON RESUMEN ==========
+                        int rowFooter = rowData + 2;
+                        worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN";
+                        worksheet.Cells[$"A{rowFooter}:E{rowFooter}"].Merge = true;
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 12;
+
+                        rowFooter++;
+                        worksheet.Cells[$"A{rowFooter}"].Value = $"Total de OPs: {totalRegistros}";
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells[$"B{rowFooter}"].Value = $"Total Kilos: {sumatoriaKilos:N2}";
+                        worksheet.Cells[$"B{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells[$"C{rowFooter}"].Value = $"Total Cajones: {sumatoriaCajones}";
+                        worksheet.Cells[$"C{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells[$"D{rowFooter}"].Value = $"Generado por: {nom_empledo}";
+                        worksheet.Cells[$"D{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells.AutoFitColumns();
+                        package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                    }
+
+                    MetroMessageBox.Show(this,
+                        $"✅ Inventario exportado correctamente a Excel.\n\n" +
+                        $"📊 {totalRegistros} OPs exportadas\n" +
+                        $"📦 {sumatoriaCajones} cajones\n" +
+                        $"⚖️ {sumatoriaKilos:N2} kg totales",
+                        "Exportación Exitosa",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this,
+                    $"Error al exportar: {ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
     }
 }

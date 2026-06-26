@@ -253,6 +253,16 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap pencil_18292298 {
+            get {
+                object obj = ResourceManager.GetObject("pencil_18292298", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap refresh_5774720 {
             get {
                 object obj = ResourceManager.GetObject("refresh_5774720", resourceCulture);
@@ -266,6 +276,26 @@ namespace Almacen.Properties {
         internal static System.Drawing.Bitmap search_18292229 {
             get {
                 object obj = ResourceManager.GetObject("search_18292229", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap trash_18292359 {
+            get {
+                object obj = ResourceManager.GetObject("trash_18292359", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap trash_18292359__1_ {
+            get {
+                object obj = ResourceManager.GetObject("trash_18292359 (1)", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

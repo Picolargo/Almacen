@@ -328,5 +328,14 @@
   <ItemGroup>
     <None Include="Resources\search_18292229.png" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\pencil_18292298.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\trash_18292359.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\trash_18292359 %281%29.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

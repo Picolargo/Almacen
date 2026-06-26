@@ -28,22 +28,13 @@ namespace Almacen
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
             InitializeComponent();
-
+            CargarCombosFiltros();
             CargarCombos();
             CargarInventario();
             // CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
             tabControl.SelectedIndex = 0;
-
-            if (tabControl.SelectedIndex == 0|| tabControl.SelectedIndex == 3)
-            {
-                pnlInferior.Visible = false;
-            }
-            else
-            {
-                pnlInferior.Visible = true;
-            }
-
         }
+
         private void CargarTrazabilidadGeneral(DateTime fechaInicio, DateTime fechaFin, string filtro = "")
         {
             try
@@ -170,34 +161,106 @@ SELECT
     v.humedad as HUMEDAD,
     v.estado as ESTADO,
     u.nombre as UBICACION,
+    TO_CHAR(ci.fecha_produccion, 'DD/MM/YYYY') as FECHA_PRODUCCION,
     TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO
 FROM v_estado_actual v
 INNER JOIN cat_estados c ON v.estado = c.nombre
 INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
-ORDER BY v.ultimo_cambio ASC";
+INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
+    AND con.op = v.op 
+    AND con.lote = v.lote
+    AND con.activo = TRUE  -- ✅ Solo contenedores activos (no eliminados)
+INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
+    AND ci.op = v.op 
+    AND ci.lote = v.lote
+    AND ci.fecha_carga = (
+        SELECT MAX(fecha_carga) 
+        FROM carga_inventario ci2 
+        WHERE ci2.no_cajon = v.no_cajon 
+            AND ci2.op = v.op 
+            AND ci2.lote = v.lote
+    )  -- ✅ Obtener la carga más reciente para cada contenedor
+ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
 
                 dbHelper.LoadDataIntoDataGridView(query, grid_Inventario);
-
-                // ✅ Esperar a que el DataGridView termine de cargar
                 Application.DoEvents();
-
-                // ✅ Verificar que la columna exista ANTES de acceder a ella
-                //if (grid_Inventario.Columns.Contains("TIPO_MOVIMIENTO"))
-                //{
-                //    grid_Inventario.Columns["TIPO_MOVIMIENTO"].Width = 200;
-                //}
-
-                //if (grid_Inventario.Columns.Contains("ULTIMO_USUARIO"))
-                //{
-                //    grid_Inventario.Columns["ULTIMO_USUARIO"].Width = 180;
-                //}
-
-                //grid_Inventario.ClearSelection();
+                ConfigurarColumnasInventario();
             }
             catch (Exception ex)
             {
                 MetroMessageBox.Show(this, $"Error al cargar inventario: {ex.Message}", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ConfigurarColumnasInventario()
+        {
+            if (grid_Inventario.Columns.Contains("CAJON"))
+            {
+                grid_Inventario.Columns["CAJON"].HeaderText = "Cajón";
+                grid_Inventario.Columns["CAJON"].Width = 80;
+            }
+
+            if (grid_Inventario.Columns.Contains("OP"))
+            {
+                grid_Inventario.Columns["OP"].HeaderText = "OP";
+                grid_Inventario.Columns["OP"].Width = 100;
+            }
+
+            if (grid_Inventario.Columns.Contains("LOTE"))
+            {
+                grid_Inventario.Columns["LOTE"].HeaderText = "Lote";
+                grid_Inventario.Columns["LOTE"].Width = 100;
+            }
+
+            if (grid_Inventario.Columns.Contains("KILOS"))
+            {
+                grid_Inventario.Columns["KILOS"].HeaderText = "Kilos";
+                grid_Inventario.Columns["KILOS"].Width = 80;
+                grid_Inventario.Columns["KILOS"].DefaultCellStyle.Format = "N2";
+                grid_Inventario.Columns["KILOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+
+            if (grid_Inventario.Columns.Contains("COSTO"))
+            {
+                grid_Inventario.Columns["COSTO"].HeaderText = "Costo";
+                grid_Inventario.Columns["COSTO"].Width = 80;
+                grid_Inventario.Columns["COSTO"].DefaultCellStyle.Format = "N2";
+                grid_Inventario.Columns["COSTO"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+
+            if (grid_Inventario.Columns.Contains("HUMEDAD"))
+            {
+                grid_Inventario.Columns["HUMEDAD"].HeaderText = "Humedad";
+                grid_Inventario.Columns["HUMEDAD"].Width = 70;
+                grid_Inventario.Columns["HUMEDAD"].DefaultCellStyle.Format = "N2";
+                grid_Inventario.Columns["HUMEDAD"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            }
+
+            if (grid_Inventario.Columns.Contains("ESTADO"))
+            {
+                grid_Inventario.Columns["ESTADO"].HeaderText = "Estado";
+                grid_Inventario.Columns["ESTADO"].Width = 120;
+            }
+
+            if (grid_Inventario.Columns.Contains("UBICACION"))
+            {
+                grid_Inventario.Columns["UBICACION"].HeaderText = "Ubicación";
+                grid_Inventario.Columns["UBICACION"].Width = 120;
+            }
+
+            if (grid_Inventario.Columns.Contains("FECHA_PRODUCCION"))
+            {
+                grid_Inventario.Columns["FECHA_PRODUCCION"].HeaderText = "Fecha Producción";
+                grid_Inventario.Columns["FECHA_PRODUCCION"].Width = 120;
+                grid_Inventario.Columns["FECHA_PRODUCCION"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            if (grid_Inventario.Columns.Contains("ULTIMO_CAMBIO"))
+            {
+                grid_Inventario.Columns["ULTIMO_CAMBIO"].HeaderText = "Último Cambio";
+                grid_Inventario.Columns["ULTIMO_CAMBIO"].Width = 130;
+                grid_Inventario.Columns["ULTIMO_CAMBIO"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
         }
         // ==================== CLASE AUXILIAR ====================
@@ -346,11 +409,12 @@ ORDER BY v.ultimo_cambio ASC";
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
-                // Obtener id_contenedor
+                // 1. Obtener id_contenedor y datos actuales
                 string queryGetId = @"
-            SELECT c.id_contenedor, c.id_tipo_contenedor
+            SELECT c.id_contenedor, c.id_tipo_contenedor, c.kilos, c.costo, c.humedad, 
+                   c.fecha_produccion, c.descripcion, c.costo_historico
             FROM contenedores c
-            WHERE c.no_cajon = @no_cajon AND c.op = @op AND c.lote = @lote";
+            WHERE c.no_cajon = @no_cajon AND c.op = @op AND c.lote = @lote AND c.activo = TRUE";
 
                 NpgsqlParameter[] parametersGetId = new NpgsqlParameter[]
                 {
@@ -371,7 +435,7 @@ ORDER BY v.ultimo_cambio ASC";
                 int idContenedor = Convert.ToInt32(dt.Rows[0]["id_contenedor"]);
                 int idTipoContenedorOriginal = dt.Rows[0]["id_tipo_contenedor"] != DBNull.Value ? Convert.ToInt32(dt.Rows[0]["id_tipo_contenedor"]) : 0;
 
-                // Obtener nuevo estado y ubicación
+                // 2. Obtener nuevo estado y ubicación
                 int nuevoIdEstado = 0;
                 string nuevoEstado = "";
                 if (cmbEstado.SelectedItem != null)
@@ -390,7 +454,7 @@ ORDER BY v.ultimo_cambio ASC";
                     nuevaUbicacion = drv["nombre"].ToString();
                 }
 
-                // Obtener nuevo tipo de contenedor
+                // 3. Obtener nuevo tipo de contenedor
                 int nuevoIdTipoContenedor = idTipoContenedorOriginal;
                 if (cmbTipoContenedor.SelectedItem != null)
                 {
@@ -400,18 +464,7 @@ ORDER BY v.ultimo_cambio ASC";
                         nuevoIdTipoContenedor = Convert.ToInt32(drv["id_tipo_contenedor"]);
                 }
 
-                // ✅ REGISTRAR EN CARGA_INVENTARIO COMO AJUSTE
-                string queryInsertAjuste = @"
-            INSERT INTO carga_inventario (
-                no_cajon, op, lote, kilos, costo, humedad, 
-                fecha_produccion, descripcion, id_estado, ubicacion, 
-                tipo_carga, id_usuario, observaciones, id_tipo_contenedor, turno
-            ) VALUES (
-                @no_cajon, @op, @lote, @kilos, @costo, @humedad,
-                @fecha_produccion, @descripcion, @id_estado, @ubicacion,
-                @tipo_carga, @id_usuario, @observaciones, @id_tipo_contenedor, @turno
-            ) RETURNING id_carga";
-
+                // 4. Calcular costo y humedad
                 decimal? costo = null;
                 if (!string.IsNullOrWhiteSpace(txtCosto.Text) && decimal.TryParse(txtCosto.Text, out decimal costoValue))
                     costo = costoValue;
@@ -420,91 +473,172 @@ ORDER BY v.ultimo_cambio ASC";
                 if (!string.IsNullOrWhiteSpace(txtHumedad.Text) && decimal.TryParse(txtHumedad.Text, out decimal humedadValue))
                     humedad = humedadValue;
 
-                var parametersAjuste = new List<NpgsqlParameter>
-        {
+                // 5. Obtener fecha_produccion de la carga_inventario más reciente para este contenedor
+                string queryGetFechaProduccion = @"
+            SELECT fecha_produccion 
+            FROM carga_inventario 
+            WHERE no_cajon = @no_cajon AND op = @op AND lote = @lote
+            ORDER BY fecha_carga DESC 
+            LIMIT 1";
+
+                NpgsqlParameter[] parametersFecha = new NpgsqlParameter[]
+                {
             new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajonOriginal) },
             new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = opOriginal },
-            new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = loteOriginal },
-            new NpgsqlParameter("@kilos", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = kilos },
-            new NpgsqlParameter("@fecha_produccion", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaProduccion.Value },
-            new NpgsqlParameter("@descripcion", NpgsqlTypes.NpgsqlDbType.Text) { Value = txtDescripcion.Text },
-            new NpgsqlParameter("@id_estado", NpgsqlTypes.NpgsqlDbType.Integer) { Value = nuevoIdEstado },
-            new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nuevaUbicacion },
-            new NpgsqlParameter("@tipo_carga", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = "ajuste" },
-            new NpgsqlParameter("@id_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-            new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = $"AJUSTE EDITADO por {nombreUsuarioActual}: Cajón {cajonOriginal} (OP:{opOriginal}, Lote:{loteOriginal}) - Kilos: {kilosOriginal} → {kilos} - Estado: {estadoOriginal} → {nuevoEstado} - Ubicación: {ubicacionOriginal} → {nuevaUbicacion}" },
-            new NpgsqlParameter("@id_tipo_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = nuevoIdTipoContenedor },
-            new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = ! string.IsNullOrWhiteSpace(cmbTurno.Text) ? cmbTurno.Text :(DateTime.Now.Hour < 12 ? "1" :(DateTime.Now.Hour < 18 ? "2" : "3")) }
-        };
+            new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = loteOriginal }
+                };
 
-                // Agregar costo y humedad si tienen valor
-                parametersAjuste.Add(new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo.HasValue ? (object)costo.Value : DBNull.Value });
-                parametersAjuste.Add(new NpgsqlParameter("@humedad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = humedad.HasValue ? (object)humedad.Value : DBNull.Value });
+                DataTable dtFecha = dbHelper.ExecuteSelectQuery(queryGetFechaProduccion, parametersFecha);
+                DateTime fechaProduccion = dtpFechaProduccion.Value;
 
-                string errorMessage;
-                int idCargaActual = dbHelper.ExecuteScalarIntWithError(queryInsertAjuste, out errorMessage, parametersAjuste.ToArray());
-
-                if (idCargaActual > 0)
+                if (dtFecha != null && dtFecha.Rows.Count > 0 && dtFecha.Rows[0]["fecha_produccion"] != DBNull.Value)
                 {
-                    // Procesar la carga de ajuste
-                    string sqlProcesar = "SELECT procesar_carga_inventario(@p_id_carga)";
-                    NpgsqlParameter[] parametersProcesar = new NpgsqlParameter[]
+                    fechaProduccion = Convert.ToDateTime(dtFecha.Rows[0]["fecha_produccion"]);
+                }
+
+                // 6. ✅ ACTUALIZAR CONTENEDOR (UPDATE en lugar de INSERT)
+                string queryUpdateContenedor = @"
+            UPDATE contenedores 
+            SET kilos = @kilos,
+                costo = @costo,
+                humedad = @humedad,
+                descripcion = @descripcion,
+                id_tipo_contenedor = @id_tipo_contenedor
+            WHERE id_contenedor = @id_contenedor";
+
+                NpgsqlParameter[] parametersUpdate = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor },
+            new NpgsqlParameter("@kilos", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = kilos },
+            new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo.HasValue ? (object)costo.Value : DBNull.Value },
+            new NpgsqlParameter("@humedad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = humedad.HasValue ? (object)humedad.Value : DBNull.Value },
+            new NpgsqlParameter("@descripcion", NpgsqlTypes.NpgsqlDbType.Text) { Value = txtDescripcion.Text },
+            new NpgsqlParameter("@id_tipo_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = nuevoIdTipoContenedor }
+                };
+
+                int filasActualizadas = dbHelper.ExecuteNonQuery(queryUpdateContenedor, parametersUpdate);
+
+                if (filasActualizadas > 0)
+                {
+                    // 7. ✅ DESACTIVAR ESTADO ACTUAL ANTERIOR
+                    string queryDesactivarEstado = @"
+                UPDATE estados_contenedor 
+                SET es_actual = FALSE 
+                WHERE id_contenedor = @id_contenedor AND es_actual = TRUE";
+
+                    NpgsqlParameter[] parametersDesactivar = new NpgsqlParameter[]
                     {
-                new NpgsqlParameter("@p_id_carga", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idCargaActual }
+                new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
                     };
 
-                    DataTable resultado = dbHelper.ExecuteSelectQueryWithUserFriendlyError(sqlProcesar, out errorMessage, parametersProcesar);
+                    dbHelper.ExecuteNonQuery(queryDesactivarEstado, parametersDesactivar);
 
-                    if (resultado != null || string.IsNullOrEmpty(errorMessage))
+                    // 8. ✅ INSERTAR NUEVO ESTADO ACTUAL
+                    string queryInsertEstado = @"
+                INSERT INTO estados_contenedor (id_contenedor, id_estado, ubicacion, es_actual)
+                VALUES (@id_contenedor, @id_estado, @ubicacion, TRUE)";
+
+                    NpgsqlParameter[] parametersEstado = new NpgsqlParameter[]
                     {
-                        // También registrar movimiento de edición
-                        string queryMovimiento = @"
-                    INSERT INTO movimientos (id_contenedor, clasificacion, tipo_movimiento, responsable, observaciones, turno)
-                    VALUES (@id_contenedor, 'Entrada', 'Recepcion', @responsable, @observaciones, @turno)";
+                new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor },
+                new NpgsqlParameter("@id_estado", NpgsqlTypes.NpgsqlDbType.Integer) { Value = nuevoIdEstado },
+                new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nuevaUbicacion }
+                    };
 
-                        NpgsqlParameter[] parametersMovimiento = new NpgsqlParameter[]
-                        {
-                    new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor },
-                    new NpgsqlParameter("@responsable", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = $"{nombreUsuarioActual} (Edición)" },
-                    new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = $"AJUSTE EDITADO por {nombreUsuarioActual}: {txtDescripcion.Text}" },
-                    new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar)
-{
-    Value = !string.IsNullOrWhiteSpace(cmbTurno.Text)
-        ? cmbTurno.Text
-        : (DateTime.Now.Hour < 12 ? "1" : (DateTime.Now.Hour < 18 ? "2" : "3"))
-}
-                        };
+                    dbHelper.ExecuteNonQuery(queryInsertEstado, parametersEstado);
 
-                        dbHelper.ExecuteNonQuery(queryMovimiento, parametersMovimiento);
+                    // 9. ✅ REGISTRAR MOVIMIENTO DE EDICIÓN (SOLO PARA TRAZABILIDAD)
+                    string turnoValue = ObtenerTurnoActual();
+                    string queryMovimiento = @"
+                INSERT INTO movimientos (id_contenedor, clasificacion, tipo_movimiento, responsable, observaciones, turno)
+                VALUES (@id_contenedor, 'Entrada', 'Recepcion', @responsable, @observaciones, @turno)";
 
-                        MetroMessageBox.Show(this,
-                            $"✅ Registro actualizado correctamente.\n\n" +
-                            $"📦 Cajón: {cajonOriginal}\n" +
-                            $"🏷️ OP: {opOriginal}\n" +
-                            $"📋 Lote: {loteOriginal}\n" +
-                            $"⚖️ Kilos: {kilosOriginal} kg → {kilos} kg\n" +
-                            $"📌 Estado: {estadoOriginal} → {nuevoEstado}\n" +
-                            $"📍 Ubicación: {ubicacionOriginal} → {nuevaUbicacion}\n\n" +
-                            $"👤 Editado por: {nombreUsuarioActual}\n" +
-                            $"🕒 Fecha/Hora: {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n\n" +
-                            $"Tipo de movimiento registrado como AJUSTE en trazabilidad.",
-                            "Actualización Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    string observaciones = $"✏️ EDITADO por {nombreUsuarioActual}\n" +
+                                           $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                                           $"📦 Cajón: {cajonOriginal}\n" +
+                                           $"🏷️ OP: {opOriginal}\n" +
+                                           $"📋 Lote: {loteOriginal}\n" +
+                                           $"⚖️ Kilos: {kilosOriginal} → {kilos} kg\n" +
+                                           $"📌 Estado: {estadoOriginal} → {nuevoEstado}\n" +
+                                           $"📍 Ubicación: {ubicacionOriginal} → {nuevaUbicacion}\n" +
+                                           $"🕒 Fecha: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
 
-                        // Recargar inventario
-                        CargarInventario();
-
-                        // Salir del modo edición
-                        SalirModoEdicion();
-                    }
-                    else
+                    NpgsqlParameter[] parametersMovimiento = new NpgsqlParameter[]
                     {
-                        MetroMessageBox.Show(this, $"Error al procesar el ajuste: {errorMessage}", "Error",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+                new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor },
+                new NpgsqlParameter("@responsable", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreUsuarioActual },
+                new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = observaciones },
+                new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = turnoValue }
+                    };
+
+                    dbHelper.ExecuteNonQuery(queryMovimiento, parametersMovimiento);
+
+                    // 10. ✅ ACTUALIZAR CARGA_INVENTARIO (actualizar la última carga)
+                    // En lugar de insertar una nueva, actualizamos la última carga del contenedor
+                    string queryUpdateCarga = @"
+                UPDATE carga_inventario 
+                SET kilos = @kilos,
+                    costo = @costo,
+                    humedad = @humedad,
+                    descripcion = @descripcion,
+                    id_estado = @id_estado,
+                    ubicacion = @ubicacion,
+                    id_tipo_contenedor = @id_tipo_contenedor,
+                    observaciones = @observaciones
+                WHERE no_cajon = @no_cajon 
+                  AND op = @op 
+                  AND lote = @lote
+                  AND fecha_carga = (
+                      SELECT MAX(fecha_carga) 
+                      FROM carga_inventario ci2 
+                      WHERE ci2.no_cajon = @no_cajon 
+                        AND ci2.op = @op 
+                        AND ci2.lote = @lote
+                  )";
+
+                    NpgsqlParameter[] parametersCarga = new NpgsqlParameter[]
+                    {
+                new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajonOriginal) },
+                new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = opOriginal },
+                new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = loteOriginal },
+                new NpgsqlParameter("@kilos", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = kilos },
+                new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo.HasValue ? (object)costo.Value : DBNull.Value },
+                new NpgsqlParameter("@humedad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = humedad.HasValue ? (object)humedad.Value : DBNull.Value },
+                new NpgsqlParameter("@id_estado", NpgsqlTypes.NpgsqlDbType.Integer) { Value = nuevoIdEstado },
+                new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nuevaUbicacion },
+                new NpgsqlParameter("@id_tipo_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = nuevoIdTipoContenedor },
+                new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = $"✏️ EDITADO: {observaciones}" }
+                    };
+
+                    dbHelper.ExecuteNonQuery(queryUpdateCarga, parametersCarga);
+
+                    // 11. ✅ Mostrar mensaje de éxito
+                    string mensajeExito =
+                        $"✅ REGISTRO ACTUALIZADO CORRECTAMENTE\n\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                        $"📦 Cajón: {cajonOriginal}\n" +
+                        $"🏷️ OP: {opOriginal}\n" +
+                        $"📋 Lote: {loteOriginal}\n" +
+                        $"⚖️ Kilos: {kilosOriginal} kg → {kilos} kg\n" +
+                        $"📌 Estado: {estadoOriginal} → {nuevoEstado}\n" +
+                        $"📍 Ubicación: {ubicacionOriginal} → {nuevaUbicacion}\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                        $"👤 Editado por: {nombreUsuarioActual}\n" +
+                        $"🕒 Fecha/Hora: {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                        $"✅ El registro ha sido actualizado correctamente.\n" +
+                        $"La edición quedó registrada en la trazabilidad.";
+
+                    MetroMessageBox.Show(this, mensajeExito, "Actualización Exitosa",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // 12. ✅ Recargar inventario y salir del modo edición
+                    CargarInventario();
+                    SalirModoEdicion();
                 }
                 else
                 {
-                    MetroMessageBox.Show(this, $"Error al registrar el ajuste: {errorMessage}", "Error",
+                    MetroMessageBox.Show(this, "No se pudo actualizar el registro. Intente nuevamente.", "Error",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
@@ -635,6 +769,11 @@ ORDER BY v.ultimo_cambio ASC";
         {
             esModoEdicion = false;
             filaSeleccionada = null;
+
+            // ✅ Restaurar botones
+            btnAgregar.Visible = true;
+            btnLimpiar.Visible = true;
+            btnGuardarEdicion.Visible = false;
 
             // Restaurar botón
             btnAgregar.Text = "➕ AGREGAR A LISTA";
@@ -914,14 +1053,6 @@ ORDER BY v.ultimo_cambio ASC";
             }
         }
 
-        private void metroButton1_Click(object sender, EventArgs e)
-        {
-            ProcesarCargaCompleta();
-            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
-            CargarInventario();
-            // Actualizar el grid del Form1
-            ActualizarGridPrincipal();
-        }
         // Método para actualizar el grid del Form1
         private void ActualizarGridPrincipal()
         {
@@ -992,18 +1123,6 @@ ORDER BY v.ultimo_cambio ASC";
             }
         }
 
-        private void tabControl_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if(tabControl.SelectedIndex == 0 || tabControl.SelectedIndex == 3) 
-            {
-                pnlInferior.Visible = false;
-            }
-            else 
-            {
-                pnlInferior.Visible = true;
-            }
-        }
-
         private void grid_Inventario_SelectionChanged(object sender, EventArgs e)
         {
             if (grid_Inventario.SelectedRows.Count > 0)
@@ -1012,97 +1131,7 @@ ORDER BY v.ultimo_cambio ASC";
             }
         }
 
-        private void btn_edit_inventario_Click(object sender, EventArgs e)
-        {
-            if (filaSeleccionada == null)
-            {
-                MetroMessageBox.Show(this, "Seleccione un registro del inventario para editar.", "Validación",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
 
-            // Guardar datos originales para trazabilidad
-            string cajonOriginal = filaSeleccionada.Cells["CAJON"].Value?.ToString();
-            string opOriginal = filaSeleccionada.Cells["OP"].Value?.ToString();
-            string loteOriginal = filaSeleccionada.Cells["LOTE"].Value?.ToString();
-            string estadoOriginal = filaSeleccionada.Cells["ESTADO"].Value?.ToString();
-            string ubicacionOriginal = filaSeleccionada.Cells["UBICACION"].Value?.ToString();
-            decimal kilosOriginal = Convert.ToDecimal(filaSeleccionada.Cells["KILOS"].Value);
-            string costoOriginal = filaSeleccionada.Cells["COSTO"].Value?.ToString();
-            string humedadOriginal = filaSeleccionada.Cells["HUMEDAD"].Value?.ToString();
-
-            // Cambiar a pestaña individual
-            tabControl.SelectedTab = tabIndividual;
-
-            // Activar modo edición
-            esModoEdicion = true;
-
-            // Llenar controles con los datos seleccionados
-            txtNoCajon.Text = cajonOriginal;
-            txtOP.Text = opOriginal;
-            txtLote.Text = loteOriginal;
-
-            if (filaSeleccionada.Cells["KILOS"].Value != null)
-                txtKilos.Text = kilosOriginal.ToString();
-
-            if (!string.IsNullOrEmpty(costoOriginal) && costoOriginal != "0" && costoOriginal != "0.00")
-                txtCosto.Text = costoOriginal;
-            else
-                txtCosto.Text = "";
-
-            if (!string.IsNullOrEmpty(humedadOriginal) && humedadOriginal != "0" && humedadOriginal != "0.00")
-                txtHumedad.Text = humedadOriginal;
-            else
-                txtHumedad.Text = "";
-
-            txtDescripcion.Text = $"EDITADO: Registro original del cajón {cajonOriginal} (OP: {opOriginal}, Lote: {loteOriginal}) - Estado anterior: {estadoOriginal}, Ubicación anterior: {ubicacionOriginal}";
-
-            // ✅ Forzar tipo de carga a "ajuste" y deshabilitar
-            cmbTipoCarga.SelectedItem = "ajuste";
-            cmbTipoCarga.Enabled = false;
-
-            // ✅ Establecer el estado seleccionado si es posible
-            if (!string.IsNullOrEmpty(estadoOriginal))
-            {
-                foreach (var item in cmbEstado.Items)
-                {
-                    DataRowView drv = item as DataRowView;
-                    if (drv != null && drv["nombre"].ToString() == estadoOriginal)
-                    {
-                        cmbEstado.SelectedItem = item;
-                        break;
-                    }
-                }
-            }
-
-            // ✅ Establecer la ubicación seleccionada si es posible
-            if (!string.IsNullOrEmpty(ubicacionOriginal))
-            {
-                foreach (var item in cmbUbicacion.Items)
-                {
-                    DataRowView drv = item as DataRowView;
-                    if (drv != null && drv["nombre"].ToString() == ubicacionOriginal)
-                    {
-                        cmbUbicacion.SelectedItem = item;
-                        break;
-                    }
-                }
-            }
-
-            // Cambiar texto del botón Agregar
-            btnAgregar.Text = "✏️ ACTUALIZAR INVENTARIO";
-            btnAgregar.Style = MetroFramework.MetroColorStyle.Orange;
-
-            // Deshabilitar campos que no deben editarse
-            txtNoCajon.Enabled = false;
-            txtOP.Enabled = false;
-            txtLote.Enabled = false;
-
-            MessageBox.Show($"Editando registro:\nCajón: {cajonOriginal}\nOP: {opOriginal}\nLote: {loteOriginal}\n\nComplete los cambios y presione 'ACTUALIZAR INVENTARIO'.\nEl tipo de carga será 'ajuste' para mantener trazabilidad.",
-                "Modo Edición", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-       
         // ==================== OBTENER TURNO ACTUAL ====================
         private string ObtenerTurnoActual()
         {
@@ -1117,249 +1146,7 @@ ORDER BY v.ultimo_cambio ASC";
             else if (hora < 18)
                 return "2";      // Turno Vespertino
             else
-                return "3";      // Turno Nocturno
-        }
-
-        // ==================== ELIMINAR INVENTARIO ====================
-        private async void btn_delete_inventario_Click(object sender, EventArgs e)
-        {
-            if (filaSeleccionada == null)
-            {
-                MetroMessageBox.Show(this, "Seleccione un registro del inventario para eliminar.", "Validación",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            string cajon = filaSeleccionada.Cells["CAJON"].Value?.ToString();
-            string op = filaSeleccionada.Cells["OP"].Value?.ToString();
-            string lote = filaSeleccionada.Cells["LOTE"].Value?.ToString();
-            string estado = filaSeleccionada.Cells["ESTADO"].Value?.ToString();
-            string ubicacion = filaSeleccionada.Cells["UBICACION"].Value?.ToString();
-            string kilos = filaSeleccionada.Cells["KILOS"].Value?.ToString();
-
-            DialogResult result = MessageBox.Show(
-                $"⚠️ ¿Está SEGURO de eliminar el siguiente registro?\n\n" +
-                $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-                $"📦 Cajón: {cajon}\n" +
-                $"🏷️ OP: {op}\n" +
-                $"📋 Lote: {lote}\n" +
-                $"⚖️ Kilos: {kilos}\n" +
-                $"📌 Estado actual: {estado}\n" +
-                $"📍 Ubicación: {ubicacion}\n" +
-                $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
-                $"❌ ESTA ACCIÓN ES IRREVERSIBLE\n" +
-                $"Se marcará como ELIMINADO (no será visible en inventario activo).\n" +
-                $"La eliminación quedará registrada en la trazabilidad con tipo 'Eliminacion'.\n\n" +
-                $"¿Desea continuar?",
-                "Confirmar Eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-
-            if (result != DialogResult.Yes) return;
-
-            // Deshabilitar botones durante la operación
-            btn_delete_inventario.Enabled = false;
-            btn_edit_inventario.Enabled = false;
-
-            try
-            {
-                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
-
-                // 1. Obtener el id_contenedor
-                string queryGetId = @"
-            SELECT id_contenedor 
-            FROM contenedores 
-            WHERE no_cajon = @no_cajon AND op = @op AND lote = @lote AND (activo IS NULL OR activo = TRUE)";
-
-                NpgsqlParameter[] parametersGetId = new NpgsqlParameter[]
-                {
-            new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajon) },
-            new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = op },
-            new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote }
-                };
-
-                DataTable dt = dbHelper.ExecuteSelectQuery(queryGetId, parametersGetId);
-
-                if (dt == null || dt.Rows.Count == 0)
-                {
-                    MetroMessageBox.Show(this, "No se encontró el registro en la base de datos.", "Error",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                int idContenedor = Convert.ToInt32(dt.Rows[0]["id_contenedor"]);
-                string turnoEliminacion = ObtenerTurnoActual();
-
-                // ✅ 2. Obtener datos del contenedor (CORREGIDO - sin id_estado)
-                string queryGetDatos = @"
-            SELECT c.costo, c.humedad, c.fecha_produccion, c.descripcion, c.id_tipo_contenedor,
-                   ec.id_estado, ec.ubicacion
-            FROM contenedores c
-            LEFT JOIN estados_contenedor ec ON c.id_contenedor = ec.id_contenedor AND ec.es_actual = TRUE
-            WHERE c.id_contenedor = @id_contenedor";
-
-                NpgsqlParameter[] parametersGetDatos = new NpgsqlParameter[]
-                {
-            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
-                };
-
-                DataTable dtDatos = dbHelper.ExecuteSelectQuery(queryGetDatos, parametersGetDatos);
-
-                object costo = DBNull.Value;
-                object humedad = DBNull.Value;
-                object fechaProduccion = DBNull.Value;
-                string descripcion = "";
-                int idEstado = 1; // Valor por defecto
-                object idTipoContenedor = DBNull.Value;
-                string ubicacionActual = ubicacion;
-
-                if (dtDatos != null && dtDatos.Rows.Count > 0)
-                {
-                    costo = dtDatos.Rows[0]["costo"] ?? DBNull.Value;
-                    humedad = dtDatos.Rows[0]["humedad"] ?? DBNull.Value;
-                    fechaProduccion = dtDatos.Rows[0]["fecha_produccion"] ?? DateTime.Now.Date;
-                    descripcion = dtDatos.Rows[0]["descripcion"]?.ToString() ?? "";
-                    idEstado = dtDatos.Rows[0]["id_estado"] != DBNull.Value ? Convert.ToInt32(dtDatos.Rows[0]["id_estado"]) : 1;
-                    idTipoContenedor = dtDatos.Rows[0]["id_tipo_contenedor"] ?? DBNull.Value;
-                    if (dtDatos.Rows[0]["ubicacion"] != DBNull.Value)
-                        ubicacionActual = dtDatos.Rows[0]["ubicacion"].ToString();
-                }
-
-                // ✅ 3. Registrar en carga_inventario como ajuste (trazabilidad histórica)
-                string queryInsertCarga = @"
-            INSERT INTO carga_inventario (
-                no_cajon, op, lote, kilos, costo, humedad, 
-                fecha_produccion, descripcion, id_estado, ubicacion, 
-                tipo_carga, id_usuario, observaciones, id_tipo_contenedor, turno
-            ) VALUES (
-                @no_cajon, @op, @lote, @kilos, @costo, @humedad,
-                @fecha_produccion, @descripcion, @id_estado, @ubicacion,
-                'ajuste', @id_usuario, @observaciones, @id_tipo_contenedor, @turno
-            )";
-
-                string observaciones = $"🗑️ ELIMINACIÓN LÓGICA por {nombreUsuarioActual}\n" +
-                                       $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-                                       $"📦 Cajón: {cajon}\n" +
-                                       $"🏷️ OP: {op}\n" +
-                                       $"📋 Lote: {lote}\n" +
-                                       $"⚖️ Kilos: {kilos}\n" +
-                                       $"📌 Estado al eliminar: {estado}\n" +
-                                       $"📍 Ubicación al eliminar: {ubicacionActual}\n" +
-                                       $"🕒 Fecha eliminación: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
-
-                NpgsqlParameter[] parametersCarga = new NpgsqlParameter[]
-                {
-            new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajon) },
-            new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = op },
-            new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
-            new NpgsqlParameter("@kilos", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = Convert.ToDecimal(kilos) },
-            new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo },
-            new NpgsqlParameter("@humedad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = humedad },
-            new NpgsqlParameter("@fecha_produccion", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaProduccion },
-            new NpgsqlParameter("@descripcion", NpgsqlTypes.NpgsqlDbType.Text) { Value = $"ELIMINADO: {descripcion}" },
-            new NpgsqlParameter("@id_estado", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEstado },
-            new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = ubicacionActual },
-            new NpgsqlParameter("@id_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-            new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = observaciones },
-            new NpgsqlParameter("@id_tipo_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idTipoContenedor },
-            new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = turnoEliminacion }
-                };
-
-                dbHelper.ExecuteNonQuery(queryInsertCarga, parametersCarga);
-
-                // 4. Registrar movimiento de ELIMINACIÓN
-                string queryMovimiento = @"
-            INSERT INTO movimientos (
-                id_contenedor, clasificacion, tipo_movimiento, responsable, observaciones, turno
-            ) VALUES (
-                @id_contenedor, 'Salida', 'Eliminacion', @responsable, @observaciones, @turno
-            )";
-
-                NpgsqlParameter[] parametersMovimiento = new NpgsqlParameter[]
-                {
-            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor },
-            new NpgsqlParameter("@responsable", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreUsuarioActual },
-            new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = observaciones },
-            new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = turnoEliminacion }
-                };
-
-                dbHelper.ExecuteNonQuery(queryMovimiento, parametersMovimiento);
-
-                // 5. Desactivar el estado actual
-                string queryDesactivarEstado = @"
-            UPDATE estados_contenedor 
-            SET es_actual = FALSE 
-            WHERE id_contenedor = @id_contenedor AND es_actual = TRUE";
-
-                NpgsqlParameter[] parametersDesactivar = new NpgsqlParameter[]
-                {
-            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
-                };
-
-                dbHelper.ExecuteNonQuery(queryDesactivarEstado, parametersDesactivar);
-
-                // 6. Marcar contenedor como INACTIVO (eliminación lógica)
-                string queryUpdateActivo = @"
-            UPDATE contenedores 
-            SET activo = FALSE 
-            WHERE id_contenedor = @id_contenedor";
-
-                NpgsqlParameter[] parametersUpdate = new NpgsqlParameter[]
-                {
-            new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
-                };
-
-                int filasAfectadas = dbHelper.ExecuteNonQuery(queryUpdateActivo, parametersUpdate);
-
-                if (filasAfectadas > 0)
-                {
-                    string mensajeExito =
-                        $"✅ ELIMINACIÓN LÓGICA EXITOSA\n\n" +
-                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-                        $"📦 Cajón: {cajon}\n" +
-                        $"🏷️ OP: {op}\n" +
-                        $"📋 Lote: {lote}\n" +
-                        $"⚖️ Kilos: {kilos} kg\n" +
-                        $"📌 Estado: {estado}\n" +
-                        $"📍 Ubicación: {ubicacionActual}\n" +
-                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-                        $"👤 Eliminado por: {nombreUsuarioActual}\n" +
-                        $"🕒 Fecha: {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n" +
-                        $"🔄 Turno: {turnoEliminacion}\n" +
-                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
-                        $"🗑️ El registro ha sido marcado como ELIMINADO.\n" +
-                        $"Ya no será visible en el inventario activo,\n" +
-                        $"pero permanece en la trazabilidad para auditoría.";
-
-                    MessageBox.Show(mensajeExito, "Eliminación Exitosa",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    // Recargar inventario (solo activos)
-                    CargarInventario();
-
-                    // Recargar trazabilidad (todos)
-                    if (tabTrazabilidad != null)
-                    {
-                        CargarTrazabilidadGeneral(dtpFechaInicio.Value, dtpFechaFin.Value, txtBuscarTrazabilidad.Text);
-                    }
-
-                    filaSeleccionada = null;
-                }
-                else
-                {
-                    MetroMessageBox.Show(this, "No se pudo eliminar el registro. Intente nuevamente.", "Error",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-            catch (Exception ex)
-            {
-                MetroMessageBox.Show(this, $"Error al eliminar: {ex.Message}", "Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            finally
-            {
-                // Rehabilitar botones
-                btn_delete_inventario.Enabled = true;
-                btn_edit_inventario.Enabled = true;
-            }
+                return "3";      // Turno Nocturno//////////////////////////////////////////////////////////////////////////////
         }
 
 
@@ -1545,6 +1332,785 @@ ORDER BY v.ultimo_cambio ASC";
             {
                 e.Handled = true;
                 return;
+            }
+        }
+        private void btnGuardarEdicion_Click(object sender, EventArgs e)
+        {
+            // Llamar al método ActualizarInventario
+            ActualizarInventario();
+        }
+
+        private void btn_edit_inventario_Click(object sender, EventArgs e)
+        {
+            if (filaSeleccionada == null)
+            {
+                MetroMessageBox.Show(this, "Seleccione un registro del inventario para editar.", "Validación",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Guardar datos originales para trazabilidad
+            string cajonOriginal = filaSeleccionada.Cells["CAJON"].Value?.ToString();
+            string opOriginal = filaSeleccionada.Cells["OP"].Value?.ToString();
+            string loteOriginal = filaSeleccionada.Cells["LOTE"].Value?.ToString();
+            string estadoOriginal = filaSeleccionada.Cells["ESTADO"].Value?.ToString();
+            string ubicacionOriginal = filaSeleccionada.Cells["UBICACION"].Value?.ToString();
+            decimal kilosOriginal = Convert.ToDecimal(filaSeleccionada.Cells["KILOS"].Value);
+            string costoOriginal = filaSeleccionada.Cells["COSTO"].Value?.ToString();
+            string humedadOriginal = filaSeleccionada.Cells["HUMEDAD"].Value?.ToString();
+
+            // Cambiar a pestaña individual
+            tabControl.SelectedTab = tabIndividual;
+
+            // Activar modo edición
+            esModoEdicion = true;
+
+            // Llenar controles con los datos seleccionados
+            txtNoCajon.Text = cajonOriginal;
+            txtOP.Text = opOriginal;
+            txtLote.Text = loteOriginal;
+
+            if (filaSeleccionada.Cells["KILOS"].Value != null)
+                txtKilos.Text = kilosOriginal.ToString();
+
+            if (!string.IsNullOrEmpty(costoOriginal) && costoOriginal != "0" && costoOriginal != "0.00")
+                txtCosto.Text = costoOriginal;
+            else
+                txtCosto.Text = "";
+
+            if (!string.IsNullOrEmpty(humedadOriginal) && humedadOriginal != "0" && humedadOriginal != "0.00")
+                txtHumedad.Text = humedadOriginal;
+            else
+                txtHumedad.Text = "";
+
+            txtDescripcion.Text = $"EDITADO: Registro original del cajón {cajonOriginal} (OP: {opOriginal}, Lote: {loteOriginal})";
+
+            // ✅ Forzar tipo de carga a "ajuste" y deshabilitar
+            cmbTipoCarga.SelectedItem = "ajuste";
+            cmbTipoCarga.Enabled = false;
+
+            // ✅ Establecer el estado seleccionado si es posible
+            if (!string.IsNullOrEmpty(estadoOriginal))
+            {
+                foreach (var item in cmbEstado.Items)
+                {
+                    DataRowView drv = item as DataRowView;
+                    if (drv != null && drv["nombre"].ToString() == estadoOriginal)
+                    {
+                        cmbEstado.SelectedItem = item;
+                        break;
+                    }
+                }
+            }
+
+            // ✅ Establecer la ubicación seleccionada si es posible
+            if (!string.IsNullOrEmpty(ubicacionOriginal))
+            {
+                foreach (var item in cmbUbicacion.Items)
+                {
+                    DataRowView drv = item as DataRowView;
+                    if (drv != null && drv["nombre"].ToString() == ubicacionOriginal)
+                    {
+                        cmbUbicacion.SelectedItem = item;
+                        break;
+                    }
+                }
+            }
+
+            // ✅ Ocultar botón "AGREGAR A LISTA" y mostrar "GUARDAR EDICIÓN"
+            btnAgregar.Visible = false;
+            btnLimpiar.Visible = false;
+            btnGuardarEdicion.Visible = true;
+
+            // Deshabilitar campos que no deben editarse
+            txtNoCajon.Enabled = false;
+            txtOP.Enabled = false;
+            txtLote.Enabled = false;
+
+            MessageBox.Show($"Editando registro:\nCajón: {cajonOriginal}\nOP: {opOriginal}\nLote: {loteOriginal}\n\nComplete los cambios y presione 'GUARDAR EDICIÓN'.",
+                "Modo Edición", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btn_delete_inventario_Click(object sender, EventArgs e)
+        {
+            if (filaSeleccionada == null)
+            {
+                MetroMessageBox.Show(this, "Seleccione un registro del inventario para eliminar.", "Validación",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string cajon = filaSeleccionada.Cells["CAJON"].Value?.ToString();
+            string op = filaSeleccionada.Cells["OP"].Value?.ToString();
+            string lote = filaSeleccionada.Cells["LOTE"].Value?.ToString();
+            string estado = filaSeleccionada.Cells["ESTADO"].Value?.ToString();
+            string ubicacion = filaSeleccionada.Cells["UBICACION"].Value?.ToString();
+            string kilos = filaSeleccionada.Cells["KILOS"].Value?.ToString();
+
+            DialogResult result = MessageBox.Show(
+                $"⚠️ ¿Está SEGURO de eliminar el siguiente registro?\n\n" +
+                $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                $"📦 Cajón: {cajon}\n" +
+                $"🏷️ OP: {op}\n" +
+                $"📋 Lote: {lote}\n" +
+                $"⚖️ Kilos: {kilos}\n" +
+                $"📌 Estado actual: {estado}\n" +
+                $"📍 Ubicación: {ubicacion}\n" +
+                $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                $"❌ ESTA ACCIÓN ES IRREVERSIBLE\n" +
+                $"Se marcará como ELIMINADO (no será visible en inventario activo).\n" +
+                $"La eliminación quedará registrada en la trazabilidad con tipo 'Eliminacion'.\n\n" +
+                $"¿Desea continuar?",
+                "Confirmar Eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+            if (result != DialogResult.Yes) return;
+
+            // Deshabilitar botones durante la operación
+            btn_delete_inventario.Enabled = false;
+            btn_edit_inventario.Enabled = false;
+
+            try
+            {
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+
+                // 1. Obtener el id_contenedor
+                string queryGetId = @"
+ SELECT id_contenedor 
+ FROM contenedores 
+ WHERE no_cajon = @no_cajon AND op = @op AND lote = @lote AND (activo IS NULL OR activo = TRUE)";
+
+                NpgsqlParameter[] parametersGetId = new NpgsqlParameter[]
+                {
+ new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajon) },
+ new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = op },
+ new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote }
+                };
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(queryGetId, parametersGetId);
+
+                if (dt == null || dt.Rows.Count == 0)
+                {
+                    MetroMessageBox.Show(this, "No se encontró el registro en la base de datos.", "Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                int idContenedor = Convert.ToInt32(dt.Rows[0]["id_contenedor"]);
+                string turnoEliminacion = ObtenerTurnoActual();
+
+                // ✅ 2. Obtener datos del contenedor (CORREGIDO - sin id_estado)
+                string queryGetDatos = @"
+ SELECT c.costo, c.humedad, c.fecha_produccion, c.descripcion, c.id_tipo_contenedor,
+        ec.id_estado, ec.ubicacion
+ FROM contenedores c
+ LEFT JOIN estados_contenedor ec ON c.id_contenedor = ec.id_contenedor AND ec.es_actual = TRUE
+ WHERE c.id_contenedor = @id_contenedor";
+
+                NpgsqlParameter[] parametersGetDatos = new NpgsqlParameter[]
+                {
+ new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
+                };
+
+                DataTable dtDatos = dbHelper.ExecuteSelectQuery(queryGetDatos, parametersGetDatos);
+
+                object costo = DBNull.Value;
+                object humedad = DBNull.Value;
+                object fechaProduccion = DBNull.Value;
+                string descripcion = "";
+                int idEstado = 1; // Valor por defecto
+                object idTipoContenedor = DBNull.Value;
+                string ubicacionActual = ubicacion;
+
+                if (dtDatos != null && dtDatos.Rows.Count > 0)
+                {
+                    costo = dtDatos.Rows[0]["costo"] ?? DBNull.Value;
+                    humedad = dtDatos.Rows[0]["humedad"] ?? DBNull.Value;
+                    fechaProduccion = dtDatos.Rows[0]["fecha_produccion"] ?? DateTime.Now.Date;
+                    descripcion = dtDatos.Rows[0]["descripcion"]?.ToString() ?? "";
+                    idEstado = dtDatos.Rows[0]["id_estado"] != DBNull.Value ? Convert.ToInt32(dtDatos.Rows[0]["id_estado"]) : 1;
+                    idTipoContenedor = dtDatos.Rows[0]["id_tipo_contenedor"] ?? DBNull.Value;
+                    if (dtDatos.Rows[0]["ubicacion"] != DBNull.Value)
+                        ubicacionActual = dtDatos.Rows[0]["ubicacion"].ToString();
+                }
+
+                // ✅ 3. Registrar en carga_inventario como ajuste (trazabilidad histórica)
+                string queryInsertCarga = @"
+ INSERT INTO carga_inventario (
+     no_cajon, op, lote, kilos, costo, humedad, 
+     fecha_produccion, descripcion, id_estado, ubicacion, 
+     tipo_carga, id_usuario, observaciones, id_tipo_contenedor, turno
+ ) VALUES (
+     @no_cajon, @op, @lote, @kilos, @costo, @humedad,
+     @fecha_produccion, @descripcion, @id_estado, @ubicacion,
+     'ajuste', @id_usuario, @observaciones, @id_tipo_contenedor, @turno
+ )";
+
+                string observaciones = $"🗑️ ELIMINACIÓN LÓGICA por {nombreUsuarioActual}\n" +
+                                       $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                                       $"📦 Cajón: {cajon}\n" +
+                                       $"🏷️ OP: {op}\n" +
+                                       $"📋 Lote: {lote}\n" +
+                                       $"⚖️ Kilos: {kilos}\n" +
+                                       $"📌 Estado al eliminar: {estado}\n" +
+                                       $"📍 Ubicación al eliminar: {ubicacionActual}\n" +
+                                       $"🕒 Fecha eliminación: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+
+                NpgsqlParameter[] parametersCarga = new NpgsqlParameter[]
+                {
+ new NpgsqlParameter("@no_cajon", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cajon) },
+ new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = op },
+ new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
+ new NpgsqlParameter("@kilos", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = Convert.ToDecimal(kilos) },
+ new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo },
+ new NpgsqlParameter("@humedad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = humedad },
+ new NpgsqlParameter("@fecha_produccion", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaProduccion },
+ new NpgsqlParameter("@descripcion", NpgsqlTypes.NpgsqlDbType.Text) { Value = $"ELIMINADO: {descripcion}" },
+ new NpgsqlParameter("@id_estado", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEstado },
+ new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = ubicacionActual },
+ new NpgsqlParameter("@id_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+ new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = observaciones },
+ new NpgsqlParameter("@id_tipo_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idTipoContenedor },
+ new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = turnoEliminacion }
+                };
+
+                dbHelper.ExecuteNonQuery(queryInsertCarga, parametersCarga);
+
+                // 4. Registrar movimiento de ELIMINACIÓN
+                string queryMovimiento = @"
+ INSERT INTO movimientos (
+     id_contenedor, clasificacion, tipo_movimiento, responsable, observaciones, turno
+ ) VALUES (
+     @id_contenedor, 'Salida', 'Eliminacion', @responsable, @observaciones, @turno
+ )";
+
+                NpgsqlParameter[] parametersMovimiento = new NpgsqlParameter[]
+                {
+ new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor },
+ new NpgsqlParameter("@responsable", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreUsuarioActual },
+ new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = observaciones },
+ new NpgsqlParameter("@turno", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = turnoEliminacion }
+                };
+
+                dbHelper.ExecuteNonQuery(queryMovimiento, parametersMovimiento);
+
+                // 5. Desactivar el estado actual
+                string queryDesactivarEstado = @"
+ UPDATE estados_contenedor 
+ SET es_actual = FALSE 
+ WHERE id_contenedor = @id_contenedor AND es_actual = TRUE";
+
+                NpgsqlParameter[] parametersDesactivar = new NpgsqlParameter[]
+                {
+ new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
+                };
+
+                dbHelper.ExecuteNonQuery(queryDesactivarEstado, parametersDesactivar);
+
+                // 6. Marcar contenedor como INACTIVO (eliminación lógica)
+                string queryUpdateActivo = @"
+ UPDATE contenedores 
+ SET activo = FALSE 
+ WHERE id_contenedor = @id_contenedor";
+
+                NpgsqlParameter[] parametersUpdate = new NpgsqlParameter[]
+                {
+ new NpgsqlParameter("@id_contenedor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idContenedor }
+                };
+
+                int filasAfectadas = dbHelper.ExecuteNonQuery(queryUpdateActivo, parametersUpdate);
+
+                if (filasAfectadas > 0)
+                {
+                    string mensajeExito =
+                        $"✅ ELIMINACIÓN LÓGICA EXITOSA\n\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                        $"📦 Cajón: {cajon}\n" +
+                        $"🏷️ OP: {op}\n" +
+                        $"📋 Lote: {lote}\n" +
+                        $"⚖️ Kilos: {kilos} kg\n" +
+                        $"📌 Estado: {estado}\n" +
+                        $"📍 Ubicación: {ubicacionActual}\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                        $"👤 Eliminado por: {nombreUsuarioActual}\n" +
+                        $"🕒 Fecha: {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n" +
+                        $"🔄 Turno: {turnoEliminacion}\n" +
+                        $"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                        $"🗑️ El registro ha sido marcado como ELIMINADO.\n" +
+                        $"Ya no será visible en el inventario activo,\n" +
+                        $"pero permanece en la trazabilidad para auditoría.";
+
+                    MessageBox.Show(mensajeExito, "Eliminación Exitosa",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // Recargar inventario (solo activos)
+                    CargarInventario();
+
+                    // Recargar trazabilidad (todos)
+                    if (tabTrazabilidad != null)
+                    {
+                        CargarTrazabilidadGeneral(dtpFechaInicio.Value, dtpFechaFin.Value, txtBuscarTrazabilidad.Text);
+                    }
+
+                    filaSeleccionada = null;
+                }
+                else
+                {
+                    MetroMessageBox.Show(this, "No se pudo eliminar el registro. Intente nuevamente.", "Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al eliminar: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                // Rehabilitar botones
+                btn_delete_inventario.Enabled = true;
+                btn_edit_inventario.Enabled = true;
+            }
+        }
+
+        private void btn_expo_excel_Click(object sender, EventArgs e)
+        {
+            if (grid_Inventario.Rows.Count == 0)
+            {
+                MetroMessageBox.Show(this, "No hay datos para exportar.", "Información",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Libro de Excel|*.xlsx";
+                saveFileDialog.Title = "Exportar Inventario";
+                saveFileDialog.FileName = $"Inventario_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    ExcelPackage.License.SetNonCommercialPersonal("Inventario");
+                    int totalRegistros = 0;
+                    decimal totalKilos = 0;
+                    decimal totalCosto = 0;
+                    using (var package = new ExcelPackage())
+                    {
+                        var worksheet = package.Workbook.Worksheets.Add("Inventario");
+
+                        // ========== TÍTULO ==========
+                        worksheet.Cells["A1"].Value = "📦 REPORTE DE INVENTARIO";
+                        worksheet.Cells["A1:K1"].Merge = true;
+                        worksheet.Cells["A1"].Style.Font.Size = 18;
+                        worksheet.Cells["A1"].Style.Font.Bold = true;
+                        worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                        worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                        worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Row(1).Height = 35;
+
+                        // ========== SUBTÍTULO CON FECHA ==========
+                        worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                        worksheet.Cells["A2:K2"].Merge = true;
+                        worksheet.Cells["A2"].Style.Font.Size = 10;
+                        worksheet.Cells["A2"].Style.Font.Italic = true;
+                        worksheet.Row(2).Height = 20;
+
+                        // ========== ENCABEZADOS ==========
+                        int rowHeader = 4;
+                        string[] headers = { "Cajón", "OP", "Lote", "Kilos", "Costo", "Humedad", "Estado", "Ubicación", "Fecha Producción", "Último Cambio" };
+                        string[] columns = { "CAJON", "OP", "LOTE", "KILOS", "COSTO", "HUMEDAD", "ESTADO", "UBICACION", "FECHA_PRODUCCION", "ULTIMO_CAMBIO" };
+
+                        for (int i = 0; i < headers.Length; i++)
+                        {
+                            var cell = worksheet.Cells[rowHeader, i + 1];
+                            cell.Value = headers[i];
+                            cell.Style.Font.Bold = true;
+                            cell.Style.Font.Size = 11;
+                            cell.Style.Font.Color.SetColor(Color.White);
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        }
+                        worksheet.Row(rowHeader).Height = 25;
+
+                        // ========== DATOS ==========
+                        int rowData = rowHeader + 1;
+                        
+
+                        foreach (DataGridViewRow row in grid_Inventario.Rows)
+                        {
+                            if (row.IsNewRow) continue;
+
+                            // Verificar si es la fila de total
+                            bool esTotal = row.Cells["CAJON"]?.Value?.ToString()?.Contains("TOTAL") == true ||
+                                           row.Cells["OP"]?.Value?.ToString()?.Contains("TOTAL") == true;
+
+                            for (int i = 0; i < columns.Length; i++)
+                            {
+                                var cell = worksheet.Cells[rowData, i + 1];
+                                object valor = row.Cells[columns[i]].Value;
+                                string colName = columns[i];
+
+                                if (valor == null || valor == DBNull.Value)
+                                {
+                                    cell.Value = "";
+                                }
+                                else
+                                {
+                                    cell.Value = valor;
+                                }
+
+                                // Alineación y formato según el tipo de columna
+                                if (colName == "KILOS" || colName == "COSTO" || colName == "HUMEDAD")
+                                {
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                                    if (colName == "KILOS")
+                                        cell.Style.Numberformat.Format = "#,##0.00";
+                                    else if (colName == "COSTO")
+                                        cell.Style.Numberformat.Format = "#,##0.00";
+                                    else if (colName == "HUMEDAD")
+                                        cell.Style.Numberformat.Format = "#,##0.00";
+                                }
+                                else if (colName == "FECHA_PRODUCCION" || colName == "ULTIMO_CAMBIO")
+                                {
+                                    if (DateTime.TryParse(valor?.ToString(), out DateTime fecha))
+                                    {
+                                        cell.Value = fecha;
+                                        cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                    }
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                }
+                                else
+                                {
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                                }
+
+                                cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                                // Estilo para la fila de total
+                                if (esTotal)
+                                {
+                                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 235, 156));
+                                    cell.Style.Font.Bold = true;
+                                }
+                                // Color según estado
+                                else if (colName == "ESTADO")
+                                {
+                                    string estado = valor?.ToString() ?? "";
+                                    if (estado.Contains("Liberado"))
+                                    {
+                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(198, 239, 206));
+                                    }
+                                    else if (estado.Contains("Polilla"))
+                                    {
+                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 199, 206));
+                                    }
+                                    else if (estado.Contains("Fumigado"))
+                                    {
+                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 235, 156));
+                                    }
+                                    else if (estado.Contains("Rechazado"))
+                                    {
+                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 199, 206));
+                                    }
+                                }
+                            }
+
+                            // Sumar totales (excepto fila de total)
+                            if (!esTotal)
+                            {
+                                totalRegistros++;
+                                if (decimal.TryParse(row.Cells["KILOS"]?.Value?.ToString(), out decimal kilos))
+                                    totalKilos += kilos;
+                                if (decimal.TryParse(row.Cells["COSTO"]?.Value?.ToString(), out decimal costo))
+                                    totalCosto += costo;
+                            }
+
+                            rowData++;
+                        }
+
+                        // ========== PIE DE PÁGINA CON RESUMEN ==========
+                        int rowFooter = rowData + 2;
+                        worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN";
+                        worksheet.Cells[$"A{rowFooter}:K{rowFooter}"].Merge = true;
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 12;
+
+                        rowFooter++;
+                        worksheet.Cells[$"A{rowFooter}"].Value = $"Total de registros: {totalRegistros}";
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells[$"B{rowFooter}"].Value = $"Total Kilos: {totalKilos:N2}";
+                        worksheet.Cells[$"B{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells[$"C{rowFooter}"].Value = $"Total Costo: ${totalCosto:N2}";
+                        worksheet.Cells[$"C{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells[$"D{rowFooter}"].Value = $"Generado por: {nombreUsuarioActual}";
+                        worksheet.Cells[$"D{rowFooter}"].Style.Font.Bold = true;
+
+                        // ========== AJUSTAR COLUMNAS ==========
+                        worksheet.Cells.AutoFitColumns();
+
+                        // ========== GUARDAR ==========
+                        package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                    }
+
+                    MetroMessageBox.Show(this,
+                        $"✅ Inventario exportado correctamente a Excel.\n\n" +
+                        $"📊 {totalRegistros} registros exportados\n" +
+                        $"⚖️ {totalKilos:N2} kilos totales\n" +
+                        $"💰 ${totalCosto:N2} costo total",
+                        "Exportación Exitosa",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this,
+                    $"Error al exportar: {ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void btn_procesar_Click(object sender, EventArgs e)
+        {
+            ProcesarCargaCompleta();
+            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
+            CargarInventario();
+            // Actualizar el grid del Form1
+            ActualizarGridPrincipal();
+        }
+
+        private void btnFiltrarInventario_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+
+                string query = @"
+SELECT 
+    v.no_cajon as CAJON,
+    v.op as OP,
+    v.lote as LOTE,
+    v.kilos as KILOS,
+    v.costo as COSTO,
+    v.humedad as HUMEDAD,
+    v.estado as ESTADO,
+    u.nombre as UBICACION,
+    TO_CHAR(ci.fecha_produccion, 'DD/MM/YYYY') as FECHA_PRODUCCION,
+    TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO
+FROM v_estado_actual v
+INNER JOIN cat_estados c ON v.estado = c.nombre
+INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
+INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
+    AND con.op = v.op 
+    AND con.lote = v.lote
+    AND con.activo = TRUE
+INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
+    AND ci.op = v.op 
+    AND ci.lote = v.lote
+    AND ci.fecha_carga = (
+        SELECT MAX(fecha_carga) 
+        FROM carga_inventario ci2 
+        WHERE ci2.no_cajon = v.no_cajon 
+            AND ci2.op = v.op 
+            AND ci2.lote = v.lote
+    )
+WHERE 1=1";
+
+                // ========== CONSTRUIR FILTROS ==========
+                // Filtro por Cajón
+                if (!string.IsNullOrWhiteSpace(txtFiltroCajon_filtro.Text))
+                {
+                    if (int.TryParse(txtFiltroCajon_filtro.Text, out int cajon))
+                        query += $" AND v.no_cajon = {cajon}";
+                    else
+                        query += $" AND v.no_cajon::TEXT ILIKE '%{txtFiltroCajon_filtro.Text}%'";
+                }
+
+                // Filtro por OP
+                if (!string.IsNullOrWhiteSpace(txtFiltroOP_filtro.Text))
+                {
+                    query += $" AND v.op ILIKE '%{txtFiltroOP_filtro.Text}%'";
+                }
+
+                // Filtro por Lote
+                if (!string.IsNullOrWhiteSpace(txtFiltroLote_filtro.Text))
+                {
+                    query += $" AND v.lote ILIKE '%{txtFiltroLote_filtro.Text}%'";
+                }
+
+                // Filtro por Kilos (rango)
+                if (!string.IsNullOrWhiteSpace(txtFiltroKilosMin_filtro.Text))
+                {
+                    if (decimal.TryParse(txtFiltroKilosMin_filtro.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal kilosMin))
+                        query += $" AND v.kilos >= {kilosMin.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                }
+                if (!string.IsNullOrWhiteSpace(txtFiltroKilosMax_filtro.Text))
+                {
+                    if (decimal.TryParse(txtFiltroKilosMax_filtro.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal kilosMax))
+                        query += $" AND v.kilos <= {kilosMax.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                }
+
+                // Filtro por Costo (rango)
+                if (!string.IsNullOrWhiteSpace(txtFiltroCostoMin_filtro.Text))
+                {
+                    if (decimal.TryParse(txtFiltroCostoMin_filtro.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal costoMin))
+                        query += $" AND v.costo >= {costoMin.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                }
+                if (!string.IsNullOrWhiteSpace(txtFiltroCostoMax_filtro.Text))
+                {
+                    if (decimal.TryParse(txtFiltroCostoMax_filtro.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal costoMax))
+                        query += $" AND v.costo <= {costoMax.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                }
+
+                // Filtro por Humedad (rango)
+                if (!string.IsNullOrWhiteSpace(txtFiltroHumedadMin_filtro.Text))
+                {
+                    if (decimal.TryParse(txtFiltroHumedadMin_filtro.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal humedadMin))
+                        query += $" AND v.humedad >= {humedadMin.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                }
+                if (!string.IsNullOrWhiteSpace(txtFiltroHumedadMax_filtro.Text))
+                {
+                    if (decimal.TryParse(txtFiltroHumedadMax_filtro.Text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal humedadMax))
+                        query += $" AND v.humedad <= {humedadMax.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                }
+
+                // Filtro por Estado
+                if (cmbFiltroEstado_filtro.SelectedItem != null && cmbFiltroEstado_filtro.Text != "Todos")
+                {
+                    query += $" AND v.estado = '{cmbFiltroEstado_filtro.Text}'";
+                }
+
+                // ==================== FILTRO POR UBICACIÓN (usando ID) ====================
+                if (cmbFiltroUbicacion_filtro.SelectedItem != null)
+                {
+                    // Verificar si es DataRowView (cuando hay DataSource)
+                    if (cmbFiltroUbicacion_filtro.SelectedItem is DataRowView drv)
+                    {
+                        int idUbicacion = Convert.ToInt32(drv["id_ubicacion"]);
+                        if (idUbicacion > 0) // Si no es "Todas" (id = 0)
+                        {
+                            query += $" AND u.id_ubicacion = {idUbicacion}";
+                        }
+                    }
+                    else if (cmbFiltroUbicacion_filtro.SelectedItem is string item)
+                    {
+                        // Si es string (cuando no hay DataSource)
+                        if (item != "Todas")
+                        {
+                            query += $" AND u.nombre = '{item}'";
+                        }
+                    }
+                }
+
+                // Filtro por Fecha Producción (rango)
+                if (dtpFiltroFechaProdDesde_filtro.Checked)
+                {
+                    query += $" AND ci.fecha_produccion >= '{dtpFiltroFechaProdDesde_filtro.Value:yyyy-MM-dd}'";
+                }
+                if (dtpFiltroFechaProdHasta_filtro.Checked)
+                {
+                    query += $" AND ci.fecha_produccion <= '{dtpFiltroFechaProdHasta_filtro.Value:yyyy-MM-dd}'";
+                }
+
+                query += @"
+ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
+
+                dbHelper.LoadDataIntoDataGridView(query, grid_Inventario);
+                Application.DoEvents();
+                ConfigurarColumnasInventario();
+
+                // Mostrar información de filtros aplicados
+                int totalRegistros = grid_Inventario.Rows.Count;
+                lblFiltrosInfo_filtro.Text = $"📊 {totalRegistros} registros encontrados";
+                lblFiltrosInfo_filtro.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al aplicar filtros: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnLimpiarFiltrosInventario_filtro_Click(object sender, EventArgs e)
+        {
+            // Limpiar todos los filtros y recargar
+            txtFiltroCajon_filtro.Clear();
+            txtFiltroOP_filtro.Clear();
+            txtFiltroLote_filtro.Clear();
+            txtFiltroKilosMin_filtro.Clear();
+            txtFiltroKilosMax_filtro.Clear();
+            txtFiltroCostoMin_filtro.Clear();
+            txtFiltroCostoMax_filtro.Clear();
+            txtFiltroHumedadMin_filtro.Clear();
+            txtFiltroHumedadMax_filtro.Clear();
+
+            if (cmbFiltroEstado_filtro.Items.Count > 0)
+                cmbFiltroEstado_filtro.SelectedIndex = 0;
+            if (cmbFiltroUbicacion_filtro.Items.Count > 0)
+                cmbFiltroUbicacion_filtro.SelectedIndex = 0;
+
+            dtpFiltroFechaProdDesde_filtro.Checked = false;
+            dtpFiltroFechaProdHasta_filtro.Checked = false;
+
+            CargarInventario();
+            lblFiltrosInfo_filtro.Text = "🧹 Filtros limpiados";
+            lblFiltrosInfo_filtro.Visible = true;
+        }
+        private void CargarCombosFiltros()
+        {
+            try
+            {
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+
+                // Cargar estados desde v_estado_actual
+                string queryEstados = @"SELECT DISTINCT estado FROM v_estado_actual ORDER BY estado";
+                DataTable dtEstados = dbHelper.ExecuteSelectQuery(queryEstados);
+
+                if (dtEstados != null && dtEstados.Rows.Count > 0)
+                {
+                    DataRow row = dtEstados.NewRow();
+                    row["estado"] = "Todos";
+                    dtEstados.Rows.InsertAt(row, 0);
+
+                    cmbFiltroEstado_filtro.DataSource = dtEstados;
+                    cmbFiltroEstado_filtro.DisplayMember = "estado";
+                    cmbFiltroEstado_filtro.ValueMember = "estado";
+                    cmbFiltroEstado_filtro.SelectedIndex = 0;
+                }
+
+                // Cargar ubicaciones desde cat_ubicaciones
+                string queryUbicaciones = @"SELECT id_ubicacion, nombre FROM cat_ubicaciones WHERE activo = TRUE ORDER BY nombre";
+                DataTable dtUbicaciones = dbHelper.ExecuteSelectQuery(queryUbicaciones);
+
+                if (dtUbicaciones != null && dtUbicaciones.Rows.Count > 0)
+                {
+                    DataRow row = dtUbicaciones.NewRow();
+                    row["id_ubicacion"] = 0;
+                    row["nombre"] = "Todas";
+                    dtUbicaciones.Rows.InsertAt(row, 0);
+
+                    cmbFiltroUbicacion_filtro.DataSource = dtUbicaciones;
+                    cmbFiltroUbicacion_filtro.DisplayMember = "nombre";
+                    cmbFiltroUbicacion_filtro.ValueMember = "id_ubicacion";
+                    cmbFiltroUbicacion_filtro.SelectedIndex = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al cargar combos de filtros: {ex.Message}");
             }
         }
     }
