@@ -30,24 +30,50 @@ namespace Almacen
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle21 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle22 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle23 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle24 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle26 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle27 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle25 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle28 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle29 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle30 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tabControl = new MetroFramework.Controls.MetroTabControl();
             this.tabInventario = new System.Windows.Forms.TabPage();
             this.panel1 = new System.Windows.Forms.Panel();
             this.panel3 = new System.Windows.Forms.Panel();
             this.card_filtros = new MaterialSkin.Controls.MaterialCard();
-            this.btn_expo_excel = new System.Windows.Forms.Button();
-            this.btn_delete_inventario = new System.Windows.Forms.Button();
-            this.btn_edit_inventario = new System.Windows.Forms.Button();
+            this.cmbFiltroTipoContenedor = new MetroFramework.Controls.MetroComboBox();
+            this.lblTipoContenedorFiltro = new MetroFramework.Controls.MetroLabel();
+            this.lblFiltrosInfo_filtro = new MetroFramework.Controls.MetroLabel();
+            this.dtpFiltroFechaProdHasta_filtro = new MetroFramework.Controls.MetroDateTime();
+            this.lblFechaProdSep = new MetroFramework.Controls.MetroLabel();
+            this.dtpFiltroFechaProdDesde_filtro = new MetroFramework.Controls.MetroDateTime();
+            this.lblFechaProdFiltro = new MetroFramework.Controls.MetroLabel();
+            this.cmbFiltroUbicacion_filtro = new MetroFramework.Controls.MetroComboBox();
+            this.lblUbicacionFiltro = new MetroFramework.Controls.MetroLabel();
+            this.cmbFiltroEstado_filtro = new MetroFramework.Controls.MetroComboBox();
+            this.lblEstadoFiltro = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroHumedadMax_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblHumedadSep = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroHumedadMin_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblHumedadFiltro = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroCostoMax_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblCostoSep = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroCostoMin_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblCostoFiltro = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroKilosMax_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblKilosSep = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroKilosMin_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblKilosFiltro = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroLote_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblLoteFiltro = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroOP_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblOPFiltro = new MetroFramework.Controls.MetroLabel();
+            this.txtFiltroCajon_filtro = new MetroFramework.Controls.MetroTextBox();
+            this.lblCajon = new MetroFramework.Controls.MetroLabel();
             this.PNL_dgInventario = new System.Windows.Forms.Panel();
             this.materialCard2 = new MaterialSkin.Controls.MaterialCard();
             this.grid_Inventario = new MetroFramework.Controls.MetroGrid();
@@ -119,35 +145,11 @@ namespace Almacen
             this.panel2 = new System.Windows.Forms.Panel();
             this.materialCard1 = new MaterialSkin.Controls.MaterialCard();
             this.gridTrazabilidadGeneral = new MetroFramework.Controls.MetroGrid();
-            this.lblCajon = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroCajon_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblOPFiltro = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroOP_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblLoteFiltro = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroLote_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblKilosFiltro = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroKilosMin_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblKilosSep = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroKilosMax_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblCostoFiltro = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroCostoMin_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblCostoSep = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroCostoMax_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblHumedadFiltro = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroHumedadMin_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblHumedadSep = new MetroFramework.Controls.MetroLabel();
-            this.txtFiltroHumedadMax_filtro = new MetroFramework.Controls.MetroTextBox();
-            this.lblEstadoFiltro = new MetroFramework.Controls.MetroLabel();
-            this.cmbFiltroEstado_filtro = new MetroFramework.Controls.MetroComboBox();
-            this.lblUbicacionFiltro = new MetroFramework.Controls.MetroLabel();
-            this.cmbFiltroUbicacion_filtro = new MetroFramework.Controls.MetroComboBox();
-            this.lblFechaProdFiltro = new MetroFramework.Controls.MetroLabel();
-            this.dtpFiltroFechaProdDesde_filtro = new MetroFramework.Controls.MetroDateTime();
-            this.lblFechaProdSep = new MetroFramework.Controls.MetroLabel();
-            this.dtpFiltroFechaProdHasta_filtro = new MetroFramework.Controls.MetroDateTime();
-            this.btnFiltrarInventario_filtro = new System.Windows.Forms.Button();
             this.btnLimpiarFiltrosInventario_filtro = new System.Windows.Forms.Button();
-            this.lblFiltrosInfo_filtro = new MetroFramework.Controls.MetroLabel();
+            this.btnFiltrarInventario_filtro = new System.Windows.Forms.Button();
+            this.btn_expo_excel = new System.Windows.Forms.Button();
+            this.btn_delete_inventario = new System.Windows.Forms.Button();
+            this.btn_edit_inventario = new System.Windows.Forms.Button();
             this.tabControl.SuspendLayout();
             this.tabInventario.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -212,13 +214,15 @@ namespace Almacen
             this.panel3.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panel3.Location = new System.Drawing.Point(0, 470);
             this.panel3.Name = "panel3";
-            this.panel3.Padding = new System.Windows.Forms.Padding(2);
+            this.panel3.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel3.Size = new System.Drawing.Size(1254, 209);
             this.panel3.TabIndex = 29;
             // 
             // card_filtros
             // 
             this.card_filtros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.card_filtros.Controls.Add(this.cmbFiltroTipoContenedor);
+            this.card_filtros.Controls.Add(this.lblTipoContenedorFiltro);
             this.card_filtros.Controls.Add(this.lblFiltrosInfo_filtro);
             this.card_filtros.Controls.Add(this.btnLimpiarFiltrosInventario_filtro);
             this.card_filtros.Controls.Add(this.btnFiltrarInventario_filtro);
@@ -252,51 +256,484 @@ namespace Almacen
             this.card_filtros.Dock = System.Windows.Forms.DockStyle.Fill;
             this.card_filtros.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.card_filtros.Location = new System.Drawing.Point(2, 2);
-            this.card_filtros.Margin = new System.Windows.Forms.Padding(14);
+            this.card_filtros.Margin = new System.Windows.Forms.Padding(14, 14, 14, 14);
             this.card_filtros.MouseState = MaterialSkin.MouseState.HOVER;
             this.card_filtros.Name = "card_filtros";
-            this.card_filtros.Padding = new System.Windows.Forms.Padding(14);
+            this.card_filtros.Padding = new System.Windows.Forms.Padding(14, 14, 14, 14);
             this.card_filtros.Size = new System.Drawing.Size(1250, 205);
             this.card_filtros.TabIndex = 10;
             // 
-            // btn_expo_excel
+            // cmbFiltroTipoContenedor
             // 
-            this.btn_expo_excel.Image = global::Almacen.Properties.Resources.file_14969617;
-            this.btn_expo_excel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btn_expo_excel.Location = new System.Drawing.Point(16, 410);
-            this.btn_expo_excel.Name = "btn_expo_excel";
-            this.btn_expo_excel.Size = new System.Drawing.Size(106, 35);
-            this.btn_expo_excel.TabIndex = 28;
-            this.btn_expo_excel.Text = "EXPORTAR EXCEL";
-            this.btn_expo_excel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btn_expo_excel.UseVisualStyleBackColor = true;
-            this.btn_expo_excel.Click += new System.EventHandler(this.btn_expo_excel_Click);
+            this.cmbFiltroTipoContenedor.FormattingEnabled = true;
+            this.cmbFiltroTipoContenedor.ItemHeight = 23;
+            this.cmbFiltroTipoContenedor.Location = new System.Drawing.Point(704, 76);
+            this.cmbFiltroTipoContenedor.Name = "cmbFiltroTipoContenedor";
+            this.cmbFiltroTipoContenedor.Size = new System.Drawing.Size(150, 29);
+            this.cmbFiltroTipoContenedor.TabIndex = 30;
+            this.cmbFiltroTipoContenedor.UseSelectable = true;
             // 
-            // btn_delete_inventario
+            // lblTipoContenedorFiltro
             // 
-            this.btn_delete_inventario.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
-            this.btn_delete_inventario.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btn_delete_inventario.Location = new System.Drawing.Point(246, 410);
-            this.btn_delete_inventario.Name = "btn_delete_inventario";
-            this.btn_delete_inventario.Size = new System.Drawing.Size(89, 35);
-            this.btn_delete_inventario.TabIndex = 27;
-            this.btn_delete_inventario.Text = "ELIMINAR";
-            this.btn_delete_inventario.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btn_delete_inventario.UseVisualStyleBackColor = true;
-            this.btn_delete_inventario.Click += new System.EventHandler(this.btn_delete_inventario_Click);
+            this.lblTipoContenedorFiltro.AutoSize = true;
+            this.lblTipoContenedorFiltro.Location = new System.Drawing.Point(591, 79);
+            this.lblTipoContenedorFiltro.Name = "lblTipoContenedorFiltro";
+            this.lblTipoContenedorFiltro.Size = new System.Drawing.Size(113, 19);
+            this.lblTipoContenedorFiltro.TabIndex = 29;
+            this.lblTipoContenedorFiltro.Text = "Tipo Contenedor:";
             // 
-            // btn_edit_inventario
+            // lblFiltrosInfo_filtro
             // 
-            this.btn_edit_inventario.Image = global::Almacen.Properties.Resources.pencil_18292298;
-            this.btn_edit_inventario.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btn_edit_inventario.Location = new System.Drawing.Point(140, 410);
-            this.btn_edit_inventario.Name = "btn_edit_inventario";
-            this.btn_edit_inventario.Size = new System.Drawing.Size(89, 35);
-            this.btn_edit_inventario.TabIndex = 26;
-            this.btn_edit_inventario.Text = "EDITAR";
-            this.btn_edit_inventario.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btn_edit_inventario.UseVisualStyleBackColor = true;
-            this.btn_edit_inventario.Click += new System.EventHandler(this.btn_edit_inventario_Click);
+            this.lblFiltrosInfo_filtro.AutoSize = true;
+            this.lblFiltrosInfo_filtro.Location = new System.Drawing.Point(10, 179);
+            this.lblFiltrosInfo_filtro.Name = "lblFiltrosInfo_filtro";
+            this.lblFiltrosInfo_filtro.Size = new System.Drawing.Size(0, 0);
+            this.lblFiltrosInfo_filtro.TabIndex = 28;
+            // 
+            // dtpFiltroFechaProdHasta_filtro
+            // 
+            this.dtpFiltroFechaProdHasta_filtro.Checked = false;
+            this.dtpFiltroFechaProdHasta_filtro.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpFiltroFechaProdHasta_filtro.Location = new System.Drawing.Point(286, 120);
+            this.dtpFiltroFechaProdHasta_filtro.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFiltroFechaProdHasta_filtro.Name = "dtpFiltroFechaProdHasta_filtro";
+            this.dtpFiltroFechaProdHasta_filtro.Size = new System.Drawing.Size(130, 29);
+            this.dtpFiltroFechaProdHasta_filtro.TabIndex = 25;
+            // 
+            // lblFechaProdSep
+            // 
+            this.lblFechaProdSep.AutoSize = true;
+            this.lblFechaProdSep.Location = new System.Drawing.Point(261, 126);
+            this.lblFechaProdSep.Name = "lblFechaProdSep";
+            this.lblFechaProdSep.Size = new System.Drawing.Size(15, 19);
+            this.lblFechaProdSep.TabIndex = 24;
+            this.lblFechaProdSep.Text = "-";
+            // 
+            // dtpFiltroFechaProdDesde_filtro
+            // 
+            this.dtpFiltroFechaProdDesde_filtro.Checked = false;
+            this.dtpFiltroFechaProdDesde_filtro.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpFiltroFechaProdDesde_filtro.Location = new System.Drawing.Point(126, 120);
+            this.dtpFiltroFechaProdDesde_filtro.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFiltroFechaProdDesde_filtro.Name = "dtpFiltroFechaProdDesde_filtro";
+            this.dtpFiltroFechaProdDesde_filtro.Size = new System.Drawing.Size(130, 29);
+            this.dtpFiltroFechaProdDesde_filtro.TabIndex = 23;
+            // 
+            // lblFechaProdFiltro
+            // 
+            this.lblFechaProdFiltro.AutoSize = true;
+            this.lblFechaProdFiltro.Location = new System.Drawing.Point(14, 128);
+            this.lblFechaProdFiltro.Name = "lblFechaProdFiltro";
+            this.lblFechaProdFiltro.Size = new System.Drawing.Size(116, 19);
+            this.lblFechaProdFiltro.TabIndex = 22;
+            this.lblFechaProdFiltro.Text = "Fecha Producción:";
+            // 
+            // cmbFiltroUbicacion_filtro
+            // 
+            this.cmbFiltroUbicacion_filtro.FormattingEnabled = true;
+            this.cmbFiltroUbicacion_filtro.ItemHeight = 23;
+            this.cmbFiltroUbicacion_filtro.Location = new System.Drawing.Point(404, 78);
+            this.cmbFiltroUbicacion_filtro.Name = "cmbFiltroUbicacion_filtro";
+            this.cmbFiltroUbicacion_filtro.Size = new System.Drawing.Size(150, 29);
+            this.cmbFiltroUbicacion_filtro.TabIndex = 21;
+            this.cmbFiltroUbicacion_filtro.UseSelectable = true;
+            // 
+            // lblUbicacionFiltro
+            // 
+            this.lblUbicacionFiltro.AutoSize = true;
+            this.lblUbicacionFiltro.Location = new System.Drawing.Point(290, 79);
+            this.lblUbicacionFiltro.Name = "lblUbicacionFiltro";
+            this.lblUbicacionFiltro.Size = new System.Drawing.Size(69, 19);
+            this.lblUbicacionFiltro.TabIndex = 20;
+            this.lblUbicacionFiltro.Text = "Ubicación:";
+            // 
+            // cmbFiltroEstado_filtro
+            // 
+            this.cmbFiltroEstado_filtro.FormattingEnabled = true;
+            this.cmbFiltroEstado_filtro.ItemHeight = 23;
+            this.cmbFiltroEstado_filtro.Location = new System.Drawing.Point(65, 79);
+            this.cmbFiltroEstado_filtro.Name = "cmbFiltroEstado_filtro";
+            this.cmbFiltroEstado_filtro.Size = new System.Drawing.Size(150, 29);
+            this.cmbFiltroEstado_filtro.TabIndex = 19;
+            this.cmbFiltroEstado_filtro.UseSelectable = true;
+            // 
+            // lblEstadoFiltro
+            // 
+            this.lblEstadoFiltro.AutoSize = true;
+            this.lblEstadoFiltro.Location = new System.Drawing.Point(10, 82);
+            this.lblEstadoFiltro.Name = "lblEstadoFiltro";
+            this.lblEstadoFiltro.Size = new System.Drawing.Size(51, 19);
+            this.lblEstadoFiltro.TabIndex = 18;
+            this.lblEstadoFiltro.Text = "Estado:";
+            // 
+            // txtFiltroHumedadMax_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroHumedadMax_filtro.CustomButton.Image = null;
+            this.txtFiltroHumedadMax_filtro.CustomButton.Location = new System.Drawing.Point(34, 1);
+            this.txtFiltroHumedadMax_filtro.CustomButton.Name = "";
+            this.txtFiltroHumedadMax_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroHumedadMax_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroHumedadMax_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroHumedadMax_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroHumedadMax_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroHumedadMax_filtro.CustomButton.Visible = false;
+            this.txtFiltroHumedadMax_filtro.Lines = new string[0];
+            this.txtFiltroHumedadMax_filtro.Location = new System.Drawing.Point(799, 43);
+            this.txtFiltroHumedadMax_filtro.MaxLength = 32767;
+            this.txtFiltroHumedadMax_filtro.Name = "txtFiltroHumedadMax_filtro";
+            this.txtFiltroHumedadMax_filtro.PasswordChar = '\0';
+            this.txtFiltroHumedadMax_filtro.PromptText = "Máx";
+            this.txtFiltroHumedadMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroHumedadMax_filtro.SelectedText = "";
+            this.txtFiltroHumedadMax_filtro.SelectionLength = 0;
+            this.txtFiltroHumedadMax_filtro.SelectionStart = 0;
+            this.txtFiltroHumedadMax_filtro.ShortcutsEnabled = true;
+            this.txtFiltroHumedadMax_filtro.Size = new System.Drawing.Size(70, 25);
+            this.txtFiltroHumedadMax_filtro.TabIndex = 17;
+            this.txtFiltroHumedadMax_filtro.UseSelectable = true;
+            this.txtFiltroHumedadMax_filtro.WaterMark = "Máx";
+            this.txtFiltroHumedadMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroHumedadMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblHumedadSep
+            // 
+            this.lblHumedadSep.AutoSize = true;
+            this.lblHumedadSep.Location = new System.Drawing.Point(778, 43);
+            this.lblHumedadSep.Name = "lblHumedadSep";
+            this.lblHumedadSep.Size = new System.Drawing.Size(15, 19);
+            this.lblHumedadSep.TabIndex = 16;
+            this.lblHumedadSep.Text = "-";
+            // 
+            // txtFiltroHumedadMin_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroHumedadMin_filtro.CustomButton.Image = null;
+            this.txtFiltroHumedadMin_filtro.CustomButton.Location = new System.Drawing.Point(34, 1);
+            this.txtFiltroHumedadMin_filtro.CustomButton.Name = "";
+            this.txtFiltroHumedadMin_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroHumedadMin_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroHumedadMin_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroHumedadMin_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroHumedadMin_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroHumedadMin_filtro.CustomButton.Visible = false;
+            this.txtFiltroHumedadMin_filtro.Lines = new string[0];
+            this.txtFiltroHumedadMin_filtro.Location = new System.Drawing.Point(704, 43);
+            this.txtFiltroHumedadMin_filtro.MaxLength = 32767;
+            this.txtFiltroHumedadMin_filtro.Name = "txtFiltroHumedadMin_filtro";
+            this.txtFiltroHumedadMin_filtro.PasswordChar = '\0';
+            this.txtFiltroHumedadMin_filtro.PromptText = "Mín";
+            this.txtFiltroHumedadMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroHumedadMin_filtro.SelectedText = "";
+            this.txtFiltroHumedadMin_filtro.SelectionLength = 0;
+            this.txtFiltroHumedadMin_filtro.SelectionStart = 0;
+            this.txtFiltroHumedadMin_filtro.ShortcutsEnabled = true;
+            this.txtFiltroHumedadMin_filtro.Size = new System.Drawing.Size(70, 25);
+            this.txtFiltroHumedadMin_filtro.TabIndex = 15;
+            this.txtFiltroHumedadMin_filtro.UseSelectable = true;
+            this.txtFiltroHumedadMin_filtro.WaterMark = "Mín";
+            this.txtFiltroHumedadMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroHumedadMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblHumedadFiltro
+            // 
+            this.lblHumedadFiltro.AutoSize = true;
+            this.lblHumedadFiltro.Location = new System.Drawing.Point(590, 45);
+            this.lblHumedadFiltro.Name = "lblHumedadFiltro";
+            this.lblHumedadFiltro.Size = new System.Drawing.Size(70, 19);
+            this.lblHumedadFiltro.TabIndex = 14;
+            this.lblHumedadFiltro.Text = "Humedad:";
+            // 
+            // txtFiltroCostoMax_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroCostoMax_filtro.CustomButton.Image = null;
+            this.txtFiltroCostoMax_filtro.CustomButton.Location = new System.Drawing.Point(34, 1);
+            this.txtFiltroCostoMax_filtro.CustomButton.Name = "";
+            this.txtFiltroCostoMax_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroCostoMax_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroCostoMax_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroCostoMax_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroCostoMax_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroCostoMax_filtro.CustomButton.Visible = false;
+            this.txtFiltroCostoMax_filtro.Lines = new string[0];
+            this.txtFiltroCostoMax_filtro.Location = new System.Drawing.Point(499, 43);
+            this.txtFiltroCostoMax_filtro.MaxLength = 32767;
+            this.txtFiltroCostoMax_filtro.Name = "txtFiltroCostoMax_filtro";
+            this.txtFiltroCostoMax_filtro.PasswordChar = '\0';
+            this.txtFiltroCostoMax_filtro.PromptText = "Máx";
+            this.txtFiltroCostoMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroCostoMax_filtro.SelectedText = "";
+            this.txtFiltroCostoMax_filtro.SelectionLength = 0;
+            this.txtFiltroCostoMax_filtro.SelectionStart = 0;
+            this.txtFiltroCostoMax_filtro.ShortcutsEnabled = true;
+            this.txtFiltroCostoMax_filtro.Size = new System.Drawing.Size(70, 25);
+            this.txtFiltroCostoMax_filtro.TabIndex = 13;
+            this.txtFiltroCostoMax_filtro.UseSelectable = true;
+            this.txtFiltroCostoMax_filtro.WaterMark = "Máx";
+            this.txtFiltroCostoMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroCostoMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblCostoSep
+            // 
+            this.lblCostoSep.AutoSize = true;
+            this.lblCostoSep.Location = new System.Drawing.Point(478, 43);
+            this.lblCostoSep.Name = "lblCostoSep";
+            this.lblCostoSep.Size = new System.Drawing.Size(15, 19);
+            this.lblCostoSep.TabIndex = 12;
+            this.lblCostoSep.Text = "-";
+            // 
+            // txtFiltroCostoMin_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroCostoMin_filtro.CustomButton.Image = null;
+            this.txtFiltroCostoMin_filtro.CustomButton.Location = new System.Drawing.Point(34, 1);
+            this.txtFiltroCostoMin_filtro.CustomButton.Name = "";
+            this.txtFiltroCostoMin_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroCostoMin_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroCostoMin_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroCostoMin_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroCostoMin_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroCostoMin_filtro.CustomButton.Visible = false;
+            this.txtFiltroCostoMin_filtro.Lines = new string[0];
+            this.txtFiltroCostoMin_filtro.Location = new System.Drawing.Point(404, 43);
+            this.txtFiltroCostoMin_filtro.MaxLength = 32767;
+            this.txtFiltroCostoMin_filtro.Name = "txtFiltroCostoMin_filtro";
+            this.txtFiltroCostoMin_filtro.PasswordChar = '\0';
+            this.txtFiltroCostoMin_filtro.PromptText = "Mín";
+            this.txtFiltroCostoMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroCostoMin_filtro.SelectedText = "";
+            this.txtFiltroCostoMin_filtro.SelectionLength = 0;
+            this.txtFiltroCostoMin_filtro.SelectionStart = 0;
+            this.txtFiltroCostoMin_filtro.ShortcutsEnabled = true;
+            this.txtFiltroCostoMin_filtro.Size = new System.Drawing.Size(70, 25);
+            this.txtFiltroCostoMin_filtro.TabIndex = 11;
+            this.txtFiltroCostoMin_filtro.UseSelectable = true;
+            this.txtFiltroCostoMin_filtro.WaterMark = "Mín";
+            this.txtFiltroCostoMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroCostoMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblCostoFiltro
+            // 
+            this.lblCostoFiltro.AutoSize = true;
+            this.lblCostoFiltro.Location = new System.Drawing.Point(290, 45);
+            this.lblCostoFiltro.Name = "lblCostoFiltro";
+            this.lblCostoFiltro.Size = new System.Drawing.Size(46, 19);
+            this.lblCostoFiltro.TabIndex = 10;
+            this.lblCostoFiltro.Text = "Costo:";
+            // 
+            // txtFiltroKilosMax_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroKilosMax_filtro.CustomButton.Image = null;
+            this.txtFiltroKilosMax_filtro.CustomButton.Location = new System.Drawing.Point(34, 1);
+            this.txtFiltroKilosMax_filtro.CustomButton.Name = "";
+            this.txtFiltroKilosMax_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroKilosMax_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroKilosMax_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroKilosMax_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroKilosMax_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroKilosMax_filtro.CustomButton.Visible = false;
+            this.txtFiltroKilosMax_filtro.Lines = new string[0];
+            this.txtFiltroKilosMax_filtro.Location = new System.Drawing.Point(161, 43);
+            this.txtFiltroKilosMax_filtro.MaxLength = 32767;
+            this.txtFiltroKilosMax_filtro.Name = "txtFiltroKilosMax_filtro";
+            this.txtFiltroKilosMax_filtro.PasswordChar = '\0';
+            this.txtFiltroKilosMax_filtro.PromptText = "Máx";
+            this.txtFiltroKilosMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroKilosMax_filtro.SelectedText = "";
+            this.txtFiltroKilosMax_filtro.SelectionLength = 0;
+            this.txtFiltroKilosMax_filtro.SelectionStart = 0;
+            this.txtFiltroKilosMax_filtro.ShortcutsEnabled = true;
+            this.txtFiltroKilosMax_filtro.Size = new System.Drawing.Size(70, 25);
+            this.txtFiltroKilosMax_filtro.TabIndex = 9;
+            this.txtFiltroKilosMax_filtro.UseSelectable = true;
+            this.txtFiltroKilosMax_filtro.WaterMark = "Máx";
+            this.txtFiltroKilosMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroKilosMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblKilosSep
+            // 
+            this.lblKilosSep.AutoSize = true;
+            this.lblKilosSep.Location = new System.Drawing.Point(140, 46);
+            this.lblKilosSep.Name = "lblKilosSep";
+            this.lblKilosSep.Size = new System.Drawing.Size(15, 19);
+            this.lblKilosSep.TabIndex = 8;
+            this.lblKilosSep.Text = "-";
+            // 
+            // txtFiltroKilosMin_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroKilosMin_filtro.CustomButton.Image = null;
+            this.txtFiltroKilosMin_filtro.CustomButton.Location = new System.Drawing.Point(34, 1);
+            this.txtFiltroKilosMin_filtro.CustomButton.Name = "";
+            this.txtFiltroKilosMin_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroKilosMin_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroKilosMin_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroKilosMin_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroKilosMin_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroKilosMin_filtro.CustomButton.Visible = false;
+            this.txtFiltroKilosMin_filtro.Lines = new string[0];
+            this.txtFiltroKilosMin_filtro.Location = new System.Drawing.Point(65, 43);
+            this.txtFiltroKilosMin_filtro.MaxLength = 32767;
+            this.txtFiltroKilosMin_filtro.Name = "txtFiltroKilosMin_filtro";
+            this.txtFiltroKilosMin_filtro.PasswordChar = '\0';
+            this.txtFiltroKilosMin_filtro.PromptText = "Mín";
+            this.txtFiltroKilosMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroKilosMin_filtro.SelectedText = "";
+            this.txtFiltroKilosMin_filtro.SelectionLength = 0;
+            this.txtFiltroKilosMin_filtro.SelectionStart = 0;
+            this.txtFiltroKilosMin_filtro.ShortcutsEnabled = true;
+            this.txtFiltroKilosMin_filtro.Size = new System.Drawing.Size(70, 25);
+            this.txtFiltroKilosMin_filtro.TabIndex = 7;
+            this.txtFiltroKilosMin_filtro.UseSelectable = true;
+            this.txtFiltroKilosMin_filtro.WaterMark = "Mín";
+            this.txtFiltroKilosMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroKilosMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblKilosFiltro
+            // 
+            this.lblKilosFiltro.AutoSize = true;
+            this.lblKilosFiltro.Location = new System.Drawing.Point(10, 45);
+            this.lblKilosFiltro.Name = "lblKilosFiltro";
+            this.lblKilosFiltro.Size = new System.Drawing.Size(38, 19);
+            this.lblKilosFiltro.TabIndex = 6;
+            this.lblKilosFiltro.Text = "Kilos:";
+            // 
+            // txtFiltroLote_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroLote_filtro.CustomButton.Image = null;
+            this.txtFiltroLote_filtro.CustomButton.Location = new System.Drawing.Point(72, 1);
+            this.txtFiltroLote_filtro.CustomButton.Name = "";
+            this.txtFiltroLote_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroLote_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroLote_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroLote_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroLote_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroLote_filtro.CustomButton.Visible = false;
+            this.txtFiltroLote_filtro.Lines = new string[0];
+            this.txtFiltroLote_filtro.Location = new System.Drawing.Point(704, 7);
+            this.txtFiltroLote_filtro.MaxLength = 32767;
+            this.txtFiltroLote_filtro.Name = "txtFiltroLote_filtro";
+            this.txtFiltroLote_filtro.PasswordChar = '\0';
+            this.txtFiltroLote_filtro.PromptText = "Nº Lote";
+            this.txtFiltroLote_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroLote_filtro.SelectedText = "";
+            this.txtFiltroLote_filtro.SelectionLength = 0;
+            this.txtFiltroLote_filtro.SelectionStart = 0;
+            this.txtFiltroLote_filtro.ShortcutsEnabled = true;
+            this.txtFiltroLote_filtro.Size = new System.Drawing.Size(120, 25);
+            this.txtFiltroLote_filtro.TabIndex = 5;
+            this.txtFiltroLote_filtro.UseSelectable = true;
+            this.txtFiltroLote_filtro.WaterMark = "Nº Lote";
+            this.txtFiltroLote_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroLote_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblLoteFiltro
+            // 
+            this.lblLoteFiltro.AutoSize = true;
+            this.lblLoteFiltro.Location = new System.Drawing.Point(591, 14);
+            this.lblLoteFiltro.Name = "lblLoteFiltro";
+            this.lblLoteFiltro.Size = new System.Drawing.Size(37, 19);
+            this.lblLoteFiltro.TabIndex = 4;
+            this.lblLoteFiltro.Text = "Lote:";
+            // 
+            // txtFiltroOP_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroOP_filtro.CustomButton.Image = null;
+            this.txtFiltroOP_filtro.CustomButton.Location = new System.Drawing.Point(72, 1);
+            this.txtFiltroOP_filtro.CustomButton.Name = "";
+            this.txtFiltroOP_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroOP_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroOP_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroOP_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroOP_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroOP_filtro.CustomButton.Visible = false;
+            this.txtFiltroOP_filtro.Lines = new string[0];
+            this.txtFiltroOP_filtro.Location = new System.Drawing.Point(404, 15);
+            this.txtFiltroOP_filtro.MaxLength = 32767;
+            this.txtFiltroOP_filtro.Name = "txtFiltroOP_filtro";
+            this.txtFiltroOP_filtro.PasswordChar = '\0';
+            this.txtFiltroOP_filtro.PromptText = "Ej: OP11, OP15";
+            this.txtFiltroOP_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroOP_filtro.SelectedText = "";
+            this.txtFiltroOP_filtro.SelectionLength = 0;
+            this.txtFiltroOP_filtro.SelectionStart = 0;
+            this.txtFiltroOP_filtro.ShortcutsEnabled = true;
+            this.txtFiltroOP_filtro.Size = new System.Drawing.Size(120, 25);
+            this.txtFiltroOP_filtro.TabIndex = 3;
+            this.txtFiltroOP_filtro.UseSelectable = true;
+            this.txtFiltroOP_filtro.WaterMark = "Ej: OP11, OP15";
+            this.txtFiltroOP_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroOP_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblOPFiltro
+            // 
+            this.lblOPFiltro.AutoSize = true;
+            this.lblOPFiltro.Location = new System.Drawing.Point(290, 17);
+            this.lblOPFiltro.Name = "lblOPFiltro";
+            this.lblOPFiltro.Size = new System.Drawing.Size(120, 19);
+            this.lblOPFiltro.TabIndex = 2;
+            this.lblOPFiltro.Text = "Orden Producción:";
+            // 
+            // txtFiltroCajon_filtro
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroCajon_filtro.CustomButton.Image = null;
+            this.txtFiltroCajon_filtro.CustomButton.Location = new System.Drawing.Point(57, 1);
+            this.txtFiltroCajon_filtro.CustomButton.Name = "";
+            this.txtFiltroCajon_filtro.CustomButton.Size = new System.Drawing.Size(17, 19);
+            this.txtFiltroCajon_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroCajon_filtro.CustomButton.TabIndex = 1;
+            this.txtFiltroCajon_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroCajon_filtro.CustomButton.UseSelectable = true;
+            this.txtFiltroCajon_filtro.CustomButton.Visible = false;
+            this.txtFiltroCajon_filtro.Lines = new string[0];
+            this.txtFiltroCajon_filtro.Location = new System.Drawing.Point(65, 7);
+            this.txtFiltroCajon_filtro.MaxLength = 32767;
+            this.txtFiltroCajon_filtro.Name = "txtFiltroCajon_filtro";
+            this.txtFiltroCajon_filtro.PasswordChar = '\0';
+            this.txtFiltroCajon_filtro.PromptText = "Nº Cajón";
+            this.txtFiltroCajon_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroCajon_filtro.SelectedText = "";
+            this.txtFiltroCajon_filtro.SelectionLength = 0;
+            this.txtFiltroCajon_filtro.SelectionStart = 0;
+            this.txtFiltroCajon_filtro.ShortcutsEnabled = true;
+            this.txtFiltroCajon_filtro.Size = new System.Drawing.Size(100, 25);
+            this.txtFiltroCajon_filtro.TabIndex = 1;
+            this.txtFiltroCajon_filtro.UseSelectable = true;
+            this.txtFiltroCajon_filtro.WaterMark = "Nº Cajón";
+            this.txtFiltroCajon_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroCajon_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblCajon
+            // 
+            this.lblCajon.AutoSize = true;
+            this.lblCajon.Location = new System.Drawing.Point(10, 10);
+            this.lblCajon.Name = "lblCajon";
+            this.lblCajon.Size = new System.Drawing.Size(46, 19);
+            this.lblCajon.TabIndex = 0;
+            this.lblCajon.Text = "Cajón:";
             // 
             // PNL_dgInventario
             // 
@@ -304,7 +741,7 @@ namespace Almacen
             this.PNL_dgInventario.Dock = System.Windows.Forms.DockStyle.Top;
             this.PNL_dgInventario.Location = new System.Drawing.Point(0, 0);
             this.PNL_dgInventario.Name = "PNL_dgInventario";
-            this.PNL_dgInventario.Padding = new System.Windows.Forms.Padding(2);
+            this.PNL_dgInventario.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.PNL_dgInventario.Size = new System.Drawing.Size(1254, 395);
             this.PNL_dgInventario.TabIndex = 12;
             // 
@@ -316,10 +753,10 @@ namespace Almacen
             this.materialCard2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.materialCard2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.materialCard2.Location = new System.Drawing.Point(2, 2);
-            this.materialCard2.Margin = new System.Windows.Forms.Padding(14);
+            this.materialCard2.Margin = new System.Windows.Forms.Padding(14, 14, 14, 14);
             this.materialCard2.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard2.Name = "materialCard2";
-            this.materialCard2.Padding = new System.Windows.Forms.Padding(14);
+            this.materialCard2.Padding = new System.Windows.Forms.Padding(14, 14, 14, 14);
             this.materialCard2.Size = new System.Drawing.Size(1250, 391);
             this.materialCard2.TabIndex = 10;
             // 
@@ -333,24 +770,24 @@ namespace Almacen
             this.grid_Inventario.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.grid_Inventario.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.grid_Inventario.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle21.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle21.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle21.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle21.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle21.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle21.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle21.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.grid_Inventario.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle21;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_Inventario.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.grid_Inventario.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.grid_Inventario.Cursor = System.Windows.Forms.Cursors.Default;
-            dataGridViewCellStyle22.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle22.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle22.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle22.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle22.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle22.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle22.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.grid_Inventario.DefaultCellStyle = dataGridViewCellStyle22;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.grid_Inventario.DefaultCellStyle = dataGridViewCellStyle2;
             this.grid_Inventario.Dock = System.Windows.Forms.DockStyle.Fill;
             this.grid_Inventario.EnableHeadersVisualStyles = false;
             this.grid_Inventario.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -359,14 +796,14 @@ namespace Almacen
             this.grid_Inventario.Name = "grid_Inventario";
             this.grid_Inventario.ReadOnly = true;
             this.grid_Inventario.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle23.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle23.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle23.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle23.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle23.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle23.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle23.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.grid_Inventario.RowHeadersDefaultCellStyle = dataGridViewCellStyle23;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_Inventario.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             this.grid_Inventario.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_Inventario.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.grid_Inventario.Size = new System.Drawing.Size(1222, 363);
@@ -382,7 +819,7 @@ namespace Almacen
             this.tabIndividual.HorizontalScrollbarSize = 10;
             this.tabIndividual.Location = new System.Drawing.Point(4, 38);
             this.tabIndividual.Name = "tabIndividual";
-            this.tabIndividual.Size = new System.Drawing.Size(1254, 654);
+            this.tabIndividual.Size = new System.Drawing.Size(1254, 679);
             this.tabIndividual.TabIndex = 0;
             this.tabIndividual.Text = "📝 CARGA INDIVIDUAL";
             this.tabIndividual.VerticalScrollbarBarColor = true;
@@ -396,7 +833,7 @@ namespace Almacen
             this.pnlInferior.HorizontalScrollbarBarColor = true;
             this.pnlInferior.HorizontalScrollbarHighlightOnWheel = false;
             this.pnlInferior.HorizontalScrollbarSize = 10;
-            this.pnlInferior.Location = new System.Drawing.Point(0, 500);
+            this.pnlInferior.Location = new System.Drawing.Point(0, 525);
             this.pnlInferior.Name = "pnlInferior";
             this.pnlInferior.Size = new System.Drawing.Size(1254, 154);
             this.pnlInferior.Style = MetroFramework.MetroColorStyle.White;
@@ -537,9 +974,9 @@ namespace Almacen
             // 
             // 
             this.txtDescripcion.CustomButton.Image = null;
-            this.txtDescripcion.CustomButton.Location = new System.Drawing.Point(542, 2);
+            this.txtDescripcion.CustomButton.Location = new System.Drawing.Point(406, 2);
             this.txtDescripcion.CustomButton.Name = "";
-            this.txtDescripcion.CustomButton.Size = new System.Drawing.Size(55, 55);
+            this.txtDescripcion.CustomButton.Size = new System.Drawing.Size(41, 45);
             this.txtDescripcion.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtDescripcion.CustomButton.TabIndex = 1;
             this.txtDescripcion.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -655,9 +1092,9 @@ namespace Almacen
             // 
             // 
             this.txtHumedad.CustomButton.Image = null;
-            this.txtHumedad.CustomButton.Location = new System.Drawing.Point(176, 1);
+            this.txtHumedad.CustomButton.Location = new System.Drawing.Point(132, 1);
             this.txtHumedad.CustomButton.Name = "";
-            this.txtHumedad.CustomButton.Size = new System.Drawing.Size(23, 23);
+            this.txtHumedad.CustomButton.Size = new System.Drawing.Size(17, 19);
             this.txtHumedad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtHumedad.CustomButton.TabIndex = 1;
             this.txtHumedad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -695,9 +1132,9 @@ namespace Almacen
             // 
             // 
             this.txtCosto.CustomButton.Image = null;
-            this.txtCosto.CustomButton.Location = new System.Drawing.Point(126, 1);
+            this.txtCosto.CustomButton.Location = new System.Drawing.Point(94, 1);
             this.txtCosto.CustomButton.Name = "";
-            this.txtCosto.CustomButton.Size = new System.Drawing.Size(23, 23);
+            this.txtCosto.CustomButton.Size = new System.Drawing.Size(17, 19);
             this.txtCosto.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtCosto.CustomButton.TabIndex = 1;
             this.txtCosto.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -734,9 +1171,9 @@ namespace Almacen
             // 
             // 
             this.txtKilos.CustomButton.Image = null;
-            this.txtKilos.CustomButton.Location = new System.Drawing.Point(176, 1);
+            this.txtKilos.CustomButton.Location = new System.Drawing.Point(132, 1);
             this.txtKilos.CustomButton.Name = "";
-            this.txtKilos.CustomButton.Size = new System.Drawing.Size(23, 23);
+            this.txtKilos.CustomButton.Size = new System.Drawing.Size(17, 19);
             this.txtKilos.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtKilos.CustomButton.TabIndex = 1;
             this.txtKilos.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -774,9 +1211,9 @@ namespace Almacen
             // 
             // 
             this.txtLote.CustomButton.Image = null;
-            this.txtLote.CustomButton.Location = new System.Drawing.Point(126, 1);
+            this.txtLote.CustomButton.Location = new System.Drawing.Point(94, 1);
             this.txtLote.CustomButton.Name = "";
-            this.txtLote.CustomButton.Size = new System.Drawing.Size(23, 23);
+            this.txtLote.CustomButton.Size = new System.Drawing.Size(17, 19);
             this.txtLote.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtLote.CustomButton.TabIndex = 1;
             this.txtLote.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -813,9 +1250,9 @@ namespace Almacen
             // 
             // 
             this.txtOP.CustomButton.Image = null;
-            this.txtOP.CustomButton.Location = new System.Drawing.Point(176, 1);
+            this.txtOP.CustomButton.Location = new System.Drawing.Point(132, 1);
             this.txtOP.CustomButton.Name = "";
-            this.txtOP.CustomButton.Size = new System.Drawing.Size(23, 23);
+            this.txtOP.CustomButton.Size = new System.Drawing.Size(17, 19);
             this.txtOP.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtOP.CustomButton.TabIndex = 1;
             this.txtOP.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -854,9 +1291,9 @@ namespace Almacen
             // 
             // 
             this.txtNoCajon.CustomButton.Image = null;
-            this.txtNoCajon.CustomButton.Location = new System.Drawing.Point(126, 1);
+            this.txtNoCajon.CustomButton.Location = new System.Drawing.Point(94, 1);
             this.txtNoCajon.CustomButton.Name = "";
-            this.txtNoCajon.CustomButton.Size = new System.Drawing.Size(23, 23);
+            this.txtNoCajon.CustomButton.Size = new System.Drawing.Size(17, 19);
             this.txtNoCajon.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtNoCajon.CustomButton.TabIndex = 1;
             this.txtNoCajon.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -912,7 +1349,7 @@ namespace Almacen
             this.tabMasiva.HorizontalScrollbarSize = 10;
             this.tabMasiva.Location = new System.Drawing.Point(4, 38);
             this.tabMasiva.Name = "tabMasiva";
-            this.tabMasiva.Size = new System.Drawing.Size(1254, 654);
+            this.tabMasiva.Size = new System.Drawing.Size(1254, 679);
             this.tabMasiva.TabIndex = 1;
             this.tabMasiva.Text = "📋 CARGA MASIVA";
             this.tabMasiva.VerticalScrollbarBarColor = true;
@@ -962,14 +1399,14 @@ namespace Almacen
             this.dgvCajones.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.dgvCajones.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.dgvCajones.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle24.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle24.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle24.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle24.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle24.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle24.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle24.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvCajones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle24;
+            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvCajones.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
             this.dgvCajones.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvCajones.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.no_cajon,
@@ -986,28 +1423,28 @@ namespace Almacen
             this.tipo_carga,
             this.estado_combo,
             this.turno_combo});
-            dataGridViewCellStyle26.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle26.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle26.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle26.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle26.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle26.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle26.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvCajones.DefaultCellStyle = dataGridViewCellStyle26;
+            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvCajones.DefaultCellStyle = dataGridViewCellStyle6;
             this.dgvCajones.EnableHeadersVisualStyles = false;
             this.dgvCajones.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.dgvCajones.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.dgvCajones.Location = new System.Drawing.Point(20, 20);
             this.dgvCajones.Name = "dgvCajones";
             this.dgvCajones.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle27.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle27.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle27.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle27.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle27.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle27.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle27.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvCajones.RowHeadersDefaultCellStyle = dataGridViewCellStyle27;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvCajones.RowHeadersDefaultCellStyle = dataGridViewCellStyle7;
             this.dgvCajones.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.dgvCajones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvCajones.Size = new System.Drawing.Size(1040, 350);
@@ -1015,8 +1452,8 @@ namespace Almacen
             // 
             // no_cajon
             // 
-            dataGridViewCellStyle25.NullValue = null;
-            this.no_cajon.DefaultCellStyle = dataGridViewCellStyle25;
+            dataGridViewCellStyle5.NullValue = null;
+            this.no_cajon.DefaultCellStyle = dataGridViewCellStyle5;
             this.no_cajon.HeaderText = "No. Cajón";
             this.no_cajon.Name = "no_cajon";
             // 
@@ -1108,7 +1545,7 @@ namespace Almacen
             this.tabTrazabilidad.Controls.Add(this.pnlTrazabilidad);
             this.tabTrazabilidad.Location = new System.Drawing.Point(4, 38);
             this.tabTrazabilidad.Name = "tabTrazabilidad";
-            this.tabTrazabilidad.Size = new System.Drawing.Size(1254, 654);
+            this.tabTrazabilidad.Size = new System.Drawing.Size(1254, 679);
             this.tabTrazabilidad.TabIndex = 3;
             this.tabTrazabilidad.Text = "📜 TRAZABILIDAD COMPLETA";
             // 
@@ -1119,7 +1556,7 @@ namespace Almacen
             this.pnlTrazabilidad.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlTrazabilidad.Location = new System.Drawing.Point(0, 0);
             this.pnlTrazabilidad.Name = "pnlTrazabilidad";
-            this.pnlTrazabilidad.Size = new System.Drawing.Size(1254, 654);
+            this.pnlTrazabilidad.Size = new System.Drawing.Size(1254, 679);
             this.pnlTrazabilidad.TabIndex = 26;
             // 
             // pnlFiltrosTrazabilidad
@@ -1134,7 +1571,7 @@ namespace Almacen
             this.pnlFiltrosTrazabilidad.Controls.Add(this.dtpFechaInicio);
             this.pnlFiltrosTrazabilidad.Controls.Add(this.txtBuscarTrazabilidad);
             this.pnlFiltrosTrazabilidad.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlFiltrosTrazabilidad.Location = new System.Drawing.Point(0, 523);
+            this.pnlFiltrosTrazabilidad.Location = new System.Drawing.Point(0, 548);
             this.pnlFiltrosTrazabilidad.Name = "pnlFiltrosTrazabilidad";
             this.pnlFiltrosTrazabilidad.Size = new System.Drawing.Size(1254, 131);
             this.pnlFiltrosTrazabilidad.TabIndex = 14;
@@ -1224,9 +1661,9 @@ namespace Almacen
             // 
             // 
             this.txtBuscarTrazabilidad.CustomButton.Image = null;
-            this.txtBuscarTrazabilidad.CustomButton.Location = new System.Drawing.Point(118, 1);
+            this.txtBuscarTrazabilidad.CustomButton.Location = new System.Drawing.Point(88, 1);
             this.txtBuscarTrazabilidad.CustomButton.Name = "";
-            this.txtBuscarTrazabilidad.CustomButton.Size = new System.Drawing.Size(23, 23);
+            this.txtBuscarTrazabilidad.CustomButton.Size = new System.Drawing.Size(17, 19);
             this.txtBuscarTrazabilidad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtBuscarTrazabilidad.CustomButton.TabIndex = 1;
             this.txtBuscarTrazabilidad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -1254,7 +1691,7 @@ namespace Almacen
             this.panel2.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel2.Location = new System.Drawing.Point(0, 0);
             this.panel2.Name = "panel2";
-            this.panel2.Padding = new System.Windows.Forms.Padding(2);
+            this.panel2.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel2.Size = new System.Drawing.Size(1254, 300);
             this.panel2.TabIndex = 13;
             // 
@@ -1266,10 +1703,10 @@ namespace Almacen
             this.materialCard1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.materialCard1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.materialCard1.Location = new System.Drawing.Point(2, 2);
-            this.materialCard1.Margin = new System.Windows.Forms.Padding(14);
+            this.materialCard1.Margin = new System.Windows.Forms.Padding(14, 14, 14, 14);
             this.materialCard1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard1.Name = "materialCard1";
-            this.materialCard1.Padding = new System.Windows.Forms.Padding(14);
+            this.materialCard1.Padding = new System.Windows.Forms.Padding(14, 14, 14, 14);
             this.materialCard1.Size = new System.Drawing.Size(1250, 296);
             this.materialCard1.TabIndex = 10;
             // 
@@ -1283,24 +1720,24 @@ namespace Almacen
             this.gridTrazabilidadGeneral.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.gridTrazabilidadGeneral.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.gridTrazabilidadGeneral.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle28.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle28.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle28.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle28.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle28.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle28.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle28.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridTrazabilidadGeneral.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle28;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridTrazabilidadGeneral.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
             this.gridTrazabilidadGeneral.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.gridTrazabilidadGeneral.Cursor = System.Windows.Forms.Cursors.Default;
-            dataGridViewCellStyle29.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle29.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle29.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle29.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle29.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle29.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle29.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridTrazabilidadGeneral.DefaultCellStyle = dataGridViewCellStyle29;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridTrazabilidadGeneral.DefaultCellStyle = dataGridViewCellStyle9;
             this.gridTrazabilidadGeneral.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gridTrazabilidadGeneral.EnableHeadersVisualStyles = false;
             this.gridTrazabilidadGeneral.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -1309,491 +1746,83 @@ namespace Almacen
             this.gridTrazabilidadGeneral.Name = "gridTrazabilidadGeneral";
             this.gridTrazabilidadGeneral.ReadOnly = true;
             this.gridTrazabilidadGeneral.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle30.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle30.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle30.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle30.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle30.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle30.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle30.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridTrazabilidadGeneral.RowHeadersDefaultCellStyle = dataGridViewCellStyle30;
+            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle10.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle10.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle10.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridTrazabilidadGeneral.RowHeadersDefaultCellStyle = dataGridViewCellStyle10;
             this.gridTrazabilidadGeneral.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridTrazabilidadGeneral.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.gridTrazabilidadGeneral.Size = new System.Drawing.Size(1222, 268);
             this.gridTrazabilidadGeneral.TabIndex = 8;
             // 
-            // lblCajon
-            // 
-            this.lblCajon.AutoSize = true;
-            this.lblCajon.Location = new System.Drawing.Point(10, 10);
-            this.lblCajon.Name = "lblCajon";
-            this.lblCajon.Size = new System.Drawing.Size(46, 19);
-            this.lblCajon.TabIndex = 0;
-            this.lblCajon.Text = "Cajón:";
-            // 
-            // txtFiltroCajon_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroCajon_filtro.CustomButton.Image = null;
-            this.txtFiltroCajon_filtro.CustomButton.Location = new System.Drawing.Point(76, 1);
-            this.txtFiltroCajon_filtro.CustomButton.Name = "";
-            this.txtFiltroCajon_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroCajon_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroCajon_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroCajon_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroCajon_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroCajon_filtro.CustomButton.Visible = false;
-            this.txtFiltroCajon_filtro.Lines = new string[0];
-            this.txtFiltroCajon_filtro.Location = new System.Drawing.Point(65, 7);
-            this.txtFiltroCajon_filtro.MaxLength = 32767;
-            this.txtFiltroCajon_filtro.Name = "txtFiltroCajon_filtro";
-            this.txtFiltroCajon_filtro.PasswordChar = '\0';
-            this.txtFiltroCajon_filtro.PromptText = "Nº Cajón";
-            this.txtFiltroCajon_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroCajon_filtro.SelectedText = "";
-            this.txtFiltroCajon_filtro.SelectionLength = 0;
-            this.txtFiltroCajon_filtro.SelectionStart = 0;
-            this.txtFiltroCajon_filtro.ShortcutsEnabled = true;
-            this.txtFiltroCajon_filtro.Size = new System.Drawing.Size(100, 25);
-            this.txtFiltroCajon_filtro.TabIndex = 1;
-            this.txtFiltroCajon_filtro.UseSelectable = true;
-            this.txtFiltroCajon_filtro.WaterMark = "Nº Cajón";
-            this.txtFiltroCajon_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroCajon_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblOPFiltro
-            // 
-            this.lblOPFiltro.AutoSize = true;
-            this.lblOPFiltro.Location = new System.Drawing.Point(180, 10);
-            this.lblOPFiltro.Name = "lblOPFiltro";
-            this.lblOPFiltro.Size = new System.Drawing.Size(120, 19);
-            this.lblOPFiltro.TabIndex = 2;
-            this.lblOPFiltro.Text = "Orden Producción:";
-            // 
-            // txtFiltroOP_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroOP_filtro.CustomButton.Image = null;
-            this.txtFiltroOP_filtro.CustomButton.Location = new System.Drawing.Point(96, 1);
-            this.txtFiltroOP_filtro.CustomButton.Name = "";
-            this.txtFiltroOP_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroOP_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroOP_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroOP_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroOP_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroOP_filtro.CustomButton.Visible = false;
-            this.txtFiltroOP_filtro.Lines = new string[0];
-            this.txtFiltroOP_filtro.Location = new System.Drawing.Point(306, 7);
-            this.txtFiltroOP_filtro.MaxLength = 32767;
-            this.txtFiltroOP_filtro.Name = "txtFiltroOP_filtro";
-            this.txtFiltroOP_filtro.PasswordChar = '\0';
-            this.txtFiltroOP_filtro.PromptText = "Ej: OP11, OP15";
-            this.txtFiltroOP_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroOP_filtro.SelectedText = "";
-            this.txtFiltroOP_filtro.SelectionLength = 0;
-            this.txtFiltroOP_filtro.SelectionStart = 0;
-            this.txtFiltroOP_filtro.ShortcutsEnabled = true;
-            this.txtFiltroOP_filtro.Size = new System.Drawing.Size(120, 25);
-            this.txtFiltroOP_filtro.TabIndex = 3;
-            this.txtFiltroOP_filtro.UseSelectable = true;
-            this.txtFiltroOP_filtro.WaterMark = "Ej: OP11, OP15";
-            this.txtFiltroOP_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroOP_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblLoteFiltro
-            // 
-            this.lblLoteFiltro.AutoSize = true;
-            this.lblLoteFiltro.Location = new System.Drawing.Point(432, 10);
-            this.lblLoteFiltro.Name = "lblLoteFiltro";
-            this.lblLoteFiltro.Size = new System.Drawing.Size(37, 19);
-            this.lblLoteFiltro.TabIndex = 4;
-            this.lblLoteFiltro.Text = "Lote:";
-            // 
-            // txtFiltroLote_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroLote_filtro.CustomButton.Image = null;
-            this.txtFiltroLote_filtro.CustomButton.Location = new System.Drawing.Point(96, 1);
-            this.txtFiltroLote_filtro.CustomButton.Name = "";
-            this.txtFiltroLote_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroLote_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroLote_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroLote_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroLote_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroLote_filtro.CustomButton.Visible = false;
-            this.txtFiltroLote_filtro.Lines = new string[0];
-            this.txtFiltroLote_filtro.Location = new System.Drawing.Point(475, 7);
-            this.txtFiltroLote_filtro.MaxLength = 32767;
-            this.txtFiltroLote_filtro.Name = "txtFiltroLote_filtro";
-            this.txtFiltroLote_filtro.PasswordChar = '\0';
-            this.txtFiltroLote_filtro.PromptText = "Nº Lote";
-            this.txtFiltroLote_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroLote_filtro.SelectedText = "";
-            this.txtFiltroLote_filtro.SelectionLength = 0;
-            this.txtFiltroLote_filtro.SelectionStart = 0;
-            this.txtFiltroLote_filtro.ShortcutsEnabled = true;
-            this.txtFiltroLote_filtro.Size = new System.Drawing.Size(120, 25);
-            this.txtFiltroLote_filtro.TabIndex = 5;
-            this.txtFiltroLote_filtro.UseSelectable = true;
-            this.txtFiltroLote_filtro.WaterMark = "Nº Lote";
-            this.txtFiltroLote_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroLote_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblKilosFiltro
-            // 
-            this.lblKilosFiltro.AutoSize = true;
-            this.lblKilosFiltro.Location = new System.Drawing.Point(10, 45);
-            this.lblKilosFiltro.Name = "lblKilosFiltro";
-            this.lblKilosFiltro.Size = new System.Drawing.Size(38, 19);
-            this.lblKilosFiltro.TabIndex = 6;
-            this.lblKilosFiltro.Text = "Kilos:";
-            // 
-            // txtFiltroKilosMin_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroKilosMin_filtro.CustomButton.Image = null;
-            this.txtFiltroKilosMin_filtro.CustomButton.Location = new System.Drawing.Point(46, 1);
-            this.txtFiltroKilosMin_filtro.CustomButton.Name = "";
-            this.txtFiltroKilosMin_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroKilosMin_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroKilosMin_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroKilosMin_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroKilosMin_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroKilosMin_filtro.CustomButton.Visible = false;
-            this.txtFiltroKilosMin_filtro.Lines = new string[0];
-            this.txtFiltroKilosMin_filtro.Location = new System.Drawing.Point(65, 42);
-            this.txtFiltroKilosMin_filtro.MaxLength = 32767;
-            this.txtFiltroKilosMin_filtro.Name = "txtFiltroKilosMin_filtro";
-            this.txtFiltroKilosMin_filtro.PasswordChar = '\0';
-            this.txtFiltroKilosMin_filtro.PromptText = "Mín";
-            this.txtFiltroKilosMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroKilosMin_filtro.SelectedText = "";
-            this.txtFiltroKilosMin_filtro.SelectionLength = 0;
-            this.txtFiltroKilosMin_filtro.SelectionStart = 0;
-            this.txtFiltroKilosMin_filtro.ShortcutsEnabled = true;
-            this.txtFiltroKilosMin_filtro.Size = new System.Drawing.Size(70, 25);
-            this.txtFiltroKilosMin_filtro.TabIndex = 7;
-            this.txtFiltroKilosMin_filtro.UseSelectable = true;
-            this.txtFiltroKilosMin_filtro.WaterMark = "Mín";
-            this.txtFiltroKilosMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroKilosMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblKilosSep
-            // 
-            this.lblKilosSep.AutoSize = true;
-            this.lblKilosSep.Location = new System.Drawing.Point(140, 45);
-            this.lblKilosSep.Name = "lblKilosSep";
-            this.lblKilosSep.Size = new System.Drawing.Size(15, 19);
-            this.lblKilosSep.TabIndex = 8;
-            this.lblKilosSep.Text = "-";
-            // 
-            // txtFiltroKilosMax_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroKilosMax_filtro.CustomButton.Image = null;
-            this.txtFiltroKilosMax_filtro.CustomButton.Location = new System.Drawing.Point(46, 1);
-            this.txtFiltroKilosMax_filtro.CustomButton.Name = "";
-            this.txtFiltroKilosMax_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroKilosMax_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroKilosMax_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroKilosMax_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroKilosMax_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroKilosMax_filtro.CustomButton.Visible = false;
-            this.txtFiltroKilosMax_filtro.Lines = new string[0];
-            this.txtFiltroKilosMax_filtro.Location = new System.Drawing.Point(161, 42);
-            this.txtFiltroKilosMax_filtro.MaxLength = 32767;
-            this.txtFiltroKilosMax_filtro.Name = "txtFiltroKilosMax_filtro";
-            this.txtFiltroKilosMax_filtro.PasswordChar = '\0';
-            this.txtFiltroKilosMax_filtro.PromptText = "Máx";
-            this.txtFiltroKilosMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroKilosMax_filtro.SelectedText = "";
-            this.txtFiltroKilosMax_filtro.SelectionLength = 0;
-            this.txtFiltroKilosMax_filtro.SelectionStart = 0;
-            this.txtFiltroKilosMax_filtro.ShortcutsEnabled = true;
-            this.txtFiltroKilosMax_filtro.Size = new System.Drawing.Size(70, 25);
-            this.txtFiltroKilosMax_filtro.TabIndex = 9;
-            this.txtFiltroKilosMax_filtro.UseSelectable = true;
-            this.txtFiltroKilosMax_filtro.WaterMark = "Máx";
-            this.txtFiltroKilosMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroKilosMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblCostoFiltro
-            // 
-            this.lblCostoFiltro.AutoSize = true;
-            this.lblCostoFiltro.Location = new System.Drawing.Point(250, 45);
-            this.lblCostoFiltro.Name = "lblCostoFiltro";
-            this.lblCostoFiltro.Size = new System.Drawing.Size(46, 19);
-            this.lblCostoFiltro.TabIndex = 10;
-            this.lblCostoFiltro.Text = "Costo:";
-            // 
-            // txtFiltroCostoMin_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroCostoMin_filtro.CustomButton.Image = null;
-            this.txtFiltroCostoMin_filtro.CustomButton.Location = new System.Drawing.Point(46, 1);
-            this.txtFiltroCostoMin_filtro.CustomButton.Name = "";
-            this.txtFiltroCostoMin_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroCostoMin_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroCostoMin_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroCostoMin_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroCostoMin_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroCostoMin_filtro.CustomButton.Visible = false;
-            this.txtFiltroCostoMin_filtro.Lines = new string[0];
-            this.txtFiltroCostoMin_filtro.Location = new System.Drawing.Point(306, 45);
-            this.txtFiltroCostoMin_filtro.MaxLength = 32767;
-            this.txtFiltroCostoMin_filtro.Name = "txtFiltroCostoMin_filtro";
-            this.txtFiltroCostoMin_filtro.PasswordChar = '\0';
-            this.txtFiltroCostoMin_filtro.PromptText = "Mín";
-            this.txtFiltroCostoMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroCostoMin_filtro.SelectedText = "";
-            this.txtFiltroCostoMin_filtro.SelectionLength = 0;
-            this.txtFiltroCostoMin_filtro.SelectionStart = 0;
-            this.txtFiltroCostoMin_filtro.ShortcutsEnabled = true;
-            this.txtFiltroCostoMin_filtro.Size = new System.Drawing.Size(70, 25);
-            this.txtFiltroCostoMin_filtro.TabIndex = 11;
-            this.txtFiltroCostoMin_filtro.UseSelectable = true;
-            this.txtFiltroCostoMin_filtro.WaterMark = "Mín";
-            this.txtFiltroCostoMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroCostoMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblCostoSep
-            // 
-            this.lblCostoSep.AutoSize = true;
-            this.lblCostoSep.Location = new System.Drawing.Point(380, 45);
-            this.lblCostoSep.Name = "lblCostoSep";
-            this.lblCostoSep.Size = new System.Drawing.Size(15, 19);
-            this.lblCostoSep.TabIndex = 12;
-            this.lblCostoSep.Text = "-";
-            // 
-            // txtFiltroCostoMax_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroCostoMax_filtro.CustomButton.Image = null;
-            this.txtFiltroCostoMax_filtro.CustomButton.Location = new System.Drawing.Point(46, 1);
-            this.txtFiltroCostoMax_filtro.CustomButton.Name = "";
-            this.txtFiltroCostoMax_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroCostoMax_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroCostoMax_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroCostoMax_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroCostoMax_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroCostoMax_filtro.CustomButton.Visible = false;
-            this.txtFiltroCostoMax_filtro.Lines = new string[0];
-            this.txtFiltroCostoMax_filtro.Location = new System.Drawing.Point(401, 45);
-            this.txtFiltroCostoMax_filtro.MaxLength = 32767;
-            this.txtFiltroCostoMax_filtro.Name = "txtFiltroCostoMax_filtro";
-            this.txtFiltroCostoMax_filtro.PasswordChar = '\0';
-            this.txtFiltroCostoMax_filtro.PromptText = "Máx";
-            this.txtFiltroCostoMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroCostoMax_filtro.SelectedText = "";
-            this.txtFiltroCostoMax_filtro.SelectionLength = 0;
-            this.txtFiltroCostoMax_filtro.SelectionStart = 0;
-            this.txtFiltroCostoMax_filtro.ShortcutsEnabled = true;
-            this.txtFiltroCostoMax_filtro.Size = new System.Drawing.Size(70, 25);
-            this.txtFiltroCostoMax_filtro.TabIndex = 13;
-            this.txtFiltroCostoMax_filtro.UseSelectable = true;
-            this.txtFiltroCostoMax_filtro.WaterMark = "Máx";
-            this.txtFiltroCostoMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroCostoMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblHumedadFiltro
-            // 
-            this.lblHumedadFiltro.AutoSize = true;
-            this.lblHumedadFiltro.Location = new System.Drawing.Point(490, 45);
-            this.lblHumedadFiltro.Name = "lblHumedadFiltro";
-            this.lblHumedadFiltro.Size = new System.Drawing.Size(70, 19);
-            this.lblHumedadFiltro.TabIndex = 14;
-            this.lblHumedadFiltro.Text = "Humedad:";
-            // 
-            // txtFiltroHumedadMin_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroHumedadMin_filtro.CustomButton.Image = null;
-            this.txtFiltroHumedadMin_filtro.CustomButton.Location = new System.Drawing.Point(46, 1);
-            this.txtFiltroHumedadMin_filtro.CustomButton.Name = "";
-            this.txtFiltroHumedadMin_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroHumedadMin_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroHumedadMin_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroHumedadMin_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroHumedadMin_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroHumedadMin_filtro.CustomButton.Visible = false;
-            this.txtFiltroHumedadMin_filtro.Lines = new string[0];
-            this.txtFiltroHumedadMin_filtro.Location = new System.Drawing.Point(566, 45);
-            this.txtFiltroHumedadMin_filtro.MaxLength = 32767;
-            this.txtFiltroHumedadMin_filtro.Name = "txtFiltroHumedadMin_filtro";
-            this.txtFiltroHumedadMin_filtro.PasswordChar = '\0';
-            this.txtFiltroHumedadMin_filtro.PromptText = "Mín";
-            this.txtFiltroHumedadMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroHumedadMin_filtro.SelectedText = "";
-            this.txtFiltroHumedadMin_filtro.SelectionLength = 0;
-            this.txtFiltroHumedadMin_filtro.SelectionStart = 0;
-            this.txtFiltroHumedadMin_filtro.ShortcutsEnabled = true;
-            this.txtFiltroHumedadMin_filtro.Size = new System.Drawing.Size(70, 25);
-            this.txtFiltroHumedadMin_filtro.TabIndex = 15;
-            this.txtFiltroHumedadMin_filtro.UseSelectable = true;
-            this.txtFiltroHumedadMin_filtro.WaterMark = "Mín";
-            this.txtFiltroHumedadMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroHumedadMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblHumedadSep
-            // 
-            this.lblHumedadSep.AutoSize = true;
-            this.lblHumedadSep.Location = new System.Drawing.Point(640, 45);
-            this.lblHumedadSep.Name = "lblHumedadSep";
-            this.lblHumedadSep.Size = new System.Drawing.Size(15, 19);
-            this.lblHumedadSep.TabIndex = 16;
-            this.lblHumedadSep.Text = "-";
-            // 
-            // txtFiltroHumedadMax_filtro
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroHumedadMax_filtro.CustomButton.Image = null;
-            this.txtFiltroHumedadMax_filtro.CustomButton.Location = new System.Drawing.Point(46, 1);
-            this.txtFiltroHumedadMax_filtro.CustomButton.Name = "";
-            this.txtFiltroHumedadMax_filtro.CustomButton.Size = new System.Drawing.Size(23, 23);
-            this.txtFiltroHumedadMax_filtro.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroHumedadMax_filtro.CustomButton.TabIndex = 1;
-            this.txtFiltroHumedadMax_filtro.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroHumedadMax_filtro.CustomButton.UseSelectable = true;
-            this.txtFiltroHumedadMax_filtro.CustomButton.Visible = false;
-            this.txtFiltroHumedadMax_filtro.Lines = new string[0];
-            this.txtFiltroHumedadMax_filtro.Location = new System.Drawing.Point(661, 45);
-            this.txtFiltroHumedadMax_filtro.MaxLength = 32767;
-            this.txtFiltroHumedadMax_filtro.Name = "txtFiltroHumedadMax_filtro";
-            this.txtFiltroHumedadMax_filtro.PasswordChar = '\0';
-            this.txtFiltroHumedadMax_filtro.PromptText = "Máx";
-            this.txtFiltroHumedadMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroHumedadMax_filtro.SelectedText = "";
-            this.txtFiltroHumedadMax_filtro.SelectionLength = 0;
-            this.txtFiltroHumedadMax_filtro.SelectionStart = 0;
-            this.txtFiltroHumedadMax_filtro.ShortcutsEnabled = true;
-            this.txtFiltroHumedadMax_filtro.Size = new System.Drawing.Size(70, 25);
-            this.txtFiltroHumedadMax_filtro.TabIndex = 17;
-            this.txtFiltroHumedadMax_filtro.UseSelectable = true;
-            this.txtFiltroHumedadMax_filtro.WaterMark = "Máx";
-            this.txtFiltroHumedadMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroHumedadMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblEstadoFiltro
-            // 
-            this.lblEstadoFiltro.AutoSize = true;
-            this.lblEstadoFiltro.Location = new System.Drawing.Point(10, 85);
-            this.lblEstadoFiltro.Name = "lblEstadoFiltro";
-            this.lblEstadoFiltro.Size = new System.Drawing.Size(51, 19);
-            this.lblEstadoFiltro.TabIndex = 18;
-            this.lblEstadoFiltro.Text = "Estado:";
-            // 
-            // cmbFiltroEstado_filtro
-            // 
-            this.cmbFiltroEstado_filtro.FormattingEnabled = true;
-            this.cmbFiltroEstado_filtro.ItemHeight = 23;
-            this.cmbFiltroEstado_filtro.Location = new System.Drawing.Point(65, 82);
-            this.cmbFiltroEstado_filtro.Name = "cmbFiltroEstado_filtro";
-            this.cmbFiltroEstado_filtro.Size = new System.Drawing.Size(150, 29);
-            this.cmbFiltroEstado_filtro.TabIndex = 19;
-            this.cmbFiltroEstado_filtro.UseSelectable = true;
-            // 
-            // lblUbicacionFiltro
-            // 
-            this.lblUbicacionFiltro.AutoSize = true;
-            this.lblUbicacionFiltro.Location = new System.Drawing.Point(230, 85);
-            this.lblUbicacionFiltro.Name = "lblUbicacionFiltro";
-            this.lblUbicacionFiltro.Size = new System.Drawing.Size(69, 19);
-            this.lblUbicacionFiltro.TabIndex = 20;
-            this.lblUbicacionFiltro.Text = "Ubicación:";
-            // 
-            // cmbFiltroUbicacion_filtro
-            // 
-            this.cmbFiltroUbicacion_filtro.FormattingEnabled = true;
-            this.cmbFiltroUbicacion_filtro.ItemHeight = 23;
-            this.cmbFiltroUbicacion_filtro.Location = new System.Drawing.Point(305, 82);
-            this.cmbFiltroUbicacion_filtro.Name = "cmbFiltroUbicacion_filtro";
-            this.cmbFiltroUbicacion_filtro.Size = new System.Drawing.Size(150, 29);
-            this.cmbFiltroUbicacion_filtro.TabIndex = 21;
-            this.cmbFiltroUbicacion_filtro.UseSelectable = true;
-            // 
-            // lblFechaProdFiltro
-            // 
-            this.lblFechaProdFiltro.AutoSize = true;
-            this.lblFechaProdFiltro.Location = new System.Drawing.Point(470, 85);
-            this.lblFechaProdFiltro.Name = "lblFechaProdFiltro";
-            this.lblFechaProdFiltro.Size = new System.Drawing.Size(116, 19);
-            this.lblFechaProdFiltro.TabIndex = 22;
-            this.lblFechaProdFiltro.Text = "Fecha Producción:";
-            // 
-            // dtpFiltroFechaProdDesde_filtro
-            // 
-            this.dtpFiltroFechaProdDesde_filtro.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtpFiltroFechaProdDesde_filtro.Location = new System.Drawing.Point(590, 80);
-            this.dtpFiltroFechaProdDesde_filtro.MinimumSize = new System.Drawing.Size(0, 29);
-            this.dtpFiltroFechaProdDesde_filtro.Name = "dtpFiltroFechaProdDesde_filtro";
-            this.dtpFiltroFechaProdDesde_filtro.Size = new System.Drawing.Size(130, 29);
-            this.dtpFiltroFechaProdDesde_filtro.TabIndex = 23;
-            // 
-            // lblFechaProdSep
-            // 
-            this.lblFechaProdSep.AutoSize = true;
-            this.lblFechaProdSep.Location = new System.Drawing.Point(725, 85);
-            this.lblFechaProdSep.Name = "lblFechaProdSep";
-            this.lblFechaProdSep.Size = new System.Drawing.Size(15, 19);
-            this.lblFechaProdSep.TabIndex = 24;
-            this.lblFechaProdSep.Text = "-";
-            // 
-            // dtpFiltroFechaProdHasta_filtro
-            // 
-            this.dtpFiltroFechaProdHasta_filtro.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtpFiltroFechaProdHasta_filtro.Location = new System.Drawing.Point(750, 80);
-            this.dtpFiltroFechaProdHasta_filtro.MinimumSize = new System.Drawing.Size(0, 29);
-            this.dtpFiltroFechaProdHasta_filtro.Name = "dtpFiltroFechaProdHasta_filtro";
-            this.dtpFiltroFechaProdHasta_filtro.Size = new System.Drawing.Size(130, 29);
-            this.dtpFiltroFechaProdHasta_filtro.TabIndex = 25;
-            // 
-            // btnFiltrarInventario_filtro
-            // 
-            this.btnFiltrarInventario_filtro.Location = new System.Drawing.Point(900, 10);
-            this.btnFiltrarInventario_filtro.Name = "btnFiltrarInventario_filtro";
-            this.btnFiltrarInventario_filtro.Size = new System.Drawing.Size(75, 23);
-            this.btnFiltrarInventario_filtro.TabIndex = 26;
-            this.btnFiltrarInventario_filtro.Text = "FILTRAR";
-            this.btnFiltrarInventario_filtro.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnFiltrarInventario_filtro.UseVisualStyleBackColor = true;
-            this.btnFiltrarInventario_filtro.Click += new System.EventHandler(this.btnFiltrarInventario_Click);
-            // 
             // btnLimpiarFiltrosInventario_filtro
             // 
-            this.btnLimpiarFiltrosInventario_filtro.Location = new System.Drawing.Point(900, 50);
+            this.btnLimpiarFiltrosInventario_filtro.Image = global::Almacen.Properties.Resources.funnel_603183;
+            this.btnLimpiarFiltrosInventario_filtro.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnLimpiarFiltrosInventario_filtro.Location = new System.Drawing.Point(916, 54);
             this.btnLimpiarFiltrosInventario_filtro.Name = "btnLimpiarFiltrosInventario_filtro";
-            this.btnLimpiarFiltrosInventario_filtro.Size = new System.Drawing.Size(75, 23);
+            this.btnLimpiarFiltrosInventario_filtro.Size = new System.Drawing.Size(88, 27);
             this.btnLimpiarFiltrosInventario_filtro.TabIndex = 27;
             this.btnLimpiarFiltrosInventario_filtro.Text = "LIMPIAR";
             this.btnLimpiarFiltrosInventario_filtro.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.btnLimpiarFiltrosInventario_filtro.UseVisualStyleBackColor = true;
             this.btnLimpiarFiltrosInventario_filtro.Click += new System.EventHandler(this.btnLimpiarFiltrosInventario_filtro_Click);
             // 
-            // lblFiltrosInfo_filtro
+            // btnFiltrarInventario_filtro
             // 
-            this.lblFiltrosInfo_filtro.AutoSize = true;
-            this.lblFiltrosInfo_filtro.Location = new System.Drawing.Point(10, 117);
-            this.lblFiltrosInfo_filtro.Name = "lblFiltrosInfo_filtro";
-            this.lblFiltrosInfo_filtro.Size = new System.Drawing.Size(0, 0);
-            this.lblFiltrosInfo_filtro.TabIndex = 28;
+            this.btnFiltrarInventario_filtro.Image = global::Almacen.Properties.Resources.filter_17877208;
+            this.btnFiltrarInventario_filtro.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnFiltrarInventario_filtro.Location = new System.Drawing.Point(916, 10);
+            this.btnFiltrarInventario_filtro.Name = "btnFiltrarInventario_filtro";
+            this.btnFiltrarInventario_filtro.Size = new System.Drawing.Size(88, 27);
+            this.btnFiltrarInventario_filtro.TabIndex = 26;
+            this.btnFiltrarInventario_filtro.Text = "FILTRAR";
+            this.btnFiltrarInventario_filtro.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnFiltrarInventario_filtro.UseVisualStyleBackColor = true;
+            this.btnFiltrarInventario_filtro.Click += new System.EventHandler(this.btnFiltrarInventario_Click);
+            // 
+            // btn_expo_excel
+            // 
+            this.btn_expo_excel.Image = global::Almacen.Properties.Resources.file_14969617;
+            this.btn_expo_excel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btn_expo_excel.Location = new System.Drawing.Point(16, 410);
+            this.btn_expo_excel.Name = "btn_expo_excel";
+            this.btn_expo_excel.Size = new System.Drawing.Size(137, 35);
+            this.btn_expo_excel.TabIndex = 28;
+            this.btn_expo_excel.Text = "EXPORTAR EXCEL";
+            this.btn_expo_excel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_expo_excel.UseVisualStyleBackColor = true;
+            this.btn_expo_excel.Click += new System.EventHandler(this.btn_expo_excel_Click);
+            // 
+            // btn_delete_inventario
+            // 
+            this.btn_delete_inventario.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
+            this.btn_delete_inventario.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btn_delete_inventario.Location = new System.Drawing.Point(272, 410);
+            this.btn_delete_inventario.Name = "btn_delete_inventario";
+            this.btn_delete_inventario.Size = new System.Drawing.Size(89, 35);
+            this.btn_delete_inventario.TabIndex = 27;
+            this.btn_delete_inventario.Text = "ELIMINAR";
+            this.btn_delete_inventario.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_delete_inventario.UseVisualStyleBackColor = true;
+            this.btn_delete_inventario.Click += new System.EventHandler(this.btn_delete_inventario_Click);
+            // 
+            // btn_edit_inventario
+            // 
+            this.btn_edit_inventario.Image = global::Almacen.Properties.Resources.pencil_18292298;
+            this.btn_edit_inventario.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btn_edit_inventario.Location = new System.Drawing.Point(166, 410);
+            this.btn_edit_inventario.Name = "btn_edit_inventario";
+            this.btn_edit_inventario.Size = new System.Drawing.Size(89, 35);
+            this.btn_edit_inventario.TabIndex = 26;
+            this.btn_edit_inventario.Text = "EDITAR";
+            this.btn_edit_inventario.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_edit_inventario.UseVisualStyleBackColor = true;
+            this.btn_edit_inventario.Click += new System.EventHandler(this.btn_edit_inventario_Click);
             // 
             // CargaInventariosform
             // 
@@ -1803,6 +1832,7 @@ namespace Almacen
             this.Controls.Add(this.tabControl);
             this.Name = "CargaInventariosform";
             this.Padding = new System.Windows.Forms.Padding(10, 60, 10, 10);
+            this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "CARGA DE INVENTARIO";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CargaInventariosform_Load);
@@ -1962,5 +1992,7 @@ namespace Almacen
         private MetroFramework.Controls.MetroLabel lblFechaProdSep;
         private MetroFramework.Controls.MetroDateTime dtpFiltroFechaProdDesde_filtro;
         private MetroFramework.Controls.MetroLabel lblFechaProdFiltro;
+        private MetroFramework.Controls.MetroComboBox cmbFiltroTipoContenedor;
+        private MetroFramework.Controls.MetroLabel lblTipoContenedorFiltro;
     }
 }

@@ -630,5 +630,45 @@ namespace Almacen
                     MessageBoxIcon.Error);
             }
         }
+
+        private void grid_Inventario_CellContentDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            // Validar que se haya hecho clic en una fila válida
+            if (e.RowIndex < 0) return;
+
+            DataGridViewRow row = grid_Inventario.Rows[e.RowIndex];
+
+            // Verificar que no sea la fila de total
+            string op = row.Cells["OP"].Value?.ToString();
+            if (string.IsNullOrEmpty(op) || op.Contains("TOTAL"))
+            {
+                MetroMessageBox.Show(this, "Seleccione una OP válida para ver los detalles.", "Información",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            // Abrir el formulario de detalles
+            DetalleOPForm frmDetalle = new DetalleOPForm(connectionString, op, nom_empledo);
+            frmDetalle.Show();
+        }
+
+        private void toolStripMenuItem2_Click(object sender, EventArgs e)
+        {
+            CatClientesForm catClientesForm = new CatClientesForm(ID_usuario_var, nom_empledo);
+            catClientesForm.Show();
+        }
+
+        private void toolStripMenuItem3_Click(object sender, EventArgs e)
+        {
+
+
+            // Abrir el formulario
+            var form = new CatProductoresForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            form.ShowDialog();
+        }
     }
 }

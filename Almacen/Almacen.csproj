@@ -147,11 +147,23 @@
     <Compile Include="CargaInventariosform.Designer.cs">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
     </Compile>
+    <Compile Include="CatClientesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CatClientesForm.Designer.cs">
+      <DependentUpon>CatClientesForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="categorias_form.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="categorias_form.Designer.cs">
       <DependentUpon>categorias_form.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CatProductoresForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CatProductoresForm.Designer.cs">
+      <DependentUpon>CatProductoresForm.cs</DependentUpon>
     </Compile>
     <Compile Include="CatTiposUbicacionForm.cs">
       <SubType>Form</SubType>
@@ -179,6 +191,12 @@
     <Compile Include="CostosOPForm.Designer.cs">
       <DependentUpon>CostosOPForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="DetalleOPForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DetalleOPForm.Designer.cs">
+      <DependentUpon>DetalleOPForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -193,14 +211,21 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Clases\UsuarioActual.cs" />
     <EmbeddedResource Include="AlmacenForm.resx">
       <DependentUpon>AlmacenForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="CargaInventariosform.resx">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="CatClientesForm.resx">
+      <DependentUpon>CatClientesForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="categorias_form.resx">
       <DependentUpon>categorias_form.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CatProductoresForm.resx">
+      <DependentUpon>CatProductoresForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="CatTiposUbicacionForm.resx">
       <DependentUpon>CatTiposUbicacionForm.cs</DependentUpon>
@@ -213,6 +238,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="CostosOPForm.resx">
       <DependentUpon>CostosOPForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DetalleOPForm.resx">
+      <DependentUpon>DetalleOPForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
@@ -336,6 +364,30 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\trash_18292359 %281%29.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\filter_17877208.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\letter-x_16083454.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\collaboration_800766.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\add_9055000 %281%29.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\check_9055077 %281%29.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\shopping_9717825.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\wheel-barrow_15915334.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\farmer_3673377.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

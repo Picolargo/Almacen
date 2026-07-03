@@ -43,6 +43,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1356, 788);
             this.Name = "AlmacenForm";
+            this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "AlmacenForm";
             this.ResumeLayout(false);
 

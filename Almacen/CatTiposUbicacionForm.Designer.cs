@@ -294,6 +294,7 @@ namespace Almacen
             this.Name = "CatTiposUbicacionForm";
             this.Padding = new System.Windows.Forms.Padding(10, 60, 10, 10);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "📋 CATÁLOGO DE TIPOS DE UBICACIÓN";
             this.Load += new System.EventHandler(this.CatTiposUbicacionForm_Load);
             this.pnlFormulario.ResumeLayout(false);

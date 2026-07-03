@@ -44,19 +44,19 @@
             this.chkActivo = new MetroFramework.Controls.MetroCheckBox();
             this.btnCancelar = new MetroFramework.Controls.MetroButton();
             this.materialDivider2 = new MaterialSkin.Controls.MaterialDivider();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.panel2 = new System.Windows.Forms.Panel();
             this.lbl_color = new MetroFramework.Controls.MetroLabel();
             this.lbl_tipo = new MetroFramework.Controls.MetroLabel();
             this.lbl_nombre = new MetroFramework.Controls.MetroLabel();
             this.lbl_codigo = new MetroFramework.Controls.MetroLabel();
             this.cmbTipo = new System.Windows.Forms.ComboBox();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.panel1.SuspendLayout();
             this.card_cat.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_cat)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.radColorBox1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.panel2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
             // panel1
@@ -136,7 +136,7 @@
             // 
             this.radColorBox1.Location = new System.Drawing.Point(393, 353);
             this.radColorBox1.Name = "radColorBox1";
-            this.radColorBox1.Size = new System.Drawing.Size(134, 25);
+            this.radColorBox1.Size = new System.Drawing.Size(134, 24);
             this.radColorBox1.TabIndex = 12;
             this.radColorBox1.ThemeName = "Fluent";
             // 
@@ -274,15 +274,6 @@
             this.materialDivider2.TabIndex = 27;
             this.materialDivider2.Text = "materialDivider2";
             // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Image = global::Almacen.Properties.Resources.logopicolargo_pet;
-            this.pictureBox1.Location = new System.Drawing.Point(977, 354);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(197, 266);
-            this.pictureBox1.TabIndex = 28;
-            this.pictureBox1.TabStop = false;
-            // 
             // panel2
             // 
             this.panel2.BackColor = System.Drawing.Color.White;
@@ -358,6 +349,15 @@
             this.cmbTipo.Size = new System.Drawing.Size(134, 21);
             this.cmbTipo.TabIndex = 30;
             // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Image = global::Almacen.Properties.Resources.logopicolargo_pet;
+            this.pictureBox1.Location = new System.Drawing.Point(977, 354);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(197, 266);
+            this.pictureBox1.TabIndex = 28;
+            this.pictureBox1.TabStop = false;
+            // 
             // categorias_form
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -365,15 +365,16 @@
             this.ClientSize = new System.Drawing.Size(1348, 805);
             this.Controls.Add(this.panel2);
             this.Name = "categorias_form";
+            this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "Categorias";
             this.Load += new System.EventHandler(this.categorias_form_Load);
             this.panel1.ResumeLayout(false);
             this.card_cat.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.grid_cat)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.radColorBox1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.panel2.ResumeLayout(false);
             this.panel2.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
 
         }
