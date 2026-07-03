@@ -190,6 +190,9 @@
   <data name="trash_18292359 (1)" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\trash_18292359 (1).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="farmer_3673377" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\farmer_3673377.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="refresh_5774720" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\refresh_5774720.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -217,7 +220,7 @@
   <data name="add_9055000" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\add_90550001.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="farmer_3673377" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\farmer_3673377.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="forbidden_15617696" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\forbidden_15617696.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

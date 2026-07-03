@@ -213,6 +213,16 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap forbidden_15617696 {
+            get {
+                object obj = ResourceManager.GetObject("forbidden_15617696", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap forbidden_9055122 {
             get {
                 object obj = ResourceManager.GetObject("forbidden_9055122", resourceCulture);

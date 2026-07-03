@@ -31,11 +31,16 @@ namespace Almacen
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CatUbicacionesForm));
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CatUbicacionesForm));
             this.pnlFormulario = new System.Windows.Forms.Panel();
+            this.btnGestionarTipos = new System.Windows.Forms.Button();
+            this.btnCancelar = new System.Windows.Forms.Button();
+            this.btnEliminar = new System.Windows.Forms.Button();
+            this.btnGuardar = new System.Windows.Forms.Button();
+            this.btnNuevo = new System.Windows.Forms.Button();
             this.lblNombre = new MetroFramework.Controls.MetroLabel();
             this.txtNombre = new MetroFramework.Controls.MetroTextBox();
             this.lblTipo = new MetroFramework.Controls.MetroLabel();
@@ -48,11 +53,6 @@ namespace Almacen
             this.metroPanel1 = new MetroFramework.Controls.MetroPanel();
             this.lblTitulo = new MetroFramework.Controls.MetroLabel();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.btnGestionarTipos = new System.Windows.Forms.Button();
-            this.btnCancelar = new System.Windows.Forms.Button();
-            this.btnEliminar = new System.Windows.Forms.Button();
-            this.btnGuardar = new System.Windows.Forms.Button();
-            this.btnNuevo = new System.Windows.Forms.Button();
             this.pnlFormulario.SuspendLayout();
             this.pnlGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridUbicaciones)).BeginInit();
@@ -80,6 +80,64 @@ namespace Almacen
             this.pnlFormulario.Padding = new System.Windows.Forms.Padding(15);
             this.pnlFormulario.Size = new System.Drawing.Size(340, 360);
             this.pnlFormulario.TabIndex = 1;
+            // 
+            // btnGestionarTipos
+            // 
+            this.btnGestionarTipos.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnGestionarTipos.Image = global::Almacen.Properties.Resources.adjust_9055031;
+            this.btnGestionarTipos.Location = new System.Drawing.Point(234, 239);
+            this.btnGestionarTipos.Name = "btnGestionarTipos";
+            this.btnGestionarTipos.Size = new System.Drawing.Size(38, 38);
+            this.btnGestionarTipos.TabIndex = 13;
+            this.btnGestionarTipos.UseVisualStyleBackColor = true;
+            this.btnGestionarTipos.Click += new System.EventHandler(this.btnGestionarTipos_Click);
+            // 
+            // btnCancelar
+            // 
+            this.btnCancelar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnCancelar.Enabled = false;
+            this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_15617696;
+            this.btnCancelar.Location = new System.Drawing.Point(175, 239);
+            this.btnCancelar.Name = "btnCancelar";
+            this.btnCancelar.Size = new System.Drawing.Size(38, 38);
+            this.btnCancelar.TabIndex = 12;
+            this.btnCancelar.UseVisualStyleBackColor = true;
+            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
+            // 
+            // btnEliminar
+            // 
+            this.btnEliminar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnEliminar.Enabled = false;
+            this.btnEliminar.Image = ((System.Drawing.Image)(resources.GetObject("btnEliminar.Image")));
+            this.btnEliminar.Location = new System.Drawing.Point(124, 239);
+            this.btnEliminar.Name = "btnEliminar";
+            this.btnEliminar.Size = new System.Drawing.Size(38, 38);
+            this.btnEliminar.TabIndex = 11;
+            this.btnEliminar.UseVisualStyleBackColor = true;
+            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
+            // 
+            // btnGuardar
+            // 
+            this.btnGuardar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnGuardar.Enabled = false;
+            this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
+            this.btnGuardar.Location = new System.Drawing.Point(68, 239);
+            this.btnGuardar.Name = "btnGuardar";
+            this.btnGuardar.Size = new System.Drawing.Size(38, 38);
+            this.btnGuardar.TabIndex = 10;
+            this.btnGuardar.UseVisualStyleBackColor = true;
+            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
+            // 
+            // btnNuevo
+            // 
+            this.btnNuevo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnNuevo.Image = ((System.Drawing.Image)(resources.GetObject("btnNuevo.Image")));
+            this.btnNuevo.Location = new System.Drawing.Point(15, 239);
+            this.btnNuevo.Name = "btnNuevo";
+            this.btnNuevo.Size = new System.Drawing.Size(38, 38);
+            this.btnNuevo.TabIndex = 9;
+            this.btnNuevo.UseVisualStyleBackColor = true;
+            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
             // 
             // lblNombre
             // 
@@ -260,64 +318,6 @@ namespace Almacen
             this.lblTitulo.Size = new System.Drawing.Size(163, 25);
             this.lblTitulo.TabIndex = 3;
             this.lblTitulo.Text = "📋 UBICACIONES";
-            // 
-            // btnGestionarTipos
-            // 
-            this.btnGestionarTipos.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnGestionarTipos.Image = global::Almacen.Properties.Resources.adjust_9055031;
-            this.btnGestionarTipos.Location = new System.Drawing.Point(234, 239);
-            this.btnGestionarTipos.Name = "btnGestionarTipos";
-            this.btnGestionarTipos.Size = new System.Drawing.Size(38, 38);
-            this.btnGestionarTipos.TabIndex = 13;
-            this.btnGestionarTipos.UseVisualStyleBackColor = true;
-            this.btnGestionarTipos.Click += new System.EventHandler(this.btnGestionarTipos_Click);
-            // 
-            // btnCancelar
-            // 
-            this.btnCancelar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnCancelar.Enabled = false;
-            this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_9055122;
-            this.btnCancelar.Location = new System.Drawing.Point(175, 239);
-            this.btnCancelar.Name = "btnCancelar";
-            this.btnCancelar.Size = new System.Drawing.Size(38, 38);
-            this.btnCancelar.TabIndex = 12;
-            this.btnCancelar.UseVisualStyleBackColor = true;
-            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
-            // 
-            // btnEliminar
-            // 
-            this.btnEliminar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnEliminar.Enabled = false;
-            this.btnEliminar.Image = ((System.Drawing.Image)(resources.GetObject("btnEliminar.Image")));
-            this.btnEliminar.Location = new System.Drawing.Point(124, 239);
-            this.btnEliminar.Name = "btnEliminar";
-            this.btnEliminar.Size = new System.Drawing.Size(38, 38);
-            this.btnEliminar.TabIndex = 11;
-            this.btnEliminar.UseVisualStyleBackColor = true;
-            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
-            // 
-            // btnGuardar
-            // 
-            this.btnGuardar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnGuardar.Enabled = false;
-            this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
-            this.btnGuardar.Location = new System.Drawing.Point(68, 239);
-            this.btnGuardar.Name = "btnGuardar";
-            this.btnGuardar.Size = new System.Drawing.Size(38, 38);
-            this.btnGuardar.TabIndex = 10;
-            this.btnGuardar.UseVisualStyleBackColor = true;
-            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
-            // 
-            // btnNuevo
-            // 
-            this.btnNuevo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnNuevo.Image = ((System.Drawing.Image)(resources.GetObject("btnNuevo.Image")));
-            this.btnNuevo.Location = new System.Drawing.Point(15, 239);
-            this.btnNuevo.Name = "btnNuevo";
-            this.btnNuevo.Size = new System.Drawing.Size(38, 38);
-            this.btnNuevo.TabIndex = 9;
-            this.btnNuevo.UseVisualStyleBackColor = true;
-            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
             // 
             // CatUbicacionesForm
             // 

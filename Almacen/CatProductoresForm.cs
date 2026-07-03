@@ -543,15 +543,8 @@ namespace Almacen
                 chkActivo.Checked = Convert.ToBoolean(drv["activo"]);
 
                 isEditMode = true;
-                btnGuardar.Text = "💾 Actualizar";
-                btnNuevo.Text = "📋 Nuevo";
-
-                // Habilitar campos
-                txtNombre.Enabled = true;
-                CbbProcedencia.Enabled = true;
-                txtTelefono.Enabled = true;
-                txtContacto.Enabled = true;
-                chkActivo.Enabled = true;
+                lblTituloDatos.Text = "📝 Editando Datos del Productor";
+                habilitar_controles();
             }
             catch (Exception ex)
             {
@@ -573,14 +566,8 @@ namespace Almacen
 
             idProductorEdit = 0;
             isEditMode = false;
-            btnGuardar.Text = "💾 Guardar";
-            btnNuevo.Text = "📋 Nuevo";
-
-            txtNombre.Enabled = true;
-            CbbProcedencia.Enabled = true;
-            txtTelefono.Enabled = true;
-            txtContacto.Enabled = true;
-            chkActivo.Enabled = true;
+            lblTituloDatos.Text = "📝 Datos del Productor";
+            deshabilitar_controles();
 
             if (gridProductores.SelectedRows.Count > 0)
                 gridProductores.SelectedRows[0].Selected = false;
@@ -847,66 +834,12 @@ namespace Almacen
         }
 
         /// <summary>
-        /// Evento: Click en Nuevo
-        /// </summary>
-        private void btnNuevo_Click(object sender, EventArgs e)
-        {
-            LimpiarCampos();
-            txtNombre.Focus();
-        }
-
-        /// <summary>
-        /// Evento: Click en Guardar
-        /// </summary>
-        private void btnGuardar_Click(object sender, EventArgs e)
-        {
-            GuardarProductor();
-        }
-
-        /// <summary>
-        /// Evento: Click en Cancelar
-        /// </summary>
-        private void btnCancelar_Click(object sender, EventArgs e)
-        {
-            LimpiarCampos();
-        }
-
-        /// <summary>
         /// Evento: Click en Eliminar
         /// </summary>
         private void btnEliminar_Click(object sender, EventArgs e)
         {
             EliminarProductor();
         }
-
-        /// <summary>
-        /// Evento: Click en Exportar Excel
-        /// </summary>
-        private void btnExportarExcel_Click(object sender, EventArgs e)
-        {
-            ExportarAExcel();
-        }
-
-        /// <summary>
-        /// Evento: Click en Filtrar
-        /// </summary>
-        private void btnFiltrar_Click(object sender, EventArgs e)
-        {
-            CargarProductores();
-            gridProductores.ClearSelection();
-        }
-
-        /// <summary>
-        /// Evento: Click en Limpiar Filtros
-        /// </summary>
-        private void btnLimpiarFiltros_Click(object sender, EventArgs e)
-        {
-            txtBuscar.Clear();
-            cmbFiltroProcedencia.SelectedIndex = 0;
-            CargarProductores();
-            gridProductores.ClearSelection();
-        }
-
         /// <summary>
         /// Evento: Press Enter en campos de búsqueda
         /// </summary>
@@ -956,6 +889,65 @@ namespace Almacen
         private void CatProductoresForm_Load(object sender, EventArgs e)
         {
             gridProductores.ClearSelection();
+        }
+
+        private void btnGuardar_Click(object sender, EventArgs e)
+        {
+            GuardarProductor();
+            deshabilitar_controles();
+        }
+
+        private void btnCancelar_Click(object sender, EventArgs e)
+        {
+            LimpiarCampos();
+            deshabilitar_controles();
+        }
+
+        private void btnFiltrar_Click(object sender, EventArgs e)
+        {
+            CargarProductores();
+            gridProductores.ClearSelection();
+        }
+
+        private void btnLimpiarFiltros_Click(object sender, EventArgs e)
+        {
+            txtBuscar.Clear();
+            cmbFiltroProcedencia.SelectedIndex = 0;
+            CargarProductores();
+            gridProductores.ClearSelection();
+            LimpiarCampos();
+        }
+
+        private void btnExportarExcel_Click(object sender, EventArgs e)
+        {
+            ExportarAExcel();
+        }
+
+        private void btnNuevo_Click(object sender, EventArgs e)
+        {
+            LimpiarCampos();
+            habilitar_controles();
+            txtNombre.Focus();
+        }
+        private void habilitar_controles()
+        {
+            txtNombre.Enabled = true;
+            txtTelefono.Enabled = true;
+            CbbProcedencia.Enabled = true;
+            txtContacto.Enabled = true;
+            btnGuardar.Enabled = true;
+            btnCancelar.Enabled = true;
+            chkActivo.Enabled = true;
+        }
+        private void deshabilitar_controles()
+        {
+            txtNombre.Enabled = false;
+            txtTelefono.Enabled = false;
+            CbbProcedencia.Enabled=false;
+            txtContacto.Enabled=false;
+            btnGuardar.Enabled=false;
+            btnCancelar.Enabled=false;
+            chkActivo.Enabled=false;
         }
     }
 }

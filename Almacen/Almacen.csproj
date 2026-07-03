@@ -389,5 +389,8 @@
   <ItemGroup>
     <None Include="Resources\farmer_3673377.png" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\forbidden_15617696.png" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
