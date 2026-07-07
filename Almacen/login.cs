@@ -241,7 +241,7 @@ namespace Almacen
 
                         // Usuario válido
                         this.Visible = false;
-                        Form1 principal = new Form1(noEmpleado, nomEmpleado, idUser, nivel, connectionString);
+                        Form1 principal = new Form1(noEmpleado, nomEmpleado, idUser, nivel, connectionString, connectionEmpleadoString);
                         principal.WindowState = FormWindowState.Maximized; // <-- Aquí fuerzas el modo maximizado
                         principal.Show(); // Muestra el formulario principal
                     }

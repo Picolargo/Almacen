@@ -15,18 +15,19 @@ namespace Almacen
     public partial class CargaInventariosform : MetroForm
     {
         // ==================== VARIABLES ====================
-        string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
+        string connectionString = string.Empty;
         private int idUsuarioActual;
         private string nombreUsuarioActual;
         private Form1 formPrincipal;
         // ✅ Variables para el modo edición
         private bool esModoEdicion = false;
         private DataGridViewRow filaSeleccionada = null;
-        public CargaInventariosform(Form1 formPrincipal, int idUsuario, string nombreUsuario)
+        public CargaInventariosform(Form1 formPrincipal, int idUsuario, string nombreUsuario, string conexionStringVar)
         {
             this.formPrincipal = formPrincipal;
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
+            connectionString = conexionStringVar;
             InitializeComponent();
             CargarCombosFiltros();
             CargarCombos();

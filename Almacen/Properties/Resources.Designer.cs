@@ -143,6 +143,16 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap apple_273405 {
+            get {
+                object obj = ResourceManager.GetObject("apple_273405", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap boxes_9644035 {
             get {
                 object obj = ResourceManager.GetObject("boxes_9644035", resourceCulture);
@@ -226,6 +236,16 @@ namespace Almacen.Properties {
         internal static System.Drawing.Bitmap forbidden_9055122 {
             get {
                 object obj = ResourceManager.GetObject("forbidden_9055122", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap frontal_truck_45882 {
+            get {
+                object obj = ResourceManager.GetObject("frontal-truck_45882", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

@@ -15,19 +15,20 @@ namespace Almacen
 {
     public partial class CatUbicacionesForm : MetroForm
     {
-        private string connectionString = "Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
+        private string connectionString;
         private int idUsuarioActual;
         private string nombreUsuarioActual;
         private bool isEditMode = false;
         private int idUbicacionEdit = 0;
         private string nombreOriginal = "";
 
-        public CatUbicacionesForm(int idUsuario, string nombreUsuario)
+        public CatUbicacionesForm(int idUsuario, string nombreUsuario, string connectionStringVar)
         {
             InitializeComponent();
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
             this.StartPosition = FormStartPosition.CenterParent;
+            this.connectionString = connectionStringVar;
             
         }
         // ==================== MÉTODOS ====================
@@ -414,7 +415,7 @@ namespace Almacen
         {
             // Abrir el formulario de gestión de tipos
             CatTiposUbicacionForm frmTipos = new CatTiposUbicacionForm(idUsuarioActual, nombreUsuarioActual);
-            frmTipos.ShowDialog();
+            frmTipos.Show();
 
             // Recargar los tipos después de cerrar el formulario
             CargarTipos();

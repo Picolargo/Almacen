@@ -14,17 +14,17 @@ namespace Almacen
 {
     public partial class categorias_form : MetroForm
     {
-        string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
+        //string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
         private DatabaseHelper dbHelper;
         // Variables para el CRUD
         private bool isEditMode = false;
         private int currentIdEstado = 0;
         private bool isLoadingData = false; // Para evitar eventos durante la carga de datos
         private int contadorEventos = 0; // Contador para controlar eventos
-        public categorias_form()
+        public categorias_form(string connectionStringVar)
         {
             InitializeComponent();
-            dbHelper = new DatabaseHelper(connectionString);
+            dbHelper = new DatabaseHelper(connectionStringVar);
             CargarEstados();
             //ConfigurarGrid();
             LimpiarFormulario();
@@ -83,9 +83,7 @@ namespace Almacen
 
             isEditMode = false;
             currentIdEstado = 0;
-
-            // Cambiar texto del botón
-            btnGuardar.Text = "GUARDAR";
+            grid_cat.ClearSelection();
         }
 
         /// <summary>
@@ -116,7 +114,6 @@ namespace Almacen
             }
 
             isEditMode = true;
-            btnGuardar.Text = "MODIFICAR";
         }
 
         /// <summary>
@@ -131,29 +128,16 @@ namespace Almacen
             }
             return "#3498db"; // Color por defecto
         }
-        
-        private void grid_cat_SelectionChanged(object sender, EventArgs e)
+
+        private void categorias_form_Load(object sender, EventArgs e)
         {
-            if (contadorEventos<=2)
-            {
-                isLoadingData = true;
-                contadorEventos++;
-                return;
-            }
-            
-            if (grid_cat.SelectedRows.Count > 0)
-            {
-                DataGridViewRow row = grid_cat.SelectedRows[0];
-                if (row.Cells["id_estado"].Value != null)
-                {
-                    CargarEstadoEnFormulario(row);
-                }
-            }
+            grid_cat.ClearSelection();
         }
 
         private void btnNuevo_Click(object sender, EventArgs e)
         {
             LimpiarFormulario();
+            habilitarDeshabilitarControles(true);
             txtCodigo.Focus();
         }
 
@@ -198,32 +182,32 @@ namespace Almacen
                     if (result != DialogResult.Yes) return;
 
                     string query = @"
-                        UPDATE cat_estados 
-                        SET codigo = @codigo,
-                            nombre = @nombre,
-                            tipo = @tipo,
-                            color_hex = @color_hex,
-                            activo = @activo
-                        WHERE id_estado = @id_estado";
+            UPDATE cat_estados 
+            SET codigo = @codigo,
+                nombre = @nombre,
+                tipo = @tipo,
+                color_hex = @color_hex,
+                activo = @activo
+            WHERE id_estado = @id_estado";
 
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@codigo", txtCodigo.Text.ToUpper()),
-                        new NpgsqlParameter("@nombre", txtNombre.Text),
-                        new NpgsqlParameter("@tipo", cmbTipo.SelectedItem.ToString()),
-                        new NpgsqlParameter("@color_hex", colorHex),
-                        new NpgsqlParameter("@activo", chkActivo.Checked),
-                        new NpgsqlParameter("@id_estado", currentIdEstado)
+            new NpgsqlParameter("@codigo", txtCodigo.Text.ToUpper()),
+            new NpgsqlParameter("@nombre", txtNombre.Text),
+            new NpgsqlParameter("@tipo", cmbTipo.SelectedItem.ToString()),
+            new NpgsqlParameter("@color_hex", colorHex),
+            new NpgsqlParameter("@activo", chkActivo.Checked),
+            new NpgsqlParameter("@id_estado", currentIdEstado)
                     };
 
                     int resultado = dbHelper.ExecuteNonQuery(query, parameters);
 
                     if (resultado > 0)
                     {
-                        MetroFramework.MetroMessageBox.Show(this, "Estado modificado correctamente",
-                            "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEstados();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
+                        btnEliminar.Enabled = false;
                     }
                     else
                     {
@@ -235,27 +219,27 @@ namespace Almacen
                 {
                     // Modo INSERCIÓN
                     string query = @"
-                        INSERT INTO cat_estados (codigo, nombre, tipo, color_hex, activo)
-                        VALUES (@codigo, @nombre, @tipo, @color_hex, @activo)
-                        RETURNING id_estado";
+            INSERT INTO cat_estados (codigo, nombre, tipo, color_hex, activo)
+            VALUES (@codigo, @nombre, @tipo, @color_hex, @activo)
+            RETURNING id_estado";
 
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@codigo", txtCodigo.Text.ToUpper()),
-                        new NpgsqlParameter("@nombre", txtNombre.Text),
-                        new NpgsqlParameter("@tipo", cmbTipo.SelectedItem.ToString()),
-                        new NpgsqlParameter("@color_hex", colorHex),
-                        new NpgsqlParameter("@activo", chkActivo.Checked)
+            new NpgsqlParameter("@codigo", txtCodigo.Text.ToUpper()),
+            new NpgsqlParameter("@nombre", txtNombre.Text),
+            new NpgsqlParameter("@tipo", cmbTipo.SelectedItem.ToString()),
+            new NpgsqlParameter("@color_hex", colorHex),
+            new NpgsqlParameter("@activo", chkActivo.Checked)
                     };
 
                     int nuevoId = dbHelper.ExecuteScalarInt(query, parameters);
 
                     if (nuevoId > 0)
                     {
-                        MetroFramework.MetroMessageBox.Show(this, "Estado agregado correctamente",
-                            "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEstados();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
+                        btnEliminar.Enabled = false;
                     }
                     else
                     {
@@ -299,7 +283,7 @@ namespace Almacen
             string queryCheck = "SELECT COUNT(*) FROM estados_contenedor WHERE id_estado = @id_estado";
             NpgsqlParameter[] parametersCheck = new NpgsqlParameter[]
             {
-                new NpgsqlParameter("@id_estado", currentIdEstado)
+    new NpgsqlParameter("@id_estado", currentIdEstado)
             };
 
             int count = dbHelper.ExecuteScalarInt(queryCheck, parametersCheck);
@@ -318,7 +302,7 @@ namespace Almacen
                     string queryUpdate = "UPDATE cat_estados SET activo = false WHERE id_estado = @id_estado";
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@id_estado", currentIdEstado)
+            new NpgsqlParameter("@id_estado", currentIdEstado)
                     };
 
                     int resultado = dbHelper.ExecuteNonQuery(queryUpdate, parameters);
@@ -329,6 +313,10 @@ namespace Almacen
                             "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEstados();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
+                        btnEditar.Enabled = false;
+                        btnEditar.Enabled = false;
+                        btnEliminar.Enabled = false;
                     }
                 }
             }
@@ -344,7 +332,7 @@ namespace Almacen
                     string query = "DELETE FROM cat_estados WHERE id_estado = @id_estado";
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@id_estado", currentIdEstado)
+            new NpgsqlParameter("@id_estado", currentIdEstado)
                     };
 
                     int resultado = dbHelper.ExecuteNonQuery(query, parameters);
@@ -355,6 +343,10 @@ namespace Almacen
                             "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEstados();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
+                        btnEditar.Enabled = false;
+                        btnEditar.Enabled = false;
+                        btnEliminar.Enabled = false;
                     }
                 }
             }
@@ -363,11 +355,48 @@ namespace Almacen
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             LimpiarFormulario();
+            habilitarDeshabilitarControles(false);
+            btnCancelar.Enabled = false;
+            btnEliminar.Enabled = false;
+            btnEditar.Enabled = false;
         }
 
-        private void categorias_form_Load(object sender, EventArgs e)
+        private void grid_cat_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            grid_cat.ClearSelection();
+            //if (contadorEventos <= 2)
+            //{
+            //    isLoadingData = true;
+            //    contadorEventos++;
+            //    return;
+            //}
+
+            if (grid_cat.SelectedRows.Count > 0)
+            {
+                DataGridViewRow row = grid_cat.SelectedRows[0];
+                if (row.Cells["id_estado"].Value != null)
+                {
+                    CargarEstadoEnFormulario(row);
+                    btnEditar.Enabled = true;
+                    btnEliminar.Enabled = true;
+                    btnCancelar.Enabled = true;
+                }
+            }
+        }
+        private void habilitarDeshabilitarControles(bool habilitar)
+        {
+            txtCodigo.Enabled = habilitar;
+            txtNombre.Enabled = habilitar;
+            cmbTipo.Enabled = habilitar;
+            radColorBox1.Enabled = habilitar;
+            chkActivo.Enabled = habilitar;
+            btnGuardar.Enabled = habilitar;
+            btnCancelar.Enabled = habilitar;
+        }
+
+        private void btnEditar_Click(object sender, EventArgs e)
+        {
+            habilitarDeshabilitarControles(true);
+            btnEditar.Enabled = false;
         }
     }
 }

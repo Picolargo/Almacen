@@ -20,18 +20,19 @@ namespace Almacen
 {
     public partial class CostosOPForm : MetroForm
     {
-        private string connectionString = "Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
+        private string connectionString;
         private int idUsuarioActual;
         private string nombreUsuarioActual;
         private bool isEditMode = false;
         private int idCostoEdit = 0;
         private ToolTip toolTip = new ToolTip();
-        public CostosOPForm(int idUsuario, string nombreUsuario)
+        public CostosOPForm(int idUsuario, string nombreUsuario, string connectionStringVar)
         {
             InitializeComponent();
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
             this.StartPosition = FormStartPosition.CenterParent;
+            this.connectionString = connectionStringVar;
 
             ConfigurarToolTips();
             CargarHistorialCostos();
@@ -58,30 +59,35 @@ namespace Almacen
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
                 string query = @"
-                    SELECT 
-                        id_costo_op,
-                        op,
-                        precio_por_kg,
-                        fecha_inicio,
-                        fecha_fin,
-                        activo,
-                        creado_por,
-                        created_at,
-                        observaciones,
-                        (SELECT nombre || ' ' || apellidos FROM usuarios WHERE id_usuario = c.creado_por) as creado_por_nombre,
-                        CASE 
-                            WHEN fecha_fin IS NULL AND activo = TRUE THEN '✅ VIGENTE'
-                            WHEN fecha_fin IS NULL AND activo = FALSE THEN '⏳ FINALIZADO'
-                            WHEN fecha_fin IS NOT NULL THEN '📅 HISTÓRICO'
-                            ELSE '📅 HISTÓRICO'
-                        END as estado,
-                        CASE 
-                            WHEN fecha_fin IS NULL AND activo = TRUE THEN 1
-                            WHEN fecha_fin IS NULL AND activo = FALSE THEN 2
-                            ELSE 3
-                        END as orden
-                    FROM cat_costos_op c
-                    WHERE 1=1";
+            SELECT 
+                id_costo_op,
+                op,
+                precio_por_kg,
+                fecha_inicio,
+                fecha_fin,
+                activo,
+                creado_por,
+                created_at,
+                observaciones,
+                -- ✅ OBTENER NOMBRE DESDE BASE DE DATOS EMPLEADOS
+                (SELECT ""Usuario""
+                 FROM dblink('host=localhost dbname=Empleados port=5433 user=postgres password=Picolargo789',
+                            'SELECT ""ID_User"", ""Usuario"", ""No_Empleado"" FROM public.""Usuarios""')
+                 AS empleados(""ID_User"" integer, ""Usuario"" text, ""No_Empleado"" text)
+                 WHERE empleados.""ID_User"" = c.creado_por) as creado_por_nombre,
+                CASE 
+                    WHEN fecha_fin IS NULL AND activo = TRUE THEN '✅ VIGENTE'
+                    WHEN fecha_fin IS NULL AND activo = FALSE THEN '⏳ FINALIZADO'
+                    WHEN fecha_fin IS NOT NULL THEN '📅 HISTÓRICO'
+                    ELSE '📅 HISTÓRICO'
+                END as estado,
+                CASE 
+                    WHEN fecha_fin IS NULL AND activo = TRUE THEN 1
+                    WHEN fecha_fin IS NULL AND activo = FALSE THEN 2
+                    ELSE 3
+                END as orden
+            FROM cat_costos_op c
+            WHERE 1=1";
 
                 if (!string.IsNullOrWhiteSpace(opFiltro))
                 {
@@ -99,7 +105,7 @@ namespace Almacen
                 }
 
                 query += @"
-                    ORDER BY orden, c.fecha_inicio DESC";
+                            ORDER BY orden, c.fecha_inicio DESC";
 
                 dbHelper.LoadDataIntoDataGridView(query, gridCostos);
 
@@ -130,6 +136,85 @@ namespace Almacen
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+        //private void CargarHistorialCostos(string opFiltro = "", DateTime? fechaDesde = null, DateTime? fechaHasta = null)
+        //{
+        //    try
+        //    {
+        //        DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+
+        //        string query = @"
+        //            SELECT 
+        //                id_costo_op,
+        //                op,
+        //                precio_por_kg,
+        //                fecha_inicio,
+        //                fecha_fin,
+        //                activo,
+        //                creado_por,
+        //                created_at,
+        //                observaciones,
+        //                (SELECT nombre || ' ' || apellidos FROM usuarios WHERE id_usuario = c.creado_por) as creado_por_nombre,
+        //                CASE 
+        //                    WHEN fecha_fin IS NULL AND activo = TRUE THEN '✅ VIGENTE'
+        //                    WHEN fecha_fin IS NULL AND activo = FALSE THEN '⏳ FINALIZADO'
+        //                    WHEN fecha_fin IS NOT NULL THEN '📅 HISTÓRICO'
+        //                    ELSE '📅 HISTÓRICO'
+        //                END as estado,
+        //                CASE 
+        //                    WHEN fecha_fin IS NULL AND activo = TRUE THEN 1
+        //                    WHEN fecha_fin IS NULL AND activo = FALSE THEN 2
+        //                    ELSE 3
+        //                END as orden
+        //            FROM cat_costos_op c
+        //            WHERE 1=1";
+
+        //        if (!string.IsNullOrWhiteSpace(opFiltro))
+        //        {
+        //            query += $" AND c.op ILIKE '%{opFiltro}%'";
+        //        }
+
+        //        if (fechaDesde.HasValue)
+        //        {
+        //            query += $" AND c.fecha_inicio >= '{fechaDesde.Value:yyyy-MM-dd}'";
+        //        }
+
+        //        if (fechaHasta.HasValue)
+        //        {
+        //            query += $" AND c.fecha_inicio <= '{fechaHasta.Value:yyyy-MM-dd}'";
+        //        }
+
+        //        query += @"
+        //            ORDER BY orden, c.fecha_inicio DESC";
+
+        //        dbHelper.LoadDataIntoDataGridView(query, gridCostos);
+
+        //        ConfigurarColumnasGrid();
+        //        AplicarColoresGrid();
+
+        //        gridCostos.ClearSelection();
+
+        //        int total = gridCostos.Rows.Count;
+        //        int vigentes = 0;
+        //        foreach (DataGridViewRow row in gridCostos.Rows)
+        //        {
+        //            if (row.Cells["estado"].Value?.ToString()?.Contains("VIGENTE") == true)
+        //                vigentes++;
+        //        }
+
+        //        string filtroInfo = "";
+        //        if (!string.IsNullOrWhiteSpace(opFiltro))
+        //            filtroInfo = $" | OP: {opFiltro}";
+        //        if (fechaDesde.HasValue && fechaHasta.HasValue)
+        //            filtroInfo += $" | Fechas: {fechaDesde.Value:dd/MM/yyyy} - {fechaHasta.Value:dd/MM/yyyy}";
+
+        //        lblTitulo.Text = $"💰 GESTIÓN DE COSTOS POR OP ({total} registros - {vigentes} vigentes){filtroInfo}";
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        MetroMessageBox.Show(this, $"Error al cargar costos: {ex.Message}", "Error",
+        //            MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //    }
+        //}
 
         private void ConfigurarColumnasGrid()
         {
@@ -369,12 +454,6 @@ namespace Almacen
                     break;
             }
         }
-
-        //private void btnActualizar_Click(object sender, EventArgs e)
-        //{
-        //    CargarHistorialCostos();
-        //    LimpiarFormulario();
-        //}
 
         // ==================== MÉTODO PARA OBTENER COSTO VIGENTE ====================
         public static decimal ObtenerCostoVigente(string connectionString, string op, DateTime fecha)

@@ -21,14 +21,14 @@ namespace Almacen
 {
     public partial class Form1 : MetroForm
     {
-        //string connectionString = $"Host=localhost;Database=Almacen;Port=5433;Username=postgres;Password=Picolargo789";
         private string connectionString = string.Empty;
         private string no_empledo;
         private string nom_empledo;
         private int ID_usuario_var;
         private string nivel_var;
+        private string conexionstring_emp = string.Empty;
         private DatabaseHelper dbHelper;
-        public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring_var)
+        public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring_var, string conexionstring_empleados)
         {
             InitializeComponent();
             no_empledo = var_no_empledo;
@@ -36,11 +36,12 @@ namespace Almacen
             ID_usuario_var = ID_usuario;
             nivel_var = nivel;
             connectionString = conexionstring_var;
+            conexionstring_emp = conexionstring_empleados;
             dbHelper = new DatabaseHelper(connectionString);
         }
         private void inventarioToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            CargaInventariosform inventariosform2 = new CargaInventariosform(this, ID_usuario_var, nom_empledo);
+            CargaInventariosform inventariosform2 = new CargaInventariosform(this, ID_usuario_var, nom_empledo, connectionString);
             inventariosform2.Show();
         }
 
@@ -199,7 +200,7 @@ namespace Almacen
 
         private void categoriaToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            categorias_form categoriasForm = new categorias_form();
+            categorias_form categoriasForm = new categorias_form(connectionString);
             categoriasForm.Show();
         }
 
@@ -210,13 +211,13 @@ namespace Almacen
 
         private void materialToolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            CatUbicacionesForm catUbicacionesForm = new CatUbicacionesForm(ID_usuario_var, nom_empledo);
+            CatUbicacionesForm catUbicacionesForm = new CatUbicacionesForm(ID_usuario_var, nom_empledo, connectionString);
             catUbicacionesForm.Show();
         }
 
         private void toolStripMenuItem1_Click(object sender, EventArgs e)
         {
-            CostosOPForm costosOPForm = new CostosOPForm(ID_usuario_var, nom_empledo);
+            CostosOPForm costosOPForm = new CostosOPForm(ID_usuario_var, nom_empledo, connectionString);
             costosOPForm.Show();
         }
 
@@ -654,7 +655,7 @@ namespace Almacen
 
         private void toolStripMenuItem2_Click(object sender, EventArgs e)
         {
-            CatClientesForm catClientesForm = new CatClientesForm(ID_usuario_var, nom_empledo);
+            CatClientesForm catClientesForm = new CatClientesForm(ID_usuario_var, nom_empledo, connectionString);
             catClientesForm.Show();
         }
 
@@ -668,7 +669,27 @@ namespace Almacen
                 nom_empledo,
                 connectionString
             );
-            form.ShowDialog();
+            form.Show();
+        }
+
+        private void toolStripMenuItem4_Click(object sender, EventArgs e)
+        {
+            var form = new CatVariedadesForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            form.Show();
+        }
+
+        private void toolStripMenuItem5_Click(object sender, EventArgs e)
+        {
+            var form = new CatMotivosSalidaForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            form.Show();
         }
     }
 }
