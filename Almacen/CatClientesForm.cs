@@ -177,6 +177,8 @@ namespace Almacen
         {
             if (gridClientes.SelectedRows.Count > 0)
             {
+                desactivar_controles();
+
                 DataGridViewRow row = gridClientes.SelectedRows[0];
 
                 idClienteEdit = Convert.ToInt32(row.Cells["id_cliente"].Value);
@@ -191,7 +193,8 @@ namespace Almacen
                 lblTitulo.Text = $"✏️ EDITANDO: {txtClave.Text} - {txtNombre.Text}";
                 lblInfo.Visible = false;
                 btnEliminar.Enabled = true;
-                activar_controles();
+                btnEditar.Enabled = true;
+                btnCancelar.Enabled = true;
             }
         }
 
@@ -305,8 +308,6 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Cliente actualizado correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarClientes();
                         LimpiarFormulario();
                     }
@@ -357,8 +358,6 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Cliente creado correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarClientes();
                         LimpiarFormulario();
                     }
@@ -369,6 +368,8 @@ namespace Almacen
                     }
                 }
                 desactivar_controles();
+                btnEditar.Enabled = false;
+                btnEliminar.Enabled = false;
             }
             catch (Exception ex)
             {
@@ -446,8 +447,6 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Cliente eliminado correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarClientes();
                         LimpiarFormulario();
                     }
@@ -458,6 +457,8 @@ namespace Almacen
                     }
                 }
                 desactivar_controles();
+                btnEditar.Enabled = false;
+                btnEliminar.Enabled = false;
             }
             catch (Exception ex)
             {
@@ -470,6 +471,16 @@ namespace Almacen
         {
             LimpiarFormulario();
             desactivar_controles();
+            btnEditar.Enabled = false;
+        }
+
+        private void btnEditar_Click(object sender, EventArgs e)
+        {
+            activar_controles();
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+            txtClave.Focus();
+            txtClave.SelectAll();
         }
     }
 }

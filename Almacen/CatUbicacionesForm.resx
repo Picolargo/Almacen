@@ -118,25 +118,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="btnEliminar.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-    <value>
-        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAA
-        5AAAAOQBXaJ52AAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAAMASURBVFhHvZc9
-        b9NQFIbNAO0KG8zdmKp7bhASQ7d+pbUTJ3Va4iYCiY3fAkMrJKR0hRUxVP0NpRWf6tIORYUuHWn8UbsH
-        2b527HMdN04ERzrT1fXz+Oa+x4qijFj4bPbBdZvt+SZzvDbDsJ+K3oj6ap05Vy3YxTa7T/dPXL4J731T
-        gPPheNWK2jXgHd0/cfkmOymExwIGoGfACd0/cfkmOx0FHrS7Bqd0/0iF3dmW32Ff/A679jcZhm1GfSO8
-        lcCjbopuRO3o4Ds6++zUuUG5YWEXlvwOw7Dz4LFALjzz9nnwqOuATi1slfKV6w7b++dwIWCrsEv5it9h
-        B4VwIVAIjwUK4KGABgeUr/hd9vo/wdFehVeUr+Dzx/d8kx0Og9Os58KFQCFcg0NcfnKX8sPClzNT3iao
-        Xptd5MLluI0MdzS4CC4fLs5MUa5UXpsdjwNPBPLf/JhyhlYokAdvsTPXgJ8F8FNHZ2c5cLRVXkJgIxIg
-        b/4Vmw/v4At2223Cfg58P1gLjtipwTcCLy9Ab7xnwE687q6xbXrsdp1tx+tODXYIHO3VMgLrQiB1470W
-        9OJ1twFbNG6uDlvxuqNBj8DHEJDjJgmkb7wkoAqBCI7WShmBlhDI3viMAI2bW6MCGfgYAjRujZSALgRS
-        ccsKVHoEXlLAgFCAjNisAM26Kgsk8OoYAjlZlwXSWU8LrFZ6GXjQyyUE3DUhkM16VkAeNLLAAD6GgDxo
-        JAGS9UTAqlZ6BI79pTICTSGQzfpAoAZbOYNGFhjAxxCQv+vJJLQ1ti1+90HWVZ5MQqvKd2IBAcf+YhkB
-        PRIgWf+O3bnpYNYH33Q6aOwVfhB+K+bmpq1l/oPAywvQQSMu3bmtwe/k6GnWq/yXVeXnmaOP4NhfKCPQ
-        gKMcePbSyXB66dLwoI8oZ2g5Ov9YCBcChfBYIILj5Tz/QDlDy2nw+k3wRGA0OF7OP5L/CxSVXWNvJ4IL
-        gQheeUOff2OhotyyNN61Nf7JVrklwWOB4XCrv8D3/8xXNumz0/UX2aIsEgN4Jw4AAAAASUVORK5CYII=
-</value>
-  </data>
   <data name="btnNuevo.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAA

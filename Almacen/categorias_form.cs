@@ -339,8 +339,6 @@ namespace Almacen
 
                     if (resultado > 0)
                     {
-                        MetroFramework.MetroMessageBox.Show(this, "Estado eliminado correctamente",
-                            "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEstados();
                         LimpiarFormulario();
                         habilitarDeshabilitarControles(false);
@@ -363,15 +361,9 @@ namespace Almacen
 
         private void grid_cat_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            //if (contadorEventos <= 2)
-            //{
-            //    isLoadingData = true;
-            //    contadorEventos++;
-            //    return;
-            //}
-
             if (grid_cat.SelectedRows.Count > 0)
             {
+                habilitarDeshabilitarControles(false);
                 DataGridViewRow row = grid_cat.SelectedRows[0];
                 if (row.Cells["id_estado"].Value != null)
                 {

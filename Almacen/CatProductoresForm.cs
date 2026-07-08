@@ -77,7 +77,6 @@ namespace Almacen
             toolTip.SetToolTip(btnCancelar, "Cancelar la edición");
             toolTip.SetToolTip(btnEliminar, "Eliminar o desactivar el productor");
             toolTip.SetToolTip(btnExportarExcel, "Exportar lista a Excel");
-            toolTip.SetToolTip(btnRefrescar, "Refrescar la lista");
         }
 
         // ================================================================
@@ -500,12 +499,6 @@ namespace Almacen
                     };
 
                     int filasAfectadas = dbHelper.ExecuteNonQuery(queryDelete, deleteParams);
-
-                    if (filasAfectadas > 0)
-                    {
-                        MetroMessageBox.Show(this, "✅ Productor eliminado correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
                 }
 
                 CargarProductores();
@@ -544,7 +537,6 @@ namespace Almacen
 
                 isEditMode = true;
                 lblTituloDatos.Text = "📝 Editando Datos del Productor";
-                habilitar_controles();
             }
             catch (Exception ex)
             {
@@ -814,32 +806,6 @@ namespace Almacen
                 txtNombre.SelectAll();
             }
         }
-
-        /// <summary>
-        /// Evento: Click en botón Editar - Carga el registro seleccionado
-        /// </summary>
-        private void btnEditar_Click(object sender, EventArgs e)
-        {
-            if (gridProductores.SelectedRows.Count > 0)
-            {
-                CargarProductorEnCampos();
-                txtNombre.Focus();
-                txtNombre.SelectAll();
-            }
-            else
-            {
-                MetroMessageBox.Show(this, "Seleccione un productor para editar.",
-                    "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        }
-
-        /// <summary>
-        /// Evento: Click en Eliminar
-        /// </summary>
-        private void btnEliminar_Click(object sender, EventArgs e)
-        {
-            EliminarProductor();
-        }
         /// <summary>
         /// Evento: Press Enter en campos de búsqueda
         /// </summary>
@@ -850,16 +816,6 @@ namespace Almacen
                 CargarProductores();
                 e.Handled = true;
             }
-        }
-
-        /// <summary>
-        /// Evento: Refrescar
-        /// </summary>
-        private void btnRefrescar_Click(object sender, EventArgs e)
-        {
-            CargarProductores();
-            CargarProcedenciasFiltro();
-            LimpiarCampos();
         }
 
         /// <summary>
@@ -883,7 +839,11 @@ namespace Almacen
 
         private void gridProductores_CellClick(object sender, DataGridViewCellEventArgs e)
         {
+            deshabilitar_controles();
             CargarProductorEnCampos();
+            btnEditar.Enabled = true;
+            btnEliminar.Enabled = true;
+            btnCancelar.Enabled = true;
         }
 
         private void CatProductoresForm_Load(object sender, EventArgs e)
@@ -895,17 +855,21 @@ namespace Almacen
         {
             GuardarProductor();
             deshabilitar_controles();
+            btnEditar.Enabled = false;
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             LimpiarCampos();
             deshabilitar_controles();
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled= false;
         }
 
         private void btnFiltrar_Click(object sender, EventArgs e)
         {
             CargarProductores();
+            btnEliminar.Enabled = false;
             gridProductores.ClearSelection();
         }
 
@@ -914,6 +878,7 @@ namespace Almacen
             txtBuscar.Clear();
             cmbFiltroProcedencia.SelectedIndex = 0;
             CargarProductores();
+            CargarProcedenciasFiltro();
             gridProductores.ClearSelection();
             LimpiarCampos();
         }
@@ -948,6 +913,23 @@ namespace Almacen
             btnGuardar.Enabled=false;
             btnCancelar.Enabled=false;
             chkActivo.Enabled=false;
+        }
+
+        private void btnEditar_Click(object sender, EventArgs e)
+        {
+            habilitar_controles();
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+        }
+
+        private void btnEliminar_Click(object sender, EventArgs e)
+        {
+            EliminarProductor();
+            deshabilitar_controles();
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+            btnCancelar.Enabled = false;
+
         }
     }
 }

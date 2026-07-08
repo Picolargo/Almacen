@@ -10,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Telerik.WinControls.UI;
 
 namespace Almacen
 {
@@ -167,11 +168,7 @@ namespace Almacen
         private void btnNuevo_Click(object sender, EventArgs e)
         {
             LimpiarFormulario();
-            btnGuardar.Enabled = true;
-            btnCancelar.Enabled = true;
-            txtNombre.Enabled = true;
-            cmbTipo.Enabled = true;
-            chkActivo.Enabled = true;
+            habilitarDeshabilitarControles(true);
             txtNombre.Focus();
         }
 
@@ -247,10 +244,11 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Ubicación actualizada correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarUbicaciones();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
+                        btnEliminar.Enabled = false;
+                        btnCancelar.Enabled = false;
                     }
                     else
                     {
@@ -296,10 +294,11 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Ubicación creada correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarUbicaciones();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
+                        btnEliminar.Enabled = false;
+                        btnCancelar.Enabled = false;
                     }
                     else
                     {
@@ -363,6 +362,9 @@ namespace Almacen
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarUbicaciones();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
+                        btnEliminar.Enabled = false;
+                        btnEditar.Enabled = false;
                     }
                     return;
                 }
@@ -387,10 +389,11 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Ubicación eliminada correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarUbicaciones();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
+                        btnEliminar.Enabled = false;
+                        btnEditar.Enabled = false;
                     }
                     else
                     {
@@ -409,6 +412,7 @@ namespace Almacen
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             LimpiarFormulario();
+            btnEditar.Enabled = false;
         }
 
         private void btnGestionarTipos_Click(object sender, EventArgs e)
@@ -426,6 +430,7 @@ namespace Almacen
         {
             if (gridUbicaciones.SelectedRows.Count > 0)
             {
+                habilitarDeshabilitarControles(false);
                 DataGridViewRow row = gridUbicaciones.SelectedRows[0];
 
                 idUbicacionEdit = Convert.ToInt32(row.Cells["id_ubicacion"].Value);
@@ -442,12 +447,25 @@ namespace Almacen
 
                 isEditMode = true;
                 lblInfo.Visible = false;
-                btnGuardar.Enabled = true;
                 btnCancelar.Enabled = true;
-                txtNombre.Enabled = true;
-                cmbTipo.Enabled = true;
-                chkActivo.Enabled = true;
+                btnEliminar.Enabled = true;
+                btnEditar.Enabled = true;
             }
+        }
+
+        private void btnEditar_Click(object sender, EventArgs e)
+        {
+            habilitarDeshabilitarControles(true);
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+        }
+        private void habilitarDeshabilitarControles(bool habilitar)
+        {
+            txtNombre.Enabled = habilitar;
+            cmbTipo.Enabled = habilitar;
+            chkActivo.Enabled = habilitar;
+            btnGuardar.Enabled = habilitar;
+            btnCancelar.Enabled = habilitar;
         }
     }
 }

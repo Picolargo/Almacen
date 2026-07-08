@@ -134,10 +134,7 @@ namespace Almacen
         private void btnNuevo_Click(object sender, EventArgs e)
         {
             LimpiarFormulario();
-            btnGuardar.Enabled = true;
-            btnCancelar.Enabled = true;
-            txtNombre.Enabled = true;
-            chkActivo.Enabled = true;
+            habilitarDeshabilitarControles(true);
 
             txtNombre.Focus();
         }
@@ -215,12 +212,12 @@ namespace Almacen
                         };
 
                         dbHelper.ExecuteNonQuery(query, parameters);
-                        MetroMessageBox.Show(this, "✅ Tipo actualizado.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
 
                     CargarTipos();
                     LimpiarFormulario();
+                    habilitarDeshabilitarControles(false);
+
                 }
                 else
                 {
@@ -255,10 +252,9 @@ namespace Almacen
 
                     if (filas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Tipo creado.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarTipos();
                         LimpiarFormulario();
+                        habilitarDeshabilitarControles(false);
                     }
                 }
             }
@@ -313,10 +309,11 @@ namespace Almacen
                     };
 
                     dbHelper.ExecuteNonQuery(queryDelete, paramDelete);
-                    MetroMessageBox.Show(this, "✅ Tipo eliminado.", "Éxito",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarTipos();
                     LimpiarFormulario();
+                    habilitarDeshabilitarControles(false);
+                    btnEditar.Enabled = false;
+                    btnEliminar.Enabled = false;
                 }
             }
             catch (Exception ex)
@@ -329,12 +326,23 @@ namespace Almacen
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             LimpiarFormulario();
+            habilitarDeshabilitarControles(false);
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+        }
+        private void habilitarDeshabilitarControles(bool habilitar)
+        {
+            txtNombre.Enabled = habilitar;
+            chkActivo.Enabled = habilitar;
+            btnGuardar.Enabled = habilitar;
+            btnCancelar.Enabled = habilitar;
         }
 
         private void gridTipos_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (gridTipos.SelectedRows.Count > 0)
             {
+                habilitarDeshabilitarControles(false);
                 DataGridViewRow row = gridTipos.SelectedRows[0];
                 idTipoEdit = Convert.ToInt32(row.Cells["id_tipo_ubicacion"].Value);
                 txtNombre.Text = row.Cells["nombre"].Value?.ToString();
@@ -343,10 +351,6 @@ namespace Almacen
                 isEditMode = true;
 
                 lblTitulo.Text = $"✏️ EDITANDO: {txtNombre.Text}";
-                btnGuardar.Enabled = true;
-                btnCancelar.Enabled = true;
-                txtNombre.Enabled = true;
-                chkActivo.Enabled = true;
 
                 // Mostrar información si está en uso
                 if (enUso > 0)
@@ -360,8 +364,17 @@ namespace Almacen
                 {
                     lblInfo.Visible = false;
                     btnEliminar.Enabled = true;
+                    btnEditar.Enabled = true;
                 }
+                btnCancelar.Enabled = true;
             }
+        }
+
+        private void btnEditar_Click(object sender, EventArgs e)
+        {
+            habilitarDeshabilitarControles(true);
+            btnEliminar.Enabled = false;
+            btnEditar.Enabled = false;
         }
     }
 }

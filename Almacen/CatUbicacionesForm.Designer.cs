@@ -53,6 +53,7 @@ namespace Almacen
             this.metroPanel1 = new MetroFramework.Controls.MetroPanel();
             this.lblTitulo = new MetroFramework.Controls.MetroLabel();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.btnEditar = new System.Windows.Forms.Button();
             this.pnlFormulario.SuspendLayout();
             this.pnlGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridUbicaciones)).BeginInit();
@@ -63,6 +64,7 @@ namespace Almacen
             // 
             this.pnlFormulario.BackColor = System.Drawing.Color.WhiteSmoke;
             this.pnlFormulario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlFormulario.Controls.Add(this.btnEditar);
             this.pnlFormulario.Controls.Add(this.btnGestionarTipos);
             this.pnlFormulario.Controls.Add(this.btnCancelar);
             this.pnlFormulario.Controls.Add(this.btnEliminar);
@@ -85,7 +87,7 @@ namespace Almacen
             // 
             this.btnGestionarTipos.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.btnGestionarTipos.Image = global::Almacen.Properties.Resources.adjust_9055031;
-            this.btnGestionarTipos.Location = new System.Drawing.Point(234, 239);
+            this.btnGestionarTipos.Location = new System.Drawing.Point(235, 239);
             this.btnGestionarTipos.Name = "btnGestionarTipos";
             this.btnGestionarTipos.Size = new System.Drawing.Size(38, 38);
             this.btnGestionarTipos.TabIndex = 13;
@@ -97,7 +99,7 @@ namespace Almacen
             this.btnCancelar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.btnCancelar.Enabled = false;
             this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_15617696;
-            this.btnCancelar.Location = new System.Drawing.Point(175, 239);
+            this.btnCancelar.Location = new System.Drawing.Point(191, 239);
             this.btnCancelar.Name = "btnCancelar";
             this.btnCancelar.Size = new System.Drawing.Size(38, 38);
             this.btnCancelar.TabIndex = 12;
@@ -108,8 +110,8 @@ namespace Almacen
             // 
             this.btnEliminar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.btnEliminar.Enabled = false;
-            this.btnEliminar.Image = ((System.Drawing.Image)(resources.GetObject("btnEliminar.Image")));
-            this.btnEliminar.Location = new System.Drawing.Point(124, 239);
+            this.btnEliminar.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
+            this.btnEliminar.Location = new System.Drawing.Point(147, 239);
             this.btnEliminar.Name = "btnEliminar";
             this.btnEliminar.Size = new System.Drawing.Size(38, 38);
             this.btnEliminar.TabIndex = 11;
@@ -121,7 +123,7 @@ namespace Almacen
             this.btnGuardar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.btnGuardar.Enabled = false;
             this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
-            this.btnGuardar.Location = new System.Drawing.Point(68, 239);
+            this.btnGuardar.Location = new System.Drawing.Point(59, 239);
             this.btnGuardar.Name = "btnGuardar";
             this.btnGuardar.Size = new System.Drawing.Size(38, 38);
             this.btnGuardar.TabIndex = 10;
@@ -147,6 +149,7 @@ namespace Almacen
             this.lblNombre.Size = new System.Drawing.Size(69, 19);
             this.lblNombre.TabIndex = 0;
             this.lblNombre.Text = "Ubicación:";
+            this.lblNombre.UseCustomBackColor = true;
             // 
             // txtNombre
             // 
@@ -189,6 +192,7 @@ namespace Almacen
             this.lblTipo.Size = new System.Drawing.Size(38, 19);
             this.lblTipo.TabIndex = 2;
             this.lblTipo.Text = "Tipo:";
+            this.lblTipo.UseCustomBackColor = true;
             // 
             // cmbTipo
             // 
@@ -208,6 +212,7 @@ namespace Almacen
             this.lblActivo.Size = new System.Drawing.Size(48, 19);
             this.lblActivo.TabIndex = 3;
             this.lblActivo.Text = "Activo:";
+            this.lblActivo.UseCustomBackColor = true;
             // 
             // chkActivo
             // 
@@ -219,6 +224,7 @@ namespace Almacen
             this.chkActivo.Size = new System.Drawing.Size(100, 25);
             this.chkActivo.TabIndex = 3;
             this.chkActivo.Text = "Activo";
+            this.chkActivo.UseCustomBackColor = true;
             this.chkActivo.UseSelectable = true;
             // 
             // lblInfo
@@ -319,6 +325,18 @@ namespace Almacen
             this.lblTitulo.TabIndex = 3;
             this.lblTitulo.Text = "📋 UBICACIONES";
             // 
+            // btnEditar
+            // 
+            this.btnEditar.Enabled = false;
+            this.btnEditar.Image = global::Almacen.Properties.Resources.pencil_18292298;
+            this.btnEditar.Location = new System.Drawing.Point(103, 241);
+            this.btnEditar.Name = "btnEditar";
+            this.btnEditar.Size = new System.Drawing.Size(38, 35);
+            this.btnEditar.TabIndex = 29;
+            this.btnEditar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnEditar.UseVisualStyleBackColor = true;
+            this.btnEditar.Click += new System.EventHandler(this.btnEditar_Click);
+            // 
             // CatUbicacionesForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -364,5 +382,6 @@ namespace Almacen
         private Button btnEliminar;
         private Button btnCancelar;
         private Button btnGestionarTipos;
+        private Button btnEditar;
     }
 }

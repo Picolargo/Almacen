@@ -8,7 +8,9 @@ using System;
 using System.Data;
 using System.Drawing;
 using System.IO;
+using System.Net.NetworkInformation;
 using System.Windows.Forms;
+using Telerik.WinControls.UI;
 
 namespace Almacen
 {
@@ -117,6 +119,8 @@ namespace Almacen
                 {
                     gridMotivos.DataSource = dtMotivos;
                     ConfigurarColumnasGrid();
+                    gridMotivos.Columns[0].Visible = false;
+                    gridMotivos.ClearSelection();
                     lblTotalRegistros.Text = $"Total: {dtMotivos.Rows.Count} registros";
                 }
                 else
@@ -261,8 +265,6 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Motivo actualizado correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarMotivos();
                         LimpiarCampos();
                     }
@@ -317,8 +319,6 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Motivo registrado correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarMotivos();
                         LimpiarCampos();
                     }
@@ -421,12 +421,6 @@ namespace Almacen
                     };
 
                     int filasAfectadas = dbHelper.ExecuteNonQuery(queryDelete, deleteParams);
-
-                    if (filasAfectadas > 0)
-                    {
-                        MetroMessageBox.Show(this, "✅ Motivo eliminado correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
                 }
 
                 CargarMotivos();
@@ -461,13 +455,6 @@ namespace Almacen
                 chkActivo.Checked = Convert.ToBoolean(drv["activo"]);
 
                 isEditMode = true;
-                btnGuardar.Text = "💾 Actualizar";
-                btnNuevo.Text = "📋 Nuevo";
-
-                // Habilitar campos
-                txtNombre.Enabled = true;
-                txtDescripcion.Enabled = true;
-                chkActivo.Enabled = true;
             }
             catch (Exception ex)
             {
@@ -487,8 +474,6 @@ namespace Almacen
 
             idMotivoEdit = 0;
             isEditMode = false;
-            btnGuardar.Text = "💾 Guardar";
-            btnNuevo.Text = "📋 Nuevo";
 
             txtNombre.Enabled = true;
             txtDescripcion.Enabled = true;
@@ -518,14 +503,6 @@ namespace Almacen
         // ================================================================
         // EVENTOS
         // ================================================================
-
-        /// <summary>
-        /// Evento: Selección en el grid
-        /// </summary>
-        private void gridMotivos_SelectionChanged(object sender, EventArgs e)
-        {
-            CargarMotivoEnCampos();
-        }
 
         /// <summary>
         /// Evento: Doble clic en el grid - Carga en campos para edición
@@ -572,24 +549,6 @@ namespace Almacen
             }
         }
 
-        /// <summary>
-        /// Evento: FormClosing - Confirmar salida si hay cambios
-        /// </summary>
-        private void CatMotivosSalidaForm_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if (isEditMode)
-            {
-                DialogResult result = MetroMessageBox.Show(this,
-                    "Hay cambios sin guardar.\n\n¿Desea cerrar sin guardar?",
-                    "Confirmar salida", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-                if (result == DialogResult.No)
-                {
-                    e.Cancel = true;
-                }
-            }
-        }
-
         private void btnFiltrar_Click(object sender, EventArgs e)
         {
             CargarMotivos();
@@ -606,18 +565,32 @@ namespace Almacen
         {
             LimpiarCampos();
             txtNombre.Focus();
+            habilitarDeshabilitarControles(true);
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+        }
+        private void habilitarDeshabilitarControles(bool habilitar)
+        {
+            txtNombre.Enabled = habilitar;
+            txtDescripcion.Enabled = habilitar;
+            chkActivo.Enabled = habilitar;
+            btnGuardar.Enabled = habilitar;
+            btnCancelar.Enabled = habilitar;
         }
 
         private void btnGuardar_Click(object sender, EventArgs e)
         {
             GuardarMotivo();
+            habilitarDeshabilitarControles(false);
         }
 
         private void btnEditar_Click(object sender, EventArgs e)
         {
             if (gridMotivos.SelectedRows.Count > 0)
             {
-                CargarMotivoEnCampos();
+                habilitarDeshabilitarControles(true);
+                btnEditar.Enabled = false;
+                btnEliminar.Enabled = false;
                 txtNombre.Focus();
                 txtNombre.SelectAll();
             }
@@ -633,11 +606,17 @@ namespace Almacen
         private void btnEliminar_Click(object sender, EventArgs e)
         {
             EliminarMotivo();
+            habilitarDeshabilitarControles(false);
+            btnEliminar.Enabled = false;
+            btnEditar.Enabled = false;
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             LimpiarCampos();
+            habilitarDeshabilitarControles(false);
+            btnEliminar.Enabled = false;
+            btnEditar.Enabled = false;
         }
 
         private void btnExportarExcel_Click(object sender, EventArgs e)
@@ -796,6 +775,20 @@ namespace Almacen
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
+        }
+
+        private void gridMotivos_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            habilitarDeshabilitarControles(false);
+            CargarMotivoEnCampos();
+            btnEditar.Enabled = true;
+            btnEliminar.Enabled = true;
+            btnCancelar.Enabled = true;
+        }
+
+        private void CatMotivosSalidaForm_Load(object sender, EventArgs e)
+        {
+            gridMotivos.ClearSelection();
         }
     }
 }
