@@ -434,6 +434,7 @@ namespace Almacen
         {
             try
             {
+                deshabilitarCampos();
                 if (gridVariedades.SelectedRows.Count == 0)
                     return;
 
@@ -448,7 +449,7 @@ namespace Almacen
                 txtDescripcion.Text = drv["descripcion"]?.ToString() ?? "";
                 chkActivo.Checked = Convert.ToBoolean(drv["activo"]);
 
-                isEditMode = true;
+                
             }
             catch (Exception ex)
             {
@@ -542,6 +543,7 @@ namespace Almacen
         private void btnNuevo_Click(object sender, EventArgs e)
         {
             LimpiarCampos();
+            deshabilitarCampos();
             txtNombre.Enabled = true;
             txtDescripcion.Enabled = true;
             btnGuardar.Enabled = true;

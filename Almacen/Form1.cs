@@ -55,50 +55,36 @@ namespace Almacen
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
+                // Consulta usando la vista v_estado_actual (ya creada en la BD)
                 string query = @"
-            SELECT 
-                v.op as OP,
-                SUM(v.kilos) as TOTAL_KILOS,
-                COUNT(v.no_cajon) as TOTAL_CAJONES,
-                MIN(ci.fecha_produccion) as MAS_ANTIGUO,
-                MAX(ci.fecha_produccion) as MAS_RECIENTE
-            FROM v_estado_actual v
-            INNER JOIN cat_estados c ON v.estado = c.nombre
-            INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
-            INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
-                AND con.op = v.op 
-                AND con.lote = v.lote
-                AND con.activo = TRUE
-            INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
-                AND ci.op = v.op 
-                AND ci.lote = v.lote
-                AND ci.fecha_carga = (
-                    SELECT MAX(fecha_carga) 
-                    FROM carga_inventario ci2 
-                    WHERE ci2.no_cajon = v.no_cajon 
-                        AND ci2.op = v.op 
-                        AND ci2.lote = v.lote
-                )
-            WHERE v.estado = 'Liberado'
-              AND NOT EXISTS (
-                  SELECT 1 
-                  FROM movimientos m
-                  WHERE m.id_contenedor = con.id_contenedor
-                  AND m.tipo_movimiento IN ('Produccion', 'Embarques')
-              )
-              AND NOT EXISTS (
-                  SELECT 1 
-                  FROM requisicion_detalle rd
-                  INNER JOIN requisiciones r ON rd.id_requisicion = r.id_requisicion
-                  WHERE rd.id_contenedor = con.id_contenedor
-                  AND r.estado_requisicion IN ('Pendiente', 'En preparacion', 'Entregada')
-              )
-            GROUP BY v.op
-            HAVING SUM(v.kilos) > 0
-            ORDER BY v.op ASC";
+    SELECT 
+        v.op as OP,
+        SUM(v.kilos) as TOTAL_KILOS,
+        COUNT(v.no_cajon) as TOTAL_CAJONES,
+        MIN(v.fecha_produccion) as MAS_ANTIGUO,
+        MAX(v.fecha_produccion) as MAS_RECIENTE
+    FROM v_estado_actual v
+    WHERE v.estado_nombre = 'Liberado'
+        AND NOT EXISTS (
+            SELECT 1 
+            FROM movimientos m
+            WHERE m.id_contenedor = v.id_contenedor
+                AND m.tipo_movimiento IN ('Produccion', 'Embarques')
+        )
+        AND NOT EXISTS (
+            SELECT 1 
+            FROM requisicion_detalle rd
+            INNER JOIN requisiciones r ON rd.id_requisicion = r.id_requisicion
+            WHERE rd.id_contenedor = v.id_contenedor
+                AND r.estado_requisicion IN ('Pendiente', 'En preparacion', 'Entregada')
+        )
+    GROUP BY v.op
+    HAVING SUM(v.kilos) > 0
+    ORDER BY v.op ASC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
+                // Crear DataTable para mostrar con total
                 DataTable dtConTotal = new DataTable();
                 dtConTotal.Columns.Add("OP", typeof(string));
                 dtConTotal.Columns.Add("TOTAL_KILOS", typeof(decimal));
@@ -125,6 +111,7 @@ namespace Almacen
                         totalCajones += Convert.ToInt32(row["TOTAL_CAJONES"]);
                     }
 
+                    // Agregar fila de totales
                     DataRow totalRow = dtConTotal.NewRow();
                     totalRow["OP"] = "📊 TOTAL GENERAL";
                     totalRow["TOTAL_KILOS"] = totalKilos;
@@ -133,15 +120,28 @@ namespace Almacen
                     totalRow["MAS_RECIENTE"] = DBNull.Value;
                     dtConTotal.Rows.Add(totalRow);
                 }
+                else
+                {
+                    // Si no hay datos, mostrar mensaje
+                    DataRow emptyRow = dtConTotal.NewRow();
+                    emptyRow["OP"] = "📭 Sin registros disponibles";
+                    emptyRow["TOTAL_KILOS"] = 0;
+                    emptyRow["TOTAL_CAJONES"] = 0;
+                    emptyRow["MAS_ANTIGUO"] = DBNull.Value;
+                    emptyRow["MAS_RECIENTE"] = DBNull.Value;
+                    dtConTotal.Rows.Add(emptyRow);
+                }
 
                 grid_Inventario.DataSource = dtConTotal;
                 grid_Inventario.ClearSelection();
+
+                // ✅ Usa TU configuración de grid (la que ya tienes)
                 ConfigurarGridResumen();
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al cargar inventario: {ex.Message}", "Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MetroMessageBox.Show(this, $"Error al cargar inventario: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -690,6 +690,26 @@ namespace Almacen
                 connectionString
             );
             form.Show();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            var formmateriaprima = new MateriaPrimaEntradaForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            formmateriaprima.Show();
+        }
+
+        private void toolStripMenuItem6_Click(object sender, EventArgs e)
+        {
+            var formProcedencia = new CatProcedenciasForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            formProcedencia.Show();
         }
     }
 }
