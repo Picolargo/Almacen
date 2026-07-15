@@ -125,6 +125,7 @@ namespace Almacen
                     gridVariedades.DataSource = null;
                     lblTotalRegistros.Text = "Total: 0 registros";
                 }
+                gridVariedades.ClearSelection();
             }
             catch (Exception ex)
             {
@@ -579,6 +580,7 @@ namespace Almacen
                 chkActivo.Enabled = true;
                 isEditMode = true;
                 btnEditar.Enabled = false;
+                btnEliminar.Enabled = false;
                 txtNombre.Focus();
             }
             else

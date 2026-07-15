@@ -75,7 +75,6 @@ namespace Almacen
             txtPesoPromedio.ReadOnly = true;
             txtDiferenciaKg.ReadOnly = true;
             txtEtiqueta.ReadOnly = true;
-            txtDiasCamara.ReadOnly = true;
 
             dtpFechaEntrada.Value = DateTime.Now;
             cmbSemaforo.SelectedIndex = 0;
@@ -103,7 +102,6 @@ namespace Almacen
         private void ConfigurarEventosCalculo()
         {
             // Los eventos ya están suscritos en el Designer
-            // Solo necesitamos que los métodos existan
         }
 
         // ================================================================
@@ -173,7 +171,6 @@ namespace Almacen
                 txtDiferenciaKg.Text = diferenciaKg != 0 ? diferenciaKg.ToString("0.00") : "0.00";
 
                 CalcularEtiqueta();
-                CalcularDiasCamara();
             }
             catch (Exception)
             {
@@ -212,38 +209,6 @@ namespace Almacen
                     txtEtiqueta.BackColor = Color.WhiteSmoke;
                     txtEtiqueta.ForeColor = Color.Black;
                     break;
-            }
-        }
-
-        private void CalcularDiasCamara()
-        {
-            if (cmbUbicacion.SelectedItem != null)
-            {
-                DataRowView drv = (DataRowView)cmbUbicacion.SelectedItem;
-                string tipoNombre = drv["tipo_nombre"]?.ToString() ?? "";
-                string nombreUbicacion = drv["nombre"]?.ToString() ?? "";
-
-                bool esCamara = tipoNombre.ToUpper().Contains("REFRIGERACION") ||
-                                nombreUbicacion.ToUpper().Contains("CAMARA");
-
-                if (esCamara)
-                {
-                    int dias = (DateTime.Now - dtpFechaEntrada.Value).Days;
-                    txtDiasCamara.Text = dias >= 0 ? dias.ToString() : "0";
-                    cmbTipoAlmacenamiento.Visible = true;
-                    lblTipoAlmacenamiento.Visible = true;
-                }
-                else
-                {
-                    txtDiasCamara.Text = "0";
-                    cmbTipoAlmacenamiento.Visible = false;
-                    lblTipoAlmacenamiento.Visible = false;
-                    cmbTipoAlmacenamiento.SelectedIndex = -1;
-                }
-            }
-            else
-            {
-                txtDiasCamara.Text = "0";
             }
         }
 
@@ -295,13 +260,13 @@ namespace Almacen
                 cmbUbicacion.SelectedIndex = -1;
 
                 // ================================================================
-                // PROCEDENCIAS
+                // PROCEDENCIAS - con AutoComplete
                 // ================================================================
                 string queryProcedencias = @"
-            SELECT id_procedencia, nombre 
-            FROM cat_procedencias 
-            WHERE activo = true 
-            ORDER BY nombre";
+                    SELECT DISTINCT id_procedencia, nombre 
+                    FROM cat_procedencias 
+                    WHERE activo = true 
+                    ORDER BY nombre";
 
                 DataTable dtProcedencias = dbHelper.ExecuteSelectQuery(queryProcedencias);
                 cmbProcedencia.DataSource = dtProcedencias;
@@ -309,9 +274,38 @@ namespace Almacen
                 cmbProcedencia.ValueMember = "id_procedencia";
                 cmbProcedencia.SelectedIndex = -1;
 
+                // ================================================================
+                // CHOFERES - con AutoComplete
+                // ================================================================
+                string queryChoferes = @"
+                    SELECT id_chofer, nombre 
+                    FROM cat_choferes 
+                    WHERE activo = true 
+                    ORDER BY nombre";
+
+                DataTable dtChoferes = dbHelper.ExecuteSelectQuery(queryChoferes);
+                cmbChofer.DataSource = dtChoferes;
+                cmbChofer.DisplayMember = "nombre";
+                cmbChofer.ValueMember = "id_chofer";
+                cmbChofer.SelectedIndex = -1;
+
+                // ================================================================
+                // LOGOS - desde materia_prima_entrada (distintos)
+                // ================================================================
+                string queryLogos = @"
+                    SELECT DISTINCT logo 
+                    FROM materia_prima_entrada 
+                    WHERE logo IS NOT NULL AND logo != ''
+                    ORDER BY logo";
+
+                DataTable dtLogos = dbHelper.ExecuteSelectQuery(queryLogos);
+                cmbLogo.DataSource = dtLogos;
+                cmbLogo.DisplayMember = "logo";
+                cmbLogo.ValueMember = "logo";
+                cmbLogo.SelectedIndex = -1;
+
                 // Tamaños
                 cmbTamanio.SelectedIndex = -1;
-               
 
                 // Sugerencias
                 cmbSugerencia.SelectedIndex = -1;
@@ -329,9 +323,199 @@ namespace Almacen
             }
         }
 
-        private void cmbUbicacion_SelectedIndexChanged(object sender, EventArgs e)
+        // ================================================================
+        // MÉTODOS AUXILIARES PARA GUARDAR CATÁLOGOS DESDE COMBOS
+        // ================================================================
+
+        /// <summary>
+        /// Guarda un chofer si no existe y devuelve el ID
+        /// </summary>
+        private int GuardarChoferSiNoExiste(string nombreChofer)
         {
-            CalcularDiasCamara();
+            if (string.IsNullOrWhiteSpace(nombreChofer))
+                return -1;
+
+            try
+            {
+                // Verificar si ya existe
+                string queryCheck = "SELECT id_chofer FROM cat_choferes WHERE nombre ILIKE @nombre";
+                NpgsqlParameter[] checkParams = new NpgsqlParameter[]
+                {
+                    new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreChofer }
+                };
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(queryCheck, checkParams);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    return Convert.ToInt32(dt.Rows[0]["id_chofer"]);
+                }
+
+                // Insertar nuevo chofer (solo nombre, teléfono en blanco)
+                string queryInsert = @"
+                    INSERT INTO cat_choferes (nombre, telefono, activo)
+                    VALUES (@nombre, NULL, true)
+                    RETURNING id_chofer";
+
+                NpgsqlParameter[] insertParams = new NpgsqlParameter[]
+                {
+                    new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreChofer }
+                };
+
+                int nuevoId = dbHelper.ExecuteScalarInt(queryInsert, insertParams);
+
+                if (nuevoId > 0)
+                {
+                    CargarChoferes();
+                    return nuevoId;
+                }
+
+                return -1;
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    string queryGet = "SELECT id_chofer FROM cat_choferes WHERE nombre ILIKE @nombre";
+                    NpgsqlParameter[] getParams = new NpgsqlParameter[]
+                    {
+                        new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreChofer }
+                    };
+                    DataTable dt = dbHelper.ExecuteSelectQuery(queryGet, getParams);
+                    if (dt != null && dt.Rows.Count > 0)
+                        return Convert.ToInt32(dt.Rows[0]["id_chofer"]);
+                }
+                catch { }
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// Guarda una procedencia si no existe y devuelve el ID
+        /// </summary>
+        private int GuardarProcedenciaSiNoExiste(string nombreProcedencia)
+        {
+            if (string.IsNullOrWhiteSpace(nombreProcedencia))
+                return -1;
+
+            try
+            {
+                string queryCheck = "SELECT id_procedencia FROM cat_procedencias WHERE nombre ILIKE @nombre";
+                NpgsqlParameter[] checkParams = new NpgsqlParameter[]
+                {
+                    new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreProcedencia }
+                };
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(queryCheck, checkParams);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    return Convert.ToInt32(dt.Rows[0]["id_procedencia"]);
+                }
+
+                string queryInsert = @"
+                    INSERT INTO cat_procedencias (nombre, activo, created_by)
+                    VALUES (@nombre, true, @created_by)
+                    RETURNING id_procedencia";
+
+                NpgsqlParameter[] insertParams = new NpgsqlParameter[]
+                {
+                    new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreProcedencia },
+                    new NpgsqlParameter("@created_by", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual }
+                };
+
+                int nuevoId = dbHelper.ExecuteScalarInt(queryInsert, insertParams);
+
+                if (nuevoId > 0)
+                {
+                    CargarProcedencias();
+                    return nuevoId;
+                }
+
+                return -1;
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    string queryGet = "SELECT id_procedencia FROM cat_procedencias WHERE nombre ILIKE @nombre";
+                    NpgsqlParameter[] getParams = new NpgsqlParameter[]
+                    {
+                        new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreProcedencia }
+                    };
+                    DataTable dt = dbHelper.ExecuteSelectQuery(queryGet, getParams);
+                    if (dt != null && dt.Rows.Count > 0)
+                        return Convert.ToInt32(dt.Rows[0]["id_procedencia"]);
+                }
+                catch { }
+                return -1;
+            }
+        }
+
+        /// <summary>
+        /// Recarga solo el combobox de choferes
+        /// </summary>
+        private void CargarChoferes()
+        {
+            try
+            {
+                string query = @"
+                    SELECT id_chofer, nombre 
+                    FROM cat_choferes 
+                    WHERE activo = true 
+                    ORDER BY nombre";
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+                cmbChofer.DataSource = dt;
+                cmbChofer.DisplayMember = "nombre";
+                cmbChofer.ValueMember = "id_chofer";
+                cmbChofer.SelectedIndex = -1;
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// Recarga solo el combobox de procedencias
+        /// </summary>
+        private void CargarProcedencias()
+        {
+            try
+            {
+                string query = @"
+                    SELECT id_procedencia, nombre 
+                    FROM cat_procedencias 
+                    WHERE activo = true 
+                    ORDER BY nombre";
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+                cmbProcedencia.DataSource = dt;
+                cmbProcedencia.DisplayMember = "nombre";
+                cmbProcedencia.ValueMember = "id_procedencia";
+                cmbProcedencia.SelectedIndex = -1;
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// Recarga solo el combobox de logos
+        /// </summary>
+        private void CargarLogos()
+        {
+            try
+            {
+                string query = @"
+                    SELECT DISTINCT logo 
+                    FROM materia_prima_entrada 
+                    WHERE logo IS NOT NULL AND logo != ''
+                    ORDER BY logo";
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+                cmbLogo.DataSource = dt;
+                cmbLogo.DisplayMember = "logo";
+                cmbLogo.ValueMember = "logo";
+                cmbLogo.SelectedIndex = -1;
+            }
+            catch { }
         }
 
         // ================================================================
@@ -342,39 +526,43 @@ namespace Almacen
             try
             {
                 string query = @"
-                    SELECT 
-                        m.id_entrada,
-                        m.fecha_entrada,
-                        m.lote,
-                        p.nombre AS productor,
-                        m.procedencia,
-                        v.nombre AS variedad,
-                        m.logo,
-                        m.trailer,
-                        m.entrada_cajones,
-                        m.peso_bruto,
-                        m.peso_tara,
-                        m.peso_neto,
-                        m.peso_promedio,
-                        m.peso_pico_largo,
-                        m.diferencia_kg,
-                        m.tamanio,
-                        m.apuro,
-                        m.etiqueta,
-                        m.semaforo,
-                        m.sugerencia_produccion,
-                        m.ubicacion,
-                        m.costo,
-                        m.nombre_chofer AS chofer,
-                        COALESCE(SUM(rmpd.cantidad_cajones), 0) AS entregas,
-                        (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0)) AS restante,
-                        public.calcular_dias_camara(m.fecha_entrada, m.ubicacion) AS dias_camara,
-                        TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro
-                    FROM materia_prima_entrada m
-                    LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
-                    LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
-                    LEFT JOIN requisiciones_materia_prima_detalle rmpd ON m.id_entrada = rmpd.id_entrada_materia_prima
-                    WHERE 1=1";
+            SELECT 
+                m.id_entrada,
+                m.fecha_entrada,
+                m.lote,
+                m.id_productor,
+                p.nombre AS productor,
+                m.id_variedad,
+                v.nombre AS variedad,
+                m.id_procedencia,                 -- ✅ AGREGADO
+                m.procedencia,
+                m.id_chofer,                      -- ✅ AGREGADO
+                m.nombre_chofer AS chofer,
+                m.logo,
+                m.trailer,
+                m.entrada_cajones,
+                m.peso_bruto,
+                m.peso_tara,
+                m.peso_neto,
+                m.peso_promedio,
+                m.peso_pico_largo,
+                m.diferencia_kg,
+                m.tamanio,
+                m.apuro,
+                m.etiqueta,
+                m.semaforo,
+                m.sugerencia_produccion,
+                m.ubicacion,
+                m.costo,
+                m.observaciones,                  -- ✅ AGREGADO
+                COALESCE(SUM(rmpd.cantidad_cajones), 0) AS entregas,
+                (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0)) AS restante,
+                TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro
+            FROM materia_prima_entrada m
+            LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+            LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
+            LEFT JOIN requisiciones_materia_prima_detalle rmpd ON m.id_entrada = rmpd.id_entrada_materia_prima
+            WHERE 1=1";
 
                 string filtroBuscar = txtBuscar.Text.Trim();
                 if (!string.IsNullOrEmpty(filtroBuscar))
@@ -385,12 +573,13 @@ namespace Almacen
                              $"OR m.logo ILIKE '%{filtroBuscar}%')";
                 }
 
-                query += " GROUP BY m.id_entrada, m.fecha_entrada, m.lote, p.nombre, m.procedencia, " +
-                         "v.nombre, m.logo, m.trailer, m.entrada_cajones, " +
+                query += " GROUP BY m.id_entrada, m.fecha_entrada, m.lote, m.id_productor, p.nombre, " +
+                         "m.id_variedad, v.nombre, m.id_procedencia, m.procedencia, m.id_chofer, " +
+                         "m.nombre_chofer, m.logo, m.trailer, m.entrada_cajones, " +
                          "m.peso_bruto, m.peso_tara, m.peso_neto, m.peso_promedio, " +
                          "m.peso_pico_largo, m.diferencia_kg, m.tamanio, m.apuro, m.etiqueta, " +
                          "m.semaforo, m.sugerencia_produccion, m.ubicacion, " +
-                         "m.costo, m.nombre_chofer, m.fecha_registro " +
+                         "m.costo, m.observaciones, m.fecha_registro " +
                          "ORDER BY m.fecha_entrada DESC, m.id_entrada DESC";
 
                 dtEntradas = dbHelper.ExecuteSelectQuery(query);
@@ -413,35 +602,40 @@ namespace Almacen
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
         private void ConfigurarColumnasGrid()
         {
             gridEntradas.Columns.Clear();
 
-            var columns = new (string name, string header, string property, int fillWeight)[]
+            var columns = new (string name, string header, string property, int fillWeight, bool visible)[]
             {
-                ("id_entrada", "ID", "id_entrada", 0),
-                ("fecha_entrada", "Fecha", "fecha_entrada", 8),
-                ("lote", "Lote", "lote", 10),
-                ("productor", "Productor", "productor", 12),
-                ("variedad", "Variedad", "variedad", 8),
-                ("logo", "Logo", "logo", 10),
-                ("trailer", "Tráiler", "trailer", 8),
-                ("entrada_cajones", "Cajones", "entrada_cajones", 5),
-                ("entregas", "Entregas", "entregas", 5),
-                ("restante", "Restante", "restante", 5),
-                ("peso_neto", "Kilos", "peso_neto", 7),
-                ("tamanio", "Tamaño", "tamanio", 6),
-                ("etiqueta", "Etiqueta", "etiqueta", 6),
-                ("sugerencia_produccion", "Sugerencia", "sugerencia_produccion", 8),
-                ("ubicacion", "Ubicación", "ubicacion", 8),
-                ("semaforo", "Semáforo", "semaforo", 8),
-                ("dias_camara", "Días Cámara", "dias_camara", 5)
+        // Columnas ocultas (ID)
+        ("id_entrada", "ID", "id_entrada", 0, false),
+        ("id_productor", "ID Productor", "id_productor", 0, false),
+        ("id_variedad", "ID Variedad", "id_variedad", 0, false),
+        ("id_procedencia", "ID Procedencia", "id_procedencia", 0, false),
+        ("id_chofer", "ID Chofer", "id_chofer", 0, false),
+        
+        // Columnas visibles
+        ("fecha_entrada", "Fecha", "fecha_entrada", 8, true),
+        ("lote", "Lote", "lote", 10, true),
+        ("productor", "Productor", "productor", 12, true),
+        ("variedad", "Variedad", "variedad", 8, true),
+        ("logo", "Logo", "logo", 10, true),
+        ("trailer", "Tráiler", "trailer", 8, true),
+        ("entrada_cajones", "Cajones", "entrada_cajones", 5, true),
+        ("entregas", "Entregas", "entregas", 5, true),
+        ("restante", "Restante", "restante", 5, true),
+        ("peso_neto", "Kilos", "peso_neto", 7, true),
+        ("tamanio", "Tamaño", "tamanio", 6, true),
+        ("etiqueta", "Etiqueta", "etiqueta", 6, true),
+        ("sugerencia_produccion", "Sugerencia", "sugerencia_produccion", 8, true),
+        ("ubicacion", "Ubicación", "ubicacion", 8, true),
+        ("semaforo", "Semáforo", "semaforo", 8, true)
             };
 
             foreach (var col in columns)
             {
-                if (col.fillWeight == 0)
+                if (!col.visible)
                 {
                     gridEntradas.Columns.Add(new DataGridViewTextBoxColumn
                     {
@@ -486,13 +680,63 @@ namespace Almacen
                 string tamanio = cmbTamanio.SelectedItem?.ToString();
                 int apuro = (int)nudApuro.Value;
                 string semaforo = cmbSemaforo.SelectedItem?.ToString();
-                string nombreChofer = txtNombreChofer.Text.Trim();
+
+                // ================================================================
+                // OBTENER CHOFER (si escribió uno nuevo, guardarlo)
+                // ================================================================
+                string nombreChofer = cmbChofer.Text.Trim();
+
+                if (!string.IsNullOrEmpty(nombreChofer))
+                {
+                    bool existe = false;
+                    foreach (DataRowView item in cmbChofer.Items)
+                    {
+                        if (item["nombre"].ToString().Equals(nombreChofer, StringComparison.OrdinalIgnoreCase))
+                        {
+                            existe = true;
+                            break;
+                        }
+                    }
+
+                    if (!existe)
+                    {
+                        GuardarChoferSiNoExiste(nombreChofer);
+                    }
+                }
+
+                // ================================================================
+                // OBTENER PROCEDENCIA (si escribió una nueva, guardarla)
+                // ================================================================
+                string procedencia = cmbProcedencia.Text.Trim();
+
+                if (!string.IsNullOrEmpty(procedencia))
+                {
+                    bool existe = false;
+                    foreach (DataRowView item in cmbProcedencia.Items)
+                    {
+                        if (item["nombre"].ToString().Equals(procedencia, StringComparison.OrdinalIgnoreCase))
+                        {
+                            existe = true;
+                            break;
+                        }
+                    }
+
+                    if (!existe)
+                    {
+                        GuardarProcedenciaSiNoExiste(procedencia);
+                    }
+                }
+
+                // ================================================================
+                // OBTENER LOGO (si escribió uno nuevo, se guardará en la tabla)
+                // ================================================================
+                string logo = cmbLogo.Text.Trim();
+                bool logoNuevo = !string.IsNullOrEmpty(logo) && !LogoExiste(logo);
+
                 string observaciones = txtObservaciones.Text.Trim();
                 string tipoAlmacenamiento = cmbTipoAlmacenamiento.Visible ? cmbTipoAlmacenamiento.SelectedItem?.ToString() : null;
                 string sugerencia = cmbSugerencia.SelectedItem?.ToString();
-                string procedencia = cmbProcedencia.SelectedItem != null ? cmbProcedencia.Text : null;
                 string ubicacion = cmbUbicacion.SelectedItem != null ? cmbUbicacion.Text : null;
-                string logo = txtLogo.Text.Trim();
                 decimal costo = 0;
                 if (!string.IsNullOrEmpty(txtCosto.Text))
                     decimal.TryParse(txtCosto.Text, out costo);
@@ -552,6 +796,9 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
+                        if (logoNuevo)
+                            CargarLogos();
+
                         MetroMessageBox.Show(this, "✅ Entrada actualizada correctamente.", "Éxito",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEntradas();
@@ -608,6 +855,9 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
+                        if (logoNuevo)
+                            CargarLogos();
+
                         MetroMessageBox.Show(this, "✅ Entrada registrada correctamente.", "Éxito",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEntradas();
@@ -626,6 +876,31 @@ namespace Almacen
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        /// <summary>
+        /// Verifica si un logo ya existe en la tabla materia_prima_entrada
+        /// </summary>
+        private bool LogoExiste(string logo)
+        {
+            if (string.IsNullOrEmpty(logo))
+                return false;
+
+            try
+            {
+                string query = "SELECT COUNT(*) FROM materia_prima_entrada WHERE logo = @logo";
+                NpgsqlParameter[] parameters = new NpgsqlParameter[]
+                {
+                    new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
+                };
+                int count = dbHelper.ExecuteScalarInt(query, parameters);
+                return count > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private string MostrarInputBox(string titulo, string mensaje)
         {
             using (var form = new MetroFramework.Forms.MetroForm())
@@ -695,7 +970,6 @@ namespace Almacen
                     return;
                 }
 
-                // Verificar si tiene requisiciones asociadas
                 string queryCheck = @"
                     SELECT COUNT(*) 
                     FROM requisiciones_materia_prima_detalle 
@@ -727,7 +1001,6 @@ namespace Almacen
                 if (confirm != DialogResult.Yes)
                     return;
 
-                // Eliminar físicamente
                 string queryDelete = @"
                     DELETE FROM materia_prima_entrada 
                     WHERE id_entrada = @id_entrada";
@@ -785,12 +1058,62 @@ namespace Almacen
                 cmbTamanio.SelectedItem = drv["tamanio"]?.ToString();
                 nudApuro.Value = drv["apuro"] != DBNull.Value ? Convert.ToInt32(drv["apuro"]) : 0;
                 cmbSemaforo.SelectedItem = drv["semaforo"]?.ToString() ?? "EN ESPERA DE ANALISIS";
-                txtNombreChofer.Text = drv["chofer"]?.ToString() ?? "";
+
+                // Cargar chofer
+                string chofer = drv["chofer"]?.ToString();
+                if (!string.IsNullOrEmpty(chofer))
+                {
+                    cmbChofer.SelectedIndex = -1;
+                    foreach (DataRowView item in cmbChofer.Items)
+                    {
+                        if (item["nombre"].ToString() == chofer)
+                        {
+                            cmbChofer.SelectedItem = item;
+                            break;
+                        }
+                    }
+                    if (cmbChofer.SelectedIndex == -1)
+                        cmbChofer.Text = chofer;
+                }
+
                 txtObservaciones.Text = drv["observaciones"]?.ToString() ?? "";
                 cmbSugerencia.SelectedItem = drv["sugerencia_produccion"]?.ToString();
-                cmbProcedencia.SelectedValue = Convert.ToInt32(drv["id_procedencia"]);
+
+                // Cargar procedencia
+                string procedencia = drv["procedencia"]?.ToString();
+                if (!string.IsNullOrEmpty(procedencia))
+                {
+                    cmbProcedencia.SelectedIndex = -1;
+                    foreach (DataRowView item in cmbProcedencia.Items)
+                    {
+                        if (item["nombre"].ToString() == procedencia)
+                        {
+                            cmbProcedencia.SelectedItem = item;
+                            break;
+                        }
+                    }
+                    if (cmbProcedencia.SelectedIndex == -1)
+                        cmbProcedencia.Text = procedencia;
+                }
+
+                // Cargar logo
+                string logo = drv["logo"]?.ToString();
+                if (!string.IsNullOrEmpty(logo))
+                {
+                    cmbLogo.SelectedIndex = -1;
+                    foreach (DataRowView item in cmbLogo.Items)
+                    {
+                        if (item["logo"].ToString() == logo)
+                        {
+                            cmbLogo.SelectedItem = item;
+                            break;
+                        }
+                    }
+                    if (cmbLogo.SelectedIndex == -1)
+                        cmbLogo.Text = logo;
+                }
+
                 txtCosto.Text = drv["costo"]?.ToString() ?? "";
-                txtLogo.Text = drv["logo"]?.ToString() ?? "";
 
                 string ubicacion = drv["ubicacion"]?.ToString();
                 if (!string.IsNullOrEmpty(ubicacion))
@@ -838,17 +1161,19 @@ namespace Almacen
             nudApuro.Value = 0;
             txtEtiqueta.Clear();
             cmbSemaforo.SelectedIndex = 0;
-            txtNombreChofer.Clear();
+            cmbChofer.SelectedIndex = -1;
+            cmbChofer.Text = "";
             txtObservaciones.Clear();
             cmbSugerencia.SelectedIndex = -1;
             cmbProcedencia.SelectedIndex = -1;
+            cmbProcedencia.Text = "";
             txtCosto.Clear();
-            txtLogo.Clear();
+            cmbLogo.SelectedIndex = -1;
+            cmbLogo.Text = "";
             cmbTipoAlmacenamiento.SelectedIndex = -1;
             cmbTipoAlmacenamiento.Visible = false;
             lblTipoAlmacenamiento.Visible = false;
             cmbUbicacion.SelectedIndex = -1;
-            txtDiasCamara.Text = "0";
 
             idEntradaEdit = 0;
             isEditMode = false;
@@ -874,12 +1199,12 @@ namespace Almacen
             cmbTamanio.Enabled = enabled;
             nudApuro.Enabled = enabled;
             cmbSemaforo.Enabled = enabled;
-            txtNombreChofer.Enabled = enabled;
+            cmbChofer.Enabled = enabled;
             txtObservaciones.Enabled = enabled;
             cmbSugerencia.Enabled = enabled;
             cmbProcedencia.Enabled = enabled;
             txtCosto.Enabled = enabled;
-            txtLogo.Enabled = enabled;
+            cmbLogo.Enabled = enabled;
             cmbUbicacion.Enabled = enabled;
             btnGuardar.Enabled = enabled;
             btnCancelar.Enabled = enabled;
@@ -965,7 +1290,6 @@ namespace Almacen
                     {
                         var worksheet = package.Workbook.Worksheets.Add("MateriaPrima");
 
-                        // Título
                         worksheet.Cells["A1"].Value = "📦 ENTRADAS DE MATERIA PRIMA";
                         worksheet.Cells["A1:Q1"].Merge = true;
                         worksheet.Cells["A1"].Style.Font.Size = 18;
@@ -976,7 +1300,6 @@ namespace Almacen
                         worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                         worksheet.Row(1).Height = 35;
 
-                        // Subtítulo
                         string filtros = "Todos los registros";
                         if (!string.IsNullOrWhiteSpace(txtBuscar.Text))
                             filtros = $"Búsqueda: {txtBuscar.Text}";
@@ -987,21 +1310,20 @@ namespace Almacen
                         worksheet.Cells["A2"].Style.Font.Italic = true;
                         worksheet.Row(2).Height = 20;
 
-                        // Encabezados
                         int rowHeader = 4;
                         string[] headers = {
                             "Fecha", "Lote", "Productor", "Variedad", "Logo",
                             "Tráiler", "Cajones", "Entregas", "Restante",
                             "Peso Bruto", "Tara", "Peso Neto", "Promedio",
                             "Tamaño", "Apuro", "Etiqueta", "Semáforo",
-                            "Sugerencia", "Ubicación", "Días Cámara"
+                            "Sugerencia", "Ubicación"
                         };
                         string[] columns = {
                             "fecha_entrada", "lote", "productor", "variedad", "logo",
                             "trailer", "entrada_cajones", "entregas", "restante",
                             "peso_bruto", "peso_tara", "peso_neto", "peso_promedio",
                             "tamanio", "apuro", "etiqueta", "semaforo",
-                            "sugerencia_produccion", "ubicacion", "dias_camara"
+                            "sugerencia_produccion", "ubicacion"
                         };
 
                         for (int i = 0; i < headers.Length; i++)
@@ -1018,7 +1340,6 @@ namespace Almacen
                         }
                         worksheet.Row(rowHeader).Height = 25;
 
-                        // Datos
                         int rowData = rowHeader + 1;
                         int totalRegistros = 0;
                         int totalCajones = 0;
@@ -1045,7 +1366,6 @@ namespace Almacen
                             rowData++;
                         }
 
-                        // Resumen
                         int rowFooter = rowData + 2;
                         worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN";
                         worksheet.Cells[$"A{rowFooter}:Q{rowFooter}"].Merge = true;
@@ -1176,6 +1496,11 @@ namespace Almacen
                     cmbProcedencia.SelectedValue = Convert.ToInt32(drv["id_procedencia"]);
                 }
             }
+        }
+
+        private void MateriaPrimaEntradaForm_Load(object sender, EventArgs e)
+        {
+            dtpFechaEntrada.Value = DateTime.Today;
         }
     }
 }

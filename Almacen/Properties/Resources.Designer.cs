@@ -383,6 +383,16 @@ namespace Almacen.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap steering_wheel_8268708 {
+            get {
+                object obj = ResourceManager.GetObject("steering-wheel_8268708", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap trash_18292359 {
             get {
                 object obj = ResourceManager.GetObject("trash_18292359", resourceCulture);

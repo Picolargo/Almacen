@@ -147,6 +147,12 @@
     <Compile Include="CargaInventariosform.Designer.cs">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
     </Compile>
+    <Compile Include="CatChoferesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CatChoferesForm.Designer.cs">
+      <DependentUpon>CatChoferesForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="CatClientesForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -241,6 +247,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="CargaInventariosform.resx">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CatChoferesForm.resx">
+      <DependentUpon>CatChoferesForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="CatClientesForm.resx">
       <DependentUpon>CatClientesForm.cs</DependentUpon>
@@ -433,6 +442,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\frontal-truck_45882.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\steering-wheel_8268708.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

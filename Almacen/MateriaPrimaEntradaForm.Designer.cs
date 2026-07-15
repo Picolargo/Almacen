@@ -17,9 +17,9 @@
 
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panelPrincipal = new System.Windows.Forms.Panel();
             this.panelFiltros = new System.Windows.Forms.Panel();
             this.lblTituloFiltros = new MetroFramework.Controls.MetroLabel();
@@ -36,9 +36,12 @@
             this.btnExportarExcel = new MetroFramework.Controls.MetroButton();
             this.btnRefrescar = new MetroFramework.Controls.MetroButton();
             this.panelCampos = new System.Windows.Forms.Panel();
+            this.dtpFechaEntrada = new System.Windows.Forms.DateTimePicker();
+            this.cmbProcedencia = new System.Windows.Forms.ComboBox();
+            this.cmbChofer = new System.Windows.Forms.ComboBox();
+            this.cmbLogo = new System.Windows.Forms.ComboBox();
             this.lblTituloDatos = new MetroFramework.Controls.MetroLabel();
             this.lblFecha = new MetroFramework.Controls.MetroLabel();
-            this.dtpFechaEntrada = new MetroFramework.Controls.MetroDateTime();
             this.lblLote = new MetroFramework.Controls.MetroLabel();
             this.txtLote = new MetroFramework.Controls.MetroTextBox();
             this.lblProductor = new MetroFramework.Controls.MetroLabel();
@@ -48,7 +51,6 @@
             this.lblTrailer = new MetroFramework.Controls.MetroLabel();
             this.txtTrailer = new MetroFramework.Controls.MetroTextBox();
             this.lblLogo = new MetroFramework.Controls.MetroLabel();
-            this.txtLogo = new MetroFramework.Controls.MetroTextBox();
             this.lblEntradaCajones = new MetroFramework.Controls.MetroLabel();
             this.nudEntradaCajones = new System.Windows.Forms.NumericUpDown();
             this.lblPesoBruto = new MetroFramework.Controls.MetroLabel();
@@ -73,8 +75,7 @@
             this.cmbSemaforo = new MetroFramework.Controls.MetroComboBox();
             this.lblSugerencia = new MetroFramework.Controls.MetroLabel();
             this.cmbSugerencia = new MetroFramework.Controls.MetroComboBox();
-            this.lblNombreChofer = new MetroFramework.Controls.MetroLabel();
-            this.txtNombreChofer = new MetroFramework.Controls.MetroTextBox();
+            this.lblChofer = new MetroFramework.Controls.MetroLabel();
             this.lblProcedencia = new MetroFramework.Controls.MetroLabel();
             this.lblUbicacion = new MetroFramework.Controls.MetroLabel();
             this.cmbUbicacion = new MetroFramework.Controls.MetroComboBox();
@@ -82,15 +83,12 @@
             this.cmbTipoAlmacenamiento = new MetroFramework.Controls.MetroComboBox();
             this.lblCosto = new MetroFramework.Controls.MetroLabel();
             this.txtCosto = new MetroFramework.Controls.MetroTextBox();
-            this.lblDiasCamara = new MetroFramework.Controls.MetroLabel();
-            this.txtDiasCamara = new MetroFramework.Controls.MetroTextBox();
             this.btnCalcular = new MetroFramework.Controls.MetroButton();
             this.lblObservaciones = new MetroFramework.Controls.MetroLabel();
             this.txtObservaciones = new MetroFramework.Controls.MetroTextBox();
             this.btnGuardar = new MetroFramework.Controls.MetroButton();
             this.btnCancelar = new MetroFramework.Controls.MetroButton();
             this.panelBotones = new System.Windows.Forms.Panel();
-            this.cmbProcedencia = new MetroFramework.Controls.MetroComboBox();
             this.panelPrincipal.SuspendLayout();
             this.panelFiltros.SuspendLayout();
             this.panelGrid.SuspendLayout();
@@ -223,38 +221,39 @@
             this.gridEntradas.AllowUserToDeleteRows = false;
             this.gridEntradas.AllowUserToResizeRows = false;
             this.gridEntradas.BackgroundColor = System.Drawing.Color.White;
+            this.gridEntradas.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.gridEntradas.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.gridEntradas.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridEntradas.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridEntradas.DefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridEntradas.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridEntradas.DefaultCellStyle = dataGridViewCellStyle8;
             this.gridEntradas.EnableHeadersVisualStyles = false;
             this.gridEntradas.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.gridEntradas.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
             this.gridEntradas.Location = new System.Drawing.Point(10, 76);
             this.gridEntradas.Name = "gridEntradas";
             this.gridEntradas.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridEntradas.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridEntradas.RowHeadersDefaultCellStyle = dataGridViewCellStyle9;
             this.gridEntradas.RowHeadersVisible = false;
             this.gridEntradas.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridEntradas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
@@ -326,10 +325,12 @@
             // 
             this.panelCampos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelCampos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panelCampos.Controls.Add(this.dtpFechaEntrada);
             this.panelCampos.Controls.Add(this.cmbProcedencia);
+            this.panelCampos.Controls.Add(this.cmbChofer);
+            this.panelCampos.Controls.Add(this.cmbLogo);
             this.panelCampos.Controls.Add(this.lblTituloDatos);
             this.panelCampos.Controls.Add(this.lblFecha);
-            this.panelCampos.Controls.Add(this.dtpFechaEntrada);
             this.panelCampos.Controls.Add(this.lblLote);
             this.panelCampos.Controls.Add(this.txtLote);
             this.panelCampos.Controls.Add(this.lblProductor);
@@ -339,7 +340,6 @@
             this.panelCampos.Controls.Add(this.lblTrailer);
             this.panelCampos.Controls.Add(this.txtTrailer);
             this.panelCampos.Controls.Add(this.lblLogo);
-            this.panelCampos.Controls.Add(this.txtLogo);
             this.panelCampos.Controls.Add(this.lblEntradaCajones);
             this.panelCampos.Controls.Add(this.nudEntradaCajones);
             this.panelCampos.Controls.Add(this.lblPesoBruto);
@@ -364,8 +364,7 @@
             this.panelCampos.Controls.Add(this.cmbSemaforo);
             this.panelCampos.Controls.Add(this.lblSugerencia);
             this.panelCampos.Controls.Add(this.cmbSugerencia);
-            this.panelCampos.Controls.Add(this.lblNombreChofer);
-            this.panelCampos.Controls.Add(this.txtNombreChofer);
+            this.panelCampos.Controls.Add(this.lblChofer);
             this.panelCampos.Controls.Add(this.lblProcedencia);
             this.panelCampos.Controls.Add(this.lblUbicacion);
             this.panelCampos.Controls.Add(this.cmbUbicacion);
@@ -373,8 +372,6 @@
             this.panelCampos.Controls.Add(this.cmbTipoAlmacenamiento);
             this.panelCampos.Controls.Add(this.lblCosto);
             this.panelCampos.Controls.Add(this.txtCosto);
-            this.panelCampos.Controls.Add(this.lblDiasCamara);
-            this.panelCampos.Controls.Add(this.txtDiasCamara);
             this.panelCampos.Controls.Add(this.btnCalcular);
             this.panelCampos.Controls.Add(this.lblObservaciones);
             this.panelCampos.Controls.Add(this.txtObservaciones);
@@ -386,6 +383,44 @@
             this.panelCampos.Padding = new System.Windows.Forms.Padding(10);
             this.panelCampos.Size = new System.Drawing.Size(1000, 400);
             this.panelCampos.TabIndex = 2;
+            // 
+            // dtpFechaEntrada
+            // 
+            this.dtpFechaEntrada.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpFechaEntrada.Location = new System.Drawing.Point(68, 40);
+            this.dtpFechaEntrada.Name = "dtpFechaEntrada";
+            this.dtpFechaEntrada.Size = new System.Drawing.Size(117, 20);
+            this.dtpFechaEntrada.TabIndex = 59;
+            // 
+            // cmbProcedencia
+            // 
+            this.cmbProcedencia.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cmbProcedencia.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cmbProcedencia.FormattingEnabled = true;
+            this.cmbProcedencia.Location = new System.Drawing.Point(733, 156);
+            this.cmbProcedencia.Name = "cmbProcedencia";
+            this.cmbProcedencia.Size = new System.Drawing.Size(145, 21);
+            this.cmbProcedencia.TabIndex = 58;
+            // 
+            // cmbChofer
+            // 
+            this.cmbChofer.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cmbChofer.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cmbChofer.FormattingEnabled = true;
+            this.cmbChofer.Location = new System.Drawing.Point(445, 156);
+            this.cmbChofer.Name = "cmbChofer";
+            this.cmbChofer.Size = new System.Drawing.Size(155, 21);
+            this.cmbChofer.TabIndex = 57;
+            // 
+            // cmbLogo
+            // 
+            this.cmbLogo.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cmbLogo.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cmbLogo.FormattingEnabled = true;
+            this.cmbLogo.Location = new System.Drawing.Point(300, 75);
+            this.cmbLogo.Name = "cmbLogo";
+            this.cmbLogo.Size = new System.Drawing.Size(150, 21);
+            this.cmbLogo.TabIndex = 56;
             // 
             // lblTituloDatos
             // 
@@ -406,14 +441,6 @@
             this.lblFecha.Size = new System.Drawing.Size(52, 19);
             this.lblFecha.TabIndex = 1;
             this.lblFecha.Text = "Fecha:*";
-            // 
-            // dtpFechaEntrada
-            // 
-            this.dtpFechaEntrada.Location = new System.Drawing.Point(80, 36);
-            this.dtpFechaEntrada.MinimumSize = new System.Drawing.Size(0, 29);
-            this.dtpFechaEntrada.Name = "dtpFechaEntrada";
-            this.dtpFechaEntrada.Size = new System.Drawing.Size(150, 29);
-            this.dtpFechaEntrada.TabIndex = 2;
             // 
             // lblLote
             // 
@@ -539,36 +566,6 @@
             this.lblLogo.Size = new System.Drawing.Size(42, 19);
             this.lblLogo.TabIndex = 11;
             this.lblLogo.Text = "Logo:";
-            // 
-            // txtLogo
-            // 
-            // 
-            // 
-            // 
-            this.txtLogo.CustomButton.Image = null;
-            this.txtLogo.CustomButton.Location = new System.Drawing.Point(128, 1);
-            this.txtLogo.CustomButton.Name = "";
-            this.txtLogo.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtLogo.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtLogo.CustomButton.TabIndex = 1;
-            this.txtLogo.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtLogo.CustomButton.UseSelectable = true;
-            this.txtLogo.CustomButton.Visible = false;
-            this.txtLogo.Lines = new string[0];
-            this.txtLogo.Location = new System.Drawing.Point(301, 73);
-            this.txtLogo.MaxLength = 32767;
-            this.txtLogo.Name = "txtLogo";
-            this.txtLogo.PasswordChar = '\0';
-            this.txtLogo.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtLogo.SelectedText = "";
-            this.txtLogo.SelectionLength = 0;
-            this.txtLogo.SelectionStart = 0;
-            this.txtLogo.ShortcutsEnabled = true;
-            this.txtLogo.Size = new System.Drawing.Size(150, 23);
-            this.txtLogo.TabIndex = 12;
-            this.txtLogo.UseSelectable = true;
-            this.txtLogo.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtLogo.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
             // 
             // lblEntradaCajones
             // 
@@ -971,44 +968,14 @@
             this.cmbSugerencia.TabIndex = 36;
             this.cmbSugerencia.UseSelectable = true;
             // 
-            // lblNombreChofer
+            // lblChofer
             // 
-            this.lblNombreChofer.AutoSize = true;
-            this.lblNombreChofer.Location = new System.Drawing.Point(386, 156);
-            this.lblNombreChofer.Name = "lblNombreChofer";
-            this.lblNombreChofer.Size = new System.Drawing.Size(53, 19);
-            this.lblNombreChofer.TabIndex = 37;
-            this.lblNombreChofer.Text = "Chofer:";
-            // 
-            // txtNombreChofer
-            // 
-            // 
-            // 
-            // 
-            this.txtNombreChofer.CustomButton.Image = null;
-            this.txtNombreChofer.CustomButton.Location = new System.Drawing.Point(128, 1);
-            this.txtNombreChofer.CustomButton.Name = "";
-            this.txtNombreChofer.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtNombreChofer.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtNombreChofer.CustomButton.TabIndex = 1;
-            this.txtNombreChofer.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtNombreChofer.CustomButton.UseSelectable = true;
-            this.txtNombreChofer.CustomButton.Visible = false;
-            this.txtNombreChofer.Lines = new string[0];
-            this.txtNombreChofer.Location = new System.Drawing.Point(446, 152);
-            this.txtNombreChofer.MaxLength = 32767;
-            this.txtNombreChofer.Name = "txtNombreChofer";
-            this.txtNombreChofer.PasswordChar = '\0';
-            this.txtNombreChofer.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtNombreChofer.SelectedText = "";
-            this.txtNombreChofer.SelectionLength = 0;
-            this.txtNombreChofer.SelectionStart = 0;
-            this.txtNombreChofer.ShortcutsEnabled = true;
-            this.txtNombreChofer.Size = new System.Drawing.Size(150, 23);
-            this.txtNombreChofer.TabIndex = 38;
-            this.txtNombreChofer.UseSelectable = true;
-            this.txtNombreChofer.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtNombreChofer.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.lblChofer.AutoSize = true;
+            this.lblChofer.Location = new System.Drawing.Point(386, 156);
+            this.lblChofer.Name = "lblChofer";
+            this.lblChofer.Size = new System.Drawing.Size(53, 19);
+            this.lblChofer.TabIndex = 37;
+            this.lblChofer.Text = "Chofer:";
             // 
             // lblProcedencia
             // 
@@ -1037,7 +1004,6 @@
             this.cmbUbicacion.Size = new System.Drawing.Size(200, 29);
             this.cmbUbicacion.TabIndex = 42;
             this.cmbUbicacion.UseSelectable = true;
-            this.cmbUbicacion.SelectedIndexChanged += new System.EventHandler(this.cmbUbicacion_SelectedIndexChanged);
             // 
             // lblTipoAlmacenamiento
             // 
@@ -1066,7 +1032,7 @@
             // lblCosto
             // 
             this.lblCosto.AutoSize = true;
-            this.lblCosto.Location = new System.Drawing.Point(723, 120);
+            this.lblCosto.Location = new System.Drawing.Point(515, 116);
             this.lblCosto.Name = "lblCosto";
             this.lblCosto.Size = new System.Drawing.Size(46, 19);
             this.lblCosto.TabIndex = 45;
@@ -1087,7 +1053,7 @@
             this.txtCosto.CustomButton.UseSelectable = true;
             this.txtCosto.CustomButton.Visible = false;
             this.txtCosto.Lines = new string[0];
-            this.txtCosto.Location = new System.Drawing.Point(778, 116);
+            this.txtCosto.Location = new System.Drawing.Point(570, 112);
             this.txtCosto.MaxLength = 32767;
             this.txtCosto.Name = "txtCosto";
             this.txtCosto.PasswordChar = '\0';
@@ -1101,46 +1067,6 @@
             this.txtCosto.UseSelectable = true;
             this.txtCosto.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtCosto.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblDiasCamara
-            // 
-            this.lblDiasCamara.AutoSize = true;
-            this.lblDiasCamara.Location = new System.Drawing.Point(514, 116);
-            this.lblDiasCamara.Name = "lblDiasCamara";
-            this.lblDiasCamara.Size = new System.Drawing.Size(105, 19);
-            this.lblDiasCamara.TabIndex = 47;
-            this.lblDiasCamara.Text = "Días en Cámara:";
-            // 
-            // txtDiasCamara
-            // 
-            // 
-            // 
-            // 
-            this.txtDiasCamara.CustomButton.Image = null;
-            this.txtDiasCamara.CustomButton.Location = new System.Drawing.Point(38, 1);
-            this.txtDiasCamara.CustomButton.Name = "";
-            this.txtDiasCamara.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtDiasCamara.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtDiasCamara.CustomButton.TabIndex = 1;
-            this.txtDiasCamara.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtDiasCamara.CustomButton.UseSelectable = true;
-            this.txtDiasCamara.CustomButton.Visible = false;
-            this.txtDiasCamara.Lines = new string[0];
-            this.txtDiasCamara.Location = new System.Drawing.Point(625, 112);
-            this.txtDiasCamara.MaxLength = 32767;
-            this.txtDiasCamara.Name = "txtDiasCamara";
-            this.txtDiasCamara.PasswordChar = '\0';
-            this.txtDiasCamara.ReadOnly = true;
-            this.txtDiasCamara.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtDiasCamara.SelectedText = "";
-            this.txtDiasCamara.SelectionLength = 0;
-            this.txtDiasCamara.SelectionStart = 0;
-            this.txtDiasCamara.ShortcutsEnabled = true;
-            this.txtDiasCamara.Size = new System.Drawing.Size(60, 23);
-            this.txtDiasCamara.TabIndex = 48;
-            this.txtDiasCamara.UseSelectable = true;
-            this.txtDiasCamara.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtDiasCamara.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
             // 
             // btnCalcular
             // 
@@ -1220,16 +1146,6 @@
             this.panelBotones.Size = new System.Drawing.Size(1000, 10);
             this.panelBotones.TabIndex = 3;
             // 
-            // cmbProcedencia
-            // 
-            this.cmbProcedencia.FormattingEnabled = true;
-            this.cmbProcedencia.ItemHeight = 23;
-            this.cmbProcedencia.Location = new System.Drawing.Point(733, 152);
-            this.cmbProcedencia.Name = "cmbProcedencia";
-            this.cmbProcedencia.Size = new System.Drawing.Size(205, 29);
-            this.cmbProcedencia.TabIndex = 54;
-            this.cmbProcedencia.UseSelectable = true;
-            // 
             // MateriaPrimaEntradaForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1237,8 +1153,10 @@
             this.ClientSize = new System.Drawing.Size(1060, 820);
             this.Controls.Add(this.panelPrincipal);
             this.Name = "MateriaPrimaEntradaForm";
+            this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "📦 Entrada de Materia Prima";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MateriaPrimaEntradaForm_FormClosing);
+            this.Load += new System.EventHandler(this.MateriaPrimaEntradaForm_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.MateriaPrimaEntradaForm_KeyDown);
             this.panelPrincipal.ResumeLayout(false);
             this.panelFiltros.ResumeLayout(false);
@@ -1288,7 +1206,6 @@
 
         // FILA 1 (Y=35)
         private MetroFramework.Controls.MetroLabel lblFecha;
-        private MetroFramework.Controls.MetroDateTime dtpFechaEntrada;
         private MetroFramework.Controls.MetroLabel lblLote;
         private MetroFramework.Controls.MetroTextBox txtLote;
         private MetroFramework.Controls.MetroLabel lblProductor;
@@ -1300,7 +1217,6 @@
         private MetroFramework.Controls.MetroLabel lblTrailer;
         private MetroFramework.Controls.MetroTextBox txtTrailer;
         private MetroFramework.Controls.MetroLabel lblLogo;
-        private MetroFramework.Controls.MetroTextBox txtLogo;
 
         // FILA 3 (Y=115)
         private MetroFramework.Controls.MetroLabel lblEntradaCajones;
@@ -1333,8 +1249,7 @@
         // FILA 6 (Y=235)
         private MetroFramework.Controls.MetroLabel lblSugerencia;
         private MetroFramework.Controls.MetroComboBox cmbSugerencia;
-        private MetroFramework.Controls.MetroLabel lblNombreChofer;
-        private MetroFramework.Controls.MetroTextBox txtNombreChofer;
+        private MetroFramework.Controls.MetroLabel lblChofer;
         private MetroFramework.Controls.MetroLabel lblProcedencia;
 
         // FILA 7 (Y=275)
@@ -1344,10 +1259,6 @@
         private MetroFramework.Controls.MetroComboBox cmbTipoAlmacenamiento;
         private MetroFramework.Controls.MetroLabel lblCosto;
         private MetroFramework.Controls.MetroTextBox txtCosto;
-
-        // FILA 8 (Y=315)
-        private MetroFramework.Controls.MetroLabel lblDiasCamara;
-        private MetroFramework.Controls.MetroTextBox txtDiasCamara;
         private MetroFramework.Controls.MetroButton btnCalcular;
 
         // FILA 9 (Y=355)
@@ -1355,6 +1266,9 @@
         private MetroFramework.Controls.MetroTextBox txtObservaciones;
         private MetroFramework.Controls.MetroButton btnGuardar;
         private MetroFramework.Controls.MetroButton btnCancelar;
-        private MetroFramework.Controls.MetroComboBox cmbProcedencia;
+        private System.Windows.Forms.ComboBox cmbLogo;
+        private System.Windows.Forms.ComboBox cmbProcedencia;
+        private System.Windows.Forms.ComboBox cmbChofer;
+        private System.Windows.Forms.DateTimePicker dtpFechaEntrada;
     }
 }

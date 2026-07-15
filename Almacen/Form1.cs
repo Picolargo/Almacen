@@ -16,6 +16,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static Almacen.GlobalVariables;
 
 namespace Almacen
 {
@@ -710,6 +711,16 @@ namespace Almacen
                 connectionString
             );
             formProcedencia.Show();
+        }
+
+        private void toolStripMenuItem7_Click(object sender, EventArgs e)
+        {
+            var formChoferes = new CatChoferesForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            formChoferes.Show();
         }
     }
 }

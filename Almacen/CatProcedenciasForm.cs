@@ -56,10 +56,10 @@ namespace Almacen
             gridProcedencias.MultiSelect = false;
             gridProcedencias.RowHeadersVisible = false;
             gridProcedencias.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-
+            
             // Configurar columnas del grid
             ConfigurarColumnasGrid();
-
+            gridProcedencias.ColumnHeadersHeight = 35;
             // Estado inicial
             btnGuardar.Enabled = false;
             btnCancelar.Enabled = false;
@@ -147,6 +147,7 @@ namespace Almacen
                     gridProcedencias.DataSource = null;
                     lblTotalRegistros.Text = "Total: 0 registros";
                 }
+                gridProcedencias.ClearSelection();
             }
             catch (Exception ex)
             {
@@ -435,11 +436,13 @@ namespace Almacen
         private void btnGuardar_Click(object sender, EventArgs e)
         {
             GuardarProcedencia();
+            habilitarDeshabilitarControles(false);
         }
 
         private void btnEliminar_Click(object sender, EventArgs e)
         {
             EliminarProcedencia();
+            habilitarDeshabilitarControles(false);
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
@@ -453,12 +456,14 @@ namespace Almacen
         private void btnFiltrar_Click(object sender, EventArgs e)
         {
             FiltrarProcedencias();
+            gridProcedencias.ClearSelection();
         }
 
         private void btnLimpiarFiltros_Click(object sender, EventArgs e)
         {
             txtBuscar.Clear();
             CargarProcedencias();
+            gridProcedencias.ClearSelection();
         }
 
         private void gridProcedencias_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -480,6 +485,11 @@ namespace Almacen
         {
             habilitarDeshabilitarControles(true);
             isEditMode = true;
+        }
+
+        private void CatProcedenciasForm_Load(object sender, EventArgs e)
+        {
+            gridProcedencias.ClearSelection();
         }
     }
 }
