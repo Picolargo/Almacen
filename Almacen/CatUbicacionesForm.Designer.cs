@@ -36,6 +36,7 @@ namespace Almacen
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlFormulario = new System.Windows.Forms.Panel();
+            this.btnEditar = new System.Windows.Forms.Button();
             this.btnGestionarTipos = new System.Windows.Forms.Button();
             this.btnCancelar = new System.Windows.Forms.Button();
             this.btnEliminar = new System.Windows.Forms.Button();
@@ -53,7 +54,6 @@ namespace Almacen
             this.metroPanel1 = new MetroFramework.Controls.MetroPanel();
             this.lblTitulo = new MetroFramework.Controls.MetroLabel();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.btnEditar = new System.Windows.Forms.Button();
             this.pnlFormulario.SuspendLayout();
             this.pnlGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridUbicaciones)).BeginInit();
@@ -82,6 +82,18 @@ namespace Almacen
             this.pnlFormulario.Padding = new System.Windows.Forms.Padding(15);
             this.pnlFormulario.Size = new System.Drawing.Size(340, 360);
             this.pnlFormulario.TabIndex = 1;
+            // 
+            // btnEditar
+            // 
+            this.btnEditar.Enabled = false;
+            this.btnEditar.Image = global::Almacen.Properties.Resources.pencil_18292298;
+            this.btnEditar.Location = new System.Drawing.Point(103, 241);
+            this.btnEditar.Name = "btnEditar";
+            this.btnEditar.Size = new System.Drawing.Size(38, 35);
+            this.btnEditar.TabIndex = 29;
+            this.btnEditar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnEditar.UseVisualStyleBackColor = true;
+            this.btnEditar.Click += new System.EventHandler(this.btnEditar_Click);
             // 
             // btnGestionarTipos
             // 
@@ -325,29 +337,20 @@ namespace Almacen
             this.lblTitulo.TabIndex = 3;
             this.lblTitulo.Text = "📋 UBICACIONES";
             // 
-            // btnEditar
-            // 
-            this.btnEditar.Enabled = false;
-            this.btnEditar.Image = global::Almacen.Properties.Resources.pencil_18292298;
-            this.btnEditar.Location = new System.Drawing.Point(103, 241);
-            this.btnEditar.Name = "btnEditar";
-            this.btnEditar.Size = new System.Drawing.Size(38, 35);
-            this.btnEditar.TabIndex = 29;
-            this.btnEditar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnEditar.UseVisualStyleBackColor = true;
-            this.btnEditar.Click += new System.EventHandler(this.btnEditar_Click);
-            // 
             // CatUbicacionesForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScroll = true;
             this.ClientSize = new System.Drawing.Size(870, 520);
             this.Controls.Add(this.metroPanel1);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "CatUbicacionesForm";
             this.Padding = new System.Windows.Forms.Padding(10, 60, 10, 10);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "🏢 CATÁLOGO DE UBICACIONES";
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatUbicacionesForm_Load);
             this.pnlFormulario.ResumeLayout(false);
             this.pnlFormulario.PerformLayout();

@@ -39,6 +39,7 @@ namespace Almacen
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
+                // ✅ CONSULTA CORREGIDA - Usando directamente v_estado_actual
                 string query = @"
 SELECT 
     v.no_cajon as CAJON,
@@ -48,34 +49,20 @@ SELECT
     tc.nombre as TIPO_CONTENEDOR,
     v.costo as COSTO,
     v.humedad as HUMEDAD,
-    v.estado as ESTADO,
-    u.nombre as UBICACION,
-    TO_CHAR(ci.fecha_produccion, 'DD/MM/YYYY') as FECHA_PRODUCCION,
-    TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO
+    v.estado_nombre as ESTADO,           -- ✅ CORREGIDO: estado_nombre en lugar de estado
+    v.ubicacion as UBICACION,            -- ✅ CORREGIDO: ubicacion ya es texto
+    TO_CHAR(v.fecha_produccion, 'DD/MM/YYYY') as FECHA_PRODUCCION,
+    TO_CHAR(v.fecha_estado, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO  -- ✅ CORREGIDO: fecha_estado en lugar de ultimo_cambio
 FROM v_estado_actual v
-INNER JOIN cat_estados c ON v.estado = c.nombre
-INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
-INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
-    AND con.op = v.op 
-    AND con.lote = v.lote
-    AND con.activo = TRUE
-INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
-    AND ci.op = v.op 
-    AND ci.lote = v.lote
-    AND ci.fecha_carga = (
-        SELECT MAX(fecha_carga) 
-        FROM carga_inventario ci2 
-        WHERE ci2.no_cajon = v.no_cajon 
-            AND ci2.op = v.op 
-            AND ci2.lote = v.lote
-    )
-LEFT JOIN cat_tipos_contenedor tc ON tc.id_tipo_contenedor = ci.id_tipo_contenedor
+LEFT JOIN cat_tipos_contenedor tc ON tc.id_tipo_contenedor = v.id_tipo_contenedor
 WHERE v.op = @op
+  AND v.activo = true
+  AND v.estado_tipo NOT IN ('embarques', 'produccion')  -- ✅ Filtro para mostrar solo inventario de almacén
 ORDER BY v.no_cajon ASC";
 
                 NpgsqlParameter[] parameters = new NpgsqlParameter[]
                 {
-                    new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = opSeleccionada }
+            new NpgsqlParameter("@op", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = opSeleccionada }
                 };
 
                 dtDetalle = dbHelper.ExecuteSelectQuery(query, parameters);
@@ -105,20 +92,15 @@ ORDER BY v.no_cajon ASC";
 
         private void ConfigurarColumnasGrid()
         {
+            // Configurar encabezados y formatos
             if (gridDetalle.Columns.Contains("CAJON"))
-            {
                 gridDetalle.Columns["CAJON"].HeaderText = "Cajón";
-            }
 
             if (gridDetalle.Columns.Contains("OP"))
-            {
                 gridDetalle.Columns["OP"].HeaderText = "OP";
-            }
 
             if (gridDetalle.Columns.Contains("LOTE"))
-            {
                 gridDetalle.Columns["LOTE"].HeaderText = "Lote";
-            }
 
             if (gridDetalle.Columns.Contains("KILOS"))
             {
@@ -150,22 +132,6 @@ ORDER BY v.no_cajon ASC";
             if (gridDetalle.Columns.Contains("ESTADO"))
             {
                 gridDetalle.Columns["ESTADO"].HeaderText = "Estado";
-                // Colorear filas según estado
-                foreach (DataGridViewRow row in gridDetalle.Rows)
-                {
-                    if (row.Cells["ESTADO"].Value != null)
-                    {
-                        string estado = row.Cells["ESTADO"].Value.ToString();
-                        if (estado.Contains("Liberado"))
-                            row.DefaultCellStyle.BackColor = Color.LightGreen;
-                        else if (estado.Contains("Polilla"))
-                            row.DefaultCellStyle.BackColor = Color.LightCoral;
-                        else if (estado.Contains("Fumigado"))
-                            row.DefaultCellStyle.BackColor = Color.LightYellow;
-                        else if (estado.Contains("Rechazado"))
-                            row.DefaultCellStyle.BackColor = Color.LightPink;
-                    }
-                }
             }
 
             if (gridDetalle.Columns.Contains("UBICACION"))
@@ -184,12 +150,50 @@ ORDER BY v.no_cajon ASC";
                 gridDetalle.Columns["ULTIMO_CAMBIO"].HeaderText = "Último Cambio";
                 gridDetalle.Columns["ULTIMO_CAMBIO"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
+
+            // ✅ Aplicar colores a las filas según el estado
+            AplicarColoresEstados();
+
             gridDetalle.ColumnHeadersHeight = 40;
+        }
+
+        /// <summary>
+        /// Aplica colores a las filas del grid según el estado del contenedor
+        /// </summary>
+        private void AplicarColoresEstados()
+        {
+            if (gridDetalle.Rows.Count == 0) return;
+
+            // Obtener colores de estados desde la base de datos
+            Dictionary<string, Color> coloresEstados = ObtenerColoresEstados();
+
+            foreach (DataGridViewRow row in gridDetalle.Rows)
+            {
+                if (row.IsNewRow) continue;
+
+                string estado = row.Cells["ESTADO"]?.Value?.ToString() ?? "";
+
+                if (!string.IsNullOrEmpty(estado) && coloresEstados.ContainsKey(estado))
+                {
+                    row.DefaultCellStyle.BackColor = coloresEstados[estado];
+                }
+                else
+                {
+                    // Color por defecto si no se encuentra el estado
+                    row.DefaultCellStyle.BackColor = Color.White;
+                }
+            }
         }
 
         private void ActualizarResumen()
         {
-            if (dtDetalle == null || dtDetalle.Rows.Count == 0) return;
+            if (dtDetalle == null || dtDetalle.Rows.Count == 0)
+            {
+                lblTotalKilosValor.Text = "0.00 kg";
+                lblTotalCajonesValor.Text = "0";
+                lblCostoPromedioValor.Text = "$0.00";
+                return;
+            }
 
             decimal totalKilos = 0;
             int totalCajones = 0;
@@ -198,28 +202,30 @@ ORDER BY v.no_cajon ASC";
 
             foreach (DataRow row in dtDetalle.Rows)
             {
-                totalKilos += Convert.ToDecimal(row["KILOS"]);
+                // Sumar kilos
+                if (row["KILOS"] != DBNull.Value)
+                    totalKilos += Convert.ToDecimal(row["KILOS"]);
+
                 totalCajones++;
 
-                if (row["COSTO"] != DBNull.Value)
+                // Sumar costos
+                if (row["COSTO"] != DBNull.Value && Convert.ToDecimal(row["COSTO"]) > 0)
                 {
                     sumaCostos += Convert.ToDecimal(row["COSTO"]);
                     contadorCostos++;
                 }
             }
 
+            decimal costoPromedio = contadorCostos > 0 ? sumaCostos / contadorCostos : 0;
+
             lblTotalKilosValor.Text = $"{totalKilos:N2} kg";
             lblTotalCajonesValor.Text = totalCajones.ToString();
-
-            decimal costoPromedio = contadorCostos > 0 ? sumaCostos / contadorCostos : 0;
             lblCostoPromedioValor.Text = $"${costoPromedio:N2}";
         }
 
         /// <summary>
         /// Obtiene los colores de los estados desde la tabla cat_estados
-        /// donde activo = TRUE
         /// </summary>
-        /// <returns>Diccionario con nombre del estado y su color</returns>
         private Dictionary<string, Color> ObtenerColoresEstados()
         {
             Dictionary<string, Color> coloresEstados = new Dictionary<string, Color>();
@@ -245,9 +251,16 @@ ORDER BY v.no_cajon ASC";
 
                         if (!string.IsNullOrEmpty(colorHex))
                         {
-                            // Convertir color_hex a Color
-                            Color color = ColorTranslator.FromHtml(colorHex);
-                            coloresEstados[nombre] = color;
+                            try
+                            {
+                                Color color = ColorTranslator.FromHtml(colorHex);
+                                coloresEstados[nombre] = color;
+                            }
+                            catch
+                            {
+                                // Si el color no es válido, usar color por defecto
+                                coloresEstados[nombre] = Color.White;
+                            }
                         }
                     }
                 }
@@ -262,20 +275,21 @@ ORDER BY v.no_cajon ASC";
             return coloresEstados;
         }
 
-        /// <summary>
-        /// Colores por defecto en caso de que no se pueda conectar a la base de datos
+        // <summary>
+        /// Colores por defecto en caso de error de conexión
         /// </summary>
         private Dictionary<string, Color> ObtenerColoresPorDefecto()
         {
             return new Dictionary<string, Color>
-            {
-                { "Liberado", Color.FromArgb(198, 239, 206) },   // Verde claro
-                { "Polilla", Color.FromArgb(255, 199, 206) },    // Rojo claro
-                { "Fumigado", Color.FromArgb(255, 235, 156) },   // Amarillo claro
-                { "Rechazado", Color.FromArgb(255, 199, 206) },  // Rojo claro
-                { "Pasar por detector", Color.FromArgb(255, 235, 156) }, // Amarillo claro
-                { "Detector", Color.FromArgb(255, 235, 156) }    // Amarillo claro
-            };
+    {
+        { "Liberado", Color.FromArgb(198, 239, 206) },
+        { "Polilla", Color.FromArgb(255, 199, 206) },
+        { "Fumigado", Color.FromArgb(255, 235, 156) },
+        { "Rechazado", Color.FromArgb(255, 199, 206) },
+        { "Pasar por detector", Color.FromArgb(255, 235, 156) },
+        { "Detector", Color.FromArgb(255, 235, 156) },
+        { "Inspección", Color.FromArgb(184, 218, 255) }
+    };
         }
 
         private void btnExportarExcel_Click(object sender, EventArgs e)

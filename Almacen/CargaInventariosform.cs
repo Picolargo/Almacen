@@ -152,42 +152,44 @@ namespace Almacen
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
+                // ======================================================== //
+                // ✅ CONSULTA CORREGIDA: Filtrar solo inventario de Almacén //
+                // ======================================================== //
                 string query = @"
 SELECT 
     v.no_cajon as CAJON,
     v.op as OP,
     v.lote as LOTE,
     v.kilos as KILOS,
-    tc.nombre as TIPO_CONTENEDOR,  -- ✅ Nueva columna: Tipo de Contenedor
+    tc.nombre as TIPO_CONTENEDOR,
     v.costo as COSTO,
     v.humedad as HUMEDAD,
-    v.estado as ESTADO,
-    u.nombre as UBICACION,
-    TO_CHAR(ci.fecha_produccion, 'DD/MM/YYYY') as FECHA_PRODUCCION,
-    TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO
+    v.estado_nombre as ESTADO,
+    v.ubicacion as UBICACION,
+    TO_CHAR(v.fecha_produccion, 'DD/MM/YYYY') as FECHA_PRODUCCION,
+    TO_CHAR(v.fecha_estado, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO
 FROM v_estado_actual v
-INNER JOIN cat_estados c ON v.estado = c.nombre
-INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
-INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
-    AND con.op = v.op 
-    AND con.lote = v.lote
-    AND con.activo = TRUE  -- ✅ Solo contenedores activos (no eliminados)
-INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
-    AND ci.op = v.op 
-    AND ci.lote = v.lote
-    AND ci.fecha_carga = (
-        SELECT MAX(fecha_carga) 
-        FROM carga_inventario ci2 
-        WHERE ci2.no_cajon = v.no_cajon 
-            AND ci2.op = v.op 
-            AND ci2.lote = v.lote
-    )  -- ✅ Obtener la carga más reciente para cada contenedor
-LEFT JOIN cat_tipos_contenedor tc ON tc.id_tipo_contenedor = ci.id_tipo_contenedor  -- ✅ JOIN con cat_tipos_contenedor
-ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
+LEFT JOIN cat_tipos_contenedor tc ON tc.id_tipo_contenedor = v.id_tipo_contenedor
+WHERE v.activo = true
+  -- ✅ FILTRO CLAVE: Solo inventarios en Almacén (excluye Embarques y otros)
+  AND v.estado_tipo NOT IN ('embarques', 'produccion')
+ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
 
-                dbHelper.LoadDataIntoDataGridView(query, grid_Inventario);
-                Application.DoEvents();
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    grid_Inventario.DataSource = dt;
+                    lblTotalRegistros.Text = $"Total: {dt.Rows.Count} registros";
+                }
+                else
+                {
+                    grid_Inventario.DataSource = null;
+                    lblTotalRegistros.Text = "Total: 0 registros";
+                }
+
                 ConfigurarColumnasInventario();
+                grid_Inventario.ClearSelection();
             }
             catch (Exception ex)
             {
@@ -201,25 +203,21 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
             if (grid_Inventario.Columns.Contains("CAJON"))
             {
                 grid_Inventario.Columns["CAJON"].HeaderText = "Cajón";
-                grid_Inventario.Columns["CAJON"].Width = 80;
             }
 
             if (grid_Inventario.Columns.Contains("OP"))
             {
                 grid_Inventario.Columns["OP"].HeaderText = "OP";
-                grid_Inventario.Columns["OP"].Width = 100;
             }
 
             if (grid_Inventario.Columns.Contains("LOTE"))
             {
                 grid_Inventario.Columns["LOTE"].HeaderText = "Lote";
-                grid_Inventario.Columns["LOTE"].Width = 100;
             }
 
             if (grid_Inventario.Columns.Contains("KILOS"))
             {
                 grid_Inventario.Columns["KILOS"].HeaderText = "Kilos";
-                grid_Inventario.Columns["KILOS"].Width = 80;
                 grid_Inventario.Columns["KILOS"].DefaultCellStyle.Format = "N2";
                 grid_Inventario.Columns["KILOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             }
@@ -228,14 +226,12 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
             if (grid_Inventario.Columns.Contains("TIPO_CONTENEDOR"))
             {
                 grid_Inventario.Columns["TIPO_CONTENEDOR"].HeaderText = "Tipo Contenedor";
-                grid_Inventario.Columns["TIPO_CONTENEDOR"].Width = 120;
                 grid_Inventario.Columns["TIPO_CONTENEDOR"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
 
             if (grid_Inventario.Columns.Contains("COSTO"))
             {
                 grid_Inventario.Columns["COSTO"].HeaderText = "Costo";
-                grid_Inventario.Columns["COSTO"].Width = 80;
                 grid_Inventario.Columns["COSTO"].DefaultCellStyle.Format = "N2";
                 grid_Inventario.Columns["COSTO"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             }
@@ -243,7 +239,6 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
             if (grid_Inventario.Columns.Contains("HUMEDAD"))
             {
                 grid_Inventario.Columns["HUMEDAD"].HeaderText = "Humedad";
-                grid_Inventario.Columns["HUMEDAD"].Width = 70;
                 grid_Inventario.Columns["HUMEDAD"].DefaultCellStyle.Format = "N2";
                 grid_Inventario.Columns["HUMEDAD"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
             }
@@ -251,26 +246,22 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
             if (grid_Inventario.Columns.Contains("ESTADO"))
             {
                 grid_Inventario.Columns["ESTADO"].HeaderText = "Estado";
-                grid_Inventario.Columns["ESTADO"].Width = 120;
             }
 
             if (grid_Inventario.Columns.Contains("UBICACION"))
             {
                 grid_Inventario.Columns["UBICACION"].HeaderText = "Ubicación";
-                grid_Inventario.Columns["UBICACION"].Width = 120;
             }
 
             if (grid_Inventario.Columns.Contains("FECHA_PRODUCCION"))
             {
                 grid_Inventario.Columns["FECHA_PRODUCCION"].HeaderText = "Fecha Producción";
-                grid_Inventario.Columns["FECHA_PRODUCCION"].Width = 120;
                 grid_Inventario.Columns["FECHA_PRODUCCION"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
 
             if (grid_Inventario.Columns.Contains("ULTIMO_CAMBIO"))
             {
                 grid_Inventario.Columns["ULTIMO_CAMBIO"].HeaderText = "Último Cambio";
-                grid_Inventario.Columns["ULTIMO_CAMBIO"].Width = 130;
                 grid_Inventario.Columns["ULTIMO_CAMBIO"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
         }
@@ -289,48 +280,77 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
 
             // ==================== 1. Cargar Estados ====================
             string queryEstados = @"SELECT id_estado, nombre FROM cat_estados WHERE activo = TRUE ORDER BY nombre";
-            dbHelper.LoadDataIntoComboBox(queryEstados, cmbEstado, "nombre", "id_estado");
-
             DataTable dtEstados = dbHelper.ExecuteSelectQuery(queryEstados);
+
+            // Cargar cmbEstado (formulario)
             if (dtEstados != null && dtEstados.Rows.Count > 0)
             {
-                DataGridViewComboBoxColumn cmbEstadoGrid = dgvCajones.Columns["estado_combo"] as DataGridViewComboBoxColumn;
-                if (cmbEstadoGrid != null)
-                {
-                    cmbEstadoGrid.DataSource = dtEstados;
-                    cmbEstadoGrid.DisplayMember = "nombre";
-                    cmbEstadoGrid.ValueMember = "id_estado";
-                }
+                cmbEstado.DataSource = dtEstados;
+                cmbEstado.DisplayMember = "nombre";
+                cmbEstado.ValueMember = "id_estado";
+                cmbEstado.SelectedIndex = -1;
+            }
+
+            // ✅ Configurar estado_combo en el DataGridView
+            DataGridViewComboBoxColumn cmbEstadoGrid = dgvCajones.Columns["estado_combo"] as DataGridViewComboBoxColumn;
+            if (cmbEstadoGrid != null && dtEstados != null && dtEstados.Rows.Count > 0)
+            {
+                // Crear una copia del DataTable para evitar problemas de referencia
+                DataTable dtEstadosGrid = dtEstados.Copy();
+                cmbEstadoGrid.DataSource = dtEstadosGrid;
+                cmbEstadoGrid.DisplayMember = "nombre";
+                cmbEstadoGrid.ValueMember = "id_estado";
+                cmbEstadoGrid.DataPropertyName = "id_estado";  // ✅ Importante: enlazar con la columna id_estado
             }
 
             // ==================== 2. Cargar Ubicaciones ====================
             string queryUbicaciones = @"SELECT id_ubicacion, nombre FROM cat_ubicaciones WHERE activo = TRUE ORDER BY nombre";
-            dbHelper.LoadDataIntoComboBox(queryUbicaciones, cmbUbicacion, "nombre", "id_ubicacion");
-
             DataTable dtUbicaciones = dbHelper.ExecuteSelectQuery(queryUbicaciones);
+
+            // Cargar cmbUbicacion (formulario)
             if (dtUbicaciones != null && dtUbicaciones.Rows.Count > 0)
             {
-                DataGridViewComboBoxColumn cmbUbicacionGrid = dgvCajones.Columns["ubicacion_combo"] as DataGridViewComboBoxColumn;
-                if (cmbUbicacionGrid != null)
-                {
-                    cmbUbicacionGrid.DataSource = dtUbicaciones;
-                    cmbUbicacionGrid.DisplayMember = "nombre";
-                    cmbUbicacionGrid.ValueMember = "id_ubicacion";
-                }
+                cmbUbicacion.DataSource = dtUbicaciones;
+                cmbUbicacion.DisplayMember = "nombre";
+                cmbUbicacion.ValueMember = "id_ubicacion";
+                cmbUbicacion.SelectedIndex = -1;
             }
 
-            // ==================== 4. Cargar Tipos de Contenedor ====================
+            // ✅ Configurar ubicacion_combo en el DataGridView
+            DataGridViewComboBoxColumn cmbUbicacionGrid = dgvCajones.Columns["ubicacion_combo"] as DataGridViewComboBoxColumn;
+            if (cmbUbicacionGrid != null && dtUbicaciones != null && dtUbicaciones.Rows.Count > 0)
+            {
+                DataTable dtUbicacionesGrid = dtUbicaciones.Copy();
+                cmbUbicacionGrid.DataSource = dtUbicacionesGrid;
+                cmbUbicacionGrid.DisplayMember = "nombre";
+                cmbUbicacionGrid.ValueMember = "id_ubicacion";
+                cmbUbicacionGrid.DataPropertyName = "ubicacion_id";  // ✅ Enlazar con la columna de ubicación
+            }
+
+            // ==================== 3. Cargar Tipos de Contenedor ====================
             string queryTiposContenedor = @"SELECT id_tipo_contenedor, nombre FROM cat_tipos_contenedor WHERE activo = TRUE ORDER BY nombre";
             DataTable dtTiposContenedor = dbHelper.ExecuteSelectQuery(queryTiposContenedor);
 
-            // Cargar cmbTipoContenedor individual
+            // Cargar cmbTipoContenedor (formulario)
             if (dtTiposContenedor != null && dtTiposContenedor.Rows.Count > 0)
             {
                 cmbTipoContenedor.DataSource = dtTiposContenedor;
                 cmbTipoContenedor.DisplayMember = "nombre";
                 cmbTipoContenedor.ValueMember = "id_tipo_contenedor";
+                cmbTipoContenedor.SelectedIndex = -1;
 
-                // ✅ Cargar cmbFiltroTipoContenedor con opción "Todos"
+                // ✅ Configurar contenedor_combo en el DataGridView
+                DataGridViewComboBoxColumn cmbContenedorGrid = dgvCajones.Columns["contenedor_combo"] as DataGridViewComboBoxColumn;
+                if (cmbContenedorGrid != null)
+                {
+                    DataTable dtTiposGrid = dtTiposContenedor.Copy();
+                    cmbContenedorGrid.DataSource = dtTiposGrid;
+                    cmbContenedorGrid.DisplayMember = "nombre";
+                    cmbContenedorGrid.ValueMember = "id_tipo_contenedor";
+                    cmbContenedorGrid.DataPropertyName = "id_tipo_contenedor";
+                }
+
+                // ✅ Configurar cmbFiltroTipoContenedor con opción "Todos"
                 DataTable dtFiltroTipos = dtTiposContenedor.Copy();
                 DataRow row = dtFiltroTipos.NewRow();
                 row["id_tipo_contenedor"] = 0;
@@ -342,27 +362,21 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
                 cmbFiltroTipoContenedor.ValueMember = "id_tipo_contenedor";
                 cmbFiltroTipoContenedor.SelectedIndex = 0;
             }
-            else
-            {
-                // Si no hay datos, agregar opciones manuales
-                cmbTipoContenedor.Items.Clear();
-                cmbTipoContenedor.Items.Add(new ComboBoxItem { Id = 1, Nombre = "Cajón" });
-                cmbTipoContenedor.Items.Add(new ComboBoxItem { Id = 2, Nombre = "Caja" });
-                cmbTipoContenedor.Items.Add(new ComboBoxItem { Id = 3, Nombre = "Bolsa" });
-                cmbTipoContenedor.Items.Add(new ComboBoxItem { Id = 4, Nombre = "Pallet" });
-                cmbTipoContenedor.DisplayMember = "Nombre";
-                cmbTipoContenedor.ValueMember = "Id";
 
-                // ✅ Combo de filtro con "Todos"
-                cmbFiltroTipoContenedor.Items.Clear();
-                cmbFiltroTipoContenedor.Items.Add("Todos");
-                cmbFiltroTipoContenedor.Items.Add(new ComboBoxItem { Id = 1, Nombre = "Cajón" });
-                cmbFiltroTipoContenedor.Items.Add(new ComboBoxItem { Id = 2, Nombre = "Caja" });
-                cmbFiltroTipoContenedor.Items.Add(new ComboBoxItem { Id = 3, Nombre = "Bolsa" });
-                cmbFiltroTipoContenedor.Items.Add(new ComboBoxItem { Id = 4, Nombre = "Pallet" });
-                cmbFiltroTipoContenedor.DisplayMember = "Nombre";
-                cmbFiltroTipoContenedor.ValueMember = "Id";
-                cmbFiltroTipoContenedor.SelectedIndex = 0;
+            // ==================== 4. Configurar tipo_carga en DataGridView ====================
+            DataGridViewComboBoxColumn cmbTipoCargaGrid = dgvCajones.Columns["tipo_carga"] as DataGridViewComboBoxColumn;
+            if (cmbTipoCargaGrid != null)
+            {
+                cmbTipoCargaGrid.Items.Clear();
+                cmbTipoCargaGrid.Items.AddRange(new object[] { "inicial", "adicional", "ajuste" });
+            }
+
+            // ==================== 5. Configurar turno_combo en DataGridView ====================
+            DataGridViewComboBoxColumn cmbTurnoGrid = dgvCajones.Columns["turno_combo"] as DataGridViewComboBoxColumn;
+            if (cmbTurnoGrid != null)
+            {
+                cmbTurnoGrid.Items.Clear();
+                cmbTurnoGrid.Items.AddRange(new object[] { "1", "2", "3" });
             }
         }
 
@@ -708,15 +722,16 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
             row.Cells["fecha_produccion"].Value = dtpFechaProduccion.Value;
             row.Cells["descripcion"].Value = txtDescripcion.Text;
 
-            // Estado: Guardar el ID
+            // ✅ Asignar Estado (ID)
             if (cmbEstado.SelectedItem != null)
             {
                 DataRowView drv = (DataRowView)cmbEstado.SelectedItem;
                 int idEstado = Convert.ToInt32(drv["id_estado"]);
-                row.Cells["estado_combo"].Value = idEstado;
+                row.Cells["id_estado"].Value = idEstado;  // ✅ Columna oculta
+                row.Cells["estado_combo"].Value = idEstado;  // ✅ ComboBox visible
             }
 
-            // Ubicación: Guardar el ID
+            // ✅ Asignar Ubicación (ID)
             if (cmbUbicacion.SelectedItem != null)
             {
                 DataRowView drv = (DataRowView)cmbUbicacion.SelectedItem;
@@ -724,22 +739,27 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
                 row.Cells["ubicacion_combo"].Value = idUbicacion;
             }
 
-            row.Cells["tipo_carga"].Value = cmbTipoCarga.Text;
-
-            // Tipo de Contenedor: Guardar el ID
+            // ✅ Asignar Tipo de Contenedor (ID)
             if (cmbTipoContenedor.SelectedItem != null)
             {
-                if (cmbTipoContenedor.SelectedItem is ComboBoxItem item)
+                if (cmbTipoContenedor.SelectedItem is DataRowView drv)
+                {
+                    int idTipo = Convert.ToInt32(drv["id_tipo_contenedor"]);
+                    row.Cells["contenedor_combo"].Value = idTipo;
+                }
+                else if (cmbTipoContenedor.SelectedItem is ComboBoxItem item)
                 {
                     row.Cells["contenedor_combo"].Value = item.Id;
                 }
-                else if (cmbTipoContenedor.SelectedItem is DataRowView drv)
-                {
-                    row.Cells["contenedor_combo"].Value = Convert.ToInt32(drv["id_tipo_contenedor"]);
-                }
             }
 
-            // Turno: Guardar el valor seleccionado
+            // ✅ Asignar Tipo de Carga
+            if (cmbTipoCarga.SelectedItem != null)
+            {
+                row.Cells["tipo_carga"].Value = cmbTipoCarga.Text;
+            }
+
+            // ✅ Asignar Turno
             if (cmbTurno.SelectedItem != null)
             {
                 row.Cells["turno_combo"].Value = cmbTurno.Text;
@@ -1911,32 +1931,17 @@ SELECT
     v.op as OP,
     v.lote as LOTE,
     v.kilos as KILOS,
-    tc.nombre as TIPO_CONTENEDOR,  -- ✅ Agregar columna Tipo Contenedor
+    tc.nombre as TIPO_CONTENEDOR,
     v.costo as COSTO,
     v.humedad as HUMEDAD,
-    v.estado as ESTADO,
-    u.nombre as UBICACION,
-    TO_CHAR(ci.fecha_produccion, 'DD/MM/YYYY') as FECHA_PRODUCCION,
-    TO_CHAR(v.ultimo_cambio, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO
+    v.estado_nombre as ESTADO,
+    v.ubicacion as UBICACION,
+    TO_CHAR(v.fecha_produccion, 'DD/MM/YYYY') as FECHA_PRODUCCION,
+    TO_CHAR(v.fecha_estado, 'DD/MM/YYYY HH24:MI') as ULTIMO_CAMBIO
 FROM v_estado_actual v
-INNER JOIN cat_estados c ON v.estado = c.nombre
-INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
-INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
-    AND con.op = v.op 
-    AND con.lote = v.lote
-    AND con.activo = TRUE
-INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
-    AND ci.op = v.op 
-    AND ci.lote = v.lote
-    AND ci.fecha_carga = (
-        SELECT MAX(fecha_carga) 
-        FROM carga_inventario ci2 
-        WHERE ci2.no_cajon = v.no_cajon 
-            AND ci2.op = v.op 
-            AND ci2.lote = v.lote
-    )
-LEFT JOIN cat_tipos_contenedor tc ON tc.id_tipo_contenedor = ci.id_tipo_contenedor  -- ✅ JOIN con tipos de contenedor
-WHERE 1=1";
+LEFT JOIN cat_tipos_contenedor tc ON tc.id_tipo_contenedor = v.id_tipo_contenedor
+WHERE v.activo = true
+  AND v.estado_tipo NOT IN ('embarques', 'produccion')";
 
                 // ========== CONSTRUIR FILTROS ==========
                 // Filtro por Cajón
@@ -1999,33 +2004,22 @@ WHERE 1=1";
                 // Filtro por Estado
                 if (cmbFiltroEstado_filtro.SelectedItem != null && cmbFiltroEstado_filtro.Text != "Todos")
                 {
-                    query += $" AND v.estado = '{cmbFiltroEstado_filtro.Text}'";
+                    query += $" AND v.estado_nombre = '{cmbFiltroEstado_filtro.Text}'";
                 }
 
-                // Filtro por Ubicación (usando ID)
+                // Filtro por Ubicación (como texto)
                 if (cmbFiltroUbicacion_filtro.SelectedItem != null)
                 {
-                    if (cmbFiltroUbicacion_filtro.SelectedItem is DataRowView drv)
+                    string ubicacion = cmbFiltroUbicacion_filtro.Text;
+                    if (ubicacion != "Todas" && ubicacion != "Todos")
                     {
-                        int idUbicacion = Convert.ToInt32(drv["id_ubicacion"]);
-                        if (idUbicacion > 0)
-                        {
-                            query += $" AND u.id_ubicacion = {idUbicacion}";
-                        }
-                    }
-                    else if (cmbFiltroUbicacion_filtro.SelectedItem is string item)
-                    {
-                        if (item != "Todas")
-                        {
-                            query += $" AND u.nombre = '{item}'";
-                        }
+                        query += $" AND v.ubicacion = '{ubicacion}'";
                     }
                 }
 
-                // ✅ FILTRO POR TIPO DE CONTENEDOR
+                // Filtro por Tipo de Contenedor
                 if (cmbFiltroTipoContenedor.SelectedItem != null)
                 {
-                    // Verificar si es DataRowView (cuando hay DataSource)
                     if (cmbFiltroTipoContenedor.SelectedItem is DataRowView drvTipo)
                     {
                         int idTipoContenedor = Convert.ToInt32(drvTipo["id_tipo_contenedor"]);
@@ -2036,18 +2030,9 @@ WHERE 1=1";
                     }
                     else if (cmbFiltroTipoContenedor.SelectedItem is ComboBoxItem itemTipo)
                     {
-                        // Si es ComboBoxItem (cuando no hay DataSource)
                         if (itemTipo.Id > 0)
                         {
                             query += $" AND tc.id_tipo_contenedor = {itemTipo.Id}";
-                        }
-                    }
-                    else if (cmbFiltroTipoContenedor.SelectedItem is string itemStr)
-                    {
-                        // Si es string (fallback)
-                        if (itemStr != "Todos" && itemStr != "Todas")
-                        {
-                            query += $" AND tc.nombre = '{itemStr}'";
                         }
                     }
                 }
@@ -2055,21 +2040,20 @@ WHERE 1=1";
                 // Filtro por Fecha Producción (rango)
                 if (dtpFiltroFechaProdDesde_filtro.Checked)
                 {
-                    query += $" AND ci.fecha_produccion >= '{dtpFiltroFechaProdDesde_filtro.Value:yyyy-MM-dd}'";
+                    query += $" AND v.fecha_produccion >= '{dtpFiltroFechaProdDesde_filtro.Value:yyyy-MM-dd}'";
                 }
                 if (dtpFiltroFechaProdHasta_filtro.Checked)
                 {
-                    query += $" AND ci.fecha_produccion <= '{dtpFiltroFechaProdHasta_filtro.Value:yyyy-MM-dd}'";
+                    query += $" AND v.fecha_produccion <= '{dtpFiltroFechaProdHasta_filtro.Value:yyyy-MM-dd}'";
                 }
 
                 query += @"
-ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
+ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
 
                 dbHelper.LoadDataIntoDataGridView(query, grid_Inventario);
                 Application.DoEvents();
                 ConfigurarColumnasInventario();
 
-                // Mostrar información de filtros aplicados
                 int totalRegistros = grid_Inventario.Rows.Count;
                 lblFiltrosInfo_filtro.Text = $"📊 {totalRegistros} registros encontrados";
                 lblFiltrosInfo_filtro.Visible = true;
@@ -2118,19 +2102,19 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
-                // Cargar estados desde v_estado_actual
-                string queryEstados = @"SELECT DISTINCT estado FROM v_estado_actual ORDER BY estado";
+                // ✅ Cargar estados desde v_estado_actual (usando estado_nombre)
+                string queryEstados = @"SELECT DISTINCT estado_nombre FROM v_estado_actual ORDER BY estado_nombre";
                 DataTable dtEstados = dbHelper.ExecuteSelectQuery(queryEstados);
 
                 if (dtEstados != null && dtEstados.Rows.Count > 0)
                 {
                     DataRow row = dtEstados.NewRow();
-                    row["estado"] = "Todos";
+                    row["estado_nombre"] = "Todos";
                     dtEstados.Rows.InsertAt(row, 0);
 
                     cmbFiltroEstado_filtro.DataSource = dtEstados;
-                    cmbFiltroEstado_filtro.DisplayMember = "estado";
-                    cmbFiltroEstado_filtro.ValueMember = "estado";
+                    cmbFiltroEstado_filtro.DisplayMember = "estado_nombre";
+                    cmbFiltroEstado_filtro.ValueMember = "estado_nombre";
                     cmbFiltroEstado_filtro.SelectedIndex = 0;
                 }
 
@@ -2155,6 +2139,38 @@ ORDER BY ci.fecha_produccion ASC, v.no_cajon ASC";
             {
                 System.Diagnostics.Debug.WriteLine($"Error al cargar combos de filtros: {ex.Message}");
             }
+        }
+
+        private void dgvCajones_DataError(object sender, DataGridViewDataErrorEventArgs e)
+        {
+            // Ignorar errores de ComboBox cuando el valor no existe
+            if (e.Exception is ArgumentException && e.ColumnIndex >= 0 && e.RowIndex >= 0)
+            {
+                // Si el error es de ComboBox, establecer un valor por defecto
+                try
+                {
+                    if (dgvCajones.Columns[e.ColumnIndex] is DataGridViewComboBoxColumn)
+                    {
+                        // Si hay error, dejar la celda vacía
+                        e.ThrowException = false;
+                        return;
+                    }
+                }
+                catch { }
+            }
+
+            // Para otros errores, mostrar mensaje
+            e.ThrowException = false;
+            // MetroMessageBox.Show(this, $"Error en celda: {e.Exception.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        private void btn_procesar2_Click(object sender, EventArgs e)
+        {
+            ProcesarCargaCompleta();
+            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
+            CargarInventario();
+            // Actualizar el grid del Form1
+            ActualizarGridPrincipal();
         }
     }
 }

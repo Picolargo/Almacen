@@ -29,6 +29,7 @@ namespace Almacen
         private string nivel_var;
         private string conexionstring_emp = string.Empty;
         private DatabaseHelper dbHelper;
+        private DataTable dtEntradas;
         public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring_var, string conexionstring_empleados)
         {
             InitializeComponent();
@@ -39,6 +40,157 @@ namespace Almacen
             connectionString = conexionstring_var;
             conexionstring_emp = conexionstring_empleados;
             dbHelper = new DatabaseHelper(connectionString);
+            ConfigurarEstilos_MP();
+            CargarEntradas_MP();
+        }
+        private void ConfigurarEstilos_MP()
+        {
+            gridEntradas.AutoGenerateColumns = false;
+            gridEntradas.AllowUserToAddRows = false;
+            gridEntradas.AllowUserToDeleteRows = false;
+            gridEntradas.ReadOnly = true;
+            gridEntradas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridEntradas.MultiSelect = false;
+            gridEntradas.RowHeadersVisible = false;
+            gridEntradas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        }
+        private void CargarEntradas_MP()
+        {
+            try
+            {
+                string query = @"
+            SELECT 
+                m.id_entrada,
+                m.fecha_entrada,
+                m.lote,
+                m.id_productor,
+                p.nombre AS productor,
+                m.id_variedad,
+                v.nombre AS variedad,
+                m.id_procedencia,
+                m.procedencia,
+                m.id_chofer,
+                m.nombre_chofer AS chofer,
+                m.logo,
+                m.trailer,
+                m.entrada_cajones,
+                m.peso_bruto,
+                m.peso_tara,
+                m.peso_neto,
+                m.peso_promedio,
+                m.peso_pico_largo,              -- ✅ AGREGADO EXPLÍCITAMENTE
+                m.diferencia_kg,
+                m.tamanio,
+                m.apuro,
+                m.etiqueta,
+                m.semaforo,
+                m.sugerencia_produccion,
+                m.ubicacion,
+                m.costo,                         -- ✅ YA ESTÁ PERO VERIFICA
+                m.observaciones,                 -- ✅ AGREGADO EXPLÍCITAMENTE
+                COALESCE(SUM(rmpd.cantidad_cajones), 0) AS entregas,
+                (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0)) AS restante,
+                TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro
+            FROM materia_prima_entrada m
+            LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+            LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
+            LEFT JOIN requisiciones_materia_prima_detalle rmpd ON m.id_entrada = rmpd.id_entrada_materia_prima
+            WHERE 1=1";
+
+                string filtroBuscar = txtBuscar_MP.Text.Trim();
+                if (!string.IsNullOrEmpty(filtroBuscar))
+                {
+                    query += $" AND (m.lote ILIKE '%{filtroBuscar}%' " +
+                             $"OR p.nombre ILIKE '%{filtroBuscar}%' " +
+                             $"OR m.trailer ILIKE '%{filtroBuscar}%' " +
+                             $"OR m.logo ILIKE '%{filtroBuscar}%')";
+                }
+
+                query += " GROUP BY m.id_entrada, m.fecha_entrada, m.lote, m.id_productor, p.nombre, " +
+                         "m.id_variedad, v.nombre, m.id_procedencia, m.procedencia, m.id_chofer, " +
+                         "m.nombre_chofer, m.logo, m.trailer, m.entrada_cajones, " +
+                         "m.peso_bruto, m.peso_tara, m.peso_neto, m.peso_promedio, " +
+                         "m.peso_pico_largo, m.diferencia_kg, m.tamanio, m.apuro, m.etiqueta, " +  // ✅ AGREGADO m.peso_pico_largo
+                         "m.semaforo, m.sugerencia_produccion, m.ubicacion, " +
+                         "m.costo, m.observaciones, m.fecha_registro " +  // ✅ AGREGADO m.observaciones
+                         "ORDER BY m.fecha_entrada DESC, m.id_entrada DESC";
+
+                dtEntradas = dbHelper.ExecuteSelectQuery(query);
+
+                if (dtEntradas != null)
+                {
+                    gridEntradas.DataSource = dtEntradas;
+                    ConfigurarColumnasGrid();
+                    gridEntradas.Columns[0].Visible = false;
+                    lblTotalRegistros.Text = $"Total: {dtEntradas.Rows.Count} registros";
+                }
+                else
+                {
+                    gridEntradas.DataSource = null;
+                    lblTotalRegistros.Text = "Total: 0 registros";
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar entradas: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        private void ConfigurarColumnasGrid()
+        {
+            gridEntradas.Columns.Clear();
+
+            var columns = new (string name, string header, string property, int fillWeight, bool visible)[]
+            {
+        // Columnas ocultas (ID)
+        ("id_entrada", "ID", "id_entrada", 0, false),
+        ("id_productor", "ID Productor", "id_productor", 0, false),
+        ("id_variedad", "ID Variedad", "id_variedad", 0, false),
+        ("id_procedencia", "ID Procedencia", "id_procedencia", 0, false),
+        ("id_chofer", "ID Chofer", "id_chofer", 0, false),
+        
+        // Columnas visibles
+        ("fecha_entrada", "Fecha", "fecha_entrada", 8, true),
+        ("lote", "Lote", "lote", 4, true),
+        ("productor", "Productor", "productor", 10, true),
+        ("variedad", "Variedad", "variedad", 8, true),
+        ("logo", "Logo", "logo", 8, true),
+        ("trailer", "Tráiler", "trailer", 6, true),
+        ("entrada_cajones", "Cajones", "entrada_cajones", 5, true),
+        ("entregas", "Entregas", "entregas", 5, true),
+        ("restante", "Restante", "restante", 5, true),
+        ("peso_neto", "Kilos", "peso_neto", 7, true),
+        ("tamanio", "Tamaño", "tamanio", 6, true),
+        ("etiqueta", "Etiqueta", "etiqueta", 6, true),
+        ("sugerencia_produccion", "Sugerencia", "sugerencia_produccion", 8, true),
+        ("ubicacion", "Ubicación", "ubicacion", 8, true),
+        ("semaforo", "Semáforo", "semaforo", 8, true)
+            };
+
+            foreach (var col in columns)
+            {
+                if (!col.visible)
+                {
+                    gridEntradas.Columns.Add(new DataGridViewTextBoxColumn
+                    {
+                        Name = col.name,
+                        HeaderText = col.header,
+                        DataPropertyName = col.property,
+                        Width = 50,
+                        Visible = false
+                    });
+                }
+                else
+                {
+                    gridEntradas.Columns.Add(new DataGridViewTextBoxColumn
+                    {
+                        Name = col.name,
+                        HeaderText = col.header,
+                        DataPropertyName = col.property,
+                        FillWeight = col.fillWeight
+                    });
+                }
+            }
         }
         private void inventarioToolStripMenuItem1_Click(object sender, EventArgs e)
         {
@@ -49,6 +201,7 @@ namespace Almacen
         private void Form1_Load(object sender, EventArgs e)
         {
             CargarInventario();
+            gridEntradas.ClearSelection();
         }
         public void CargarInventario()
         {
@@ -56,32 +209,27 @@ namespace Almacen
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
-                // Consulta usando la vista v_estado_actual (ya creada en la BD)
+                // ============================================================ //
+                // ✅ CONSULTA CORREGIDA: Todos los estados de Almacén (excepto Embarques/Producción)
+                // ============================================================ //
                 string query = @"
-    SELECT 
-        v.op as OP,
-        SUM(v.kilos) as TOTAL_KILOS,
-        COUNT(v.no_cajon) as TOTAL_CAJONES,
-        MIN(v.fecha_produccion) as MAS_ANTIGUO,
-        MAX(v.fecha_produccion) as MAS_RECIENTE
-    FROM v_estado_actual v
-    WHERE v.estado_nombre = 'Liberado'
-        AND NOT EXISTS (
-            SELECT 1 
-            FROM movimientos m
-            WHERE m.id_contenedor = v.id_contenedor
-                AND m.tipo_movimiento IN ('Produccion', 'Embarques')
-        )
-        AND NOT EXISTS (
-            SELECT 1 
-            FROM requisicion_detalle rd
-            INNER JOIN requisiciones r ON rd.id_requisicion = r.id_requisicion
-            WHERE rd.id_contenedor = v.id_contenedor
-                AND r.estado_requisicion IN ('Pendiente', 'En preparacion', 'Entregada')
-        )
-    GROUP BY v.op
-    HAVING SUM(v.kilos) > 0
-    ORDER BY v.op ASC";
+SELECT 
+    v.op as OP,
+    SUM(v.kilos) as TOTAL_KILOS,
+    COUNT(v.no_cajon) as TOTAL_CAJONES,
+    MIN(v.fecha_produccion) as MAS_ANTIGUO,
+    MAX(v.fecha_produccion) as MAS_RECIENTE,
+    -- ✅ Para depuración: lista de estados incluidos
+    STRING_AGG(DISTINCT v.estado_nombre, ', ') as ESTADOS
+FROM v_estado_actual v
+WHERE v.activo = true
+  -- ✅ FILTRO CLAVE: Solo inventarios en Almacén (excluye Embarques y Producción)
+  AND v.estado_tipo NOT IN ('embarques', 'produccion')
+  -- ✅ Opcional: También puedes filtrar por ubicación si tienes ubicaciones específicas de almacén
+  -- AND v.ubicacion LIKE '%Almacen%'
+GROUP BY v.op
+HAVING SUM(v.kilos) > 0
+ORDER BY v.op ASC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
@@ -92,6 +240,7 @@ namespace Almacen
                 dtConTotal.Columns.Add("TOTAL_CAJONES", typeof(int));
                 dtConTotal.Columns.Add("MAS_ANTIGUO", typeof(DateTime));
                 dtConTotal.Columns.Add("MAS_RECIENTE", typeof(DateTime));
+                dtConTotal.Columns.Add("ESTADOS", typeof(string)); // Columna opcional para depuración
 
                 decimal totalKilos = 0;
                 int totalCajones = 0;
@@ -106,6 +255,7 @@ namespace Almacen
                         newRow["TOTAL_CAJONES"] = Convert.ToInt32(row["TOTAL_CAJONES"]);
                         newRow["MAS_ANTIGUO"] = row["MAS_ANTIGUO"] != DBNull.Value ? Convert.ToDateTime(row["MAS_ANTIGUO"]) : (object)DBNull.Value;
                         newRow["MAS_RECIENTE"] = row["MAS_RECIENTE"] != DBNull.Value ? Convert.ToDateTime(row["MAS_RECIENTE"]) : (object)DBNull.Value;
+                        newRow["ESTADOS"] = row["ESTADOS"]?.ToString() ?? "";
                         dtConTotal.Rows.Add(newRow);
 
                         totalKilos += Convert.ToDecimal(row["TOTAL_KILOS"]);
@@ -119,24 +269,26 @@ namespace Almacen
                     totalRow["TOTAL_CAJONES"] = totalCajones;
                     totalRow["MAS_ANTIGUO"] = DBNull.Value;
                     totalRow["MAS_RECIENTE"] = DBNull.Value;
+                    totalRow["ESTADOS"] = $"Total: {dtConTotal.Rows.Count} OPs";
                     dtConTotal.Rows.Add(totalRow);
                 }
                 else
                 {
                     // Si no hay datos, mostrar mensaje
                     DataRow emptyRow = dtConTotal.NewRow();
-                    emptyRow["OP"] = "📭 Sin registros disponibles";
+                    emptyRow["OP"] = "📭 Sin inventario en almacén";
                     emptyRow["TOTAL_KILOS"] = 0;
                     emptyRow["TOTAL_CAJONES"] = 0;
                     emptyRow["MAS_ANTIGUO"] = DBNull.Value;
                     emptyRow["MAS_RECIENTE"] = DBNull.Value;
+                    emptyRow["ESTADOS"] = "";
                     dtConTotal.Rows.Add(emptyRow);
                 }
 
                 grid_Inventario.DataSource = dtConTotal;
                 grid_Inventario.ClearSelection();
 
-                // ✅ Usa TU configuración de grid (la que ya tienes)
+                // Configurar el grid según tu diseño
                 ConfigurarGridResumen();
             }
             catch (Exception ex)
@@ -651,6 +803,7 @@ namespace Almacen
 
             // Abrir el formulario de detalles
             DetalleOPForm frmDetalle = new DetalleOPForm(connectionString, op, nom_empledo);
+            frmDetalle.TopMost = true;  // <-- Forzar al frente
             frmDetalle.Show();
         }
 
@@ -693,16 +846,6 @@ namespace Almacen
             form.Show();
         }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
-            var formmateriaprima = new MateriaPrimaEntradaForm(
-                ID_usuario_var,
-                nom_empledo,
-                connectionString
-            );
-            formmateriaprima.Show();
-        }
-
         private void toolStripMenuItem6_Click(object sender, EventArgs e)
         {
             var formProcedencia = new CatProcedenciasForm(
@@ -721,6 +864,251 @@ namespace Almacen
                 connectionString
             );
             formChoferes.Show();
+        }
+
+        private void btn_Admin_MP_Click(object sender, EventArgs e)
+        {
+            var formmateriaprima = new MateriaPrimaEntradaForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            formmateriaprima.Show();
+        }
+
+        private void txtBuscar_MP_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (e.KeyChar == (char)Keys.Enter)
+            {
+                CargarEntradas_MP();
+                e.Handled = true;
+            }
+        }
+
+        private void btnFiltrar_MP_Click(object sender, EventArgs e)
+        {
+            CargarEntradas_MP();
+        }
+
+        private void btnLimpiarFiltros_MP_Click(object sender, EventArgs e)
+        {
+            txtBuscar_MP.Clear();
+            CargarEntradas_MP();
+        }
+
+        private void btnExportarExcel_MP_Click(object sender, EventArgs e)
+        {
+            if (gridEntradas.Rows.Count == 0)
+            {
+                MetroMessageBox.Show(this, "No hay datos para exportar.", "Información",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Libro de Excel|*.xlsx";
+                saveFileDialog.Title = "Exportar Entradas de Materia Prima";
+                saveFileDialog.FileName = $"MateriaPrima_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    ExcelPackage.License.SetNonCommercialPersonal("MateriaPrimaEntrada");
+
+                    using (var package = new ExcelPackage())
+                    {
+                        var worksheet = package.Workbook.Worksheets.Add("MateriaPrima");
+
+                        // Título
+                        worksheet.Cells["A1"].Value = "📦 ENTRADAS DE MATERIA PRIMA";
+                        worksheet.Cells["A1:Q1"].Merge = true;
+                        worksheet.Cells["A1"].Style.Font.Size = 18;
+                        worksheet.Cells["A1"].Style.Font.Bold = true;
+                        worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                        worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                        worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Row(1).Height = 35;
+
+                        // Subtítulo
+                        string filtros = "Todos los registros";
+                        if (!string.IsNullOrWhiteSpace(txtBuscar_MP.Text))
+                            filtros = $"Búsqueda: {txtBuscar_MP.Text}";
+
+                        worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Filtros aplicados: {filtros}";
+                        worksheet.Cells["A2:Q2"].Merge = true;
+                        worksheet.Cells["A2"].Style.Font.Size = 10;
+                        worksheet.Cells["A2"].Style.Font.Italic = true;
+                        worksheet.Row(2).Height = 20;
+
+                        // Encabezados
+                        int rowHeader = 4;
+                        string[] headers = {
+                    "Fecha", "Lote", "Productor", "Variedad", "Logo",
+                    "Tráiler", "Cajones", "Entregas", "Restante",
+                    "Peso Bruto", "Tara", "Peso Neto", "Promedio",
+                    "Tamaño", "Apuro", "Etiqueta", "Semáforo",
+                    "Sugerencia", "Ubicación"
+                };
+
+                        // ✅ Definir qué columnas son numéricas
+                        bool[] numericColumns = {
+                    false, // fecha_entrada
+                    false, // lote
+                    false, // productor
+                    false, // variedad
+                    false, // logo
+                    true, // trailer
+                    true,  // entrada_cajones
+                    true,  // entregas
+                    true,  // restante
+                    true,  // peso_bruto
+                    true,  // peso_tara
+                    true,  // peso_neto
+                    true,  // peso_promedio
+                    false, // tamanio
+                    true,  // apuro
+                    false, // etiqueta
+                    false, // semaforo
+                    false, // sugerencia_produccion
+                    false  // ubicacion
+                };
+
+                        string[] columnNames = {
+                    "fecha_entrada", "lote", "productor", "variedad", "logo",
+                    "trailer", "entrada_cajones", "entregas", "restante",
+                    "peso_bruto", "peso_tara", "peso_neto", "peso_promedio",
+                    "tamanio", "apuro", "etiqueta", "semaforo",
+                    "sugerencia_produccion", "ubicacion"
+                };
+
+                        for (int i = 0; i < headers.Length; i++)
+                        {
+                            var cell = worksheet.Cells[rowHeader, i + 1];
+                            cell.Value = headers[i];
+                            cell.Style.Font.Bold = true;
+                            cell.Style.Font.Size = 11;
+                            cell.Style.Font.Color.SetColor(Color.White);
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        }
+                        worksheet.Row(rowHeader).Height = 25;
+
+                        // ✅ Datos - Usar el DataTable directamente
+                        int rowData = rowHeader + 1;
+                        int totalRegistros = 0;
+                        int totalCajones = 0;
+                        int totalEntregas = 0;
+                        decimal totalKilos = 0;
+
+                        DataTable dt = (DataTable)gridEntradas.DataSource;
+
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            for (int i = 0; i < columnNames.Length; i++)
+                            {
+                                var cell = worksheet.Cells[rowData, i + 1];
+                                object value = row[columnNames[i]];
+
+                                // ✅ Asignar valor según el tipo de columna
+                                if (numericColumns[i] && value != DBNull.Value && !string.IsNullOrEmpty(value?.ToString()))
+                                {
+                                    // ✅ Columna numérica - asignar como número
+                                    if (decimal.TryParse(value.ToString(), out decimal numero))
+                                    {
+                                        cell.Value = numero;
+                                        cell.Style.Numberformat.Format = "#,##0.00";  // Formato de número con 2 decimales
+                                    }
+                                    else
+                                    {
+                                        cell.Value = value?.ToString() ?? "";
+                                    }
+                                }
+                                else
+                                {
+                                    // ✅ Columna de texto - asignar como texto
+                                    cell.Value = value?.ToString() ?? "";
+                                }
+
+                                cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                                cell.Style.HorizontalAlignment = i >= 7 ? ExcelHorizontalAlignment.Center : ExcelHorizontalAlignment.Left;
+                            }
+
+                            totalRegistros++;
+                            totalCajones += Convert.ToInt32(row["entrada_cajones"]);
+                            totalEntregas += Convert.ToInt32(row["entregas"]);
+                            totalKilos += Convert.ToDecimal(row["peso_neto"]);
+                            rowData++;
+                        }
+
+                        // ✅ Configurar formato de números para las columnas numéricas
+                        for (int i = 0; i < numericColumns.Length; i++)
+                        {
+                            if (numericColumns[i])
+                            {
+                                // Aplicar formato a toda la columna (desde la fila de datos hasta el final)
+                                string columna = GetExcelColumnName(i + 1);
+                                worksheet.Cells[$"{columna}{rowHeader + 1}:{columna}{rowData - 1}"]
+                                    .Style.Numberformat.Format = "#,##0.00";
+                            }
+                        }
+
+                        // Resumen
+                        int rowFooter = rowData + 2;
+                        worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN";
+                        worksheet.Cells[$"A{rowFooter}:Q{rowFooter}"].Merge = true;
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 12;
+
+                        rowFooter++;
+                        worksheet.Cells[$"A{rowFooter}"].Value = $"Total registros: {totalRegistros}";
+                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells[$"C{rowFooter}"].Value = $"Total cajones: {totalCajones}";
+                        worksheet.Cells[$"C{rowFooter}"].Style.Font.Bold = true;
+                        worksheet.Cells[$"C{rowFooter}"].Style.Numberformat.Format = "#,##0";
+
+                        worksheet.Cells[$"E{rowFooter}"].Value = $"Total entregas: {totalEntregas}";
+                        worksheet.Cells[$"E{rowFooter}"].Style.Font.Bold = true;
+                        worksheet.Cells[$"E{rowFooter}"].Style.Numberformat.Format = "#,##0";
+
+                        worksheet.Cells[$"G{rowFooter}"].Value = $"Total kilos: {totalKilos:N2}";
+                        worksheet.Cells[$"G{rowFooter}"].Style.Font.Bold = true;
+                        worksheet.Cells[$"G{rowFooter}"].Style.Numberformat.Format = "#,##0.00";
+
+                        worksheet.Cells[$"I{rowFooter}"].Value = $"Generado por: {nom_empledo}";
+                        worksheet.Cells[$"I{rowFooter}"].Style.Font.Bold = true;
+
+                        worksheet.Cells.AutoFitColumns();
+                        package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                    }
+
+                    MetroMessageBox.Show(this, "✅ Entradas exportadas correctamente a Excel.",
+                        "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        /// <summary>
+        /// Convierte un número de columna (1-based) a nombre de columna de Excel (A, B, C, ..., Z, AA, AB, ...)
+        /// </summary>
+        private string GetExcelColumnName(int columnNumber)
+        {
+            string columnName = "";
+            while (columnNumber > 0)
+            {
+                int modulo = (columnNumber - 1) % 26;
+                columnName = Convert.ToChar('A' + modulo) + columnName;
+                columnNumber = (columnNumber - modulo) / 26;
+            }
+            return columnName;
         }
     }
 }

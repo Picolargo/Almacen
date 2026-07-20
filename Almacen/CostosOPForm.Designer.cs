@@ -32,10 +32,13 @@ namespace Almacen
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CostosOPForm));
             this.lblTitulo = new MetroFramework.Controls.MetroLabel();
             this.pnlFiltros = new System.Windows.Forms.Panel();
             this.lblTipoFiltro = new MetroFramework.Controls.MetroLabel();
             this.cmbTipoFiltro = new MetroFramework.Controls.MetroComboBox();
+            this.btnFiltrar = new System.Windows.Forms.Button();
+            this.btnLimpiarFiltros = new System.Windows.Forms.Button();
             this.lblFiltroOP = new MetroFramework.Controls.MetroLabel();
             this.txtFiltroOP = new MetroFramework.Controls.MetroTextBox();
             this.lblFechaDesde = new MetroFramework.Controls.MetroLabel();
@@ -45,6 +48,10 @@ namespace Almacen
             this.pnlFormularioDatos = new System.Windows.Forms.Panel();
             this.lblOP = new MetroFramework.Controls.MetroLabel();
             this.txtOP = new MetroFramework.Controls.MetroTextBox();
+            this.btnCancelar = new System.Windows.Forms.Button();
+            this.btnEliminar = new System.Windows.Forms.Button();
+            this.btnGuardar = new System.Windows.Forms.Button();
+            this.btnNuevo = new System.Windows.Forms.Button();
             this.lblCosto = new MetroFramework.Controls.MetroLabel();
             this.txtCosto = new MetroFramework.Controls.MetroTextBox();
             this.lblFechaInicio = new MetroFramework.Controls.MetroLabel();
@@ -57,12 +64,6 @@ namespace Almacen
             this.metroPanel1 = new MetroFramework.Controls.MetroPanel();
             this.lblCostoVigente = new MetroFramework.Controls.MetroLabel();
             this.pnlBotonesInferior = new System.Windows.Forms.Panel();
-            this.btnFiltrar = new System.Windows.Forms.Button();
-            this.btnLimpiarFiltros = new System.Windows.Forms.Button();
-            this.btnCancelar = new System.Windows.Forms.Button();
-            this.btnEliminar = new System.Windows.Forms.Button();
-            this.btnGuardar = new System.Windows.Forms.Button();
-            this.btnNuevo = new System.Windows.Forms.Button();
             this.btnExportarExcel = new System.Windows.Forms.Button();
             this.pnlFiltros.SuspendLayout();
             this.pnlFormularioDatos.SuspendLayout();
@@ -126,6 +127,36 @@ namespace Almacen
             this.cmbTipoFiltro.TabIndex = 0;
             this.cmbTipoFiltro.UseSelectable = true;
             this.cmbTipoFiltro.SelectedIndexChanged += new System.EventHandler(this.cmbTipoFiltro_SelectedIndexChanged);
+            // 
+            // btnFiltrar
+            // 
+            this.btnFiltrar.Font = new System.Drawing.Font("SansSerif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(2)));
+            this.btnFiltrar.ForeColor = System.Drawing.Color.SteelBlue;
+            this.btnFiltrar.Image = global::Almacen.Properties.Resources.search_18292229;
+            this.btnFiltrar.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnFiltrar.Location = new System.Drawing.Point(15, 62);
+            this.btnFiltrar.Name = "btnFiltrar";
+            this.btnFiltrar.Size = new System.Drawing.Size(101, 40);
+            this.btnFiltrar.TabIndex = 13;
+            this.btnFiltrar.Text = "FILTRAR";
+            this.btnFiltrar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnFiltrar.UseVisualStyleBackColor = true;
+            this.btnFiltrar.Click += new System.EventHandler(this.btnFiltrar_Click);
+            // 
+            // btnLimpiarFiltros
+            // 
+            this.btnLimpiarFiltros.Font = new System.Drawing.Font("SansSerif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(2)));
+            this.btnLimpiarFiltros.ForeColor = System.Drawing.Color.SteelBlue;
+            this.btnLimpiarFiltros.Image = global::Almacen.Properties.Resources.funnel_603183;
+            this.btnLimpiarFiltros.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnLimpiarFiltros.Location = new System.Drawing.Point(122, 62);
+            this.btnLimpiarFiltros.Name = "btnLimpiarFiltros";
+            this.btnLimpiarFiltros.Size = new System.Drawing.Size(142, 40);
+            this.btnLimpiarFiltros.TabIndex = 12;
+            this.btnLimpiarFiltros.Text = "LIMPIAR FILTROS";
+            this.btnLimpiarFiltros.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnLimpiarFiltros.UseVisualStyleBackColor = true;
+            this.btnLimpiarFiltros.Click += new System.EventHandler(this.btnLimpiarFiltros_Click);
             // 
             // lblFiltroOP
             // 
@@ -272,6 +303,46 @@ namespace Almacen
             this.txtOP.WaterMark = "Ej: OP11, OP15, OP504";
             this.txtOP.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtOP.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // btnCancelar
+            // 
+            this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_9055122;
+            this.btnCancelar.Location = new System.Drawing.Point(192, 282);
+            this.btnCancelar.Name = "btnCancelar";
+            this.btnCancelar.Size = new System.Drawing.Size(38, 38);
+            this.btnCancelar.TabIndex = 10;
+            this.btnCancelar.UseVisualStyleBackColor = true;
+            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
+            // 
+            // btnEliminar
+            // 
+            this.btnEliminar.Image = global::Almacen.Properties.Resources.trash_9054975;
+            this.btnEliminar.Location = new System.Drawing.Point(134, 282);
+            this.btnEliminar.Name = "btnEliminar";
+            this.btnEliminar.Size = new System.Drawing.Size(38, 38);
+            this.btnEliminar.TabIndex = 9;
+            this.btnEliminar.UseVisualStyleBackColor = true;
+            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
+            // 
+            // btnGuardar
+            // 
+            this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
+            this.btnGuardar.Location = new System.Drawing.Point(76, 282);
+            this.btnGuardar.Name = "btnGuardar";
+            this.btnGuardar.Size = new System.Drawing.Size(38, 38);
+            this.btnGuardar.TabIndex = 8;
+            this.btnGuardar.UseVisualStyleBackColor = true;
+            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
+            // 
+            // btnNuevo
+            // 
+            this.btnNuevo.Image = global::Almacen.Properties.Resources.add_9055000;
+            this.btnNuevo.Location = new System.Drawing.Point(18, 282);
+            this.btnNuevo.Name = "btnNuevo";
+            this.btnNuevo.Size = new System.Drawing.Size(38, 38);
+            this.btnNuevo.TabIndex = 7;
+            this.btnNuevo.UseVisualStyleBackColor = true;
+            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
             // 
             // lblCosto
             // 
@@ -484,76 +555,6 @@ namespace Almacen
             this.pnlBotonesInferior.Size = new System.Drawing.Size(650, 56);
             this.pnlBotonesInferior.TabIndex = 6;
             // 
-            // btnFiltrar
-            // 
-            this.btnFiltrar.Font = new System.Drawing.Font("SansSerif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(2)));
-            this.btnFiltrar.ForeColor = System.Drawing.Color.SteelBlue;
-            this.btnFiltrar.Image = global::Almacen.Properties.Resources.search_18292229;
-            this.btnFiltrar.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnFiltrar.Location = new System.Drawing.Point(15, 62);
-            this.btnFiltrar.Name = "btnFiltrar";
-            this.btnFiltrar.Size = new System.Drawing.Size(101, 40);
-            this.btnFiltrar.TabIndex = 13;
-            this.btnFiltrar.Text = "FILTRAR";
-            this.btnFiltrar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnFiltrar.UseVisualStyleBackColor = true;
-            this.btnFiltrar.Click += new System.EventHandler(this.btnFiltrar_Click);
-            // 
-            // btnLimpiarFiltros
-            // 
-            this.btnLimpiarFiltros.Font = new System.Drawing.Font("SansSerif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(2)));
-            this.btnLimpiarFiltros.ForeColor = System.Drawing.Color.SteelBlue;
-            this.btnLimpiarFiltros.Image = global::Almacen.Properties.Resources.funnel_603183;
-            this.btnLimpiarFiltros.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnLimpiarFiltros.Location = new System.Drawing.Point(122, 62);
-            this.btnLimpiarFiltros.Name = "btnLimpiarFiltros";
-            this.btnLimpiarFiltros.Size = new System.Drawing.Size(142, 40);
-            this.btnLimpiarFiltros.TabIndex = 12;
-            this.btnLimpiarFiltros.Text = "LIMPIAR FILTROS";
-            this.btnLimpiarFiltros.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnLimpiarFiltros.UseVisualStyleBackColor = true;
-            this.btnLimpiarFiltros.Click += new System.EventHandler(this.btnLimpiarFiltros_Click);
-            // 
-            // btnCancelar
-            // 
-            this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_9055122;
-            this.btnCancelar.Location = new System.Drawing.Point(192, 282);
-            this.btnCancelar.Name = "btnCancelar";
-            this.btnCancelar.Size = new System.Drawing.Size(38, 38);
-            this.btnCancelar.TabIndex = 10;
-            this.btnCancelar.UseVisualStyleBackColor = true;
-            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
-            // 
-            // btnEliminar
-            // 
-            this.btnEliminar.Image = global::Almacen.Properties.Resources.trash_9054975;
-            this.btnEliminar.Location = new System.Drawing.Point(134, 282);
-            this.btnEliminar.Name = "btnEliminar";
-            this.btnEliminar.Size = new System.Drawing.Size(38, 38);
-            this.btnEliminar.TabIndex = 9;
-            this.btnEliminar.UseVisualStyleBackColor = true;
-            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
-            // 
-            // btnGuardar
-            // 
-            this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
-            this.btnGuardar.Location = new System.Drawing.Point(76, 282);
-            this.btnGuardar.Name = "btnGuardar";
-            this.btnGuardar.Size = new System.Drawing.Size(38, 38);
-            this.btnGuardar.TabIndex = 8;
-            this.btnGuardar.UseVisualStyleBackColor = true;
-            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
-            // 
-            // btnNuevo
-            // 
-            this.btnNuevo.Image = global::Almacen.Properties.Resources.add_9055000;
-            this.btnNuevo.Location = new System.Drawing.Point(18, 282);
-            this.btnNuevo.Name = "btnNuevo";
-            this.btnNuevo.Size = new System.Drawing.Size(38, 38);
-            this.btnNuevo.TabIndex = 7;
-            this.btnNuevo.UseVisualStyleBackColor = true;
-            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
-            // 
             // btnExportarExcel
             // 
             this.btnExportarExcel.Font = new System.Drawing.Font("SansSerif", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(2)));
@@ -573,13 +574,16 @@ namespace Almacen
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScroll = true;
             this.ClientSize = new System.Drawing.Size(1106, 700);
             this.Controls.Add(this.metroPanel1);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "CostosOPForm";
             this.Padding = new System.Windows.Forms.Padding(10, 60, 10, 10);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "💰 GESTIÓN DE COSTOS POR OP";
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.pnlFiltros.ResumeLayout(false);
             this.pnlFiltros.PerformLayout();
             this.pnlFormularioDatos.ResumeLayout(false);

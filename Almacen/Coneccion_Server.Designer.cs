@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Coneccion_Server));
             this.txt_server = new MetroFramework.Controls.MetroTextBox();
             this.txt_user = new MetroFramework.Controls.MetroTextBox();
             this.txt_contrasena = new MetroFramework.Controls.MetroTextBox();
@@ -195,6 +196,7 @@
             this.Controls.Add(this.txt_contrasena);
             this.Controls.Add(this.txt_user);
             this.Controls.Add(this.txt_server);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.Name = "Coneccion_Server";
             this.Style = MetroFramework.MetroColorStyle.Orange;

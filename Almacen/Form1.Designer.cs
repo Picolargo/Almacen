@@ -34,6 +34,10 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             this.metroLabel1 = new MetroFramework.Controls.MetroLabel();
             this.tab_principal = new MetroFramework.Controls.MetroTabControl();
             this.metroTabPage1 = new MetroFramework.Controls.MetroTabPage();
@@ -57,7 +61,21 @@
             this.materialCard1 = new MaterialSkin.Controls.MaterialCard();
             this.grid_req = new MetroFramework.Controls.MetroGrid();
             this.metroTabPage2 = new MetroFramework.Controls.MetroTabPage();
-            this.button1 = new System.Windows.Forms.Button();
+            this.panel_TOOL_MP = new System.Windows.Forms.Panel();
+            this.materialCard5 = new MaterialSkin.Controls.MaterialCard();
+            this.btnExportarExcel_MP = new MetroFramework.Controls.MetroButton();
+            this.btn_Admin_MP = new MetroFramework.Controls.MetroButton();
+            this.panel_Filtros_MP = new System.Windows.Forms.Panel();
+            this.materialCard4 = new MaterialSkin.Controls.MaterialCard();
+            this.lblTituloFiltros_MP = new MetroFramework.Controls.MetroLabel();
+            this.lblBuscar_MP = new MetroFramework.Controls.MetroLabel();
+            this.txtBuscar_MP = new MetroFramework.Controls.MetroTextBox();
+            this.btnFiltrar_MP = new MetroFramework.Controls.MetroButton();
+            this.btnLimpiarFiltros_MP = new MetroFramework.Controls.MetroButton();
+            this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
+            this.panelGridMP = new System.Windows.Forms.Panel();
+            this.materialCard3 = new MaterialSkin.Controls.MaterialCard();
+            this.gridEntradas = new MetroFramework.Controls.MetroGrid();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.inventarioToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.inventarioToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
@@ -83,6 +101,13 @@
             this.materialCard1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_req)).BeginInit();
             this.metroTabPage2.SuspendLayout();
+            this.panel_TOOL_MP.SuspendLayout();
+            this.materialCard5.SuspendLayout();
+            this.panel_Filtros_MP.SuspendLayout();
+            this.materialCard4.SuspendLayout();
+            this.panelGridMP.SuspendLayout();
+            this.materialCard3.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).BeginInit();
             this.menuStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -106,7 +131,7 @@
             this.tab_principal.FontWeight = MetroFramework.MetroTabControlWeight.Regular;
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
-            this.tab_principal.SelectedIndex = 0;
+            this.tab_principal.SelectedIndex = 1;
             this.tab_principal.Size = new System.Drawing.Size(1240, 908);
             this.tab_principal.Style = MetroFramework.MetroColorStyle.Black;
             this.tab_principal.TabIndex = 1;
@@ -465,7 +490,11 @@
             // 
             // metroTabPage2
             // 
-            this.metroTabPage2.Controls.Add(this.button1);
+            this.metroTabPage2.AutoScroll = true;
+            this.metroTabPage2.Controls.Add(this.panel_TOOL_MP);
+            this.metroTabPage2.Controls.Add(this.panel_Filtros_MP);
+            this.metroTabPage2.Controls.Add(this.panelGridMP);
+            this.metroTabPage2.HorizontalScrollbar = true;
             this.metroTabPage2.HorizontalScrollbarBarColor = true;
             this.metroTabPage2.HorizontalScrollbarHighlightOnWheel = false;
             this.metroTabPage2.HorizontalScrollbarSize = 10;
@@ -473,20 +502,238 @@
             this.metroTabPage2.Name = "metroTabPage2";
             this.metroTabPage2.Size = new System.Drawing.Size(1232, 866);
             this.metroTabPage2.TabIndex = 1;
-            this.metroTabPage2.Text = "Producción";
+            this.metroTabPage2.Text = "Materia Prima";
+            this.metroTabPage2.VerticalScrollbar = true;
             this.metroTabPage2.VerticalScrollbarBarColor = true;
             this.metroTabPage2.VerticalScrollbarHighlightOnWheel = false;
             this.metroTabPage2.VerticalScrollbarSize = 10;
             // 
-            // button1
+            // panel_TOOL_MP
             // 
-            this.button1.Location = new System.Drawing.Point(197, 146);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(75, 23);
-            this.button1.TabIndex = 2;
-            this.button1.Text = "button1";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
+            this.panel_TOOL_MP.Controls.Add(this.materialCard5);
+            this.panel_TOOL_MP.Location = new System.Drawing.Point(855, 532);
+            this.panel_TOOL_MP.Name = "panel_TOOL_MP";
+            this.panel_TOOL_MP.Padding = new System.Windows.Forms.Padding(2);
+            this.panel_TOOL_MP.Size = new System.Drawing.Size(299, 122);
+            this.panel_TOOL_MP.TabIndex = 15;
+            // 
+            // materialCard5
+            // 
+            this.materialCard5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.materialCard5.Controls.Add(this.btnExportarExcel_MP);
+            this.materialCard5.Controls.Add(this.btn_Admin_MP);
+            this.materialCard5.Depth = 0;
+            this.materialCard5.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialCard5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.materialCard5.Location = new System.Drawing.Point(2, 2);
+            this.materialCard5.Margin = new System.Windows.Forms.Padding(14);
+            this.materialCard5.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialCard5.Name = "materialCard5";
+            this.materialCard5.Padding = new System.Windows.Forms.Padding(14);
+            this.materialCard5.Size = new System.Drawing.Size(295, 118);
+            this.materialCard5.TabIndex = 10;
+            // 
+            // btnExportarExcel_MP
+            // 
+            this.btnExportarExcel_MP.Location = new System.Drawing.Point(94, 12);
+            this.btnExportarExcel_MP.Name = "btnExportarExcel_MP";
+            this.btnExportarExcel_MP.Size = new System.Drawing.Size(100, 30);
+            this.btnExportarExcel_MP.TabIndex = 12;
+            this.btnExportarExcel_MP.Text = "📊 Exportar Excel";
+            this.btnExportarExcel_MP.UseSelectable = true;
+            this.btnExportarExcel_MP.Click += new System.EventHandler(this.btnExportarExcel_MP_Click);
+            // 
+            // btn_Admin_MP
+            // 
+            this.btn_Admin_MP.Location = new System.Drawing.Point(62, 48);
+            this.btn_Admin_MP.Name = "btn_Admin_MP";
+            this.btn_Admin_MP.Size = new System.Drawing.Size(169, 30);
+            this.btn_Admin_MP.TabIndex = 13;
+            this.btn_Admin_MP.Text = "Administrar Materia Prima";
+            this.btn_Admin_MP.UseSelectable = true;
+            this.btn_Admin_MP.Click += new System.EventHandler(this.btn_Admin_MP_Click);
+            // 
+            // panel_Filtros_MP
+            // 
+            this.panel_Filtros_MP.Controls.Add(this.materialCard4);
+            this.panel_Filtros_MP.Location = new System.Drawing.Point(31, 530);
+            this.panel_Filtros_MP.Name = "panel_Filtros_MP";
+            this.panel_Filtros_MP.Padding = new System.Windows.Forms.Padding(2);
+            this.panel_Filtros_MP.Size = new System.Drawing.Size(809, 124);
+            this.panel_Filtros_MP.TabIndex = 14;
+            // 
+            // materialCard4
+            // 
+            this.materialCard4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.materialCard4.Controls.Add(this.lblTituloFiltros_MP);
+            this.materialCard4.Controls.Add(this.lblBuscar_MP);
+            this.materialCard4.Controls.Add(this.txtBuscar_MP);
+            this.materialCard4.Controls.Add(this.btnFiltrar_MP);
+            this.materialCard4.Controls.Add(this.btnLimpiarFiltros_MP);
+            this.materialCard4.Controls.Add(this.lblTotalRegistros);
+            this.materialCard4.Depth = 0;
+            this.materialCard4.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialCard4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.materialCard4.Location = new System.Drawing.Point(2, 2);
+            this.materialCard4.Margin = new System.Windows.Forms.Padding(14);
+            this.materialCard4.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialCard4.Name = "materialCard4";
+            this.materialCard4.Padding = new System.Windows.Forms.Padding(14);
+            this.materialCard4.Size = new System.Drawing.Size(805, 120);
+            this.materialCard4.TabIndex = 10;
+            // 
+            // lblTituloFiltros_MP
+            // 
+            this.lblTituloFiltros_MP.AutoSize = true;
+            this.lblTituloFiltros_MP.FontSize = MetroFramework.MetroLabelSize.Tall;
+            this.lblTituloFiltros_MP.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+            this.lblTituloFiltros_MP.Location = new System.Drawing.Point(12, 14);
+            this.lblTituloFiltros_MP.Name = "lblTituloFiltros_MP";
+            this.lblTituloFiltros_MP.Size = new System.Drawing.Size(95, 25);
+            this.lblTituloFiltros_MP.TabIndex = 5;
+            this.lblTituloFiltros_MP.Text = "🔍 Filtros";
+            this.lblTituloFiltros_MP.UseCustomBackColor = true;
+            // 
+            // lblBuscar_MP
+            // 
+            this.lblBuscar_MP.AutoSize = true;
+            this.lblBuscar_MP.Location = new System.Drawing.Point(12, 49);
+            this.lblBuscar_MP.Name = "lblBuscar_MP";
+            this.lblBuscar_MP.Size = new System.Drawing.Size(51, 19);
+            this.lblBuscar_MP.TabIndex = 6;
+            this.lblBuscar_MP.Text = "Buscar:";
+            this.lblBuscar_MP.UseCustomBackColor = true;
+            // 
+            // txtBuscar_MP
+            // 
+            // 
+            // 
+            // 
+            this.txtBuscar_MP.CustomButton.Image = null;
+            this.txtBuscar_MP.CustomButton.Location = new System.Drawing.Point(228, 1);
+            this.txtBuscar_MP.CustomButton.Name = "";
+            this.txtBuscar_MP.CustomButton.Size = new System.Drawing.Size(21, 21);
+            this.txtBuscar_MP.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtBuscar_MP.CustomButton.TabIndex = 1;
+            this.txtBuscar_MP.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtBuscar_MP.CustomButton.UseSelectable = true;
+            this.txtBuscar_MP.CustomButton.Visible = false;
+            this.txtBuscar_MP.Lines = new string[0];
+            this.txtBuscar_MP.Location = new System.Drawing.Point(72, 45);
+            this.txtBuscar_MP.MaxLength = 32767;
+            this.txtBuscar_MP.Name = "txtBuscar_MP";
+            this.txtBuscar_MP.PasswordChar = '\0';
+            this.txtBuscar_MP.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtBuscar_MP.SelectedText = "";
+            this.txtBuscar_MP.SelectionLength = 0;
+            this.txtBuscar_MP.SelectionStart = 0;
+            this.txtBuscar_MP.ShortcutsEnabled = true;
+            this.txtBuscar_MP.Size = new System.Drawing.Size(250, 23);
+            this.txtBuscar_MP.TabIndex = 8;
+            this.txtBuscar_MP.UseSelectable = true;
+            this.txtBuscar_MP.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtBuscar_MP.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtBuscar_MP.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtBuscar_MP_KeyPress);
+            // 
+            // btnFiltrar_MP
+            // 
+            this.btnFiltrar_MP.Location = new System.Drawing.Point(342, 45);
+            this.btnFiltrar_MP.Name = "btnFiltrar_MP";
+            this.btnFiltrar_MP.Size = new System.Drawing.Size(80, 25);
+            this.btnFiltrar_MP.TabIndex = 9;
+            this.btnFiltrar_MP.Text = "🔍 Filtrar";
+            this.btnFiltrar_MP.UseSelectable = true;
+            this.btnFiltrar_MP.Click += new System.EventHandler(this.btnFiltrar_MP_Click);
+            // 
+            // btnLimpiarFiltros_MP
+            // 
+            this.btnLimpiarFiltros_MP.Location = new System.Drawing.Point(432, 45);
+            this.btnLimpiarFiltros_MP.Name = "btnLimpiarFiltros_MP";
+            this.btnLimpiarFiltros_MP.Size = new System.Drawing.Size(80, 25);
+            this.btnLimpiarFiltros_MP.TabIndex = 10;
+            this.btnLimpiarFiltros_MP.Text = "🧹 Limpiar";
+            this.btnLimpiarFiltros_MP.UseSelectable = true;
+            this.btnLimpiarFiltros_MP.Click += new System.EventHandler(this.btnLimpiarFiltros_MP_Click);
+            // 
+            // lblTotalRegistros
+            // 
+            this.lblTotalRegistros.AutoSize = true;
+            this.lblTotalRegistros.Location = new System.Drawing.Point(12, 80);
+            this.lblTotalRegistros.Name = "lblTotalRegistros";
+            this.lblTotalRegistros.Size = new System.Drawing.Size(104, 19);
+            this.lblTotalRegistros.TabIndex = 7;
+            this.lblTotalRegistros.Text = "Total: 0 registros";
+            this.lblTotalRegistros.UseCustomBackColor = true;
+            // 
+            // panelGridMP
+            // 
+            this.panelGridMP.Controls.Add(this.materialCard3);
+            this.panelGridMP.Location = new System.Drawing.Point(31, 18);
+            this.panelGridMP.Name = "panelGridMP";
+            this.panelGridMP.Padding = new System.Windows.Forms.Padding(2);
+            this.panelGridMP.Size = new System.Drawing.Size(1125, 497);
+            this.panelGridMP.TabIndex = 11;
+            // 
+            // materialCard3
+            // 
+            this.materialCard3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.materialCard3.Controls.Add(this.gridEntradas);
+            this.materialCard3.Depth = 0;
+            this.materialCard3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialCard3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.materialCard3.Location = new System.Drawing.Point(2, 2);
+            this.materialCard3.Margin = new System.Windows.Forms.Padding(14);
+            this.materialCard3.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialCard3.Name = "materialCard3";
+            this.materialCard3.Padding = new System.Windows.Forms.Padding(14);
+            this.materialCard3.Size = new System.Drawing.Size(1121, 493);
+            this.materialCard3.TabIndex = 10;
+            // 
+            // gridEntradas
+            // 
+            this.gridEntradas.AllowUserToAddRows = false;
+            this.gridEntradas.AllowUserToDeleteRows = false;
+            this.gridEntradas.AllowUserToResizeRows = false;
+            this.gridEntradas.BackgroundColor = System.Drawing.Color.White;
+            this.gridEntradas.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.gridEntradas.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.gridEntradas.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridEntradas.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridEntradas.DefaultCellStyle = dataGridViewCellStyle8;
+            this.gridEntradas.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.gridEntradas.EnableHeadersVisualStyles = false;
+            this.gridEntradas.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.gridEntradas.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.gridEntradas.Location = new System.Drawing.Point(14, 14);
+            this.gridEntradas.Name = "gridEntradas";
+            this.gridEntradas.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridEntradas.RowHeadersDefaultCellStyle = dataGridViewCellStyle9;
+            this.gridEntradas.RowHeadersVisible = false;
+            this.gridEntradas.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.gridEntradas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.gridEntradas.Size = new System.Drawing.Size(1093, 465);
+            this.gridEntradas.TabIndex = 1;
             // 
             // menuStrip1
             // 
@@ -565,14 +812,14 @@
             this.toolStripMenuItem7});
             this.materiaPrimaToolStripMenuItem.Image = global::Almacen.Properties.Resources.wheel_barrow_15915334;
             this.materiaPrimaToolStripMenuItem.Name = "materiaPrimaToolStripMenuItem";
-            this.materiaPrimaToolStripMenuItem.Size = new System.Drawing.Size(109, 20);
-            this.materiaPrimaToolStripMenuItem.Text = "Materia Prima";
+            this.materiaPrimaToolStripMenuItem.Size = new System.Drawing.Size(188, 20);
+            this.materiaPrimaToolStripMenuItem.Text = "Configuración Materia Prima";
             // 
             // toolStripMenuItem3
             // 
             this.toolStripMenuItem3.Image = global::Almacen.Properties.Resources.farmer_3673377;
             this.toolStripMenuItem3.Name = "toolStripMenuItem3";
-            this.toolStripMenuItem3.Size = new System.Drawing.Size(180, 22);
+            this.toolStripMenuItem3.Size = new System.Drawing.Size(166, 22);
             this.toolStripMenuItem3.Text = "Productores";
             this.toolStripMenuItem3.Click += new System.EventHandler(this.toolStripMenuItem3_Click);
             // 
@@ -580,7 +827,7 @@
             // 
             this.toolStripMenuItem4.Image = global::Almacen.Properties.Resources.apple_273405;
             this.toolStripMenuItem4.Name = "toolStripMenuItem4";
-            this.toolStripMenuItem4.Size = new System.Drawing.Size(180, 22);
+            this.toolStripMenuItem4.Size = new System.Drawing.Size(166, 22);
             this.toolStripMenuItem4.Text = "Variedades";
             this.toolStripMenuItem4.Click += new System.EventHandler(this.toolStripMenuItem4_Click);
             // 
@@ -588,7 +835,7 @@
             // 
             this.toolStripMenuItem5.Image = global::Almacen.Properties.Resources.frontal_truck_45882;
             this.toolStripMenuItem5.Name = "toolStripMenuItem5";
-            this.toolStripMenuItem5.Size = new System.Drawing.Size(180, 22);
+            this.toolStripMenuItem5.Size = new System.Drawing.Size(166, 22);
             this.toolStripMenuItem5.Text = "Motivos de salida";
             this.toolStripMenuItem5.Click += new System.EventHandler(this.toolStripMenuItem5_Click);
             // 
@@ -596,7 +843,7 @@
             // 
             this.toolStripMenuItem6.Image = global::Almacen.Properties.Resources.map_4550214;
             this.toolStripMenuItem6.Name = "toolStripMenuItem6";
-            this.toolStripMenuItem6.Size = new System.Drawing.Size(180, 22);
+            this.toolStripMenuItem6.Size = new System.Drawing.Size(166, 22);
             this.toolStripMenuItem6.Text = "Procedencia";
             this.toolStripMenuItem6.Click += new System.EventHandler(this.toolStripMenuItem6_Click);
             // 
@@ -604,7 +851,7 @@
             // 
             this.toolStripMenuItem7.Image = global::Almacen.Properties.Resources.steering_wheel_8268708;
             this.toolStripMenuItem7.Name = "toolStripMenuItem7";
-            this.toolStripMenuItem7.Size = new System.Drawing.Size(180, 22);
+            this.toolStripMenuItem7.Size = new System.Drawing.Size(166, 22);
             this.toolStripMenuItem7.Text = "Choferes";
             this.toolStripMenuItem7.Click += new System.EventHandler(this.toolStripMenuItem7_Click);
             // 
@@ -621,6 +868,7 @@
             this.ClientSize = new System.Drawing.Size(1280, 1012);
             this.Controls.Add(this.tab_principal);
             this.Controls.Add(this.menuStrip1);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MainMenuStrip = this.menuStrip1;
             this.Name = "Form1";
             this.ShadowType = MetroFramework.Forms.MetroFormShadowType.DropShadow;
@@ -642,6 +890,14 @@
             this.materialCard1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_req)).EndInit();
             this.metroTabPage2.ResumeLayout(false);
+            this.panel_TOOL_MP.ResumeLayout(false);
+            this.materialCard5.ResumeLayout(false);
+            this.panel_Filtros_MP.ResumeLayout(false);
+            this.materialCard4.ResumeLayout(false);
+            this.materialCard4.PerformLayout();
+            this.panelGridMP.ResumeLayout(false);
+            this.materialCard3.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).EndInit();
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.ResumeLayout(false);
@@ -685,9 +941,23 @@
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem3;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem4;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem5;
-        private System.Windows.Forms.Button button1;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem6;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem7;
+        private System.Windows.Forms.Panel panelGridMP;
+        private MaterialSkin.Controls.MaterialCard materialCard3;
+        private MetroFramework.Controls.MetroGrid gridEntradas;
+        private MetroFramework.Controls.MetroButton btn_Admin_MP;
+        private MetroFramework.Controls.MetroButton btnExportarExcel_MP;
+        private System.Windows.Forms.Panel panel_TOOL_MP;
+        private MaterialSkin.Controls.MaterialCard materialCard5;
+        private System.Windows.Forms.Panel panel_Filtros_MP;
+        private MaterialSkin.Controls.MaterialCard materialCard4;
+        private MetroFramework.Controls.MetroLabel lblTituloFiltros_MP;
+        private MetroFramework.Controls.MetroLabel lblBuscar_MP;
+        private MetroFramework.Controls.MetroTextBox txtBuscar_MP;
+        private MetroFramework.Controls.MetroButton btnFiltrar_MP;
+        private MetroFramework.Controls.MetroButton btnLimpiarFiltros_MP;
+        private MetroFramework.Controls.MetroLabel lblTotalRegistros;
     }
 }
 
