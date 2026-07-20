@@ -153,7 +153,7 @@ namespace Almacen
             // 
             // 
             this.txtNombre.CustomButton.Image = null;
-            this.txtNombre.CustomButton.Location = new System.Drawing.Point(261, 1);
+            this.txtNombre.CustomButton.Location = new System.Drawing.Point(190, 1);
             this.txtNombre.CustomButton.Name = "";
             this.txtNombre.CustomButton.Size = new System.Drawing.Size(23, 23);
             this.txtNombre.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
@@ -173,7 +173,7 @@ namespace Almacen
             this.txtNombre.SelectionLength = 0;
             this.txtNombre.SelectionStart = 0;
             this.txtNombre.ShortcutsEnabled = true;
-            this.txtNombre.Size = new System.Drawing.Size(285, 25);
+            this.txtNombre.Size = new System.Drawing.Size(214, 25);
             this.txtNombre.TabIndex = 1;
             this.txtNombre.UseSelectable = true;
             this.txtNombre.WaterMark = "Ej: zona, camara, pasillo, anden";
@@ -317,6 +317,7 @@ namespace Almacen
             this.Text = "📋 CATÁLOGO DE TIPOS DE UBICACIÓN";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatTiposUbicacionForm_Load);
+            this.Resize += new System.EventHandler(this.CatTiposUbicacionForm_Resize);
             this.pnlFormulario.ResumeLayout(false);
             this.pnlFormulario.PerformLayout();
             this.pnlGrid.ResumeLayout(false);

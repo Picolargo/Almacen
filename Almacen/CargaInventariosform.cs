@@ -1,4 +1,5 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
 using MetroFramework.Forms;
 using Npgsql;
 using OfficeOpenXml;
@@ -2172,5 +2173,6 @@ ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
             // Actualizar el grid del Form1
             ActualizarGridPrincipal();
         }
+
     }
 }

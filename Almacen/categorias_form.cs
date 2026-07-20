@@ -1,4 +1,5 @@
-﻿using MetroFramework.Forms;
+﻿using Almacen.Helpers;
+using MetroFramework.Forms;
 using Npgsql;
 using System;
 using System.Collections.Generic;
@@ -21,6 +22,7 @@ namespace Almacen
         private int currentIdEstado = 0;
         private bool isLoadingData = false; // Para evitar eventos durante la carga de datos
         private int contadorEventos = 0; // Contador para controlar eventos
+        private FormScaler _scaler;
         public categorias_form(string connectionStringVar)
         {
             InitializeComponent();
@@ -29,7 +31,7 @@ namespace Almacen
             //ConfigurarGrid();
             LimpiarFormulario();
             grid_cat.ClearSelection();
-
+            _scaler = new FormScaler(this);
 
         }
         // ==================== CARGA DE DATOS ====================
@@ -389,6 +391,11 @@ namespace Almacen
         {
             habilitarDeshabilitarControles(true);
             btnEditar.Enabled = false;
+        }
+
+        private void categorias_form_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

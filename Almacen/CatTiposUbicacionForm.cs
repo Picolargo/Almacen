@@ -1,4 +1,5 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
 using MetroFramework.Forms;
 using Npgsql;
 using System;
@@ -20,6 +21,7 @@ namespace Almacen
         private string nombreUsuarioActual;
         private bool isEditMode = false;
         private int idTipoEdit = 0;
+        private FormScaler _scaler;
         public CatTiposUbicacionForm(int idUsuario, string nombreUsuario)
         {
             InitializeComponent();
@@ -28,6 +30,7 @@ namespace Almacen
             this.StartPosition = FormStartPosition.CenterParent;
             CargarTipos();
             LimpiarFormulario();
+            _scaler = new FormScaler(this);
         }
         // ==================== MÉTODOS ====================
 
@@ -375,6 +378,11 @@ namespace Almacen
             habilitarDeshabilitarControles(true);
             btnEliminar.Enabled = false;
             btnEditar.Enabled = false;
+        }
+
+        private void CatTiposUbicacionForm_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

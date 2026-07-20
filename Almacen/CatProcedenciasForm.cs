@@ -1,4 +1,5 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
 using MetroFramework.Forms;
 using Npgsql;
 using System;
@@ -21,6 +22,7 @@ namespace Almacen
         private bool isEditMode = false;
         private int idProcedenciaEdit = 0;
         private DataTable dtProcedencias;
+        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -41,6 +43,7 @@ namespace Almacen
             ConfigurarEstilos();
             CargarProcedencias();
             LimpiarCampos();
+            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -490,6 +493,11 @@ namespace Almacen
         private void CatProcedenciasForm_Load(object sender, EventArgs e)
         {
             gridProcedencias.ClearSelection();
+        }
+
+        private void CatProcedenciasForm_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

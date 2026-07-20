@@ -42,6 +42,8 @@
             this.chkActivo = new MetroFramework.Controls.MetroCheckBox();
             this.materialDivider2 = new MaterialSkin.Controls.MaterialDivider();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.panel3 = new System.Windows.Forms.Panel();
+            this.lbl_codigo = new MetroFramework.Controls.MetroLabel();
             this.btnCancelar = new System.Windows.Forms.Button();
             this.btnEliminar = new System.Windows.Forms.Button();
             this.btnEditar = new System.Windows.Forms.Button();
@@ -49,25 +51,26 @@
             this.btnNuevo = new System.Windows.Forms.Button();
             this.lbl_color = new MetroFramework.Controls.MetroLabel();
             this.lbl_tipo = new MetroFramework.Controls.MetroLabel();
-            this.lbl_nombre = new MetroFramework.Controls.MetroLabel();
-            this.lbl_codigo = new MetroFramework.Controls.MetroLabel();
-            this.cmbTipo = new System.Windows.Forms.ComboBox();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.lbl_nombre = new MetroFramework.Controls.MetroLabel();
+            this.cmbTipo = new System.Windows.Forms.ComboBox();
             this.panel1.SuspendLayout();
             this.card_cat.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_cat)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.radColorBox1)).BeginInit();
             this.panel2.SuspendLayout();
+            this.panel3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
             // panel1
             // 
             this.panel1.Controls.Add(this.card_cat);
-            this.panel1.Location = new System.Drawing.Point(53, 18);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
             this.panel1.Padding = new System.Windows.Forms.Padding(2);
-            this.panel1.Size = new System.Drawing.Size(1125, 289);
+            this.panel1.Size = new System.Drawing.Size(1207, 289);
             this.panel1.TabIndex = 11;
             // 
             // card_cat
@@ -82,7 +85,7 @@
             this.card_cat.MouseState = MaterialSkin.MouseState.HOVER;
             this.card_cat.Name = "card_cat";
             this.card_cat.Padding = new System.Windows.Forms.Padding(14);
-            this.card_cat.Size = new System.Drawing.Size(1121, 285);
+            this.card_cat.Size = new System.Drawing.Size(1203, 285);
             this.card_cat.TabIndex = 10;
             // 
             // grid_cat
@@ -130,14 +133,14 @@
             this.grid_cat.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             this.grid_cat.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_cat.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid_cat.Size = new System.Drawing.Size(1093, 257);
+            this.grid_cat.Size = new System.Drawing.Size(1175, 257);
             this.grid_cat.TabIndex = 8;
             this.grid_cat.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.grid_cat_CellClick);
             // 
             // radColorBox1
             // 
             this.radColorBox1.Enabled = false;
-            this.radColorBox1.Location = new System.Drawing.Point(393, 353);
+            this.radColorBox1.Location = new System.Drawing.Point(380, 32);
             this.radColorBox1.Name = "radColorBox1";
             this.radColorBox1.Size = new System.Drawing.Size(134, 24);
             this.radColorBox1.TabIndex = 12;
@@ -147,7 +150,7 @@
             // 
             this.materialDivider1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.materialDivider1.Depth = 0;
-            this.materialDivider1.Location = new System.Drawing.Point(53, 342);
+            this.materialDivider1.Location = new System.Drawing.Point(40, 21);
             this.materialDivider1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialDivider1.Name = "materialDivider1";
             this.materialDivider1.Size = new System.Drawing.Size(1123, 5);
@@ -171,7 +174,7 @@
             this.txtCodigo.Enabled = false;
             this.txtCodigo.FontSize = MetroFramework.MetroTextBoxSize.Medium;
             this.txtCodigo.Lines = new string[0];
-            this.txtCodigo.Location = new System.Drawing.Point(134, 358);
+            this.txtCodigo.Location = new System.Drawing.Point(121, 37);
             this.txtCodigo.MaxLength = 32767;
             this.txtCodigo.Name = "txtCodigo";
             this.txtCodigo.PasswordChar = '\0';
@@ -203,7 +206,7 @@
             this.txtNombre.Enabled = false;
             this.txtNombre.FontSize = MetroFramework.MetroTextBoxSize.Medium;
             this.txtNombre.Lines = new string[0];
-            this.txtNombre.Location = new System.Drawing.Point(134, 397);
+            this.txtNombre.Location = new System.Drawing.Point(121, 76);
             this.txtNombre.MaxLength = 32767;
             this.txtNombre.Name = "txtNombre";
             this.txtNombre.PasswordChar = '\0';
@@ -222,7 +225,7 @@
             // 
             this.chkActivo.AutoSize = true;
             this.chkActivo.Enabled = false;
-            this.chkActivo.Location = new System.Drawing.Point(393, 401);
+            this.chkActivo.Location = new System.Drawing.Point(380, 80);
             this.chkActivo.Name = "chkActivo";
             this.chkActivo.Size = new System.Drawing.Size(57, 15);
             this.chkActivo.TabIndex = 23;
@@ -233,46 +236,64 @@
             // 
             this.materialDivider2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.materialDivider2.Depth = 0;
-            this.materialDivider2.Location = new System.Drawing.Point(55, 486);
+            this.materialDivider2.Location = new System.Drawing.Point(42, 165);
             this.materialDivider2.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialDivider2.Name = "materialDivider2";
-            this.materialDivider2.Size = new System.Drawing.Size(920, 5);
+            this.materialDivider2.Size = new System.Drawing.Size(720, 5);
             this.materialDivider2.TabIndex = 27;
             this.materialDivider2.Text = "materialDivider2";
             // 
             // panel2
             // 
             this.panel2.BackColor = System.Drawing.Color.White;
-            this.panel2.Controls.Add(this.btnCancelar);
-            this.panel2.Controls.Add(this.btnEliminar);
-            this.panel2.Controls.Add(this.btnEditar);
-            this.panel2.Controls.Add(this.btnGuardar);
-            this.panel2.Controls.Add(this.btnNuevo);
-            this.panel2.Controls.Add(this.lbl_color);
-            this.panel2.Controls.Add(this.lbl_tipo);
-            this.panel2.Controls.Add(this.lbl_nombre);
-            this.panel2.Controls.Add(this.lbl_codigo);
-            this.panel2.Controls.Add(this.cmbTipo);
+            this.panel2.Controls.Add(this.panel3);
             this.panel2.Controls.Add(this.panel1);
-            this.panel2.Controls.Add(this.pictureBox1);
-            this.panel2.Controls.Add(this.radColorBox1);
-            this.panel2.Controls.Add(this.materialDivider2);
-            this.panel2.Controls.Add(this.materialDivider1);
-            this.panel2.Controls.Add(this.chkActivo);
-            this.panel2.Controls.Add(this.txtCodigo);
-            this.panel2.Controls.Add(this.txtNombre);
             this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel2.Location = new System.Drawing.Point(20, 60);
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(1207, 649);
             this.panel2.TabIndex = 29;
             // 
+            // panel3
+            // 
+            this.panel3.Controls.Add(this.lbl_codigo);
+            this.panel3.Controls.Add(this.btnCancelar);
+            this.panel3.Controls.Add(this.txtNombre);
+            this.panel3.Controls.Add(this.btnEliminar);
+            this.panel3.Controls.Add(this.txtCodigo);
+            this.panel3.Controls.Add(this.btnEditar);
+            this.panel3.Controls.Add(this.chkActivo);
+            this.panel3.Controls.Add(this.btnGuardar);
+            this.panel3.Controls.Add(this.materialDivider1);
+            this.panel3.Controls.Add(this.btnNuevo);
+            this.panel3.Controls.Add(this.materialDivider2);
+            this.panel3.Controls.Add(this.lbl_color);
+            this.panel3.Controls.Add(this.radColorBox1);
+            this.panel3.Controls.Add(this.lbl_tipo);
+            this.panel3.Controls.Add(this.pictureBox1);
+            this.panel3.Controls.Add(this.lbl_nombre);
+            this.panel3.Controls.Add(this.cmbTipo);
+            this.panel3.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel3.Location = new System.Drawing.Point(0, 289);
+            this.panel3.Name = "panel3";
+            this.panel3.Size = new System.Drawing.Size(1207, 357);
+            this.panel3.TabIndex = 40;
+            // 
+            // lbl_codigo
+            // 
+            this.lbl_codigo.AutoSize = true;
+            this.lbl_codigo.Location = new System.Drawing.Point(56, 37);
+            this.lbl_codigo.Name = "lbl_codigo";
+            this.lbl_codigo.Size = new System.Drawing.Size(53, 19);
+            this.lbl_codigo.TabIndex = 31;
+            this.lbl_codigo.Text = "Codigo";
+            // 
             // btnCancelar
             // 
             this.btnCancelar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.btnCancelar.Enabled = false;
             this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_15617696;
-            this.btnCancelar.Location = new System.Drawing.Point(521, 433);
+            this.btnCancelar.Location = new System.Drawing.Point(508, 112);
             this.btnCancelar.Name = "btnCancelar";
             this.btnCancelar.Size = new System.Drawing.Size(38, 35);
             this.btnCancelar.TabIndex = 39;
@@ -283,7 +304,7 @@
             // 
             this.btnEliminar.Enabled = false;
             this.btnEliminar.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
-            this.btnEliminar.Location = new System.Drawing.Point(477, 433);
+            this.btnEliminar.Location = new System.Drawing.Point(464, 112);
             this.btnEliminar.Name = "btnEliminar";
             this.btnEliminar.Size = new System.Drawing.Size(38, 35);
             this.btnEliminar.TabIndex = 38;
@@ -295,7 +316,7 @@
             // 
             this.btnEditar.Enabled = false;
             this.btnEditar.Image = global::Almacen.Properties.Resources.pencil_18292298;
-            this.btnEditar.Location = new System.Drawing.Point(433, 432);
+            this.btnEditar.Location = new System.Drawing.Point(420, 111);
             this.btnEditar.Name = "btnEditar";
             this.btnEditar.Size = new System.Drawing.Size(38, 35);
             this.btnEditar.TabIndex = 37;
@@ -308,7 +329,7 @@
             this.btnGuardar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.btnGuardar.Enabled = false;
             this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
-            this.btnGuardar.Location = new System.Drawing.Point(389, 430);
+            this.btnGuardar.Location = new System.Drawing.Point(376, 109);
             this.btnGuardar.Name = "btnGuardar";
             this.btnGuardar.Size = new System.Drawing.Size(38, 38);
             this.btnGuardar.TabIndex = 36;
@@ -318,7 +339,7 @@
             // btnNuevo
             // 
             this.btnNuevo.Image = global::Almacen.Properties.Resources.add_9055000__1_;
-            this.btnNuevo.Location = new System.Drawing.Point(345, 430);
+            this.btnNuevo.Location = new System.Drawing.Point(332, 109);
             this.btnNuevo.Name = "btnNuevo";
             this.btnNuevo.Size = new System.Drawing.Size(38, 38);
             this.btnNuevo.TabIndex = 35;
@@ -329,7 +350,7 @@
             // lbl_color
             // 
             this.lbl_color.AutoSize = true;
-            this.lbl_color.Location = new System.Drawing.Point(345, 358);
+            this.lbl_color.Location = new System.Drawing.Point(332, 37);
             this.lbl_color.Name = "lbl_color";
             this.lbl_color.Size = new System.Drawing.Size(42, 19);
             this.lbl_color.TabIndex = 34;
@@ -338,29 +359,29 @@
             // lbl_tipo
             // 
             this.lbl_tipo.AutoSize = true;
-            this.lbl_tipo.Location = new System.Drawing.Point(69, 440);
+            this.lbl_tipo.Location = new System.Drawing.Point(56, 119);
             this.lbl_tipo.Name = "lbl_tipo";
             this.lbl_tipo.Size = new System.Drawing.Size(35, 19);
             this.lbl_tipo.TabIndex = 33;
             this.lbl_tipo.Text = "Tipo";
             // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Image = global::Almacen.Properties.Resources.logopicolargo_pet;
+            this.pictureBox1.Location = new System.Drawing.Point(768, 32);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(197, 266);
+            this.pictureBox1.TabIndex = 28;
+            this.pictureBox1.TabStop = false;
+            // 
             // lbl_nombre
             // 
             this.lbl_nombre.AutoSize = true;
-            this.lbl_nombre.Location = new System.Drawing.Point(69, 397);
+            this.lbl_nombre.Location = new System.Drawing.Point(56, 76);
             this.lbl_nombre.Name = "lbl_nombre";
             this.lbl_nombre.Size = new System.Drawing.Size(59, 19);
             this.lbl_nombre.TabIndex = 32;
             this.lbl_nombre.Text = "Nombre";
-            // 
-            // lbl_codigo
-            // 
-            this.lbl_codigo.AutoSize = true;
-            this.lbl_codigo.Location = new System.Drawing.Point(69, 358);
-            this.lbl_codigo.Name = "lbl_codigo";
-            this.lbl_codigo.Size = new System.Drawing.Size(53, 19);
-            this.lbl_codigo.TabIndex = 31;
-            this.lbl_codigo.Text = "Codigo";
             // 
             // cmbTipo
             // 
@@ -371,19 +392,10 @@
             "plaga",
             "fumigacion",
             "liberado"});
-            this.cmbTipo.Location = new System.Drawing.Point(134, 440);
+            this.cmbTipo.Location = new System.Drawing.Point(121, 119);
             this.cmbTipo.Name = "cmbTipo";
             this.cmbTipo.Size = new System.Drawing.Size(134, 21);
             this.cmbTipo.TabIndex = 30;
-            // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Image = global::Almacen.Properties.Resources.logopicolargo_pet;
-            this.pictureBox1.Location = new System.Drawing.Point(977, 354);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(197, 266);
-            this.pictureBox1.TabIndex = 28;
-            this.pictureBox1.TabStop = false;
             // 
             // categorias_form
             // 
@@ -396,13 +408,16 @@
             this.Name = "categorias_form";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "Categorias";
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.categorias_form_Load);
+            this.Resize += new System.EventHandler(this.categorias_form_Resize);
             this.panel1.ResumeLayout(false);
             this.card_cat.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.grid_cat)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.radColorBox1)).EndInit();
             this.panel2.ResumeLayout(false);
-            this.panel2.PerformLayout();
+            this.panel3.ResumeLayout(false);
+            this.panel3.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
 
@@ -431,5 +446,6 @@
         private System.Windows.Forms.Button btnEditar;
         private System.Windows.Forms.Button btnGuardar;
         private System.Windows.Forms.Button btnNuevo;
+        private System.Windows.Forms.Panel panel3;
     }
 }

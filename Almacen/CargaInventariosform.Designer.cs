@@ -118,7 +118,6 @@ namespace Almacen
             this.lblNoCajon = new MetroFramework.Controls.MetroLabel();
             this.btnGuardarEdicion = new MetroFramework.Controls.MetroButton();
             this.tabMasiva = new MetroFramework.Controls.MetroTabPage();
-            this.metroPanel1 = new MetroFramework.Controls.MetroPanel();
             this.btn_procesar2 = new MetroFramework.Controls.MetroButton();
             this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
             this.btnEliminarFila = new MetroFramework.Controls.MetroButton();
@@ -165,7 +164,6 @@ namespace Almacen
             this.pnlInferior.SuspendLayout();
             this.pnlIndividual.SuspendLayout();
             this.tabMasiva.SuspendLayout();
-            this.metroPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvCajones)).BeginInit();
             this.tabTrazabilidad.SuspendLayout();
             this.pnlTrazabilidad.SuspendLayout();
@@ -191,6 +189,7 @@ namespace Almacen
             // 
             // tabInventario
             // 
+            this.tabInventario.AutoScroll = true;
             this.tabInventario.BackColor = System.Drawing.Color.White;
             this.tabInventario.Controls.Add(this.panel1);
             this.tabInventario.Location = new System.Drawing.Point(4, 38);
@@ -225,6 +224,7 @@ namespace Almacen
             // 
             // card_filtros
             // 
+            this.card_filtros.AutoScroll = true;
             this.card_filtros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.card_filtros.Controls.Add(this.cmbFiltroTipoContenedor);
             this.card_filtros.Controls.Add(this.lblTipoContenedorFiltro);
@@ -299,9 +299,9 @@ namespace Almacen
             // 
             this.btnLimpiarFiltrosInventario_filtro.Image = global::Almacen.Properties.Resources.funnel_603183;
             this.btnLimpiarFiltrosInventario_filtro.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnLimpiarFiltrosInventario_filtro.Location = new System.Drawing.Point(916, 54);
+            this.btnLimpiarFiltrosInventario_filtro.Location = new System.Drawing.Point(686, 128);
             this.btnLimpiarFiltrosInventario_filtro.Name = "btnLimpiarFiltrosInventario_filtro";
-            this.btnLimpiarFiltrosInventario_filtro.Size = new System.Drawing.Size(88, 34);
+            this.btnLimpiarFiltrosInventario_filtro.Size = new System.Drawing.Size(88, 27);
             this.btnLimpiarFiltrosInventario_filtro.TabIndex = 27;
             this.btnLimpiarFiltrosInventario_filtro.Text = "LIMPIAR";
             this.btnLimpiarFiltrosInventario_filtro.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -312,7 +312,7 @@ namespace Almacen
             // 
             this.btnFiltrarInventario_filtro.Image = global::Almacen.Properties.Resources.filter_17877208;
             this.btnFiltrarInventario_filtro.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnFiltrarInventario_filtro.Location = new System.Drawing.Point(916, 10);
+            this.btnFiltrarInventario_filtro.Location = new System.Drawing.Point(591, 128);
             this.btnFiltrarInventario_filtro.Name = "btnFiltrarInventario_filtro";
             this.btnFiltrarInventario_filtro.Size = new System.Drawing.Size(88, 27);
             this.btnFiltrarInventario_filtro.TabIndex = 26;
@@ -326,7 +326,7 @@ namespace Almacen
             this.dtpFiltroFechaProdHasta_filtro.Checked = false;
             this.dtpFiltroFechaProdHasta_filtro.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFiltroFechaProdHasta_filtro.Location = new System.Drawing.Point(286, 120);
-            this.dtpFiltroFechaProdHasta_filtro.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFiltroFechaProdHasta_filtro.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFiltroFechaProdHasta_filtro.Name = "dtpFiltroFechaProdHasta_filtro";
             this.dtpFiltroFechaProdHasta_filtro.Size = new System.Drawing.Size(130, 29);
             this.dtpFiltroFechaProdHasta_filtro.TabIndex = 25;
@@ -345,7 +345,7 @@ namespace Almacen
             this.dtpFiltroFechaProdDesde_filtro.Checked = false;
             this.dtpFiltroFechaProdDesde_filtro.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFiltroFechaProdDesde_filtro.Location = new System.Drawing.Point(126, 120);
-            this.dtpFiltroFechaProdDesde_filtro.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFiltroFechaProdDesde_filtro.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFiltroFechaProdDesde_filtro.Name = "dtpFiltroFechaProdDesde_filtro";
             this.dtpFiltroFechaProdDesde_filtro.Size = new System.Drawing.Size(130, 29);
             this.dtpFiltroFechaProdDesde_filtro.TabIndex = 23;
@@ -902,11 +902,11 @@ namespace Almacen
             // pnlInferior
             // 
             this.pnlInferior.Controls.Add(this.btn_procesar);
-            this.pnlInferior.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlInferior.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlInferior.HorizontalScrollbarBarColor = true;
             this.pnlInferior.HorizontalScrollbarHighlightOnWheel = false;
             this.pnlInferior.HorizontalScrollbarSize = 10;
-            this.pnlInferior.Location = new System.Drawing.Point(0, 525);
+            this.pnlInferior.Location = new System.Drawing.Point(0, 450);
             this.pnlInferior.Name = "pnlInferior";
             this.pnlInferior.Size = new System.Drawing.Size(1254, 154);
             this.pnlInferior.Style = MetroFramework.MetroColorStyle.White;
@@ -961,9 +961,10 @@ namespace Almacen
             this.pnlIndividual.Controls.Add(this.txtNoCajon);
             this.pnlIndividual.Controls.Add(this.lblNoCajon);
             this.pnlIndividual.Controls.Add(this.btnGuardarEdicion);
-            this.pnlIndividual.Location = new System.Drawing.Point(20, 20);
+            this.pnlIndividual.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlIndividual.Location = new System.Drawing.Point(0, 0);
             this.pnlIndividual.Name = "pnlIndividual";
-            this.pnlIndividual.Size = new System.Drawing.Size(1060, 450);
+            this.pnlIndividual.Size = new System.Drawing.Size(1254, 450);
             this.pnlIndividual.TabIndex = 2;
             // 
             // metroLabel2
@@ -1145,7 +1146,7 @@ namespace Almacen
             // dtpFechaProduccion
             // 
             this.dtpFechaProduccion.Location = new System.Drawing.Point(166, 140);
-            this.dtpFechaProduccion.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaProduccion.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaProduccion.Name = "dtpFechaProduccion";
             this.dtpFechaProduccion.Size = new System.Drawing.Size(200, 29);
             this.dtpFechaProduccion.TabIndex = 13;
@@ -1414,7 +1415,7 @@ namespace Almacen
             // tabMasiva
             // 
             this.tabMasiva.AutoScroll = true;
-            this.tabMasiva.Controls.Add(this.metroPanel1);
+            this.tabMasiva.Controls.Add(this.btn_procesar2);
             this.tabMasiva.Controls.Add(this.lblTotalRegistros);
             this.tabMasiva.Controls.Add(this.btnEliminarFila);
             this.tabMasiva.Controls.Add(this.btnAgregarFila);
@@ -1433,26 +1434,9 @@ namespace Almacen
             this.tabMasiva.VerticalScrollbarHighlightOnWheel = false;
             this.tabMasiva.VerticalScrollbarSize = 10;
             // 
-            // metroPanel1
-            // 
-            this.metroPanel1.Controls.Add(this.btn_procesar2);
-            this.metroPanel1.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.metroPanel1.HorizontalScrollbarBarColor = true;
-            this.metroPanel1.HorizontalScrollbarHighlightOnWheel = false;
-            this.metroPanel1.HorizontalScrollbarSize = 10;
-            this.metroPanel1.Location = new System.Drawing.Point(0, 525);
-            this.metroPanel1.Name = "metroPanel1";
-            this.metroPanel1.Size = new System.Drawing.Size(1254, 154);
-            this.metroPanel1.Style = MetroFramework.MetroColorStyle.White;
-            this.metroPanel1.TabIndex = 26;
-            this.metroPanel1.UseStyleColors = true;
-            this.metroPanel1.VerticalScrollbarBarColor = true;
-            this.metroPanel1.VerticalScrollbarHighlightOnWheel = false;
-            this.metroPanel1.VerticalScrollbarSize = 10;
-            // 
             // btn_procesar2
             // 
-            this.btn_procesar2.Location = new System.Drawing.Point(20, 15);
+            this.btn_procesar2.Location = new System.Drawing.Point(20, 449);
             this.btn_procesar2.Name = "btn_procesar2";
             this.btn_procesar2.Size = new System.Drawing.Size(250, 45);
             this.btn_procesar2.Style = MetroFramework.MetroColorStyle.Green;
@@ -1683,8 +1667,8 @@ namespace Almacen
             this.pnlFiltrosTrazabilidad.Controls.Add(this.dtpFechaFin);
             this.pnlFiltrosTrazabilidad.Controls.Add(this.dtpFechaInicio);
             this.pnlFiltrosTrazabilidad.Controls.Add(this.txtBuscarTrazabilidad);
-            this.pnlFiltrosTrazabilidad.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlFiltrosTrazabilidad.Location = new System.Drawing.Point(0, 548);
+            this.pnlFiltrosTrazabilidad.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlFiltrosTrazabilidad.Location = new System.Drawing.Point(0, 408);
             this.pnlFiltrosTrazabilidad.Name = "pnlFiltrosTrazabilidad";
             this.pnlFiltrosTrazabilidad.Size = new System.Drawing.Size(1254, 131);
             this.pnlFiltrosTrazabilidad.TabIndex = 14;
@@ -1805,7 +1789,7 @@ namespace Almacen
             this.panel2.Location = new System.Drawing.Point(0, 0);
             this.panel2.Name = "panel2";
             this.panel2.Padding = new System.Windows.Forms.Padding(2);
-            this.panel2.Size = new System.Drawing.Size(1254, 300);
+            this.panel2.Size = new System.Drawing.Size(1254, 408);
             this.panel2.TabIndex = 13;
             // 
             // materialCard1
@@ -1820,7 +1804,7 @@ namespace Almacen
             this.materialCard1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard1.Name = "materialCard1";
             this.materialCard1.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard1.Size = new System.Drawing.Size(1250, 296);
+            this.materialCard1.Size = new System.Drawing.Size(1250, 404);
             this.materialCard1.TabIndex = 10;
             // 
             // gridTrazabilidadGeneral
@@ -1869,7 +1853,7 @@ namespace Almacen
             this.gridTrazabilidadGeneral.RowHeadersDefaultCellStyle = dataGridViewCellStyle10;
             this.gridTrazabilidadGeneral.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridTrazabilidadGeneral.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridTrazabilidadGeneral.Size = new System.Drawing.Size(1222, 268);
+            this.gridTrazabilidadGeneral.Size = new System.Drawing.Size(1222, 376);
             this.gridTrazabilidadGeneral.TabIndex = 8;
             // 
             // CargaInventariosform
@@ -1900,7 +1884,6 @@ namespace Almacen
             this.pnlIndividual.PerformLayout();
             this.tabMasiva.ResumeLayout(false);
             this.tabMasiva.PerformLayout();
-            this.metroPanel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvCajones)).EndInit();
             this.tabTrazabilidad.ResumeLayout(false);
             this.pnlTrazabilidad.ResumeLayout(false);
@@ -2044,7 +2027,6 @@ namespace Almacen
         private MetroFramework.Controls.MetroLabel lblFechaProdFiltro;
         private MetroFramework.Controls.MetroComboBox cmbFiltroTipoContenedor;
         private MetroFramework.Controls.MetroLabel lblTipoContenedorFiltro;
-        private MetroFramework.Controls.MetroPanel metroPanel1;
         private MetroFramework.Controls.MetroButton btn_procesar2;
     }
 }

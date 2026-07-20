@@ -1,4 +1,5 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
 using MetroFramework.Controls;
 using MetroFramework.Forms;
 using Npgsql;
@@ -25,6 +26,7 @@ namespace Almacen
         private int idProductorEdit = 0;
         private DataTable dtProductores;
         private ToolTip toolTip = new ToolTip();
+        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -39,14 +41,14 @@ namespace Almacen
             this.dbHelper = new DatabaseHelper(connectionString);
 
             this.StartPosition = FormStartPosition.CenterParent;
-            this.MaximizeBox = false;
-            this.Resizable = false;
 
             ConfigurarEstilos();
             CargarProductores();
             CargarProcedenciasFiltro();
             LimpiarCampos();
             ConfigurarToolTips();
+            // ✅ Configurar escalado
+            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -930,6 +932,11 @@ namespace Almacen
             btnEliminar.Enabled = false;
             btnCancelar.Enabled = false;
 
+        }
+
+        private void CatProductoresForm_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

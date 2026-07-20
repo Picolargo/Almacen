@@ -24,7 +24,7 @@
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
     <UpdateUrl>\\sv-picolargo-01\Archivos-Generales\Publica\1.Sistemas\10. Instalador Almacen\</UpdateUrl>
-    <ApplicationRevision>3</ApplicationRevision>
+    <ApplicationRevision>4</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -51,7 +51,7 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup>
-    <ApplicationIcon>icono.ico</ApplicationIcon>
+    <ApplicationIcon>iconoalmacen2.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup>
     <ManifestCertificateThumbprint>05C3CF0814F4C7986247CCE565AAC9BD6F8546EA</ManifestCertificateThumbprint>
@@ -229,6 +229,7 @@
       <DependentUpon>CatVariedadesForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Clases\DatabaseHelper.cs" />
+    <Compile Include="Clases\FormScaler.cs" />
     <Compile Include="Clases\LabelAnimator.cs" />
     <Compile Include="Coneccion_Server.cs">
       <SubType>Form</SubType>
@@ -474,6 +475,7 @@
   <ItemGroup>
     <Content Include="d90db7d8-90c0-4fff-8b50-0434eb18e4f1-removebg-preview.ico" />
     <Content Include="icono.ico" />
+    <Content Include="iconoalmacen2.ico" />
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">

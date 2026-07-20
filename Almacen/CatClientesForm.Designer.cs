@@ -506,6 +506,7 @@ namespace Almacen
             this.Text = "👥 CATÁLOGO DE CLIENTES";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatClientesForm_Load);
+            this.Resize += new System.EventHandler(this.CatClientesForm_Resize);
             this.pnlFormulario.ResumeLayout(false);
             this.pnlFormulario.PerformLayout();
             this.pnlGrid.ResumeLayout(false);

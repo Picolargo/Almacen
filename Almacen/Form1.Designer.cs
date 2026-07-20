@@ -236,7 +236,7 @@
             this.dtpFechaHastaInventario.Enabled = false;
             this.dtpFechaHastaInventario.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFechaHastaInventario.Location = new System.Drawing.Point(838, 23);
-            this.dtpFechaHastaInventario.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaHastaInventario.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaHastaInventario.Name = "dtpFechaHastaInventario";
             this.dtpFechaHastaInventario.Size = new System.Drawing.Size(142, 29);
             this.dtpFechaHastaInventario.TabIndex = 6;
@@ -255,7 +255,7 @@
             this.dtpFechaDesdeInventario.Enabled = false;
             this.dtpFechaDesdeInventario.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFechaDesdeInventario.Location = new System.Drawing.Point(630, 23);
-            this.dtpFechaDesdeInventario.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaDesdeInventario.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaDesdeInventario.Name = "dtpFechaDesdeInventario";
             this.dtpFechaDesdeInventario.Size = new System.Drawing.Size(142, 29);
             this.dtpFechaDesdeInventario.TabIndex = 4;
@@ -876,6 +876,7 @@
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Form1_FormClosed);
             this.Load += new System.EventHandler(this.Form1_Load);
+            this.Resize += new System.EventHandler(this.Form1_Resize);
             this.tab_principal.ResumeLayout(false);
             this.metroTabPage1.ResumeLayout(false);
             this.panel3.ResumeLayout(false);

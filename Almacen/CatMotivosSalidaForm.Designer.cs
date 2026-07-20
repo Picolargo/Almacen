@@ -22,16 +22,6 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CatMotivosSalidaForm));
             this.panelPrincipal = new System.Windows.Forms.Panel();
-            this.panelFiltros = new System.Windows.Forms.Panel();
-            this.btnLimpiarFiltros = new System.Windows.Forms.Button();
-            this.btnFiltrar = new System.Windows.Forms.Button();
-            this.lblTituloFiltros = new MetroFramework.Controls.MetroLabel();
-            this.lblBuscar = new MetroFramework.Controls.MetroLabel();
-            this.txtBuscar = new MetroFramework.Controls.MetroTextBox();
-            this.chkFiltrarActivos = new MetroFramework.Controls.MetroCheckBox();
-            this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
-            this.panelGrid = new System.Windows.Forms.Panel();
-            this.gridMotivos = new MetroFramework.Controls.MetroGrid();
             this.panelCampos = new System.Windows.Forms.Panel();
             this.btnExportarExcel = new System.Windows.Forms.Button();
             this.btnCancelar = new System.Windows.Forms.Button();
@@ -45,202 +35,33 @@
             this.lblDescripcion = new MetroFramework.Controls.MetroLabel();
             this.txtDescripcion = new MetroFramework.Controls.MetroTextBox();
             this.chkActivo = new MetroFramework.Controls.MetroCheckBox();
+            this.gridMotivos = new MetroFramework.Controls.MetroGrid();
+            this.panelFiltros = new System.Windows.Forms.Panel();
+            this.btnLimpiarFiltros = new System.Windows.Forms.Button();
+            this.btnFiltrar = new System.Windows.Forms.Button();
+            this.lblTituloFiltros = new MetroFramework.Controls.MetroLabel();
+            this.lblBuscar = new MetroFramework.Controls.MetroLabel();
+            this.txtBuscar = new MetroFramework.Controls.MetroTextBox();
+            this.chkFiltrarActivos = new MetroFramework.Controls.MetroCheckBox();
+            this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
             this.panelPrincipal.SuspendLayout();
-            this.panelFiltros.SuspendLayout();
-            this.panelGrid.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.gridMotivos)).BeginInit();
             this.panelCampos.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.gridMotivos)).BeginInit();
+            this.panelFiltros.SuspendLayout();
             this.SuspendLayout();
             // 
             // panelPrincipal
             // 
             this.panelPrincipal.BackColor = System.Drawing.Color.White;
-            this.panelPrincipal.Controls.Add(this.panelFiltros);
-            this.panelPrincipal.Controls.Add(this.panelGrid);
             this.panelPrincipal.Controls.Add(this.panelCampos);
+            this.panelPrincipal.Controls.Add(this.gridMotivos);
+            this.panelPrincipal.Controls.Add(this.panelFiltros);
             this.panelPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelPrincipal.Location = new System.Drawing.Point(20, 60);
             this.panelPrincipal.Name = "panelPrincipal";
             this.panelPrincipal.Padding = new System.Windows.Forms.Padding(10);
             this.panelPrincipal.Size = new System.Drawing.Size(830, 540);
             this.panelPrincipal.TabIndex = 0;
-            // 
-            // panelFiltros
-            // 
-            this.panelFiltros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
-            this.panelFiltros.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panelFiltros.Controls.Add(this.btnLimpiarFiltros);
-            this.panelFiltros.Controls.Add(this.btnFiltrar);
-            this.panelFiltros.Controls.Add(this.lblTituloFiltros);
-            this.panelFiltros.Controls.Add(this.lblBuscar);
-            this.panelFiltros.Controls.Add(this.txtBuscar);
-            this.panelFiltros.Controls.Add(this.chkFiltrarActivos);
-            this.panelFiltros.Controls.Add(this.lblTotalRegistros);
-            this.panelFiltros.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelFiltros.Location = new System.Drawing.Point(10, 10);
-            this.panelFiltros.Name = "panelFiltros";
-            this.panelFiltros.Padding = new System.Windows.Forms.Padding(10);
-            this.panelFiltros.Size = new System.Drawing.Size(810, 99);
-            this.panelFiltros.TabIndex = 0;
-            // 
-            // btnLimpiarFiltros
-            // 
-            this.btnLimpiarFiltros.Image = global::Almacen.Properties.Resources.funnel_603183;
-            this.btnLimpiarFiltros.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnLimpiarFiltros.Location = new System.Drawing.Point(548, 28);
-            this.btnLimpiarFiltros.Name = "btnLimpiarFiltros";
-            this.btnLimpiarFiltros.Size = new System.Drawing.Size(88, 38);
-            this.btnLimpiarFiltros.TabIndex = 30;
-            this.btnLimpiarFiltros.Text = "LIMPIAR";
-            this.btnLimpiarFiltros.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnLimpiarFiltros.UseVisualStyleBackColor = true;
-            this.btnLimpiarFiltros.Click += new System.EventHandler(this.btnLimpiarFiltros_Click);
-            // 
-            // btnFiltrar
-            // 
-            this.btnFiltrar.Image = global::Almacen.Properties.Resources.filter_17877208;
-            this.btnFiltrar.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnFiltrar.Location = new System.Drawing.Point(454, 28);
-            this.btnFiltrar.Name = "btnFiltrar";
-            this.btnFiltrar.Size = new System.Drawing.Size(88, 38);
-            this.btnFiltrar.TabIndex = 29;
-            this.btnFiltrar.Text = "FILTRAR";
-            this.btnFiltrar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnFiltrar.UseVisualStyleBackColor = true;
-            this.btnFiltrar.Click += new System.EventHandler(this.btnFiltrar_Click);
-            // 
-            // lblTituloFiltros
-            // 
-            this.lblTituloFiltros.AutoSize = true;
-            this.lblTituloFiltros.FontSize = MetroFramework.MetroLabelSize.Tall;
-            this.lblTituloFiltros.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblTituloFiltros.Location = new System.Drawing.Point(10, 5);
-            this.lblTituloFiltros.Name = "lblTituloFiltros";
-            this.lblTituloFiltros.Size = new System.Drawing.Size(95, 25);
-            this.lblTituloFiltros.TabIndex = 0;
-            this.lblTituloFiltros.Text = "🔍 Filtros";
-            this.lblTituloFiltros.UseCustomBackColor = true;
-            // 
-            // lblBuscar
-            // 
-            this.lblBuscar.AutoSize = true;
-            this.lblBuscar.Location = new System.Drawing.Point(10, 45);
-            this.lblBuscar.Name = "lblBuscar";
-            this.lblBuscar.Size = new System.Drawing.Size(51, 19);
-            this.lblBuscar.TabIndex = 1;
-            this.lblBuscar.Text = "Buscar:";
-            this.lblBuscar.UseCustomBackColor = true;
-            // 
-            // txtBuscar
-            // 
-            // 
-            // 
-            // 
-            this.txtBuscar.CustomButton.Image = null;
-            this.txtBuscar.CustomButton.Location = new System.Drawing.Point(178, 1);
-            this.txtBuscar.CustomButton.Name = "";
-            this.txtBuscar.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtBuscar.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtBuscar.CustomButton.TabIndex = 1;
-            this.txtBuscar.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtBuscar.CustomButton.UseSelectable = true;
-            this.txtBuscar.CustomButton.Visible = false;
-            this.txtBuscar.Lines = new string[0];
-            this.txtBuscar.Location = new System.Drawing.Point(70, 41);
-            this.txtBuscar.MaxLength = 32767;
-            this.txtBuscar.Name = "txtBuscar";
-            this.txtBuscar.PasswordChar = '\0';
-            this.txtBuscar.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtBuscar.SelectedText = "";
-            this.txtBuscar.SelectionLength = 0;
-            this.txtBuscar.SelectionStart = 0;
-            this.txtBuscar.ShortcutsEnabled = true;
-            this.txtBuscar.Size = new System.Drawing.Size(200, 23);
-            this.txtBuscar.TabIndex = 2;
-            this.txtBuscar.UseSelectable = true;
-            this.txtBuscar.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtBuscar.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            this.txtBuscar.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtBuscar_KeyPress);
-            // 
-            // chkFiltrarActivos
-            // 
-            this.chkFiltrarActivos.AutoSize = true;
-            this.chkFiltrarActivos.Location = new System.Drawing.Point(290, 45);
-            this.chkFiltrarActivos.Name = "chkFiltrarActivos";
-            this.chkFiltrarActivos.Size = new System.Drawing.Size(132, 15);
-            this.chkFiltrarActivos.TabIndex = 3;
-            this.chkFiltrarActivos.Text = "Solo motivos activos";
-            this.chkFiltrarActivos.UseCustomBackColor = true;
-            this.chkFiltrarActivos.UseSelectable = true;
-            // 
-            // lblTotalRegistros
-            // 
-            this.lblTotalRegistros.AutoSize = true;
-            this.lblTotalRegistros.Location = new System.Drawing.Point(10, 73);
-            this.lblTotalRegistros.Name = "lblTotalRegistros";
-            this.lblTotalRegistros.Size = new System.Drawing.Size(104, 19);
-            this.lblTotalRegistros.TabIndex = 1;
-            this.lblTotalRegistros.Text = "Total: 0 registros";
-            this.lblTotalRegistros.UseCustomBackColor = true;
-            // 
-            // panelGrid
-            // 
-            this.panelGrid.Controls.Add(this.gridMotivos);
-            this.panelGrid.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelGrid.Location = new System.Drawing.Point(10, 10);
-            this.panelGrid.Name = "panelGrid";
-            this.panelGrid.Padding = new System.Windows.Forms.Padding(0, 5, 0, 5);
-            this.panelGrid.Size = new System.Drawing.Size(810, 360);
-            this.panelGrid.TabIndex = 1;
-            // 
-            // gridMotivos
-            // 
-            this.gridMotivos.AllowUserToAddRows = false;
-            this.gridMotivos.AllowUserToDeleteRows = false;
-            this.gridMotivos.AllowUserToResizeRows = false;
-            this.gridMotivos.BackgroundColor = System.Drawing.Color.White;
-            this.gridMotivos.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.gridMotivos.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
-            this.gridMotivos.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridMotivos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
-            this.gridMotivos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Black;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridMotivos.DefaultCellStyle = dataGridViewCellStyle2;
-            this.gridMotivos.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.gridMotivos.EnableHeadersVisualStyles = false;
-            this.gridMotivos.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.gridMotivos.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
-            this.gridMotivos.Location = new System.Drawing.Point(0, 105);
-            this.gridMotivos.Name = "gridMotivos";
-            this.gridMotivos.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridMotivos.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
-            this.gridMotivos.RowHeadersVisible = false;
-            this.gridMotivos.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            this.gridMotivos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridMotivos.Size = new System.Drawing.Size(810, 250);
-            this.gridMotivos.TabIndex = 0;
-            this.gridMotivos.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridMotivos_CellClick);
-            this.gridMotivos.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridMotivos_CellDoubleClick);
             // 
             // panelCampos
             // 
@@ -258,8 +79,8 @@
             this.panelCampos.Controls.Add(this.lblDescripcion);
             this.panelCampos.Controls.Add(this.txtDescripcion);
             this.panelCampos.Controls.Add(this.chkActivo);
-            this.panelCampos.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panelCampos.Location = new System.Drawing.Point(10, 370);
+            this.panelCampos.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panelCampos.Location = new System.Drawing.Point(10, 374);
             this.panelCampos.Name = "panelCampos";
             this.panelCampos.Padding = new System.Windows.Forms.Padding(10);
             this.panelCampos.Size = new System.Drawing.Size(810, 160);
@@ -445,6 +266,173 @@
             this.chkActivo.UseCustomBackColor = true;
             this.chkActivo.UseSelectable = true;
             // 
+            // gridMotivos
+            // 
+            this.gridMotivos.AllowUserToAddRows = false;
+            this.gridMotivos.AllowUserToDeleteRows = false;
+            this.gridMotivos.AllowUserToResizeRows = false;
+            this.gridMotivos.BackgroundColor = System.Drawing.Color.White;
+            this.gridMotivos.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.gridMotivos.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.gridMotivos.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridMotivos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            this.gridMotivos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Black;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridMotivos.DefaultCellStyle = dataGridViewCellStyle2;
+            this.gridMotivos.Dock = System.Windows.Forms.DockStyle.Top;
+            this.gridMotivos.EnableHeadersVisualStyles = false;
+            this.gridMotivos.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.gridMotivos.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.gridMotivos.Location = new System.Drawing.Point(10, 112);
+            this.gridMotivos.Name = "gridMotivos";
+            this.gridMotivos.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridMotivos.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            this.gridMotivos.RowHeadersVisible = false;
+            this.gridMotivos.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.gridMotivos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.gridMotivos.Size = new System.Drawing.Size(810, 262);
+            this.gridMotivos.TabIndex = 0;
+            this.gridMotivos.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridMotivos_CellClick);
+            this.gridMotivos.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridMotivos_CellDoubleClick);
+            // 
+            // panelFiltros
+            // 
+            this.panelFiltros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.panelFiltros.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panelFiltros.Controls.Add(this.btnLimpiarFiltros);
+            this.panelFiltros.Controls.Add(this.btnFiltrar);
+            this.panelFiltros.Controls.Add(this.lblTituloFiltros);
+            this.panelFiltros.Controls.Add(this.lblBuscar);
+            this.panelFiltros.Controls.Add(this.txtBuscar);
+            this.panelFiltros.Controls.Add(this.chkFiltrarActivos);
+            this.panelFiltros.Controls.Add(this.lblTotalRegistros);
+            this.panelFiltros.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panelFiltros.Location = new System.Drawing.Point(10, 10);
+            this.panelFiltros.Name = "panelFiltros";
+            this.panelFiltros.Padding = new System.Windows.Forms.Padding(10);
+            this.panelFiltros.Size = new System.Drawing.Size(810, 102);
+            this.panelFiltros.TabIndex = 0;
+            // 
+            // btnLimpiarFiltros
+            // 
+            this.btnLimpiarFiltros.Image = global::Almacen.Properties.Resources.funnel_603183;
+            this.btnLimpiarFiltros.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnLimpiarFiltros.Location = new System.Drawing.Point(548, 28);
+            this.btnLimpiarFiltros.Name = "btnLimpiarFiltros";
+            this.btnLimpiarFiltros.Size = new System.Drawing.Size(88, 38);
+            this.btnLimpiarFiltros.TabIndex = 30;
+            this.btnLimpiarFiltros.Text = "LIMPIAR";
+            this.btnLimpiarFiltros.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnLimpiarFiltros.UseVisualStyleBackColor = true;
+            this.btnLimpiarFiltros.Click += new System.EventHandler(this.btnLimpiarFiltros_Click);
+            // 
+            // btnFiltrar
+            // 
+            this.btnFiltrar.Image = global::Almacen.Properties.Resources.filter_17877208;
+            this.btnFiltrar.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnFiltrar.Location = new System.Drawing.Point(454, 28);
+            this.btnFiltrar.Name = "btnFiltrar";
+            this.btnFiltrar.Size = new System.Drawing.Size(88, 38);
+            this.btnFiltrar.TabIndex = 29;
+            this.btnFiltrar.Text = "FILTRAR";
+            this.btnFiltrar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnFiltrar.UseVisualStyleBackColor = true;
+            this.btnFiltrar.Click += new System.EventHandler(this.btnFiltrar_Click);
+            // 
+            // lblTituloFiltros
+            // 
+            this.lblTituloFiltros.AutoSize = true;
+            this.lblTituloFiltros.FontSize = MetroFramework.MetroLabelSize.Tall;
+            this.lblTituloFiltros.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+            this.lblTituloFiltros.Location = new System.Drawing.Point(10, 5);
+            this.lblTituloFiltros.Name = "lblTituloFiltros";
+            this.lblTituloFiltros.Size = new System.Drawing.Size(95, 25);
+            this.lblTituloFiltros.TabIndex = 0;
+            this.lblTituloFiltros.Text = "🔍 Filtros";
+            this.lblTituloFiltros.UseCustomBackColor = true;
+            // 
+            // lblBuscar
+            // 
+            this.lblBuscar.AutoSize = true;
+            this.lblBuscar.Location = new System.Drawing.Point(10, 45);
+            this.lblBuscar.Name = "lblBuscar";
+            this.lblBuscar.Size = new System.Drawing.Size(51, 19);
+            this.lblBuscar.TabIndex = 1;
+            this.lblBuscar.Text = "Buscar:";
+            this.lblBuscar.UseCustomBackColor = true;
+            // 
+            // txtBuscar
+            // 
+            // 
+            // 
+            // 
+            this.txtBuscar.CustomButton.Image = null;
+            this.txtBuscar.CustomButton.Location = new System.Drawing.Point(178, 1);
+            this.txtBuscar.CustomButton.Name = "";
+            this.txtBuscar.CustomButton.Size = new System.Drawing.Size(21, 21);
+            this.txtBuscar.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtBuscar.CustomButton.TabIndex = 1;
+            this.txtBuscar.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtBuscar.CustomButton.UseSelectable = true;
+            this.txtBuscar.CustomButton.Visible = false;
+            this.txtBuscar.Lines = new string[0];
+            this.txtBuscar.Location = new System.Drawing.Point(70, 41);
+            this.txtBuscar.MaxLength = 32767;
+            this.txtBuscar.Name = "txtBuscar";
+            this.txtBuscar.PasswordChar = '\0';
+            this.txtBuscar.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtBuscar.SelectedText = "";
+            this.txtBuscar.SelectionLength = 0;
+            this.txtBuscar.SelectionStart = 0;
+            this.txtBuscar.ShortcutsEnabled = true;
+            this.txtBuscar.Size = new System.Drawing.Size(200, 23);
+            this.txtBuscar.TabIndex = 2;
+            this.txtBuscar.UseSelectable = true;
+            this.txtBuscar.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtBuscar.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtBuscar.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtBuscar_KeyPress);
+            // 
+            // chkFiltrarActivos
+            // 
+            this.chkFiltrarActivos.AutoSize = true;
+            this.chkFiltrarActivos.Location = new System.Drawing.Point(290, 45);
+            this.chkFiltrarActivos.Name = "chkFiltrarActivos";
+            this.chkFiltrarActivos.Size = new System.Drawing.Size(132, 15);
+            this.chkFiltrarActivos.TabIndex = 3;
+            this.chkFiltrarActivos.Text = "Solo motivos activos";
+            this.chkFiltrarActivos.UseCustomBackColor = true;
+            this.chkFiltrarActivos.UseSelectable = true;
+            // 
+            // lblTotalRegistros
+            // 
+            this.lblTotalRegistros.AutoSize = true;
+            this.lblTotalRegistros.Location = new System.Drawing.Point(10, 73);
+            this.lblTotalRegistros.Name = "lblTotalRegistros";
+            this.lblTotalRegistros.Size = new System.Drawing.Size(104, 19);
+            this.lblTotalRegistros.TabIndex = 1;
+            this.lblTotalRegistros.Text = "Total: 0 registros";
+            this.lblTotalRegistros.UseCustomBackColor = true;
+            // 
             // CatMotivosSalidaForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -459,13 +447,13 @@
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatMotivosSalidaForm_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.CatMotivosSalidaForm_KeyDown);
+            this.Resize += new System.EventHandler(this.CatMotivosSalidaForm_Resize);
             this.panelPrincipal.ResumeLayout(false);
-            this.panelFiltros.ResumeLayout(false);
-            this.panelFiltros.PerformLayout();
-            this.panelGrid.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.gridMotivos)).EndInit();
             this.panelCampos.ResumeLayout(false);
             this.panelCampos.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.gridMotivos)).EndInit();
+            this.panelFiltros.ResumeLayout(false);
+            this.panelFiltros.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -479,7 +467,6 @@
         // Paneles
         private System.Windows.Forms.Panel panelPrincipal;
         private System.Windows.Forms.Panel panelFiltros;
-        private System.Windows.Forms.Panel panelGrid;
         private System.Windows.Forms.Panel panelCampos;
 
         // Filtros

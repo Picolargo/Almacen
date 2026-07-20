@@ -1,4 +1,5 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
 using MetroFramework.Forms;
 using Npgsql;
 using System;
@@ -22,6 +23,7 @@ namespace Almacen
         private bool isEditMode = false;
         private int idClienteEdit = 0;
         private ToolTip toolTip = new ToolTip();
+        private FormScaler _scaler;
         public CatClientesForm(int idUsuario, string nombreUsuario, string connectionStringVar)
         {
             InitializeComponent();
@@ -31,6 +33,7 @@ namespace Almacen
             this.connectionString = connectionStringVar;
             CargarClientes();
             LimpiarFormulario();
+            _scaler = new FormScaler(this);
         }
         // ==================== MÉTODOS ====================
 
@@ -481,6 +484,11 @@ namespace Almacen
             btnEliminar.Enabled = false;
             txtClave.Focus();
             txtClave.SelectAll();
+        }
+
+        private void CatClientesForm_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

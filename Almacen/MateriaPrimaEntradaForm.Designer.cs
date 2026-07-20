@@ -166,6 +166,7 @@
             // 
             // panelCampos
             // 
+            this.panelCampos.AutoScroll = true;
             this.panelCampos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelCampos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelCampos.Controls.Add(this.materialCard2);

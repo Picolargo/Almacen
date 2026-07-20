@@ -1,4 +1,6 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
+using MetroFramework.Controls;
 using MetroFramework.Forms;
 using Npgsql;
 using OfficeOpenXml;
@@ -13,7 +15,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using MetroFramework.Controls;
 
 
 namespace Almacen
@@ -26,6 +27,7 @@ namespace Almacen
         private bool isEditMode = false;
         private int idCostoEdit = 0;
         private ToolTip toolTip = new ToolTip();
+        private FormScaler _scaler;
         public CostosOPForm(int idUsuario, string nombreUsuario, string connectionStringVar)
         {
             InitializeComponent();
@@ -37,6 +39,7 @@ namespace Almacen
             ConfigurarToolTips();
             CargarHistorialCostos();
             LimpiarFormulario();
+            _scaler = new FormScaler(this);
         }
         private void ConfigurarToolTips()
         {
@@ -894,6 +897,11 @@ namespace Almacen
 
             CargarHistorialCostos(opFiltro, fechaDesde, fechaHasta);
             MostrarCostoVigente(opFiltro);
+        }
+
+        private void CostosOPForm_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

@@ -459,6 +459,7 @@
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatVariedadesForm_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.CatVariedadesForm_KeyDown);
+            this.Resize += new System.EventHandler(this.CatVariedadesForm_Resize);
             this.panelPrincipal.ResumeLayout(false);
             this.panelGrid.ResumeLayout(false);
             this.panelFiltros.ResumeLayout(false);

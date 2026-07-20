@@ -101,7 +101,7 @@ namespace Almacen
             this.pnlFiltros.Location = new System.Drawing.Point(20, 68);
             this.pnlFiltros.Name = "pnlFiltros";
             this.pnlFiltros.Padding = new System.Windows.Forms.Padding(10);
-            this.pnlFiltros.Size = new System.Drawing.Size(1050, 117);
+            this.pnlFiltros.Size = new System.Drawing.Size(1036, 117);
             this.pnlFiltros.TabIndex = 3;
             // 
             // lblTipoFiltro
@@ -460,7 +460,7 @@ namespace Almacen
             this.pnlGrid.BackColor = System.Drawing.Color.White;
             this.pnlGrid.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlGrid.Controls.Add(this.gridCostos);
-            this.pnlGrid.Location = new System.Drawing.Point(420, 191);
+            this.pnlGrid.Location = new System.Drawing.Point(406, 191);
             this.pnlGrid.Name = "pnlGrid";
             this.pnlGrid.Padding = new System.Windows.Forms.Padding(5);
             this.pnlGrid.Size = new System.Drawing.Size(650, 350);
@@ -515,6 +515,7 @@ namespace Almacen
             // 
             // metroPanel1
             // 
+            this.metroPanel1.AutoScroll = true;
             this.metroPanel1.Controls.Add(this.lblCostoVigente);
             this.metroPanel1.Controls.Add(this.lblTitulo);
             this.metroPanel1.Controls.Add(this.pnlFiltros);
@@ -522,13 +523,15 @@ namespace Almacen
             this.metroPanel1.Controls.Add(this.pnlGrid);
             this.metroPanel1.Controls.Add(this.pnlBotonesInferior);
             this.metroPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.metroPanel1.HorizontalScrollbar = true;
             this.metroPanel1.HorizontalScrollbarBarColor = true;
             this.metroPanel1.HorizontalScrollbarHighlightOnWheel = false;
             this.metroPanel1.HorizontalScrollbarSize = 10;
             this.metroPanel1.Location = new System.Drawing.Point(10, 60);
             this.metroPanel1.Name = "metroPanel1";
-            this.metroPanel1.Size = new System.Drawing.Size(1086, 630);
+            this.metroPanel1.Size = new System.Drawing.Size(1072, 630);
             this.metroPanel1.TabIndex = 0;
+            this.metroPanel1.VerticalScrollbar = true;
             this.metroPanel1.VerticalScrollbarBarColor = true;
             this.metroPanel1.VerticalScrollbarHighlightOnWheel = false;
             this.metroPanel1.VerticalScrollbarSize = 10;
@@ -549,7 +552,7 @@ namespace Almacen
             this.pnlBotonesInferior.BackColor = System.Drawing.Color.WhiteSmoke;
             this.pnlBotonesInferior.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlBotonesInferior.Controls.Add(this.btnExportarExcel);
-            this.pnlBotonesInferior.Location = new System.Drawing.Point(420, 546);
+            this.pnlBotonesInferior.Location = new System.Drawing.Point(406, 547);
             this.pnlBotonesInferior.Name = "pnlBotonesInferior";
             this.pnlBotonesInferior.Padding = new System.Windows.Forms.Padding(10);
             this.pnlBotonesInferior.Size = new System.Drawing.Size(650, 56);
@@ -575,7 +578,7 @@ namespace Almacen
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoScroll = true;
-            this.ClientSize = new System.Drawing.Size(1106, 700);
+            this.ClientSize = new System.Drawing.Size(1092, 700);
             this.Controls.Add(this.metroPanel1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "CostosOPForm";
@@ -584,6 +587,7 @@ namespace Almacen
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "💰 GESTIÓN DE COSTOS POR OP";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
+            this.Resize += new System.EventHandler(this.CostosOPForm_Resize);
             this.pnlFiltros.ResumeLayout(false);
             this.pnlFiltros.PerformLayout();
             this.pnlFormularioDatos.ResumeLayout(false);

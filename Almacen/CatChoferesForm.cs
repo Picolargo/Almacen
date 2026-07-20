@@ -1,4 +1,5 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
 using MetroFramework.Forms;
 using Npgsql;
 using System;
@@ -20,6 +21,7 @@ namespace Almacen
         private bool isEditMode = false;
         private int idChoferEdit = 0;
         private DataTable dtChoferes;
+        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -40,6 +42,7 @@ namespace Almacen
             ConfigurarEstilos();
             CargarChoferes();
             LimpiarCampos();
+            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -494,6 +497,11 @@ namespace Almacen
         private void CatChoferesForm_Load(object sender, EventArgs e)
         {
             gridChoferes.ClearSelection();
+        }
+
+        private void CatChoferesForm_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

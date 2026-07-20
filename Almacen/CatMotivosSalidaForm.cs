@@ -1,4 +1,5 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
 using MetroFramework.Controls;
 using MetroFramework.Forms;
 using Npgsql;
@@ -27,6 +28,7 @@ namespace Almacen
         private int idMotivoEdit = 0;
         private DataTable dtMotivos;
         private ToolTip toolTip = new ToolTip();
+        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -48,6 +50,7 @@ namespace Almacen
             CargarMotivos();
             LimpiarCampos();
             ConfigurarToolTips();
+            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -789,6 +792,11 @@ namespace Almacen
         private void CatMotivosSalidaForm_Load(object sender, EventArgs e)
         {
             gridMotivos.ClearSelection();
+        }
+
+        private void CatMotivosSalidaForm_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

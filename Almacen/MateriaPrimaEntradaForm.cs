@@ -38,8 +38,6 @@ namespace Almacen
             this.dbHelper = new DatabaseHelper(connectionString);
 
             this.StartPosition = FormStartPosition.CenterParent;
-            this.MaximizeBox = false;
-            this.Resizable = false;
 
             ConfigurarEstilos();
             CargarCatalogos();
@@ -786,7 +784,6 @@ namespace Almacen
                         MetroMessageBox.Show(this, "✅ Entrada actualizada correctamente.", "Éxito",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEntradas();
-                        LimpiarCampos();
                     }
                     else
                     {
@@ -847,7 +844,6 @@ namespace Almacen
                         MetroMessageBox.Show(this, "✅ Entrada registrada correctamente.", "Éxito",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEntradas();
-                        LimpiarCampos();
                     }
                     else
                     {
@@ -894,7 +890,6 @@ namespace Almacen
             {
                 form.Text = titulo;
                 form.Size = new Size(400, 160);
-                form.MaximizeBox = false;
                 form.Resizable = false;
 
                 var label = new MetroFramework.Controls.MetroLabel();

@@ -1,4 +1,5 @@
-﻿using MaterialSkin;
+﻿using Almacen.Helpers;
+using MaterialSkin;
 using MaterialSkin.Controls;
 using MetroFramework;
 using MetroFramework.Controls;
@@ -30,6 +31,7 @@ namespace Almacen
         private string conexionstring_emp = string.Empty;
         private DatabaseHelper dbHelper;
         private DataTable dtEntradas;
+        private FormScaler _scaler;
         public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring_var, string conexionstring_empleados)
         {
             InitializeComponent();
@@ -42,6 +44,8 @@ namespace Almacen
             dbHelper = new DatabaseHelper(connectionString);
             ConfigurarEstilos_MP();
             CargarEntradas_MP();
+            // ✅ Configurar escalado
+            _scaler = new FormScaler(this);
         }
         private void ConfigurarEstilos_MP()
         {
@@ -1109,6 +1113,11 @@ ORDER BY v.op ASC";
                 columnNumber = (columnNumber - modulo) / 26;
             }
             return columnName;
+        }
+
+        private void Form1_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

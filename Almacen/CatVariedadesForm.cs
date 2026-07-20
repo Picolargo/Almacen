@@ -1,4 +1,5 @@
-﻿using MetroFramework;
+﻿using Almacen.Helpers;
+using MetroFramework;
 using MetroFramework.Controls;
 using MetroFramework.Forms;
 using Npgsql;
@@ -25,6 +26,7 @@ namespace Almacen
         private int idVariedadEdit = 0;
         private DataTable dtVariedades;
         private ToolTip toolTip = new ToolTip();
+        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -46,6 +48,7 @@ namespace Almacen
             CargarVariedades();
             LimpiarCampos();
             ConfigurarToolTips();
+            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -787,6 +790,11 @@ namespace Almacen
             btnEditar.Enabled = true;
             btnCancelar.Enabled = true;
             btnEliminar.Enabled = true;
+        }
+
+        private void CatVariedadesForm_Resize(object sender, EventArgs e)
+        {
+            _scaler?.AplicarEscala();
         }
     }
 }

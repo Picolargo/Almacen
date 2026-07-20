@@ -169,7 +169,7 @@ namespace Almacen
             // 
             // 
             this.txtNombre.CustomButton.Image = null;
-            this.txtNombre.CustomButton.Location = new System.Drawing.Point(281, 1);
+            this.txtNombre.CustomButton.Location = new System.Drawing.Point(234, 1);
             this.txtNombre.CustomButton.Name = "";
             this.txtNombre.CustomButton.Size = new System.Drawing.Size(23, 23);
             this.txtNombre.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
@@ -189,7 +189,7 @@ namespace Almacen
             this.txtNombre.SelectionLength = 0;
             this.txtNombre.SelectionStart = 0;
             this.txtNombre.ShortcutsEnabled = true;
-            this.txtNombre.Size = new System.Drawing.Size(305, 25);
+            this.txtNombre.Size = new System.Drawing.Size(258, 25);
             this.txtNombre.TabIndex = 1;
             this.txtNombre.UseSelectable = true;
             this.txtNombre.WaterMark = "Ej: Zona A1, Cámara 1, Pasillo Central";
@@ -212,7 +212,7 @@ namespace Almacen
             this.cmbTipo.ItemHeight = 23;
             this.cmbTipo.Location = new System.Drawing.Point(15, 105);
             this.cmbTipo.Name = "cmbTipo";
-            this.cmbTipo.Size = new System.Drawing.Size(305, 29);
+            this.cmbTipo.Size = new System.Drawing.Size(258, 29);
             this.cmbTipo.TabIndex = 2;
             this.cmbTipo.UseSelectable = true;
             // 
@@ -352,6 +352,7 @@ namespace Almacen
             this.Text = "🏢 CATÁLOGO DE UBICACIONES";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatUbicacionesForm_Load);
+            this.Resize += new System.EventHandler(this.CatUbicacionesForm_Resize);
             this.pnlFormulario.ResumeLayout(false);
             this.pnlFormulario.PerformLayout();
             this.pnlGrid.ResumeLayout(false);
