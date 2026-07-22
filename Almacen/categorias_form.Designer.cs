@@ -245,6 +245,7 @@
             // 
             // panel2
             // 
+            this.panel2.AutoScroll = true;
             this.panel2.BackColor = System.Drawing.Color.White;
             this.panel2.Controls.Add(this.panel3);
             this.panel2.Controls.Add(this.panel1);
@@ -256,6 +257,7 @@
             // 
             // panel3
             // 
+            this.panel3.AutoScroll = true;
             this.panel3.Controls.Add(this.lbl_codigo);
             this.panel3.Controls.Add(this.btnCancelar);
             this.panel3.Controls.Add(this.txtNombre);
@@ -408,9 +410,8 @@
             this.Name = "categorias_form";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "Categorias";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.categorias_form_Load);
-            this.Resize += new System.EventHandler(this.categorias_form_Resize);
+            this.Shown += new System.EventHandler(this.categorias_form_Shown);
             this.panel1.ResumeLayout(false);
             this.card_cat.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.grid_cat)).EndInit();

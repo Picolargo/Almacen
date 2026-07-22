@@ -62,6 +62,7 @@ namespace Almacen
             // 
             // pnlFormulario
             // 
+            this.pnlFormulario.AutoSize = true;
             this.pnlFormulario.BackColor = System.Drawing.Color.WhiteSmoke;
             this.pnlFormulario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlFormulario.Controls.Add(this.btnEditar);
@@ -80,7 +81,7 @@ namespace Almacen
             this.pnlFormulario.Location = new System.Drawing.Point(20, 55);
             this.pnlFormulario.Name = "pnlFormulario";
             this.pnlFormulario.Padding = new System.Windows.Forms.Padding(15);
-            this.pnlFormulario.Size = new System.Drawing.Size(340, 360);
+            this.pnlFormulario.Size = new System.Drawing.Size(340, 313);
             this.pnlFormulario.TabIndex = 1;
             // 
             // btnEditar
@@ -258,7 +259,7 @@ namespace Almacen
             this.pnlGrid.Location = new System.Drawing.Point(380, 55);
             this.pnlGrid.Name = "pnlGrid";
             this.pnlGrid.Padding = new System.Windows.Forms.Padding(5);
-            this.pnlGrid.Size = new System.Drawing.Size(450, 360);
+            this.pnlGrid.Size = new System.Drawing.Size(450, 313);
             this.pnlGrid.TabIndex = 2;
             // 
             // gridUbicaciones
@@ -305,23 +306,27 @@ namespace Almacen
             this.gridUbicaciones.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             this.gridUbicaciones.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridUbicaciones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridUbicaciones.Size = new System.Drawing.Size(438, 348);
+            this.gridUbicaciones.Size = new System.Drawing.Size(438, 301);
             this.gridUbicaciones.TabIndex = 0;
             this.gridUbicaciones.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridUbicaciones_CellClick);
             // 
             // metroPanel1
             // 
+            this.metroPanel1.AutoScroll = true;
+            this.metroPanel1.AutoSize = true;
             this.metroPanel1.Controls.Add(this.lblTitulo);
             this.metroPanel1.Controls.Add(this.pnlFormulario);
             this.metroPanel1.Controls.Add(this.pnlGrid);
             this.metroPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.metroPanel1.HorizontalScrollbar = true;
             this.metroPanel1.HorizontalScrollbarBarColor = true;
             this.metroPanel1.HorizontalScrollbarHighlightOnWheel = false;
             this.metroPanel1.HorizontalScrollbarSize = 10;
             this.metroPanel1.Location = new System.Drawing.Point(10, 60);
             this.metroPanel1.Name = "metroPanel1";
-            this.metroPanel1.Size = new System.Drawing.Size(850, 450);
+            this.metroPanel1.Size = new System.Drawing.Size(838, 382);
             this.metroPanel1.TabIndex = 0;
+            this.metroPanel1.VerticalScrollbar = true;
             this.metroPanel1.VerticalScrollbarBarColor = true;
             this.metroPanel1.VerticalScrollbarHighlightOnWheel = false;
             this.metroPanel1.VerticalScrollbarSize = 10;
@@ -341,8 +346,7 @@ namespace Almacen
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.AutoScroll = true;
-            this.ClientSize = new System.Drawing.Size(870, 520);
+            this.ClientSize = new System.Drawing.Size(858, 452);
             this.Controls.Add(this.metroPanel1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "CatUbicacionesForm";
@@ -350,9 +354,8 @@ namespace Almacen
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "🏢 CATÁLOGO DE UBICACIONES";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatUbicacionesForm_Load);
-            this.Resize += new System.EventHandler(this.CatUbicacionesForm_Resize);
+            this.Shown += new System.EventHandler(this.CatUbicacionesForm_Shown);
             this.pnlFormulario.ResumeLayout(false);
             this.pnlFormulario.PerformLayout();
             this.pnlGrid.ResumeLayout(false);
@@ -360,6 +363,7 @@ namespace Almacen
             this.metroPanel1.ResumeLayout(false);
             this.metroPanel1.PerformLayout();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 

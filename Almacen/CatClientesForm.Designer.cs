@@ -78,6 +78,7 @@ namespace Almacen
             // 
             // pnlFormulario
             // 
+            this.pnlFormulario.AutoScroll = true;
             this.pnlFormulario.BackColor = System.Drawing.Color.WhiteSmoke;
             this.pnlFormulario.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlFormulario.Controls.Add(this.btnEditar);
@@ -322,7 +323,7 @@ namespace Almacen
             this.txtTelefono.MaxLength = 32767;
             this.txtTelefono.Name = "txtTelefono";
             this.txtTelefono.PasswordChar = '\0';
-            this.txtTelefono.PromptText = "Ej: 55-1234-5678";
+            this.txtTelefono.PromptText = "Ej: 5512345678";
             this.txtTelefono.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtTelefono.SelectedText = "";
             this.txtTelefono.SelectionLength = 0;
@@ -331,9 +332,10 @@ namespace Almacen
             this.txtTelefono.Size = new System.Drawing.Size(340, 25);
             this.txtTelefono.TabIndex = 4;
             this.txtTelefono.UseSelectable = true;
-            this.txtTelefono.WaterMark = "Ej: 55-1234-5678";
+            this.txtTelefono.WaterMark = "Ej: 5512345678";
             this.txtTelefono.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtTelefono.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtTelefono.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtTelefono_KeyPress);
             // 
             // lblEmail
             // 
@@ -476,10 +478,12 @@ namespace Almacen
             // 
             // metroPanel1
             // 
+            this.metroPanel1.AutoScroll = true;
             this.metroPanel1.Controls.Add(this.lblTitulo);
             this.metroPanel1.Controls.Add(this.pnlFormulario);
             this.metroPanel1.Controls.Add(this.pnlGrid);
             this.metroPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.metroPanel1.HorizontalScrollbar = true;
             this.metroPanel1.HorizontalScrollbarBarColor = true;
             this.metroPanel1.HorizontalScrollbarHighlightOnWheel = false;
             this.metroPanel1.HorizontalScrollbarSize = 10;
@@ -487,6 +491,7 @@ namespace Almacen
             this.metroPanel1.Name = "metroPanel1";
             this.metroPanel1.Size = new System.Drawing.Size(850, 500);
             this.metroPanel1.TabIndex = 0;
+            this.metroPanel1.VerticalScrollbar = true;
             this.metroPanel1.VerticalScrollbarBarColor = true;
             this.metroPanel1.VerticalScrollbarHighlightOnWheel = false;
             this.metroPanel1.VerticalScrollbarSize = 10;
@@ -504,9 +509,8 @@ namespace Almacen
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "👥 CATÁLOGO DE CLIENTES";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatClientesForm_Load);
-            this.Resize += new System.EventHandler(this.CatClientesForm_Resize);
+            this.Shown += new System.EventHandler(this.CatClientesForm_Shown);
             this.pnlFormulario.ResumeLayout(false);
             this.pnlFormulario.PerformLayout();
             this.pnlGrid.ResumeLayout(false);

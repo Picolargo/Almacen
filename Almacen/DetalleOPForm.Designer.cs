@@ -267,11 +267,13 @@ namespace Almacen
             // 
             // metroPanel1
             // 
+            this.metroPanel1.AutoScroll = true;
             this.metroPanel1.Controls.Add(this.lblInfo);
             this.metroPanel1.Controls.Add(this.pnlResumen);
             this.metroPanel1.Controls.Add(this.pnlGrid);
             this.metroPanel1.Controls.Add(this.pnlBotones);
             this.metroPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.metroPanel1.HorizontalScrollbar = true;
             this.metroPanel1.HorizontalScrollbarBarColor = true;
             this.metroPanel1.HorizontalScrollbarHighlightOnWheel = false;
             this.metroPanel1.HorizontalScrollbarSize = 10;
@@ -279,6 +281,7 @@ namespace Almacen
             this.metroPanel1.Name = "metroPanel1";
             this.metroPanel1.Size = new System.Drawing.Size(1143, 589);
             this.metroPanel1.TabIndex = 0;
+            this.metroPanel1.VerticalScrollbar = true;
             this.metroPanel1.VerticalScrollbarBarColor = true;
             this.metroPanel1.VerticalScrollbarHighlightOnWheel = false;
             this.metroPanel1.VerticalScrollbarSize = 10;
@@ -295,8 +298,8 @@ namespace Almacen
             this.Padding = new System.Windows.Forms.Padding(10, 60, 10, 10);
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Style = MetroFramework.MetroColorStyle.Orange;
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.DetalleOPForm_Load);
+            this.Shown += new System.EventHandler(this.DetalleOPForm_Shown);
             this.pnlBotones.ResumeLayout(false);
             this.pnlGrid.ResumeLayout(false);
             this.materialCard1.ResumeLayout(false);

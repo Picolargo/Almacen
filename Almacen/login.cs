@@ -15,6 +15,15 @@ namespace Almacen
 {
     public partial class login : Form
     {
+        // ================================================================
+        // ✅ PROPIEDADES PÚBLICAS PARA PASAR DATOS AL FORMULARIO PRINCIPAL
+        // ================================================================
+        public string NoEmpleado { get; private set; }
+        public string NomEmpleado { get; private set; }
+        public int IdUser { get; private set; }
+        public string Nivel { get; private set; }
+        public string ConnectionString { get; private set; }
+        public string ConnectionEmpleadoString { get; private set; }
         // Variables para la animación de imágenes
         private Image image1;
         private Image image2;
@@ -41,7 +50,10 @@ namespace Almacen
         public login()
         {
             InitializeComponent();
+            // ✅ Establecer DialogResult por defecto
+            this.DialogResult = DialogResult.None;
             InitializeAnimation();// Inicializa el temporizador de animación
+
 
             // Configuración para lbl_limpiar
             LabelAnimator.SetupLabel(
@@ -176,36 +188,30 @@ namespace Almacen
 
         private void btn_iniciar_Click(object sender, EventArgs e)
         {
-            
             string var_servidor = Almacen.Properties.Settings.Default.Servidor;
             string var_password = Almacen.Properties.Settings.Default.Contrasena;
             string var_usuario = Almacen.Properties.Settings.Default.Usuario;
 
             if (!string.IsNullOrEmpty(var_servidor) && !string.IsNullOrEmpty(var_password) && !string.IsNullOrEmpty(var_usuario))
             {
-                // Construir la cadena de conexión
                 connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Almacen";
                 connectionEmpleadoString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Empleados";
             }
             else
             {
-                // Si no hay configuración guardada, abrir el formulario de conexión
                 var frm = new Coneccion_Server();
                 frm.Owner = this;
                 frm.TopMost = true;
                 frm.Show();
                 this.Hide();
-                return; // Salir aquí para no continuar
+                return;
             }
 
             try
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionEmpleadoString);
-
-                // Usar la nueva versión que maneja errores de conexión
                 bool isValid = dbHelper.ValidateUser(txt_user_name.Text, txt_password.Text, out string errorMessage);
 
-                // Verificar si hubo error de conexión
                 if (errorMessage == "CONNECTION_ERROR")
                 {
                     MetroFramework.MetroMessageBox.Show(this,
@@ -213,15 +219,13 @@ namespace Almacen
                         "Error de Conexión",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error);
-                    return; // Salir sin mostrar mensaje de credenciales incorrectas
+                    return;
                 }
 
                 if (isValid)
                 {
-                    // Obtener información adicional del usuario
                     DataRow userInfo = dbHelper.GetUserInfo(txt_user_name.Text, out string userInfoError);
 
-                    // Verificar error de conexión al obtener información
                     if (userInfoError == "CONNECTION_ERROR")
                     {
                         MetroFramework.MetroMessageBox.Show(this,
@@ -239,27 +243,36 @@ namespace Almacen
                         string noEmpleado = userInfo["No_Empleado"].ToString();
                         string nomEmpleado = userInfo["Usuario"].ToString();
 
-                        // Usuario válido
-                        this.Visible = false;
-                        Form1 principal = new Form1(noEmpleado, nomEmpleado, idUser, nivel, connectionString, connectionEmpleadoString);
-                        principal.WindowState = FormWindowState.Maximized; // <-- Aquí fuerzas el modo maximizado
-                        principal.Show(); // Muestra el formulario principal
+                        // ================================================================
+                        // ✅ GUARDAR DATOS EN PROPIEDADES PÚBLICAS
+                        // ================================================================
+                        this.IdUser = idUser;
+                        this.Nivel = nivel;
+                        this.NoEmpleado = noEmpleado;
+                        this.NomEmpleado = nomEmpleado;
+                        this.ConnectionString = connectionString;
+                        this.ConnectionEmpleadoString = connectionEmpleadoString;
+
+                        // ================================================================
+                        // ✅ ESTABLECER RESULTADO EXITOSO Y CERRAR LOGIN
+                        // ================================================================
+                        this.DialogResult = DialogResult.OK;
+                        this.Close();  // ← ¡CIERRA EL LOGIN! NO USES Hide()
                     }
                 }
                 else
                 {
-                    // Credenciales incorrectas (solo si no hubo error de conexión)
                     MetroFramework.MetroMessageBox.Show(this,
-                        "El usuario y/o la contraseña son incorrectos. Por favor, verifique sus datos e intente nuevamente.\r\n\r\n",
+                        "El usuario y/o la contraseña son incorrectos. Por favor, verifique sus datos e intente nuevamente.",
                         "Advertencia",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
-                    limpiarCampos(); // Limpia los campos de texto
+                    limpiarCampos();
+                    txt_user_name.Focus();
                 }
             }
             catch (Exception ex)
             {
-                // Capturar cualquier otro error inesperado
                 MetroFramework.MetroMessageBox.Show(this,
                     $"Error inesperado: {ex.Message}",
                     "Error",
@@ -306,7 +319,9 @@ namespace Almacen
 
         private void lbl_salir_Click(object sender, EventArgs e)
         {
-            Application.Exit(); // Cierra la aplicación
+            // ✅ Establecer DialogResult = Cancel y cerrar
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
         }
 
         private void txt_password_KeyDown(object sender, KeyEventArgs e)
@@ -334,16 +349,14 @@ namespace Almacen
 
             if (!string.IsNullOrEmpty(var_servidor) && !string.IsNullOrEmpty(var_password) && !string.IsNullOrEmpty(var_usuario))
             {
-                // Construir la cadena de conexión
-                connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Reporteo";
+                // ✅ CORREGIDO: Database=Almacen (NO Reporteo)
+                connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Almacen";
                 connectionEmpleadoString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Empleados";
 
-                // ✅ Probar la conexión automáticamente
                 TestearConexion();
             }
             else
             {
-                // Si no hay configuración guardada, abrir el formulario de conexión
                 AbrirFormularioConexion();
             }
         }
@@ -366,7 +379,6 @@ namespace Almacen
 
         private void AbrirFormularioConexion()
         {
-            // ✅ Usar ShowDialog en lugar de Show para que sea modal
             var frm = new Coneccion_Server();
             frm.Owner = this;
             frm.StartPosition = FormStartPosition.CenterParent;
@@ -397,7 +409,7 @@ namespace Almacen
             }
             else
             {
-                // Si el usuario canceló, cerrar la aplicación
+                // ✅ Si el usuario canceló, cerrar la aplicación
                 Application.Exit();
             }
         }

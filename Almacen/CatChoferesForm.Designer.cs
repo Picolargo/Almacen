@@ -50,6 +50,7 @@
             // 
             // panelPrincipal
             // 
+            this.panelPrincipal.AutoScroll = true;
             this.panelPrincipal.BackColor = System.Drawing.Color.White;
             this.panelPrincipal.Controls.Add(this.gridChoferes);
             this.panelPrincipal.Controls.Add(this.panelFiltros);
@@ -111,6 +112,7 @@
             // 
             // panelFiltros
             // 
+            this.panelFiltros.AutoScroll = true;
             this.panelFiltros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelFiltros.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelFiltros.Controls.Add(this.btnLimpiarFiltros);
@@ -217,6 +219,7 @@
             // 
             // panelCampos
             // 
+            this.panelCampos.AutoScroll = true;
             this.panelCampos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelCampos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelCampos.Controls.Add(this.btnCancelar);
@@ -389,6 +392,7 @@
             this.txtTelefono.UseSelectable = true;
             this.txtTelefono.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtTelefono.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtTelefono.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtTelefono_KeyPress);
             // 
             // chkActivo
             // 
@@ -415,10 +419,9 @@
             this.Name = "CatChoferesForm";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "🚛 Catálogo de Choferes";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatChoferesForm_Load);
+            this.Shown += new System.EventHandler(this.CatChoferesForm_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.CatChoferesForm_KeyDown);
-            this.Resize += new System.EventHandler(this.CatChoferesForm_Resize);
             this.panelPrincipal.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gridChoferes)).EndInit();
             this.panelFiltros.ResumeLayout(false);

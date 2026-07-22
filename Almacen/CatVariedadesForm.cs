@@ -26,7 +26,6 @@ namespace Almacen
         private int idVariedadEdit = 0;
         private DataTable dtVariedades;
         private ToolTip toolTip = new ToolTip();
-        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -40,15 +39,10 @@ namespace Almacen
             this.connectionString = connString;
             this.dbHelper = new DatabaseHelper(connectionString);
 
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.MaximizeBox = false;
-            this.Resizable = false;
-
             ConfigurarEstilos();
             CargarVariedades();
             LimpiarCampos();
             ConfigurarToolTips();
-            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -792,9 +786,9 @@ namespace Almacen
             btnEliminar.Enabled = true;
         }
 
-        private void CatVariedadesForm_Resize(object sender, EventArgs e)
+        private void CatVariedadesForm_Shown(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            this.BringToFront();
         }
     }
 }

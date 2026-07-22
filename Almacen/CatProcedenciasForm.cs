@@ -22,7 +22,6 @@ namespace Almacen
         private bool isEditMode = false;
         private int idProcedenciaEdit = 0;
         private DataTable dtProcedencias;
-        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -36,14 +35,9 @@ namespace Almacen
             this.connectionString = connString;
             this.dbHelper = new DatabaseHelper(connectionString);
 
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.MaximizeBox = false;
-            this.Resizable = false;
-
             ConfigurarEstilos();
             CargarProcedencias();
             LimpiarCampos();
-            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -495,9 +489,9 @@ namespace Almacen
             gridProcedencias.ClearSelection();
         }
 
-        private void CatProcedenciasForm_Resize(object sender, EventArgs e)
+        private void CatProcedenciasForm_Shown(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            this.BringToFront();
         }
     }
 }

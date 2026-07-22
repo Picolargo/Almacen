@@ -455,5 +455,10 @@ ORDER BY v.no_cajon ASC";
         {
             gridDetalle.ClearSelection();
         }
+
+        private void DetalleOPForm_Shown(object sender, EventArgs e)
+        {
+            this.BringToFront();
+        }
     }
 }

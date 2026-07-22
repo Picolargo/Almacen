@@ -84,8 +84,6 @@ namespace Almacen
             this.materialCard2 = new MaterialSkin.Controls.MaterialCard();
             this.grid_Inventario = new MetroFramework.Controls.MetroGrid();
             this.tabIndividual = new MetroFramework.Controls.MetroTabPage();
-            this.pnlInferior = new MetroFramework.Controls.MetroPanel();
-            this.btn_procesar = new MetroFramework.Controls.MetroButton();
             this.pnlIndividual = new System.Windows.Forms.Panel();
             this.metroLabel2 = new MetroFramework.Controls.MetroLabel();
             this.cmbTurno = new MetroFramework.Controls.MetroComboBox();
@@ -161,7 +159,6 @@ namespace Almacen
             this.materialCard2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_Inventario)).BeginInit();
             this.tabIndividual.SuspendLayout();
-            this.pnlInferior.SuspendLayout();
             this.pnlIndividual.SuspendLayout();
             this.tabMasiva.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvCajones)).BeginInit();
@@ -182,7 +179,7 @@ namespace Almacen
             this.tabControl.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabControl.Location = new System.Drawing.Point(10, 60);
             this.tabControl.Name = "tabControl";
-            this.tabControl.SelectedIndex = 3;
+            this.tabControl.SelectedIndex = 1;
             this.tabControl.Size = new System.Drawing.Size(1262, 721);
             this.tabControl.TabIndex = 0;
             this.tabControl.UseSelectable = true;
@@ -428,6 +425,7 @@ namespace Almacen
             this.txtFiltroHumedadMax_filtro.WaterMark = "Máx";
             this.txtFiltroHumedadMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFiltroHumedadMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroHumedadMax_filtro.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtFiltroHumedadMax_filtro_KeyPress);
             // 
             // lblHumedadSep
             // 
@@ -469,6 +467,7 @@ namespace Almacen
             this.txtFiltroHumedadMin_filtro.WaterMark = "Mín";
             this.txtFiltroHumedadMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFiltroHumedadMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroHumedadMin_filtro.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtFiltroHumedadMin_filtro_KeyPress);
             // 
             // lblHumedadFiltro
             // 
@@ -510,6 +509,7 @@ namespace Almacen
             this.txtFiltroCostoMax_filtro.WaterMark = "Máx";
             this.txtFiltroCostoMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFiltroCostoMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroCostoMax_filtro.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtFiltroCostoMax_filtro_KeyPress);
             // 
             // lblCostoSep
             // 
@@ -551,6 +551,7 @@ namespace Almacen
             this.txtFiltroCostoMin_filtro.WaterMark = "Mín";
             this.txtFiltroCostoMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFiltroCostoMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroCostoMin_filtro.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtFiltroCostoMin_filtro_KeyPress);
             // 
             // lblCostoFiltro
             // 
@@ -592,6 +593,7 @@ namespace Almacen
             this.txtFiltroKilosMax_filtro.WaterMark = "Máx";
             this.txtFiltroKilosMax_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFiltroKilosMax_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroKilosMax_filtro.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtFiltroKilosMax_filtro_KeyPress);
             // 
             // lblKilosSep
             // 
@@ -633,6 +635,7 @@ namespace Almacen
             this.txtFiltroKilosMin_filtro.WaterMark = "Mín";
             this.txtFiltroKilosMin_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFiltroKilosMin_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroKilosMin_filtro.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtFiltroKilosMin_filtro_KeyPress);
             // 
             // lblKilosFiltro
             // 
@@ -756,6 +759,7 @@ namespace Almacen
             this.txtFiltroCajon_filtro.WaterMark = "Nº Cajón";
             this.txtFiltroCajon_filtro.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFiltroCajon_filtro.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroCajon_filtro.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtFiltroCajon_filtro_KeyPress);
             // 
             // lblCajon
             // 
@@ -883,7 +887,6 @@ namespace Almacen
             // tabIndividual
             // 
             this.tabIndividual.AutoScroll = true;
-            this.tabIndividual.Controls.Add(this.pnlInferior);
             this.tabIndividual.Controls.Add(this.pnlIndividual);
             this.tabIndividual.HorizontalScrollbar = true;
             this.tabIndividual.HorizontalScrollbarBarColor = true;
@@ -898,35 +901,6 @@ namespace Almacen
             this.tabIndividual.VerticalScrollbarBarColor = true;
             this.tabIndividual.VerticalScrollbarHighlightOnWheel = false;
             this.tabIndividual.VerticalScrollbarSize = 10;
-            // 
-            // pnlInferior
-            // 
-            this.pnlInferior.Controls.Add(this.btn_procesar);
-            this.pnlInferior.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlInferior.HorizontalScrollbarBarColor = true;
-            this.pnlInferior.HorizontalScrollbarHighlightOnWheel = false;
-            this.pnlInferior.HorizontalScrollbarSize = 10;
-            this.pnlInferior.Location = new System.Drawing.Point(0, 450);
-            this.pnlInferior.Name = "pnlInferior";
-            this.pnlInferior.Size = new System.Drawing.Size(1254, 154);
-            this.pnlInferior.Style = MetroFramework.MetroColorStyle.White;
-            this.pnlInferior.TabIndex = 3;
-            this.pnlInferior.UseStyleColors = true;
-            this.pnlInferior.VerticalScrollbarBarColor = true;
-            this.pnlInferior.VerticalScrollbarHighlightOnWheel = false;
-            this.pnlInferior.VerticalScrollbarSize = 10;
-            // 
-            // btn_procesar
-            // 
-            this.btn_procesar.Location = new System.Drawing.Point(20, 15);
-            this.btn_procesar.Name = "btn_procesar";
-            this.btn_procesar.Size = new System.Drawing.Size(250, 45);
-            this.btn_procesar.Style = MetroFramework.MetroColorStyle.Green;
-            this.btn_procesar.TabIndex = 24;
-            this.btn_procesar.Text = "✅ PROCESAR CARGA COMPLETA";
-            this.btn_procesar.UseSelectable = true;
-            this.btn_procesar.UseStyleColors = true;
-            this.btn_procesar.Click += new System.EventHandler(this.btn_procesar_Click);
             // 
             // pnlIndividual
             // 
@@ -970,7 +944,7 @@ namespace Almacen
             // metroLabel2
             // 
             this.metroLabel2.AutoSize = true;
-            this.metroLabel2.Location = new System.Drawing.Point(405, 247);
+            this.metroLabel2.Location = new System.Drawing.Point(432, 247);
             this.metroLabel2.Name = "metroLabel2";
             this.metroLabel2.Size = new System.Drawing.Size(41, 19);
             this.metroLabel2.TabIndex = 28;
@@ -984,7 +958,7 @@ namespace Almacen
             "1",
             "2",
             "3"});
-            this.cmbTurno.Location = new System.Drawing.Point(565, 247);
+            this.cmbTurno.Location = new System.Drawing.Point(592, 247);
             this.cmbTurno.Name = "cmbTurno";
             this.cmbTurno.Size = new System.Drawing.Size(200, 29);
             this.cmbTurno.TabIndex = 27;
@@ -993,7 +967,7 @@ namespace Almacen
             // lblCostoReferencia
             // 
             this.lblCostoReferencia.AutoSize = true;
-            this.lblCostoReferencia.Location = new System.Drawing.Point(166, 257);
+            this.lblCostoReferencia.Location = new System.Drawing.Point(166, 271);
             this.lblCostoReferencia.Name = "lblCostoReferencia";
             this.lblCostoReferencia.Size = new System.Drawing.Size(25, 19);
             this.lblCostoReferencia.TabIndex = 26;
@@ -1002,7 +976,7 @@ namespace Almacen
             // metroLabel1
             // 
             this.metroLabel1.AutoSize = true;
-            this.metroLabel1.Location = new System.Drawing.Point(405, 196);
+            this.metroLabel1.Location = new System.Drawing.Point(432, 196);
             this.metroLabel1.Name = "metroLabel1";
             this.metroLabel1.Size = new System.Drawing.Size(83, 19);
             this.metroLabel1.TabIndex = 25;
@@ -1016,7 +990,7 @@ namespace Almacen
             "Cajon",
             "Caja",
             "Bolsa"});
-            this.cmbTipoContenedor.Location = new System.Drawing.Point(565, 196);
+            this.cmbTipoContenedor.Location = new System.Drawing.Point(592, 196);
             this.cmbTipoContenedor.Name = "cmbTipoContenedor";
             this.cmbTipoContenedor.Size = new System.Drawing.Size(200, 29);
             this.cmbTipoContenedor.TabIndex = 24;
@@ -1024,7 +998,7 @@ namespace Almacen
             // 
             // btnLimpiar
             // 
-            this.btnLimpiar.Location = new System.Drawing.Point(378, 375);
+            this.btnLimpiar.Location = new System.Drawing.Point(378, 390);
             this.btnLimpiar.Name = "btnLimpiar";
             this.btnLimpiar.Size = new System.Drawing.Size(120, 35);
             this.btnLimpiar.TabIndex = 23;
@@ -1034,7 +1008,7 @@ namespace Almacen
             // 
             // btnAgregar
             // 
-            this.btnAgregar.Location = new System.Drawing.Point(166, 375);
+            this.btnAgregar.Location = new System.Drawing.Point(166, 390);
             this.btnAgregar.Name = "btnAgregar";
             this.btnAgregar.Size = new System.Drawing.Size(180, 35);
             this.btnAgregar.TabIndex = 22;
@@ -1048,7 +1022,7 @@ namespace Almacen
             // 
             // 
             this.txtDescripcion.CustomButton.Image = null;
-            this.txtDescripcion.CustomButton.Location = new System.Drawing.Point(542, 2);
+            this.txtDescripcion.CustomButton.Location = new System.Drawing.Point(568, 2);
             this.txtDescripcion.CustomButton.Name = "";
             this.txtDescripcion.CustomButton.Size = new System.Drawing.Size(55, 55);
             this.txtDescripcion.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
@@ -1057,7 +1031,7 @@ namespace Almacen
             this.txtDescripcion.CustomButton.UseSelectable = true;
             this.txtDescripcion.CustomButton.Visible = false;
             this.txtDescripcion.Lines = new string[0];
-            this.txtDescripcion.Location = new System.Drawing.Point(166, 295);
+            this.txtDescripcion.Location = new System.Drawing.Point(166, 310);
             this.txtDescripcion.MaxLength = 32767;
             this.txtDescripcion.Multiline = true;
             this.txtDescripcion.Name = "txtDescripcion";
@@ -1067,7 +1041,7 @@ namespace Almacen
             this.txtDescripcion.SelectionLength = 0;
             this.txtDescripcion.SelectionStart = 0;
             this.txtDescripcion.ShortcutsEnabled = true;
-            this.txtDescripcion.Size = new System.Drawing.Size(600, 60);
+            this.txtDescripcion.Size = new System.Drawing.Size(626, 60);
             this.txtDescripcion.TabIndex = 21;
             this.txtDescripcion.UseSelectable = true;
             this.txtDescripcion.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
@@ -1076,7 +1050,7 @@ namespace Almacen
             // lblDescripcion
             // 
             this.lblDescripcion.AutoSize = true;
-            this.lblDescripcion.Location = new System.Drawing.Point(36, 295);
+            this.lblDescripcion.Location = new System.Drawing.Point(36, 310);
             this.lblDescripcion.Name = "lblDescripcion";
             this.lblDescripcion.Size = new System.Drawing.Size(126, 19);
             this.lblDescripcion.TabIndex = 20;
@@ -1109,7 +1083,7 @@ namespace Almacen
             // 
             this.cmbUbicacion.FormattingEnabled = true;
             this.cmbUbicacion.ItemHeight = 23;
-            this.cmbUbicacion.Location = new System.Drawing.Point(565, 147);
+            this.cmbUbicacion.Location = new System.Drawing.Point(592, 147);
             this.cmbUbicacion.Name = "cmbUbicacion";
             this.cmbUbicacion.Size = new System.Drawing.Size(200, 29);
             this.cmbUbicacion.TabIndex = 17;
@@ -1118,7 +1092,7 @@ namespace Almacen
             // lblUbicacion
             // 
             this.lblUbicacion.AutoSize = true;
-            this.lblUbicacion.Location = new System.Drawing.Point(405, 150);
+            this.lblUbicacion.Location = new System.Drawing.Point(432, 150);
             this.lblUbicacion.Name = "lblUbicacion";
             this.lblUbicacion.Size = new System.Drawing.Size(69, 19);
             this.lblUbicacion.TabIndex = 16;
@@ -1146,7 +1120,7 @@ namespace Almacen
             // dtpFechaProduccion
             // 
             this.dtpFechaProduccion.Location = new System.Drawing.Point(166, 140);
-            this.dtpFechaProduccion.MinimumSize = new System.Drawing.Size(4, 29);
+            this.dtpFechaProduccion.MinimumSize = new System.Drawing.Size(0, 29);
             this.dtpFechaProduccion.Name = "dtpFechaProduccion";
             this.dtpFechaProduccion.Size = new System.Drawing.Size(200, 29);
             this.dtpFechaProduccion.TabIndex = 13;
@@ -1175,7 +1149,7 @@ namespace Almacen
             this.txtHumedad.CustomButton.UseSelectable = true;
             this.txtHumedad.CustomButton.Visible = false;
             this.txtHumedad.Lines = new string[0];
-            this.txtHumedad.Location = new System.Drawing.Point(565, 100);
+            this.txtHumedad.Location = new System.Drawing.Point(592, 100);
             this.txtHumedad.MaxLength = 32767;
             this.txtHumedad.Name = "txtHumedad";
             this.txtHumedad.PasswordChar = '\0';
@@ -1194,7 +1168,7 @@ namespace Almacen
             // lblHumedad
             // 
             this.lblHumedad.AutoSize = true;
-            this.lblHumedad.Location = new System.Drawing.Point(405, 100);
+            this.lblHumedad.Location = new System.Drawing.Point(432, 100);
             this.lblHumedad.Name = "lblHumedad";
             this.lblHumedad.Size = new System.Drawing.Size(93, 19);
             this.lblHumedad.TabIndex = 10;
@@ -1229,6 +1203,7 @@ namespace Almacen
             this.txtCosto.UseSelectable = true;
             this.txtCosto.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtCosto.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtCosto.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtCosto_KeyPress);
             // 
             // lblCosto
             // 
@@ -1254,7 +1229,7 @@ namespace Almacen
             this.txtKilos.CustomButton.UseSelectable = true;
             this.txtKilos.CustomButton.Visible = false;
             this.txtKilos.Lines = new string[0];
-            this.txtKilos.Location = new System.Drawing.Point(565, 60);
+            this.txtKilos.Location = new System.Drawing.Point(592, 60);
             this.txtKilos.MaxLength = 32767;
             this.txtKilos.Name = "txtKilos";
             this.txtKilos.PasswordChar = '\0';
@@ -1273,7 +1248,7 @@ namespace Almacen
             // lblKilos
             // 
             this.lblKilos.AutoSize = true;
-            this.lblKilos.Location = new System.Drawing.Point(405, 60);
+            this.lblKilos.Location = new System.Drawing.Point(432, 60);
             this.lblKilos.Name = "lblKilos";
             this.lblKilos.Size = new System.Drawing.Size(64, 19);
             this.lblKilos.TabIndex = 6;
@@ -1333,7 +1308,7 @@ namespace Almacen
             this.txtOP.CustomButton.UseSelectable = true;
             this.txtOP.CustomButton.Visible = false;
             this.txtOP.Lines = new string[0];
-            this.txtOP.Location = new System.Drawing.Point(565, 20);
+            this.txtOP.Location = new System.Drawing.Point(592, 20);
             this.txtOP.MaxLength = 32767;
             this.txtOP.Name = "txtOP";
             this.txtOP.PasswordChar = '\0';
@@ -1353,7 +1328,7 @@ namespace Almacen
             // lblOP
             // 
             this.lblOP.AutoSize = true;
-            this.lblOP.Location = new System.Drawing.Point(405, 20);
+            this.lblOP.Location = new System.Drawing.Point(432, 20);
             this.lblOP.Name = "lblOP";
             this.lblOP.Size = new System.Drawing.Size(151, 19);
             this.lblOP.TabIndex = 2;
@@ -1401,7 +1376,7 @@ namespace Almacen
             // 
             // btnGuardarEdicion
             // 
-            this.btnGuardarEdicion.Location = new System.Drawing.Point(352, 375);
+            this.btnGuardarEdicion.Location = new System.Drawing.Point(352, 390);
             this.btnGuardarEdicion.Name = "btnGuardarEdicion";
             this.btnGuardarEdicion.Size = new System.Drawing.Size(180, 35);
             this.btnGuardarEdicion.Style = MetroFramework.MetroColorStyle.Green;
@@ -1739,7 +1714,7 @@ namespace Almacen
             // dtpFechaFin
             // 
             this.dtpFechaFin.Location = new System.Drawing.Point(402, 10);
-            this.dtpFechaFin.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaFin.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaFin.Name = "dtpFechaFin";
             this.dtpFechaFin.Size = new System.Drawing.Size(200, 29);
             this.dtpFechaFin.TabIndex = 14;
@@ -1747,7 +1722,7 @@ namespace Almacen
             // dtpFechaInicio
             // 
             this.dtpFechaInicio.Location = new System.Drawing.Point(110, 10);
-            this.dtpFechaInicio.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaInicio.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaInicio.Name = "dtpFechaInicio";
             this.dtpFechaInicio.Size = new System.Drawing.Size(200, 29);
             this.dtpFechaInicio.TabIndex = 13;
@@ -1867,8 +1842,8 @@ namespace Almacen
             this.Padding = new System.Windows.Forms.Padding(10, 60, 10, 10);
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "CARGA DE INVENTARIO";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CargaInventariosform_Load);
+            this.Shown += new System.EventHandler(this.CargaInventariosform_Shown);
             this.tabControl.ResumeLayout(false);
             this.tabInventario.ResumeLayout(false);
             this.panel1.ResumeLayout(false);
@@ -1879,7 +1854,6 @@ namespace Almacen
             this.materialCard2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.grid_Inventario)).EndInit();
             this.tabIndividual.ResumeLayout(false);
-            this.pnlInferior.ResumeLayout(false);
             this.pnlIndividual.ResumeLayout(false);
             this.pnlIndividual.PerformLayout();
             this.tabMasiva.ResumeLayout(false);
@@ -1973,8 +1947,6 @@ namespace Almacen
         private System.Windows.Forms.Button btn_delete_inventario;
         private System.Windows.Forms.Button btn_edit_inventario;
         private System.Windows.Forms.Button btn_expo_excel;
-        private MetroFramework.Controls.MetroPanel pnlInferior;
-        private MetroFramework.Controls.MetroButton btn_procesar;
         private System.Windows.Forms.Panel panel3;
         private MaterialSkin.Controls.MaterialCard card_filtros;
         // ==================== CONTROLES DE FILTROS ====================

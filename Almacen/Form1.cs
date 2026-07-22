@@ -31,7 +31,7 @@ namespace Almacen
         private string conexionstring_emp = string.Empty;
         private DatabaseHelper dbHelper;
         private DataTable dtEntradas;
-        private FormScaler _scaler;
+        //private FormScaler _scaler;
         public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring_var, string conexionstring_empleados)
         {
             InitializeComponent();
@@ -45,7 +45,7 @@ namespace Almacen
             ConfigurarEstilos_MP();
             CargarEntradas_MP();
             // ✅ Configurar escalado
-            _scaler = new FormScaler(this);
+            //_scaler = new FormScaler(this);
         }
         private void ConfigurarEstilos_MP()
         {
@@ -58,7 +58,7 @@ namespace Almacen
             gridEntradas.RowHeadersVisible = false;
             gridEntradas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
-        private void CargarEntradas_MP()
+        public void CargarEntradas_MP()
         {
             try
             {
@@ -1117,7 +1117,13 @@ ORDER BY v.op ASC";
 
         private void Form1_Resize(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            //_scaler?.AplicarEscala();
+        }
+
+        private void Form1_Shown(object sender, EventArgs e)
+        {
+            this.WindowState = FormWindowState.Maximized;
+            this.BringToFront();
         }
     }
 }

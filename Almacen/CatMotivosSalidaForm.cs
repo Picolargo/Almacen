@@ -28,7 +28,6 @@ namespace Almacen
         private int idMotivoEdit = 0;
         private DataTable dtMotivos;
         private ToolTip toolTip = new ToolTip();
-        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -42,15 +41,10 @@ namespace Almacen
             this.connectionString = connString;
             this.dbHelper = new DatabaseHelper(connectionString);
 
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.MaximizeBox = false;
-            this.Resizable = false;
-
             ConfigurarEstilos();
             CargarMotivos();
             LimpiarCampos();
             ConfigurarToolTips();
-            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -794,9 +788,9 @@ namespace Almacen
             gridMotivos.ClearSelection();
         }
 
-        private void CatMotivosSalidaForm_Resize(object sender, EventArgs e)
+        private void CatMotivosSalidaForm_Shown(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            this.BringToFront();
         }
     }
 }

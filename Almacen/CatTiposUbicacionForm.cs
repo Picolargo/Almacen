@@ -21,16 +21,13 @@ namespace Almacen
         private string nombreUsuarioActual;
         private bool isEditMode = false;
         private int idTipoEdit = 0;
-        private FormScaler _scaler;
         public CatTiposUbicacionForm(int idUsuario, string nombreUsuario)
         {
             InitializeComponent();
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
-            this.StartPosition = FormStartPosition.CenterParent;
             CargarTipos();
             LimpiarFormulario();
-            _scaler = new FormScaler(this);
         }
         // ==================== MÉTODOS ====================
 
@@ -380,9 +377,9 @@ namespace Almacen
             btnEditar.Enabled = false;
         }
 
-        private void CatTiposUbicacionForm_Resize(object sender, EventArgs e)
+        private void CatTiposUbicacionForm_Shown(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            this.BringToFront();
         }
     }
 }

@@ -27,19 +27,16 @@ namespace Almacen
         private bool isEditMode = false;
         private int idCostoEdit = 0;
         private ToolTip toolTip = new ToolTip();
-        private FormScaler _scaler;
         public CostosOPForm(int idUsuario, string nombreUsuario, string connectionStringVar)
         {
             InitializeComponent();
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
-            this.StartPosition = FormStartPosition.CenterParent;
             this.connectionString = connectionStringVar;
 
             ConfigurarToolTips();
             CargarHistorialCostos();
             LimpiarFormulario();
-            _scaler = new FormScaler(this);
         }
         private void ConfigurarToolTips()
         {
@@ -899,9 +896,24 @@ namespace Almacen
             MostrarCostoVigente(opFiltro);
         }
 
-        private void CostosOPForm_Resize(object sender, EventArgs e)
+        private void CostosOPForm_Shown(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            this.BringToFront();
+        }
+
+        private void txtCosto_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
         }
     }
 }

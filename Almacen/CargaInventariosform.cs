@@ -1,5 +1,6 @@
 ﻿using Almacen.Helpers;
 using MetroFramework;
+using MetroFramework.Controls;
 using MetroFramework.Forms;
 using Npgsql;
 using OfficeOpenXml;
@@ -1317,49 +1318,31 @@ ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
 
         private void txtKilos_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir dígitos, punto decimal y teclas de control
-            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '.' && !char.IsControl(e.KeyChar))
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
             {
-                e.Handled = true; // Bloquea la pulsación
-                return;
+                e.Handled = true; // Bloquea el carácter
             }
 
-            // Evitar múltiples puntos decimales
-            if (e.KeyChar == '.' && txtKilos.Text.Contains("."))
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
             {
                 e.Handled = true;
-                return;
-            }
-
-            // Opcional: Evitar que el punto sea el primer carácter
-            if (e.KeyChar == '.' && txtKilos.Text.Length == 0)
-            {
-                e.Handled = true;
-                return;
             }
         }
 
         private void txtHumedad_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // Permitir dígitos, punto decimal y teclas de control
-            if (!char.IsDigit(e.KeyChar) && e.KeyChar != '.' && !char.IsControl(e.KeyChar))
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
             {
-                e.Handled = true; // Bloquea la pulsación
-                return;
+                e.Handled = true; // Bloquea el carácter
             }
 
-            // Evitar múltiples puntos decimales
-            if (e.KeyChar == '.' && txtKilos.Text.Contains("."))
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
             {
                 e.Handled = true;
-                return;
-            }
-
-            // Opcional: Evitar que el punto sea el primer carácter
-            if (e.KeyChar == '.' && txtKilos.Text.Length == 0)
-            {
-                e.Handled = true;
-                return;
             }
         }
         private void btnGuardarEdicion_Click(object sender, EventArgs e)
@@ -1911,15 +1894,6 @@ ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
             }
         }
 
-        private void btn_procesar_Click(object sender, EventArgs e)
-        {
-            ProcesarCargaCompleta();
-            CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
-            CargarInventario();
-            // Actualizar el grid del Form1
-            ActualizarGridPrincipal();
-        }
-
         private void btnFiltrarInventario_Click(object sender, EventArgs e)
         {
             try
@@ -2174,5 +2148,124 @@ ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
             ActualizarGridPrincipal();
         }
 
+        private void CargaInventariosform_Shown(object sender, EventArgs e)
+        {
+            this.WindowState = FormWindowState.Maximized;
+            this.BringToFront();
+        }
+
+        private void txtFiltroCajon_filtro_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Solo permitir números y teclas de control (Backspace, Enter, etc.)
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+        }
+
+        private void txtFiltroKilosMin_filtro_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtFiltroKilosMax_filtro_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtFiltroCostoMin_filtro_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtFiltroCostoMax_filtro_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtFiltroHumedadMin_filtro_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtFiltroHumedadMax_filtro_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtCosto_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
     }
 }

@@ -22,7 +22,7 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CatVariedadesForm));
             this.panelPrincipal = new System.Windows.Forms.Panel();
-            this.panelGrid = new System.Windows.Forms.Panel();
+            this.gridVariedades = new MetroFramework.Controls.MetroGrid();
             this.panelFiltros = new System.Windows.Forms.Panel();
             this.btnLimpiarFiltros = new System.Windows.Forms.Button();
             this.btnFiltrar = new System.Windows.Forms.Button();
@@ -31,7 +31,6 @@
             this.txtBuscar = new MetroFramework.Controls.MetroTextBox();
             this.chkFiltrarActivos = new MetroFramework.Controls.MetroCheckBox();
             this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
-            this.gridVariedades = new MetroFramework.Controls.MetroGrid();
             this.panelCampos = new System.Windows.Forms.Panel();
             this.btnExpExcel = new System.Windows.Forms.Button();
             this.btnCancelar = new System.Windows.Forms.Button();
@@ -46,37 +45,77 @@
             this.txtDescripcion = new MetroFramework.Controls.MetroTextBox();
             this.chkActivo = new MetroFramework.Controls.MetroCheckBox();
             this.panelPrincipal.SuspendLayout();
-            this.panelGrid.SuspendLayout();
-            this.panelFiltros.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridVariedades)).BeginInit();
+            this.panelFiltros.SuspendLayout();
             this.panelCampos.SuspendLayout();
             this.SuspendLayout();
             // 
             // panelPrincipal
             // 
+            this.panelPrincipal.AutoScroll = true;
             this.panelPrincipal.BackColor = System.Drawing.Color.White;
-            this.panelPrincipal.Controls.Add(this.panelGrid);
+            this.panelPrincipal.Controls.Add(this.gridVariedades);
+            this.panelPrincipal.Controls.Add(this.panelFiltros);
             this.panelPrincipal.Controls.Add(this.panelCampos);
             this.panelPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelPrincipal.Location = new System.Drawing.Point(20, 60);
             this.panelPrincipal.Name = "panelPrincipal";
             this.panelPrincipal.Padding = new System.Windows.Forms.Padding(10);
-            this.panelPrincipal.Size = new System.Drawing.Size(830, 631);
+            this.panelPrincipal.Size = new System.Drawing.Size(829, 631);
             this.panelPrincipal.TabIndex = 0;
             // 
-            // panelGrid
+            // gridVariedades
             // 
-            this.panelGrid.Controls.Add(this.panelFiltros);
-            this.panelGrid.Controls.Add(this.gridVariedades);
-            this.panelGrid.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelGrid.Location = new System.Drawing.Point(10, 10);
-            this.panelGrid.Name = "panelGrid";
-            this.panelGrid.Padding = new System.Windows.Forms.Padding(0, 5, 0, 5);
-            this.panelGrid.Size = new System.Drawing.Size(810, 437);
-            this.panelGrid.TabIndex = 1;
+            this.gridVariedades.AllowUserToAddRows = false;
+            this.gridVariedades.AllowUserToDeleteRows = false;
+            this.gridVariedades.AllowUserToResizeRows = false;
+            this.gridVariedades.BackgroundColor = System.Drawing.Color.White;
+            this.gridVariedades.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.gridVariedades.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.gridVariedades.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridVariedades.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            this.gridVariedades.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Black;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridVariedades.DefaultCellStyle = dataGridViewCellStyle2;
+            this.gridVariedades.Dock = System.Windows.Forms.DockStyle.Top;
+            this.gridVariedades.EnableHeadersVisualStyles = false;
+            this.gridVariedades.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.gridVariedades.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.gridVariedades.Location = new System.Drawing.Point(10, 123);
+            this.gridVariedades.Name = "gridVariedades";
+            this.gridVariedades.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridVariedades.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            this.gridVariedades.RowHeadersVisible = false;
+            this.gridVariedades.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.gridVariedades.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.gridVariedades.Size = new System.Drawing.Size(809, 318);
+            this.gridVariedades.TabIndex = 0;
+            this.gridVariedades.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridVariedades_CellClick);
+            this.gridVariedades.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridVariedades_CellDoubleClick);
             // 
             // panelFiltros
             // 
+            this.panelFiltros.AutoScroll = true;
             this.panelFiltros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelFiltros.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelFiltros.Controls.Add(this.btnLimpiarFiltros);
@@ -87,10 +126,10 @@
             this.panelFiltros.Controls.Add(this.chkFiltrarActivos);
             this.panelFiltros.Controls.Add(this.lblTotalRegistros);
             this.panelFiltros.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelFiltros.Location = new System.Drawing.Point(0, 5);
+            this.panelFiltros.Location = new System.Drawing.Point(10, 10);
             this.panelFiltros.Name = "panelFiltros";
             this.panelFiltros.Padding = new System.Windows.Forms.Padding(10);
-            this.panelFiltros.Size = new System.Drawing.Size(810, 113);
+            this.panelFiltros.Size = new System.Drawing.Size(809, 113);
             this.panelFiltros.TabIndex = 0;
             // 
             // btnLimpiarFiltros
@@ -193,57 +232,9 @@
             this.lblTotalRegistros.Text = "Total: 0 registros";
             this.lblTotalRegistros.UseCustomBackColor = true;
             // 
-            // gridVariedades
-            // 
-            this.gridVariedades.AllowUserToAddRows = false;
-            this.gridVariedades.AllowUserToDeleteRows = false;
-            this.gridVariedades.AllowUserToResizeRows = false;
-            this.gridVariedades.BackgroundColor = System.Drawing.Color.White;
-            this.gridVariedades.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.gridVariedades.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
-            this.gridVariedades.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridVariedades.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
-            this.gridVariedades.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Black;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridVariedades.DefaultCellStyle = dataGridViewCellStyle2;
-            this.gridVariedades.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.gridVariedades.EnableHeadersVisualStyles = false;
-            this.gridVariedades.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.gridVariedades.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
-            this.gridVariedades.Location = new System.Drawing.Point(0, 124);
-            this.gridVariedades.Name = "gridVariedades";
-            this.gridVariedades.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridVariedades.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
-            this.gridVariedades.RowHeadersVisible = false;
-            this.gridVariedades.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            this.gridVariedades.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridVariedades.Size = new System.Drawing.Size(810, 308);
-            this.gridVariedades.TabIndex = 0;
-            this.gridVariedades.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridVariedades_CellClick);
-            this.gridVariedades.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridVariedades_CellDoubleClick);
-            // 
             // panelCampos
             // 
+            this.panelCampos.AutoScroll = true;
             this.panelCampos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelCampos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelCampos.Controls.Add(this.btnExpExcel);
@@ -262,7 +253,7 @@
             this.panelCampos.Location = new System.Drawing.Point(10, 447);
             this.panelCampos.Name = "panelCampos";
             this.panelCampos.Padding = new System.Windows.Forms.Padding(10);
-            this.panelCampos.Size = new System.Drawing.Size(810, 174);
+            this.panelCampos.Size = new System.Drawing.Size(809, 174);
             this.panelCampos.TabIndex = 2;
             // 
             // btnExpExcel
@@ -450,21 +441,19 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
-            this.ClientSize = new System.Drawing.Size(870, 711);
+            this.ClientSize = new System.Drawing.Size(869, 711);
             this.Controls.Add(this.panelPrincipal);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "CatVariedadesForm";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = " Catálogo de Variedades";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatVariedadesForm_Load);
+            this.Shown += new System.EventHandler(this.CatVariedadesForm_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.CatVariedadesForm_KeyDown);
-            this.Resize += new System.EventHandler(this.CatVariedadesForm_Resize);
             this.panelPrincipal.ResumeLayout(false);
-            this.panelGrid.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.gridVariedades)).EndInit();
             this.panelFiltros.ResumeLayout(false);
             this.panelFiltros.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.gridVariedades)).EndInit();
             this.panelCampos.ResumeLayout(false);
             this.panelCampos.PerformLayout();
             this.ResumeLayout(false);
@@ -480,7 +469,6 @@
         // Paneles
         private System.Windows.Forms.Panel panelPrincipal;
         private System.Windows.Forms.Panel panelFiltros;
-        private System.Windows.Forms.Panel panelGrid;
         private System.Windows.Forms.Panel panelCampos;
 
         // Filtros

@@ -1,4 +1,5 @@
 ﻿using MetroFramework;
+using MetroFramework.Controls;
 using MetroFramework.Forms;
 using Npgsql;
 using OfficeOpenXml;
@@ -24,6 +25,7 @@ namespace Almacen
         private int idEntradaEdit = 0;
         private DataTable dtEntradas;
         private ToolTip toolTip = new ToolTip();
+        private Form1 formPrincipal;
 
         // ================================================================
         // CONSTRUCTOR
@@ -36,8 +38,6 @@ namespace Almacen
             this.nombreUsuarioActual = nombreUsuario;
             this.connectionString = connString;
             this.dbHelper = new DatabaseHelper(connectionString);
-
-            this.StartPosition = FormStartPosition.CenterParent;
 
             ConfigurarEstilos();
             CargarCatalogos();
@@ -779,10 +779,8 @@ namespace Almacen
                     if (filasAfectadas > 0)
                     {
                         if (logoNuevo)
-                            CargarLogos();
+                        { CargarLogos(); }
 
-                        MetroMessageBox.Show(this, "✅ Entrada actualizada correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEntradas();
                     }
                     else
@@ -839,10 +837,8 @@ namespace Almacen
                     if (filasAfectadas > 0)
                     {
                         if (logoNuevo)
-                            CargarLogos();
+                        { CargarLogos(); }
 
-                        MetroMessageBox.Show(this, "✅ Entrada registrada correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarEntradas();
                     }
                     else
@@ -890,7 +886,6 @@ namespace Almacen
             {
                 form.Text = titulo;
                 form.Size = new Size(400, 160);
-                form.Resizable = false;
 
                 var label = new MetroFramework.Controls.MetroLabel();
                 label.Text = mensaje;
@@ -1118,12 +1113,10 @@ namespace Almacen
                     }
                 }
 
-                isEditMode = true;
-                btnGuardar.Text = "💾 Actualizar";
-                btnNuevo.Text = "📋 Nuevo";
+                
 
                 CalcularValores();
-                HabilitarCampos(true);
+                habilitarDeshabilitarControles(true);
             }
             catch (Exception ex)
             {
@@ -1166,37 +1159,9 @@ namespace Almacen
 
             idEntradaEdit = 0;
             isEditMode = false;
-            btnGuardar.Text = "💾 Guardar";
-            btnNuevo.Text = "📋 Nuevo";
-
-            HabilitarCampos(true);
 
             if (gridEntradas.SelectedRows.Count > 0)
                 gridEntradas.SelectedRows[0].Selected = false;
-        }
-
-        private void HabilitarCampos(bool enabled)
-        {
-            dtpFechaEntrada.Enabled = enabled;
-            txtLote.Enabled = enabled;
-            cmbProductor.Enabled = enabled;
-            cmbVariedad.Enabled = enabled;
-            txtTrailer.Enabled = enabled;
-            nudEntradaCajones.Enabled = enabled;
-            txtPesoBruto.Enabled = enabled;
-            txtPesoPicoLargo.Enabled = enabled;
-            cmbTamanio.Enabled = enabled;
-            nudApuro.Enabled = enabled;
-            cmbSemaforo.Enabled = enabled;
-            cmbChofer.Enabled = enabled;
-            txtObservaciones.Enabled = enabled;
-            cmbSugerencia.Enabled = enabled;
-            cmbProcedencia.Enabled = enabled;
-            txtCosto.Enabled = enabled;
-            cmbLogo.Enabled = enabled;
-            cmbUbicacion.Enabled = enabled;
-            btnGuardar.Enabled = enabled;
-            btnCancelar.Enabled = enabled;
         }
 
         private bool ValidarCampos()
@@ -1264,27 +1229,14 @@ namespace Almacen
                 CargarEntradaEnCampos();
             }
         }
-
-        private void btnEditar_Click(object sender, EventArgs e)
+        private void ActualizarGridPrincipal()
         {
-            if (gridEntradas.SelectedRows.Count > 0)
-                CargarEntradaEnCampos();
-            else
-                MetroMessageBox.Show(this, "Seleccione una entrada para editar.",
-                    "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (formPrincipal != null && !formPrincipal.IsDisposed)
+            {
+                // Llamar al método público de Form1 para recargar el inventario
+                formPrincipal.CargarEntradas_MP();
+            }
         }
-
-        private void btnNuevo_Click(object sender, EventArgs e)
-        {
-            LimpiarCampos();
-            txtLote.Focus();
-        }
-
-        private void btnGuardar_Click(object sender, EventArgs e) => GuardarEntrada();
-
-        private void btnCancelar_Click(object sender, EventArgs e) => LimpiarCampos();
-
-        private void btnEliminar_Click(object sender, EventArgs e) => EliminarEntrada();
 
         private void btnCerrar_Click(object sender, EventArgs e) => this.Close();
 
@@ -1301,7 +1253,36 @@ namespace Almacen
 
         private void gridEntradas_CellClick(object sender, DataGridViewCellEventArgs e)
         {
+            habilitarDeshabilitarControles(false);
+            btnEditar.Enabled = true;
+            btnEliminar.Enabled = true;
             CargarEntradaEnCampos();
+            btnCancelar.Enabled = true;
+        }
+        private void habilitarDeshabilitarControles(bool habilitar)
+        {
+            dtpFechaEntrada.Enabled = habilitar;
+            txtLote.Enabled = habilitar;
+            txtTrailer.Enabled = habilitar;
+            cmbProductor.Enabled = habilitar;
+            nudEntradaCajones.Enabled = habilitar;
+            cmbLogo.Enabled = habilitar;
+            cmbVariedad.Enabled = habilitar;
+            txtPromedioCajon.Enabled = habilitar;
+            txtCosto.Enabled = habilitar;
+            TxtPesoTaraUnidad.Enabled = habilitar;
+            cmbTipoAlmacenamiento.Enabled = habilitar;
+            txtPesoPicoLargo.Enabled = habilitar;
+            cmbChofer.Enabled = habilitar;
+            cmbProcedencia.Enabled = habilitar;
+            cmbTamanio.Enabled = habilitar;
+            nudApuro.Enabled = habilitar;
+            cmbSemaforo.Enabled = habilitar;
+            cmbUbicacion.Enabled = habilitar;
+            cmbSugerencia.Enabled = habilitar;
+            txtObservaciones.Enabled = habilitar;
+            btnGuardar.Enabled = habilitar;
+            btnCancelar.Enabled = habilitar;
         }
 
         private void cmbUbicacion_SelectionChangeCommitted(object sender, EventArgs e)
@@ -1322,6 +1303,115 @@ namespace Almacen
         private void txtPromedioCajon_TextChanged(object sender, EventArgs e)
         {
             CalcularValores();
+        }
+
+        private void MateriaPrimaEntradaForm_Shown(object sender, EventArgs e)
+        {
+            this.WindowState = FormWindowState.Maximized;
+            this.BringToFront();
+        }
+
+        private void btnNuevo_Click(object sender, EventArgs e)
+        {
+            isEditMode = false;
+            habilitarDeshabilitarControles(true);
+            txtLote.Focus();   
+        }
+
+        private void btnGuardar_Click(object sender, EventArgs e)
+        {
+            GuardarEntrada();
+            ActualizarGridPrincipal();
+        }
+
+        private void btnEditar_Click(object sender, EventArgs e)
+        {
+            if (gridEntradas.SelectedRows.Count > 0) 
+            {
+                isEditMode = true;
+                CargarEntradaEnCampos();
+                habilitarDeshabilitarControles(true);
+                btnEditar.Enabled = false;
+            }  
+            else
+                MetroMessageBox.Show(this, "Seleccione una entrada para editar.",
+                    "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        private void btnEliminar_Click(object sender, EventArgs e)
+        {
+            EliminarEntrada();
+            LimpiarCampos();
+            habilitarDeshabilitarControles(false);
+            btnEliminar.Enabled = false;
+        }
+
+        private void btnCancelar_Click(object sender, EventArgs e)
+        {
+            LimpiarCampos();
+            habilitarDeshabilitarControles(false);
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+        }
+
+        private void TxtPesoTaraUnidad_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtPromedioCajon_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtCosto_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void txtPesoPicoLargo_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Permitir solo números, punto decimal y teclas de control
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
+
+            // ✅ Evitar múltiples puntos decimales
+            if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
+            {
+                e.Handled = true;
+            }
         }
     }
 }

@@ -26,7 +26,6 @@ namespace Almacen
         private int idProductorEdit = 0;
         private DataTable dtProductores;
         private ToolTip toolTip = new ToolTip();
-        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -40,15 +39,11 @@ namespace Almacen
             this.connectionString = connString;
             this.dbHelper = new DatabaseHelper(connectionString);
 
-            this.StartPosition = FormStartPosition.CenterParent;
-
             ConfigurarEstilos();
             CargarProductores();
             CargarProcedenciasFiltro();
             LimpiarCampos();
             ConfigurarToolTips();
-            // ✅ Configurar escalado
-            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -933,10 +928,18 @@ namespace Almacen
             btnCancelar.Enabled = false;
 
         }
-
-        private void CatProductoresForm_Resize(object sender, EventArgs e)
+        private void CatProductoresForm_Shown(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            this.BringToFront();
+        }
+
+        private void txtTelefono_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Solo permitir números y teclas de control (Backspace, Enter, etc.)
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
         }
     }
 }

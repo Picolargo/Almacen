@@ -52,6 +52,7 @@
             // 
             // panelPrincipal
             // 
+            this.panelPrincipal.AutoScroll = true;
             this.panelPrincipal.BackColor = System.Drawing.Color.White;
             this.panelPrincipal.Controls.Add(this.panelCampos);
             this.panelPrincipal.Controls.Add(this.gridMotivos);
@@ -65,6 +66,7 @@
             // 
             // panelCampos
             // 
+            this.panelCampos.AutoScroll = true;
             this.panelCampos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelCampos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelCampos.Controls.Add(this.btnExportarExcel);
@@ -317,6 +319,7 @@
             // 
             // panelFiltros
             // 
+            this.panelFiltros.AutoScroll = true;
             this.panelFiltros.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelFiltros.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelFiltros.Controls.Add(this.btnLimpiarFiltros);
@@ -444,10 +447,9 @@
             this.Name = "CatMotivosSalidaForm";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = " Catálogo de Motivos de Salida";
-            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.CatMotivosSalidaForm_Load);
+            this.Shown += new System.EventHandler(this.CatMotivosSalidaForm_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.CatMotivosSalidaForm_KeyDown);
-            this.Resize += new System.EventHandler(this.CatMotivosSalidaForm_Resize);
             this.panelPrincipal.ResumeLayout(false);
             this.panelCampos.ResumeLayout(false);
             this.panelCampos.PerformLayout();

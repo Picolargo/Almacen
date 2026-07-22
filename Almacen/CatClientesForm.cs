@@ -23,20 +23,16 @@ namespace Almacen
         private bool isEditMode = false;
         private int idClienteEdit = 0;
         private ToolTip toolTip = new ToolTip();
-        private FormScaler _scaler;
         public CatClientesForm(int idUsuario, string nombreUsuario, string connectionStringVar)
         {
             InitializeComponent();
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
-            this.StartPosition = FormStartPosition.CenterParent;
             this.connectionString = connectionStringVar;
             CargarClientes();
             LimpiarFormulario();
-            _scaler = new FormScaler(this);
         }
         // ==================== MÉTODOS ====================
-
         private void CargarClientes()
         {
             try
@@ -134,10 +130,17 @@ namespace Almacen
 
         private bool ValidarEmail(string email)
         {
+            // ✅ Si está vacío, es válido (campo opcional)
             if (string.IsNullOrWhiteSpace(email))
                 return true;
 
+            // ✅ Expresión regular más robusta para validar email
             string pattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
+
+            // ✅ Verificar que no tenga espacios
+            if (email.Contains(" "))
+                return false;
+
             return Regex.IsMatch(email, pattern);
         }
 
@@ -486,9 +489,18 @@ namespace Almacen
             txtClave.SelectAll();
         }
 
-        private void CatClientesForm_Resize(object sender, EventArgs e)
+        private void CatClientesForm_Shown(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            this.BringToFront();
+        }
+
+        private void txtTelefono_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Solo permitir números y teclas de control (Backspace, Enter, etc.)
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
         }
     }
 }

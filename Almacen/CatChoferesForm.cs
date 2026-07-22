@@ -21,7 +21,6 @@ namespace Almacen
         private bool isEditMode = false;
         private int idChoferEdit = 0;
         private DataTable dtChoferes;
-        private FormScaler _scaler;
 
         // ================================================================
         // CONSTRUCTOR
@@ -35,14 +34,9 @@ namespace Almacen
             this.connectionString = connString;
             this.dbHelper = new DatabaseHelper(connectionString);
 
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.MaximizeBox = false;
-            this.Resizable = false;
-
             ConfigurarEstilos();
             CargarChoferes();
             LimpiarCampos();
-            _scaler = new FormScaler(this);
         }
 
         // ================================================================
@@ -499,9 +493,18 @@ namespace Almacen
             gridChoferes.ClearSelection();
         }
 
-        private void CatChoferesForm_Resize(object sender, EventArgs e)
+        private void CatChoferesForm_Shown(object sender, EventArgs e)
         {
-            _scaler?.AplicarEscala();
+            this.BringToFront();
+        }
+
+        private void txtTelefono_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // ✅ Solo permitir números y teclas de control (Backspace, Enter, etc.)
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true; // Bloquea el carácter
+            }
         }
     }
 }
