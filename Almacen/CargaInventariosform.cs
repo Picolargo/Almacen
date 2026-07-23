@@ -1136,7 +1136,7 @@ ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
                     lblCostoReferencia.ForeColor = Color.Orange;
                 }
             }
-            catch (Exception ex)
+            catch (Exception )
             {
                 lblCostoReferencia.Text = "Error al consultar costo";
                 lblCostoReferencia.ForeColor = Color.Red;

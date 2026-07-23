@@ -413,7 +413,6 @@ namespace Almacen
             this.txtFiltroHumedadMax_filtro.MaxLength = 32767;
             this.txtFiltroHumedadMax_filtro.Name = "txtFiltroHumedadMax_filtro";
             this.txtFiltroHumedadMax_filtro.PasswordChar = '\0';
-            this.txtFiltroHumedadMax_filtro.PromptText = "Máx";
             this.txtFiltroHumedadMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroHumedadMax_filtro.SelectedText = "";
             this.txtFiltroHumedadMax_filtro.SelectionLength = 0;
@@ -455,7 +454,6 @@ namespace Almacen
             this.txtFiltroHumedadMin_filtro.MaxLength = 32767;
             this.txtFiltroHumedadMin_filtro.Name = "txtFiltroHumedadMin_filtro";
             this.txtFiltroHumedadMin_filtro.PasswordChar = '\0';
-            this.txtFiltroHumedadMin_filtro.PromptText = "Mín";
             this.txtFiltroHumedadMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroHumedadMin_filtro.SelectedText = "";
             this.txtFiltroHumedadMin_filtro.SelectionLength = 0;
@@ -497,7 +495,6 @@ namespace Almacen
             this.txtFiltroCostoMax_filtro.MaxLength = 32767;
             this.txtFiltroCostoMax_filtro.Name = "txtFiltroCostoMax_filtro";
             this.txtFiltroCostoMax_filtro.PasswordChar = '\0';
-            this.txtFiltroCostoMax_filtro.PromptText = "Máx";
             this.txtFiltroCostoMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroCostoMax_filtro.SelectedText = "";
             this.txtFiltroCostoMax_filtro.SelectionLength = 0;
@@ -539,7 +536,6 @@ namespace Almacen
             this.txtFiltroCostoMin_filtro.MaxLength = 32767;
             this.txtFiltroCostoMin_filtro.Name = "txtFiltroCostoMin_filtro";
             this.txtFiltroCostoMin_filtro.PasswordChar = '\0';
-            this.txtFiltroCostoMin_filtro.PromptText = "Mín";
             this.txtFiltroCostoMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroCostoMin_filtro.SelectedText = "";
             this.txtFiltroCostoMin_filtro.SelectionLength = 0;
@@ -581,7 +577,6 @@ namespace Almacen
             this.txtFiltroKilosMax_filtro.MaxLength = 32767;
             this.txtFiltroKilosMax_filtro.Name = "txtFiltroKilosMax_filtro";
             this.txtFiltroKilosMax_filtro.PasswordChar = '\0';
-            this.txtFiltroKilosMax_filtro.PromptText = "Máx";
             this.txtFiltroKilosMax_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroKilosMax_filtro.SelectedText = "";
             this.txtFiltroKilosMax_filtro.SelectionLength = 0;
@@ -623,7 +618,6 @@ namespace Almacen
             this.txtFiltroKilosMin_filtro.MaxLength = 32767;
             this.txtFiltroKilosMin_filtro.Name = "txtFiltroKilosMin_filtro";
             this.txtFiltroKilosMin_filtro.PasswordChar = '\0';
-            this.txtFiltroKilosMin_filtro.PromptText = "Mín";
             this.txtFiltroKilosMin_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroKilosMin_filtro.SelectedText = "";
             this.txtFiltroKilosMin_filtro.SelectionLength = 0;
@@ -665,7 +659,6 @@ namespace Almacen
             this.txtFiltroLote_filtro.MaxLength = 32767;
             this.txtFiltroLote_filtro.Name = "txtFiltroLote_filtro";
             this.txtFiltroLote_filtro.PasswordChar = '\0';
-            this.txtFiltroLote_filtro.PromptText = "Nº Lote";
             this.txtFiltroLote_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroLote_filtro.SelectedText = "";
             this.txtFiltroLote_filtro.SelectionLength = 0;
@@ -706,7 +699,6 @@ namespace Almacen
             this.txtFiltroOP_filtro.MaxLength = 32767;
             this.txtFiltroOP_filtro.Name = "txtFiltroOP_filtro";
             this.txtFiltroOP_filtro.PasswordChar = '\0';
-            this.txtFiltroOP_filtro.PromptText = "Ej: OP11, OP15";
             this.txtFiltroOP_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroOP_filtro.SelectedText = "";
             this.txtFiltroOP_filtro.SelectionLength = 0;
@@ -747,7 +739,6 @@ namespace Almacen
             this.txtFiltroCajon_filtro.MaxLength = 32767;
             this.txtFiltroCajon_filtro.Name = "txtFiltroCajon_filtro";
             this.txtFiltroCajon_filtro.PasswordChar = '\0';
-            this.txtFiltroCajon_filtro.PromptText = "Nº Cajón";
             this.txtFiltroCajon_filtro.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroCajon_filtro.SelectedText = "";
             this.txtFiltroCajon_filtro.SelectionLength = 0;
@@ -1949,24 +1940,6 @@ namespace Almacen
         private System.Windows.Forms.Button btn_expo_excel;
         private System.Windows.Forms.Panel panel3;
         private MaterialSkin.Controls.MaterialCard card_filtros;
-        // ==================== CONTROLES DE FILTROS ====================
-        private MetroFramework.Controls.MetroPanel pnlFiltrosInventario;
-        private MetroFramework.Controls.MetroTextBox txtFiltroCajon;
-        private MetroFramework.Controls.MetroTextBox txtFiltroOP;
-        private MetroFramework.Controls.MetroTextBox txtFiltroLote;
-        private MetroFramework.Controls.MetroTextBox txtFiltroKilosMin;
-        private MetroFramework.Controls.MetroTextBox txtFiltroKilosMax;
-        private MetroFramework.Controls.MetroTextBox txtFiltroCostoMin;
-        private MetroFramework.Controls.MetroTextBox txtFiltroCostoMax;
-        private MetroFramework.Controls.MetroTextBox txtFiltroHumedadMin;
-        private MetroFramework.Controls.MetroTextBox txtFiltroHumedadMax;
-        private MetroFramework.Controls.MetroComboBox cmbFiltroEstado;
-        private MetroFramework.Controls.MetroComboBox cmbFiltroUbicacion;
-        private MetroFramework.Controls.MetroDateTime dtpFiltroFechaProdDesde;
-        private MetroFramework.Controls.MetroDateTime dtpFiltroFechaProdHasta;
-        private MetroFramework.Controls.MetroButton btnFiltrarInventario;
-        private MetroFramework.Controls.MetroButton btnLimpiarFiltrosInventario;
-        private MetroFramework.Controls.MetroLabel lblFiltrosInfo;
         private System.Windows.Forms.ToolTip toolTipFiltros = new System.Windows.Forms.ToolTip();
         private MetroFramework.Controls.MetroLabel lblCajon;
         private MetroFramework.Controls.MetroLabel lblOPFiltro;

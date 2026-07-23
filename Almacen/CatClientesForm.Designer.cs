@@ -194,7 +194,6 @@ namespace Almacen
             this.txtClave.MaxLength = 32767;
             this.txtClave.Name = "txtClave";
             this.txtClave.PasswordChar = '\0';
-            this.txtClave.PromptText = "Ej: CL-001, AMAZON-01";
             this.txtClave.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtClave.SelectedText = "";
             this.txtClave.SelectionLength = 0;
@@ -237,7 +236,6 @@ namespace Almacen
             this.txtNombre.MaxLength = 32767;
             this.txtNombre.Name = "txtNombre";
             this.txtNombre.PasswordChar = '\0';
-            this.txtNombre.PromptText = "Nombre del cliente o razón social";
             this.txtNombre.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtNombre.SelectedText = "";
             this.txtNombre.SelectionLength = 0;
@@ -280,7 +278,6 @@ namespace Almacen
             this.txtDireccion.MaxLength = 32767;
             this.txtDireccion.Name = "txtDireccion";
             this.txtDireccion.PasswordChar = '\0';
-            this.txtDireccion.PromptText = "Calle, número, colonia, ciudad, estado";
             this.txtDireccion.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtDireccion.SelectedText = "";
             this.txtDireccion.SelectionLength = 0;
@@ -323,7 +320,6 @@ namespace Almacen
             this.txtTelefono.MaxLength = 32767;
             this.txtTelefono.Name = "txtTelefono";
             this.txtTelefono.PasswordChar = '\0';
-            this.txtTelefono.PromptText = "Ej: 5512345678";
             this.txtTelefono.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtTelefono.SelectedText = "";
             this.txtTelefono.SelectionLength = 0;
@@ -367,7 +363,6 @@ namespace Almacen
             this.txtEmail.MaxLength = 32767;
             this.txtEmail.Name = "txtEmail";
             this.txtEmail.PasswordChar = '\0';
-            this.txtEmail.PromptText = "cliente@empresa.com";
             this.txtEmail.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtEmail.SelectedText = "";
             this.txtEmail.SelectionLength = 0;

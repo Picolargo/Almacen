@@ -358,7 +358,7 @@ namespace Almacen
 
                 return -1;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 try
                 {
@@ -420,7 +420,7 @@ namespace Almacen
 
                 return -1;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 try
                 {

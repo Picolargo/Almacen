@@ -168,7 +168,6 @@ namespace Almacen
             this.txtNombre.MaxLength = 32767;
             this.txtNombre.Name = "txtNombre";
             this.txtNombre.PasswordChar = '\0';
-            this.txtNombre.PromptText = "Ej: zona, camara, pasillo, anden";
             this.txtNombre.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtNombre.SelectedText = "";
             this.txtNombre.SelectionLength = 0;

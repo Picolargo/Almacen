@@ -27,7 +27,7 @@ namespace Almacen
         private bool mostrarPassword = false;
         private bool isHovering = false;
         private Timer animationTimer;
-        private bool bandera_coneccion = false;
+       // private bool bandera_coneccion = false;
         public Coneccion_Server()
         {
             InitializeComponent();
@@ -196,24 +196,24 @@ namespace Almacen
                 e.SuppressKeyPress = true; // evita el beep
             }
         }
-        private void coneccion()
-        {
-            DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
-            // Instancia de la clase DatabaseHelper
-            dbHelper = new DatabaseHelper(connectionString);
+        //private void coneccion()
+        //{
+        //    DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+        //    // Instancia de la clase DatabaseHelper
+        //    dbHelper = new DatabaseHelper(connectionString);
 
-            // Llamar al método de prueba de conexión
-            if (dbHelper.TestConnection())
-            {
-                bandera_coneccion = true;
-                MetroFramework.MetroMessageBox.Show(this, "Conexión exitosa con la base de datos.", "Prueba de conexión", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                bandera_coneccion = false;
-                MetroFramework.MetroMessageBox.Show(this, "No se pudo establecer la conexión con la base de datos. Verifique los datos ingresados o su conexión de red.", "Prueba de conexión", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
+        //    // Llamar al método de prueba de conexión
+        //    if (dbHelper.TestConnection())
+        //    {
+        //        bandera_coneccion = true;
+        //        MetroFramework.MetroMessageBox.Show(this, "Conexión exitosa con la base de datos.", "Prueba de conexión", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        //    }
+        //    else
+        //    {
+        //        bandera_coneccion = false;
+        //        MetroFramework.MetroMessageBox.Show(this, "No se pudo establecer la conexión con la base de datos. Verifique los datos ingresados o su conexión de red.", "Prueba de conexión", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //    }
+        //}
 
         private void btn_save_Click(object sender, EventArgs e)
         {
@@ -256,7 +256,7 @@ namespace Almacen
 
                 if (dbHelper.TestConnection())
                 {
-                    bandera_coneccion = true;
+                    //bandera_coneccion = true;
 
                     MetroFramework.MetroMessageBox.Show(this,
                         "✅ Conexión exitosa con la base de datos.",
@@ -270,7 +270,7 @@ namespace Almacen
                 }
                 else
                 {
-                    bandera_coneccion = false;
+                    //bandera_coneccion = false;
 
                     MetroFramework.MetroMessageBox.Show(this,
                         "❌ No se pudo establecer la conexión con la base de datos.\n\n" +
@@ -286,7 +286,7 @@ namespace Almacen
             }
             catch (Exception ex)
             {
-                bandera_coneccion = false;
+                //bandera_coneccion = false;
                 MetroFramework.MetroMessageBox.Show(this,
                     $"⚠️ Error al conectar: {ex.Message}",
                     "Error de conexión",

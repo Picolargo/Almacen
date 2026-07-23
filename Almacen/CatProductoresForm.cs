@@ -244,7 +244,7 @@ namespace Almacen
                 cmbFiltroProcedencia.SelectedIndex = 0;
                 CbbProcedencia.SelectedIndex = -1;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // Si hay error, mostrar al menos "Todas"
                 cmbFiltroProcedencia.Items.Clear();

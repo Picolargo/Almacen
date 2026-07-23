@@ -187,7 +187,6 @@ namespace Almacen
             this.txtFiltroOP.MaxLength = 32767;
             this.txtFiltroOP.Name = "txtFiltroOP";
             this.txtFiltroOP.PasswordChar = '\0';
-            this.txtFiltroOP.PromptText = "Ej: OP11, OP15...";
             this.txtFiltroOP.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroOP.SelectedText = "";
             this.txtFiltroOP.SelectionLength = 0;
@@ -291,7 +290,6 @@ namespace Almacen
             this.txtOP.MaxLength = 32767;
             this.txtOP.Name = "txtOP";
             this.txtOP.PasswordChar = '\0';
-            this.txtOP.PromptText = "Ej: OP11, OP15, OP504";
             this.txtOP.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtOP.SelectedText = "";
             this.txtOP.SelectionLength = 0;
@@ -372,7 +370,6 @@ namespace Almacen
             this.txtCosto.MaxLength = 32767;
             this.txtCosto.Name = "txtCosto";
             this.txtCosto.PasswordChar = '\0';
-            this.txtCosto.PromptText = "0.00";
             this.txtCosto.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtCosto.SelectedText = "";
             this.txtCosto.SelectionLength = 0;
@@ -432,7 +429,6 @@ namespace Almacen
             this.txtObservaciones.MaxLength = 32767;
             this.txtObservaciones.Name = "txtObservaciones";
             this.txtObservaciones.PasswordChar = '\0';
-            this.txtObservaciones.PromptText = "Motivo del cambio o notas adicionales";
             this.txtObservaciones.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservaciones.SelectedText = "";
             this.txtObservaciones.SelectionLength = 0;

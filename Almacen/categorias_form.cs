@@ -20,8 +20,6 @@ namespace Almacen
         // Variables para el CRUD
         private bool isEditMode = false;
         private int currentIdEstado = 0;
-        private bool isLoadingData = false; // Para evitar eventos durante la carga de datos
-        private int contadorEventos = 0; // Contador para controlar eventos
         public categorias_form(string connectionStringVar)
         {
             InitializeComponent();

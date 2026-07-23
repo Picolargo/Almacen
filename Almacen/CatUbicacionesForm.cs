@@ -417,7 +417,7 @@ namespace Almacen
         private void btnGestionarTipos_Click(object sender, EventArgs e)
         {
             // Abrir el formulario de gestión de tipos
-            CatTiposUbicacionForm frmTipos = new CatTiposUbicacionForm(idUsuarioActual, nombreUsuarioActual);
+            CatTiposUbicacionForm frmTipos = new CatTiposUbicacionForm(idUsuarioActual, nombreUsuarioActual, connectionString);
             frmTipos.Show();
 
             // Recargar los tipos después de cerrar el formulario

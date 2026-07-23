@@ -58,7 +58,6 @@
             this.txt_server.MaxLength = 32767;
             this.txt_server.Name = "txt_server";
             this.txt_server.PasswordChar = '\0';
-            this.txt_server.PromptText = "Nombre de Servidor";
             this.txt_server.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txt_server.SelectedText = "";
             this.txt_server.SelectionLength = 0;
@@ -92,7 +91,6 @@
             this.txt_user.MaxLength = 32767;
             this.txt_user.Name = "txt_user";
             this.txt_user.PasswordChar = '\0';
-            this.txt_user.PromptText = "Usuario";
             this.txt_user.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txt_user.SelectedText = "";
             this.txt_user.SelectionLength = 0;
@@ -126,7 +124,6 @@
             this.txt_contrasena.MaxLength = 32767;
             this.txt_contrasena.Name = "txt_contrasena";
             this.txt_contrasena.PasswordChar = '*';
-            this.txt_contrasena.PromptText = "Contraseña";
             this.txt_contrasena.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txt_contrasena.SelectedText = "";
             this.txt_contrasena.SelectionLength = 0;
