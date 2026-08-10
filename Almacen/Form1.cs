@@ -1125,5 +1125,25 @@ ORDER BY v.op ASC";
             this.WindowState = FormWindowState.Maximized;
             this.BringToFront();
         }
+
+        private void btn_Conv_Adm_Click(object sender, EventArgs e)
+        {
+            var formInventarioCajones = new InventarioCajonesForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            formInventarioCajones.Show();
+        }
+
+        private void toolStripMenuItem8_Click(object sender, EventArgs e)
+        {
+            var CajonesVaciosPicolargoForm = new CajonesVaciosPicolargoForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            CajonesVaciosPicolargoForm.Show();
+        }
     }
 }

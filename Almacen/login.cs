@@ -343,9 +343,11 @@ namespace Almacen
 
         private void login_Shown(object sender, EventArgs e)
         {
+            //cambiar_servidor();
             string var_servidor = Almacen.Properties.Settings.Default.Servidor;
             string var_password = Almacen.Properties.Settings.Default.Contrasena;
             string var_usuario = Almacen.Properties.Settings.Default.Usuario;
+            //MessageBox.Show(Almacen.Properties.Settings.Default.Servidor);
 
             if (!string.IsNullOrEmpty(var_servidor) && !string.IsNullOrEmpty(var_password) && !string.IsNullOrEmpty(var_usuario))
             {

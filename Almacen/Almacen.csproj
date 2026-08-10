@@ -174,6 +174,12 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CajonesVaciosPicolargoForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CajonesVaciosPicolargoForm.Designer.cs">
+      <DependentUpon>CajonesVaciosPicolargoForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="CargaInventariosform.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -261,6 +267,12 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="InventarioCajonesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="InventarioCajonesForm.Designer.cs">
+      <DependentUpon>InventarioCajonesForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="login.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -276,6 +288,9 @@
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Clases\UsuarioActual.cs" />
+    <EmbeddedResource Include="CajonesVaciosPicolargoForm.resx">
+      <DependentUpon>CajonesVaciosPicolargoForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="CargaInventariosform.resx">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
     </EmbeddedResource>
@@ -317,6 +332,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="InventarioCajonesForm.resx">
+      <DependentUpon>InventarioCajonesForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="login.resx">
       <DependentUpon>login.cs</DependentUpon>
@@ -482,6 +500,7 @@
     <Content Include="d90db7d8-90c0-4fff-8b50-0434eb18e4f1-removebg-preview.ico" />
     <Content Include="icono.ico" />
     <Content Include="iconoalmacen2.ico" />
+    <None Include="Resources\open-box_4240608.png" />
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">

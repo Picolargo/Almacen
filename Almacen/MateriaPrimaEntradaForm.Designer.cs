@@ -164,6 +164,8 @@
             this.gridEntradas.TabIndex = 0;
             this.gridEntradas.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridEntradas_CellClick);
             this.gridEntradas.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridEntradas_CellDoubleClick);
+            this.gridEntradas.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.gridEntradas_CellFormatting);
+            this.gridEntradas.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.gridEntradas_CellPainting);
             // 
             // panelCampos
             // 

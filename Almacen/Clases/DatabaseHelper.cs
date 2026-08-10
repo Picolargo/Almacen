@@ -33,6 +33,32 @@ namespace Almacen
                 }
             }
         }
+        /// <summary>
+        /// Ejecuta una consulta que devuelve un escalar (object)
+        /// </summary>
+        public object ExecuteScalar(string query, NpgsqlParameter[] parameters = null)
+        {
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                try
+                {
+                    connection.Open();
+                    using (NpgsqlCommand command = new NpgsqlCommand(query, connection))
+                    {
+                        if (parameters != null)
+                        {
+                            command.Parameters.AddRange(parameters);
+                        }
+                        return command.ExecuteScalar();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error en ExecuteScalar: " + ex.Message);
+                    return null;
+                }
+            }
+        }
         // Método auxiliar para detectar errores de red - SOLO para el login
         private bool IsNetworkError(Exception ex)
         {

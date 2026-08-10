@@ -90,32 +90,29 @@ namespace Almacen
         // EVENTOS DE CÁLCULO AUTOMÁTICO
         // ================================================================
 
-        /// <summary>
-        /// Evento: Cambio en el valor de entrada de cajones
-        /// </summary>
         private void nudEntradaCajones_ValueChanged(object sender, EventArgs e)
         {
             CalcularValores();
         }
 
-        /// <summary>
-        /// Evento: Cambio en el texto de peso bruto
-        /// </summary>
-
-        /// <summary>
-        /// Evento: Cambio en el texto de peso pico largo
-        /// </summary>
         private void txtPesoPicoLargo_TextChanged(object sender, EventArgs e)
         {
             CalcularValores();
         }
 
-        /// <summary>
-        /// Evento: Cambio en el valor de apuro
-        /// </summary>
         private void nudApuro_ValueChanged(object sender, EventArgs e)
         {
             CalcularEtiqueta();
+        }
+
+        private void txtPromedioCajon_TextChanged(object sender, EventArgs e)
+        {
+            CalcularValores();
+        }
+
+        private void TxtPesoTaraUnidad_TextChanged(object sender, EventArgs e)
+        {
+            CalcularValores();
         }
 
         // ================================================================
@@ -129,7 +126,7 @@ namespace Almacen
 
                 decimal pesoPicoLargo = 0;
                 decimal pesoPromedio = 0;
-                decimal PesoTaraUnidadVar = 0;
+                decimal pesoTaraUnidadVar = 0;
 
                 if (!string.IsNullOrEmpty(txtPromedioCajon.Text))
                     decimal.TryParse(txtPromedioCajon.Text, out pesoPromedio);
@@ -138,14 +135,14 @@ namespace Almacen
                     decimal.TryParse(txtPesoPicoLargo.Text, out pesoPicoLargo);
 
                 if (!string.IsNullOrEmpty(TxtPesoTaraUnidad.Text))
-                    decimal.TryParse(TxtPesoTaraUnidad.Text, out PesoTaraUnidadVar);
+                    decimal.TryParse(TxtPesoTaraUnidad.Text, out pesoTaraUnidadVar);
 
                 // ✅ peso_neto = peso_promedio * entrada_cajones (igual que la BD)
                 decimal pesoNeto = pesoPromedio * entradaCajones;
                 txtPesoNeto.Text = pesoNeto > 0 ? pesoNeto.ToString("0.00") : "0.00";
 
                 // ✅ peso_tara = entrada_cajones * taraunidad (igual que la BD)
-                decimal pesoTara = entradaCajones * PesoTaraUnidadVar;
+                decimal pesoTara = entradaCajones * pesoTaraUnidadVar;
                 txtPesoTara.Text = pesoTara.ToString("0.00");
 
                 // ✅ peso_bruto = pesoTara + pesoNeto (igual que la BD)
@@ -245,9 +242,7 @@ namespace Almacen
                 cmbUbicacion.ValueMember = "id_ubicacion";
                 cmbUbicacion.SelectedIndex = -1;
 
-                // ================================================================
-                // PROCEDENCIAS - con AutoComplete
-                // ================================================================
+                // Procedencias
                 string queryProcedencias = @"
                     SELECT DISTINCT id_procedencia, nombre 
                     FROM cat_procedencias 
@@ -260,9 +255,7 @@ namespace Almacen
                 cmbProcedencia.ValueMember = "id_procedencia";
                 cmbProcedencia.SelectedIndex = -1;
 
-                // ================================================================
-                // CHOFERES - con AutoComplete
-                // ================================================================
+                // Choferes
                 string queryChoferes = @"
                     SELECT id_chofer, nombre 
                     FROM cat_choferes 
@@ -275,9 +268,7 @@ namespace Almacen
                 cmbChofer.ValueMember = "id_chofer";
                 cmbChofer.SelectedIndex = -1;
 
-                // ================================================================
-                // LOGOS - desde materia_prima_entrada (distintos)
-                // ================================================================
+                // Logos
                 string queryLogos = @"
                     SELECT DISTINCT logo 
                     FROM materia_prima_entrada 
@@ -313,9 +304,6 @@ namespace Almacen
         // MÉTODOS AUXILIARES PARA GUARDAR CATÁLOGOS DESDE COMBOS
         // ================================================================
 
-        /// <summary>
-        /// Guarda un chofer si no existe y devuelve el ID
-        /// </summary>
         private int GuardarChoferSiNoExiste(string nombreChofer)
         {
             if (string.IsNullOrWhiteSpace(nombreChofer))
@@ -337,7 +325,7 @@ namespace Almacen
                     return Convert.ToInt32(dt.Rows[0]["id_chofer"]);
                 }
 
-                // Insertar nuevo chofer (solo nombre, teléfono en blanco)
+                // Insertar nuevo chofer
                 string queryInsert = @"
                     INSERT INTO cat_choferes (nombre, telefono, activo)
                     VALUES (@nombre, NULL, true)
@@ -376,9 +364,6 @@ namespace Almacen
             }
         }
 
-        /// <summary>
-        /// Guarda una procedencia si no existe y devuelve el ID
-        /// </summary>
         private int GuardarProcedenciaSiNoExiste(string nombreProcedencia)
         {
             if (string.IsNullOrWhiteSpace(nombreProcedencia))
@@ -438,9 +423,6 @@ namespace Almacen
             }
         }
 
-        /// <summary>
-        /// Recarga solo el combobox de choferes
-        /// </summary>
         private void CargarChoferes()
         {
             try
@@ -460,9 +442,6 @@ namespace Almacen
             catch { }
         }
 
-        /// <summary>
-        /// Recarga solo el combobox de procedencias
-        /// </summary>
         private void CargarProcedencias()
         {
             try
@@ -482,9 +461,6 @@ namespace Almacen
             catch { }
         }
 
-        /// <summary>
-        /// Recarga solo el combobox de logos
-        /// </summary>
         private void CargarLogos()
         {
             try
@@ -531,7 +507,8 @@ namespace Almacen
                 m.peso_tara,
                 m.peso_neto,
                 m.peso_promedio,
-                m.peso_pico_largo,              -- ✅ AGREGADO EXPLÍCITAMENTE
+                m.peso_tara_unidad,
+                m.peso_pico_largo,
                 m.diferencia_kg,
                 m.tamanio,
                 m.apuro,
@@ -539,25 +516,30 @@ namespace Almacen
                 m.semaforo,
                 m.sugerencia_produccion,
                 m.ubicacion,
-                m.costo,                         -- ✅ YA ESTÁ PERO VERIFICA
-                m.observaciones,                 -- ✅ AGREGADO EXPLÍCITAMENTE
+                m.costo,
+                m.observaciones,
                 COALESCE(SUM(rmpd.cantidad_cajones), 0) AS entregas,
                 (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0)) AS restante,
-                TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro
+                TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro,
+                -- ✅ DÍAS COMO ENTERO (PARA COLORES Y CÁLCULOS)
+                (CURRENT_DATE - m.fecha_entrada) AS dias_anaquel,
+                -- ✅ DÍAS COMO TEXTO (PARA MOSTRAR)
+                (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel
             FROM materia_prima_entrada m
             LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
             LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
-            LEFT JOIN requisiciones_materia_prima_detalle rmpd ON m.id_entrada = rmpd.id_entrada_materia_prima
-            WHERE 1=1";
-
-                query += " GROUP BY m.id_entrada, m.fecha_entrada, m.lote, m.id_productor, p.nombre, " +
-                         "m.id_variedad, v.nombre, m.id_procedencia, m.procedencia, m.id_chofer, " +
-                         "m.nombre_chofer, m.logo, m.trailer, m.entrada_cajones, " +
-                         "m.peso_bruto, m.peso_tara, m.peso_neto, m.peso_promedio, " +
-                         "m.peso_pico_largo, m.diferencia_kg, m.tamanio, m.apuro, m.etiqueta, " +  
-                         "m.semaforo, m.sugerencia_produccion, m.ubicacion, " +
-                         "m.costo, m.observaciones, m.fecha_registro " +  
-                         "ORDER BY m.fecha_entrada DESC, m.id_entrada DESC";
+            LEFT JOIN requisiciones_materia_prima_detalle rmpd 
+                ON m.id_entrada = rmpd.id_entrada_materia_prima
+            WHERE 1=1
+            GROUP BY m.id_entrada, m.fecha_entrada, m.lote, m.id_productor, p.nombre, 
+                     m.id_variedad, v.nombre, m.id_procedencia, m.procedencia, 
+                     m.id_chofer, m.nombre_chofer, m.logo, m.trailer, 
+                     m.entrada_cajones, m.peso_promedio, m.peso_tara_unidad,
+                     m.peso_bruto, m.peso_tara, m.peso_neto, m.peso_pico_largo, 
+                     m.diferencia_kg, m.tamanio, m.apuro, m.etiqueta,
+                     m.semaforo, m.sugerencia_produccion, m.ubicacion,
+                     m.costo, m.observaciones, m.fecha_registro
+            ORDER BY m.fecha_entrada DESC, m.id_entrada DESC";
 
                 dtEntradas = dbHelper.ExecuteSelectQuery(query);
 
@@ -578,6 +560,7 @@ namespace Almacen
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void ConfigurarColumnasGrid()
         {
             gridEntradas.Columns.Clear();
@@ -590,9 +573,12 @@ namespace Almacen
         ("id_variedad", "ID Variedad", "id_variedad", 0, false),
         ("id_procedencia", "ID Procedencia", "id_procedencia", 0, false),
         ("id_chofer", "ID Chofer", "id_chofer", 0, false),
+        // ✅ OCULTAR dias_anaquel (solo para cálculos)
+        ("dias_anaquel", "Días", "dias_anaquel", 0, false),
         
         // Columnas visibles
         ("fecha_entrada", "Fecha", "fecha_entrada", 8, true),
+        ("tiempo_anaquel", "Tiempo Anaquel", "tiempo_anaquel", 8, true),
         ("lote", "Lote", "lote", 4, true),
         ("productor", "Productor", "productor", 10, true),
         ("variedad", "Variedad", "variedad", 8, true),
@@ -638,227 +624,7 @@ namespace Almacen
         // ================================================================
         // CRUD
         // ================================================================
-        private void GuardarEntrada()
-        {
-            try
-            {
-                if (!ValidarCampos())
-                    return;
 
-                DateTime fechaEntrada = dtpFechaEntrada.Value.Date;
-                string lote = txtLote.Text.Trim();
-                int idProductor = Convert.ToInt32(cmbProductor.SelectedValue);
-                int idVariedad = Convert.ToInt32(cmbVariedad.SelectedValue);
-                string trailer = txtTrailer.Text.Trim();
-                int entradaCajones = (int)nudEntradaCajones.Value;
-                decimal pesoPicoLargo = string.IsNullOrEmpty(txtPesoPicoLargo.Text) ? 0 : decimal.Parse(txtPesoPicoLargo.Text);
-                string tamanio = cmbTamanio.SelectedItem?.ToString();
-                int apuro = (int)nudApuro.Value;
-                string semaforo = cmbSemaforo.SelectedItem?.ToString();
-
-                // ✅ VALORES QUE EL USUARIO INGRESA MANUALMENTE
-                decimal pesoPromedio = string.IsNullOrEmpty(txtPromedioCajon.Text) ? 0 : decimal.Parse(txtPromedioCajon.Text);
-                decimal pesoTaraUnidad = string.IsNullOrEmpty(TxtPesoTaraUnidad.Text) ? 70 : decimal.Parse(TxtPesoTaraUnidad.Text);  // ✅ NUEVO
-
-                // ================================================================
-                // OBTENER CHOFER (si escribió uno nuevo, guardarlo)
-                // ================================================================
-                string nombreChofer = cmbChofer.Text.Trim();
-
-                if (!string.IsNullOrEmpty(nombreChofer))
-                {
-                    bool existe = false;
-                    foreach (DataRowView item in cmbChofer.Items)
-                    {
-                        if (item["nombre"].ToString().Equals(nombreChofer, StringComparison.OrdinalIgnoreCase))
-                        {
-                            existe = true;
-                            break;
-                        }
-                    }
-
-                    if (!existe)
-                    {
-                        GuardarChoferSiNoExiste(nombreChofer);
-                    }
-                }
-
-                // ================================================================
-                // OBTENER PROCEDENCIA (si escribió una nueva, guardarla)
-                // ================================================================
-                string procedencia = cmbProcedencia.Text.Trim();
-
-                if (!string.IsNullOrEmpty(procedencia))
-                {
-                    bool existe = false;
-                    foreach (DataRowView item in cmbProcedencia.Items)
-                    {
-                        if (item["nombre"].ToString().Equals(procedencia, StringComparison.OrdinalIgnoreCase))
-                        {
-                            existe = true;
-                            break;
-                        }
-                    }
-
-                    if (!existe)
-                    {
-                        GuardarProcedenciaSiNoExiste(procedencia);
-                    }
-                }
-
-                // ================================================================
-                // OBTENER LOGO (si escribió uno nuevo, se guardará en la tabla)
-                // ================================================================
-                string logo = cmbLogo.Text.Trim();
-                bool logoNuevo = !string.IsNullOrEmpty(logo) && !LogoExiste(logo);
-
-                string observaciones = txtObservaciones.Text.Trim();
-                string tipoAlmacenamiento = cmbTipoAlmacenamiento.Visible ? cmbTipoAlmacenamiento.SelectedItem?.ToString() : null;
-                string sugerencia = cmbSugerencia.SelectedItem?.ToString();
-                string ubicacion = cmbUbicacion.SelectedItem != null ? cmbUbicacion.Text : null;
-                decimal costo = 0;
-                if (!string.IsNullOrEmpty(txtCosto.Text))
-                    decimal.TryParse(txtCosto.Text, out costo);
-
-                if (isEditMode && idEntradaEdit > 0)
-                {
-                    // ✅ UPDATE - SOLO campos que el usuario ingresa manualmente
-                    // ❌ NO incluir: peso_tara, peso_neto, peso_bruto, diferencia_kg, etiqueta (calculados por BD)
-                    string query = @"
-                UPDATE materia_prima_entrada SET
-                    fecha_entrada = @fecha_entrada,
-                    lote = @lote,
-                    id_productor = @id_productor,
-                    id_variedad = @id_variedad,
-                    trailer = @trailer,
-                    entrada_cajones = @entrada_cajones,
-                    peso_pico_largo = @peso_pico_largo,
-                    tamanio = @tamanio,
-                    apuro = @apuro,
-                    semaforo = @semaforo,
-                    nombre_chofer = @nombre_chofer,
-                    observaciones = @observaciones,
-                    sugerencia_produccion = @sugerencia_produccion,
-                    procedencia = @procedencia,
-                    ubicacion = @ubicacion,
-                    logo = @logo,
-                    costo = @costo,
-                    peso_promedio = @peso_promedio,
-                    peso_tara_unidad = @peso_tara_unidad,  -- ✅ AGREGADO
-                    editado_por = @editado_por,
-                    fecha_edicion = NOW()
-                WHERE id_entrada = @id_entrada";
-
-                    NpgsqlParameter[] parameters = new NpgsqlParameter[]
-                    {
-                new NpgsqlParameter("@fecha_entrada", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada },
-                new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
-                new NpgsqlParameter("@id_productor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
-                new NpgsqlParameter("@id_variedad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idVariedad },
-                new NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(trailer) ? (object)DBNull.Value : trailer },
-                new NpgsqlParameter("@entrada_cajones", NpgsqlTypes.NpgsqlDbType.Integer) { Value = entradaCajones },
-                new NpgsqlParameter("@peso_pico_largo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPicoLargo > 0 ? (object)pesoPicoLargo : DBNull.Value },
-                new NpgsqlParameter("@tamanio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(tamanio) ? (object)DBNull.Value : tamanio },
-                new NpgsqlParameter("@apuro", NpgsqlTypes.NpgsqlDbType.Integer) { Value = apuro > 0 ? (object)apuro : DBNull.Value },
-                new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo ?? "EN ESPERA DE ANALISIS" },
-                new NpgsqlParameter("@nombre_chofer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(nombreChofer) ? (object)DBNull.Value : nombreChofer },
-                new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(observaciones) ? (object)DBNull.Value : observaciones },
-                new NpgsqlParameter("@sugerencia_produccion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(sugerencia) ? (object)DBNull.Value : sugerencia },
-                new NpgsqlParameter("@procedencia", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(procedencia) ? (object)DBNull.Value : procedencia },
-                new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(ubicacion) ? (object)DBNull.Value : ubicacion },
-                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(logo) ? (object)DBNull.Value : logo },
-                new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo > 0 ? (object)costo : DBNull.Value },
-                new NpgsqlParameter("@peso_promedio", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPromedio > 0 ? (object)pesoPromedio : DBNull.Value },
-                new NpgsqlParameter("@peso_tara_unidad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoTaraUnidad > 0 ? (object)pesoTaraUnidad : DBNull.Value },  // ✅ AGREGADO
-                new NpgsqlParameter("@editado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-                new NpgsqlParameter("@id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaEdit }
-                    };
-
-                    int filasAfectadas = dbHelper.ExecuteNonQuery(query, parameters);
-
-                    if (filasAfectadas > 0)
-                    {
-                        if (logoNuevo)
-                        { CargarLogos(); }
-
-                        CargarEntradas();
-                    }
-                    else
-                    {
-                        MetroMessageBox.Show(this, "No se pudo actualizar la entrada.", "Error",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-                else
-                {
-                    // ✅ INSERT - SOLO campos que el usuario ingresa manualmente
-                    // ❌ NO incluir: peso_tara, peso_neto, peso_bruto, diferencia_kg, etiqueta (calculados por BD)
-                    string query = @"
-                INSERT INTO materia_prima_entrada (
-                    fecha_entrada, lote, id_productor, id_variedad, trailer,
-                    entrada_cajones, peso_pico_largo, tamanio,
-                    apuro, semaforo, nombre_chofer, observaciones,
-                    registrado_por, sugerencia_produccion, procedencia,
-                    ubicacion, logo, costo, peso_promedio, peso_tara_unidad
-                ) VALUES (
-                    @fecha_entrada, @lote, @id_productor, @id_variedad, @trailer,
-                    @entrada_cajones, @peso_pico_largo, @tamanio,
-                    @apuro, @semaforo, @nombre_chofer, @observaciones,
-                    @registrado_por, @sugerencia_produccion, @procedencia,
-                    @ubicacion, @logo, @costo, @peso_promedio, @peso_tara_unidad
-                )";
-
-                    NpgsqlParameter[] parameters = new NpgsqlParameter[]
-                    {
-                new NpgsqlParameter("@fecha_entrada", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada },
-                new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
-                new NpgsqlParameter("@id_productor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
-                new NpgsqlParameter("@id_variedad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idVariedad },
-                new NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(trailer) ? (object)DBNull.Value : trailer },
-                new NpgsqlParameter("@entrada_cajones", NpgsqlTypes.NpgsqlDbType.Integer) { Value = entradaCajones },
-                new NpgsqlParameter("@peso_pico_largo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPicoLargo > 0 ? (object)pesoPicoLargo : DBNull.Value },
-                new NpgsqlParameter("@tamanio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(tamanio) ? (object)DBNull.Value : tamanio },
-                new NpgsqlParameter("@apuro", NpgsqlTypes.NpgsqlDbType.Integer) { Value = apuro > 0 ? (object)apuro : DBNull.Value },
-                new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo ?? "EN ESPERA DE ANALISIS" },
-                new NpgsqlParameter("@nombre_chofer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(nombreChofer) ? (object)DBNull.Value : nombreChofer },
-                new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(observaciones) ? (object)DBNull.Value : observaciones },
-                new NpgsqlParameter("@registrado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-                new NpgsqlParameter("@sugerencia_produccion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(sugerencia) ? (object)DBNull.Value : sugerencia },
-                new NpgsqlParameter("@procedencia", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(procedencia) ? (object)DBNull.Value : procedencia },
-                new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(ubicacion) ? (object)DBNull.Value : ubicacion },
-                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(logo) ? (object)DBNull.Value : logo },
-                new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo > 0 ? (object)costo : DBNull.Value },
-                new NpgsqlParameter("@peso_promedio", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPromedio > 0 ? (object)pesoPromedio : DBNull.Value },
-                new NpgsqlParameter("@peso_tara_unidad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoTaraUnidad > 0 ? (object)pesoTaraUnidad : DBNull.Value }  // ✅ AGREGADO
-                    };
-
-                    int filasAfectadas = dbHelper.ExecuteNonQuery(query, parameters);
-
-                    if (filasAfectadas > 0)
-                    {
-                        if (logoNuevo)
-                        { CargarLogos(); }
-
-                        CargarEntradas();
-                    }
-                    else
-                    {
-                        MetroMessageBox.Show(this, "No se pudo registrar la entrada.", "Error",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-                gridEntradas.ClearSelection();
-            }
-            catch (Exception ex)
-            {
-                MetroMessageBox.Show(this, $"Error al guardar la entrada: {ex.Message}",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        /// <summary>
-        /// Verifica si un logo ya existe en la tabla materia_prima_entrada
-        /// </summary>
         private bool LogoExiste(string logo)
         {
             if (string.IsNullOrEmpty(logo))
@@ -923,6 +689,277 @@ namespace Almacen
                     return txtInput.Text.Trim();
                 }
                 return null;
+            }
+        }
+
+        private void GuardarEntrada()
+        {
+            try
+            {
+                if (!ValidarCampos())
+                    return;
+
+                DateTime fechaEntrada = dtpFechaEntrada.Value.Date;
+                string lote = txtLote.Text.Trim();
+                int idProductor = Convert.ToInt32(cmbProductor.SelectedValue);
+                int idVariedad = Convert.ToInt32(cmbVariedad.SelectedValue);
+                string trailer = txtTrailer.Text.Trim();
+                int entradaCajones = (int)nudEntradaCajones.Value;
+                decimal pesoPicoLargo = string.IsNullOrEmpty(txtPesoPicoLargo.Text) ? 0 : decimal.Parse(txtPesoPicoLargo.Text);
+                string tamanio = cmbTamanio.SelectedItem?.ToString();
+                int apuro = (int)nudApuro.Value;
+                string semaforo = cmbSemaforo.SelectedItem?.ToString();
+
+                // ✅ VALORES QUE EL USUARIO INGRESA MANUALMENTE
+                decimal pesoPromedio = string.IsNullOrEmpty(txtPromedioCajon.Text) ? 0 : decimal.Parse(txtPromedioCajon.Text);
+                decimal pesoTaraUnidad = string.IsNullOrEmpty(TxtPesoTaraUnidad.Text) ? 70 : decimal.Parse(TxtPesoTaraUnidad.Text);
+
+                // ================================================================
+                // OBTENER CHOFER (si escribió uno nuevo, guardarlo)
+                // ================================================================
+                int? idChofer = null;
+                string nombreChofer = cmbChofer.Text.Trim();
+
+                if (!string.IsNullOrEmpty(nombreChofer))
+                {
+                    bool existe = false;
+                    foreach (DataRowView item in cmbChofer.Items)
+                    {
+                        if (item["nombre"].ToString().Equals(nombreChofer, StringComparison.OrdinalIgnoreCase))
+                        {
+                            idChofer = Convert.ToInt32(item["id_chofer"]);
+                            existe = true;
+                            break;
+                        }
+                    }
+
+                    if (!existe)
+                    {
+                        idChofer = GuardarChoferSiNoExiste(nombreChofer);
+                    }
+                }
+
+                // ================================================================
+                // OBTENER PROCEDENCIA (si escribió una nueva, guardarla)
+                // ================================================================
+                int? idProcedencia = null;
+                string procedenciaTexto = cmbProcedencia.Text.Trim();
+
+                if (!string.IsNullOrEmpty(procedenciaTexto))
+                {
+                    bool existe = false;
+                    foreach (DataRowView item in cmbProcedencia.Items)
+                    {
+                        if (item["nombre"].ToString().Equals(procedenciaTexto, StringComparison.OrdinalIgnoreCase))
+                        {
+                            idProcedencia = Convert.ToInt32(item["id_procedencia"]);
+                            existe = true;
+                            break;
+                        }
+                    }
+
+                    if (!existe)
+                    {
+                        idProcedencia = GuardarProcedenciaSiNoExiste(procedenciaTexto);
+                    }
+                }
+
+                // ================================================================
+                // OBTENER LOGO
+                // ================================================================
+                string logo = cmbLogo.Text.Trim();
+                bool logoNuevo = !string.IsNullOrEmpty(logo) && !LogoExiste(logo);
+
+                string observaciones = txtObservaciones.Text.Trim();
+                string tipoAlmacenamiento = cmbTipoAlmacenamiento.Visible ? cmbTipoAlmacenamiento.SelectedItem?.ToString() : null;
+                string sugerencia = cmbSugerencia.SelectedItem?.ToString();
+                string ubicacion = cmbUbicacion.SelectedItem != null ? cmbUbicacion.Text : null;
+                decimal costo = 0;
+                if (!string.IsNullOrEmpty(txtCosto.Text))
+                    decimal.TryParse(txtCosto.Text, out costo);
+
+                if (isEditMode && idEntradaEdit > 0)
+                {
+                    // ✅ UPDATE - SOLO campos que el usuario ingresa manualmente
+                    // ❌ NO incluir: peso_tara, peso_neto, peso_bruto, diferencia_kg, etiqueta (calculados por BD)
+                    string query = @"
+                        UPDATE materia_prima_entrada SET
+                            fecha_entrada = @fecha_entrada,
+                            lote = @lote,
+                            id_productor = @id_productor,
+                            id_variedad = @id_variedad,
+                            id_procedencia = @id_procedencia,
+                            id_chofer = @id_chofer,
+                            nombre_chofer = @nombre_chofer,
+                            trailer = @trailer,
+                            entrada_cajones = @entrada_cajones,
+                            peso_pico_largo = @peso_pico_largo,
+                            tamanio = @tamanio,
+                            apuro = @apuro,
+                            semaforo = @semaforo,
+                            observaciones = @observaciones,
+                            sugerencia_produccion = @sugerencia_produccion,
+                            procedencia = @procedencia,
+                            ubicacion = @ubicacion,
+                            logo = @logo,
+                            costo = @costo,
+                            peso_promedio = @peso_promedio,
+                            peso_tara_unidad = @peso_tara_unidad,
+                            editado_por = @editado_por,
+                            fecha_edicion = NOW()
+                        WHERE id_entrada = @id_entrada";
+
+                    NpgsqlParameter[] parameters = new NpgsqlParameter[]
+                    {
+                        new NpgsqlParameter("@fecha_entrada", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada },
+                        new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
+                        new NpgsqlParameter("@id_productor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
+                        new NpgsqlParameter("@id_variedad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idVariedad },
+                        new NpgsqlParameter("@id_procedencia", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProcedencia ?? (object)DBNull.Value },
+                        new NpgsqlParameter("@id_chofer", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idChofer ?? (object)DBNull.Value },
+                        new NpgsqlParameter("@nombre_chofer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(nombreChofer) ? (object)DBNull.Value : nombreChofer },
+                        new NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(trailer) ? (object)DBNull.Value : trailer },
+                        new NpgsqlParameter("@entrada_cajones", NpgsqlTypes.NpgsqlDbType.Integer) { Value = entradaCajones },
+                        new NpgsqlParameter("@peso_pico_largo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPicoLargo > 0 ? (object)pesoPicoLargo : DBNull.Value },
+                        new NpgsqlParameter("@tamanio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(tamanio) ? (object)DBNull.Value : tamanio },
+                        new NpgsqlParameter("@apuro", NpgsqlTypes.NpgsqlDbType.Integer) { Value = apuro > 0 ? (object)apuro : DBNull.Value },
+                        new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo ?? "EN ESPERA DE ANALISIS" },
+                        new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(observaciones) ? (object)DBNull.Value : observaciones },
+                        new NpgsqlParameter("@sugerencia_produccion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(sugerencia) ? (object)DBNull.Value : sugerencia },
+                        new NpgsqlParameter("@procedencia", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(procedenciaTexto) ? (object)DBNull.Value : procedenciaTexto },
+                        new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(ubicacion) ? (object)DBNull.Value : ubicacion },
+                        new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(logo) ? (object)DBNull.Value : logo },
+                        new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo > 0 ? (object)costo : DBNull.Value },
+                        new NpgsqlParameter("@peso_promedio", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPromedio > 0 ? (object)pesoPromedio : DBNull.Value },
+                        new NpgsqlParameter("@peso_tara_unidad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoTaraUnidad > 0 ? (object)pesoTaraUnidad : DBNull.Value },
+                        new NpgsqlParameter("@editado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+                        new NpgsqlParameter("@id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaEdit }
+                    };
+
+                    int filasAfectadas = dbHelper.ExecuteNonQuery(query, parameters);
+
+                    if (filasAfectadas > 0)
+                    {
+                        if (logoNuevo)
+                            CargarLogos();
+
+                        MetroMessageBox.Show(this, "✅ Entrada actualizada correctamente.", "Éxito",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                        CargarEntradas();
+                        LimpiarCampos();
+                        ActualizarGridPrincipal();
+                    }
+                    else
+                    {
+                        MetroMessageBox.Show(this, "No se pudo actualizar la entrada.", "Error",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+                else
+                {
+                    // ✅ INSERT - SOLO campos que el usuario ingresa manualmente
+                    string query = @"
+                        INSERT INTO materia_prima_entrada (
+                            fecha_entrada, 
+                            lote, 
+                            id_productor, 
+                            id_variedad, 
+                            id_procedencia,
+                            id_chofer,
+                            nombre_chofer,
+                            trailer, 
+                            entrada_cajones, 
+                            peso_pico_largo, 
+                            tamanio, 
+                            apuro, 
+                            semaforo, 
+                            observaciones,
+                            registrado_por, 
+                            sugerencia_produccion, 
+                            procedencia,
+                            ubicacion, 
+                            logo, 
+                            costo, 
+                            peso_promedio, 
+                            peso_tara_unidad
+                        ) VALUES (
+                            @fecha_entrada, 
+                            @lote, 
+                            @id_productor, 
+                            @id_variedad, 
+                            @id_procedencia,
+                            @id_chofer,
+                            @nombre_chofer,
+                            @trailer, 
+                            @entrada_cajones, 
+                            @peso_pico_largo, 
+                            @tamanio, 
+                            @apuro, 
+                            @semaforo, 
+                            @observaciones,
+                            @registrado_por, 
+                            @sugerencia_produccion, 
+                            @procedencia,
+                            @ubicacion, 
+                            @logo, 
+                            @costo, 
+                            @peso_promedio, 
+                            @peso_tara_unidad
+                        )";
+
+                    NpgsqlParameter[] parameters = new NpgsqlParameter[]
+                    {
+                        new NpgsqlParameter("@fecha_entrada", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada },
+                        new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
+                        new NpgsqlParameter("@id_productor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
+                        new NpgsqlParameter("@id_variedad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idVariedad },
+                        new NpgsqlParameter("@id_procedencia", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProcedencia ?? (object)DBNull.Value },
+                        new NpgsqlParameter("@id_chofer", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idChofer ?? (object)DBNull.Value },
+                        new NpgsqlParameter("@nombre_chofer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(nombreChofer) ? (object)DBNull.Value : nombreChofer },
+                        new NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(trailer) ? (object)DBNull.Value : trailer },
+                        new NpgsqlParameter("@entrada_cajones", NpgsqlTypes.NpgsqlDbType.Integer) { Value = entradaCajones },
+                        new NpgsqlParameter("@peso_pico_largo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPicoLargo > 0 ? (object)pesoPicoLargo : DBNull.Value },
+                        new NpgsqlParameter("@tamanio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(tamanio) ? (object)DBNull.Value : tamanio },
+                        new NpgsqlParameter("@apuro", NpgsqlTypes.NpgsqlDbType.Integer) { Value = apuro > 0 ? (object)apuro : DBNull.Value },
+                        new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo ?? "EN ESPERA DE ANALISIS" },
+                        new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(observaciones) ? (object)DBNull.Value : observaciones },
+                        new NpgsqlParameter("@registrado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+                        new NpgsqlParameter("@sugerencia_produccion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(sugerencia) ? (object)DBNull.Value : sugerencia },
+                        new NpgsqlParameter("@procedencia", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(procedenciaTexto) ? (object)DBNull.Value : procedenciaTexto },
+                        new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(ubicacion) ? (object)DBNull.Value : ubicacion },
+                        new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(logo) ? (object)DBNull.Value : logo },
+                        new NpgsqlParameter("@costo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo > 0 ? (object)costo : DBNull.Value },
+                        new NpgsqlParameter("@peso_promedio", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPromedio > 0 ? (object)pesoPromedio : DBNull.Value },
+                        new NpgsqlParameter("@peso_tara_unidad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoTaraUnidad > 0 ? (object)pesoTaraUnidad : DBNull.Value }
+                    };
+
+                    int filasAfectadas = dbHelper.ExecuteNonQuery(query, parameters);
+
+                    if (filasAfectadas > 0)
+                    {
+                        if (logoNuevo)
+                            CargarLogos();
+
+                        MetroMessageBox.Show(this, "✅ Entrada registrada correctamente.", "Éxito",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                        CargarEntradas();
+                        LimpiarCampos();
+                        ActualizarGridPrincipal();
+                    }
+                    else
+                    {
+                        MetroMessageBox.Show(this, "No se pudo registrar la entrada.", "Error",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+                gridEntradas.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al guardar la entrada: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -995,6 +1032,7 @@ namespace Almacen
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarEntradas();
                     LimpiarCampos();
+                    ActualizarGridPrincipal();
                 }
                 else
                 {
@@ -1027,61 +1065,92 @@ namespace Almacen
                 txtLote.Text = drv["lote"].ToString();
                 cmbProductor.SelectedValue = Convert.ToInt32(drv["id_productor"]);
                 cmbVariedad.SelectedValue = Convert.ToInt32(drv["id_variedad"]);
-                txtTrailer.Text = drv["trailer"]?.ToString() ?? "";
-                nudEntradaCajones.Value = Convert.ToInt32(drv["entrada_cajones"]);
-                txtPesoBruto.Text = drv["peso_bruto"].ToString();
 
-                // ✅ Cargar Peso Pico Largo - Manejar DBNull y 0 correctamente
-                txtPesoPicoLargo.Text = drv["peso_pico_largo"] != DBNull.Value
-                    ? Convert.ToDecimal(drv["peso_pico_largo"]).ToString("0.##")
-                    : "0";
-
-                cmbTamanio.SelectedItem = drv["tamanio"]?.ToString();
-                nudApuro.Value = drv["apuro"] != DBNull.Value ? Convert.ToInt32(drv["apuro"]) : 0;
-                cmbSemaforo.SelectedItem = drv["semaforo"]?.ToString() ?? "EN ESPERA DE ANALISIS";
-
-                // Cargar chofer
-                string chofer = drv["chofer"]?.ToString();
-                if (!string.IsNullOrEmpty(chofer))
+                // Cargar Procedencia por ID
+                if (drv["id_procedencia"] != DBNull.Value)
                 {
-                    cmbChofer.SelectedIndex = -1;
-                    foreach (DataRowView item in cmbChofer.Items)
-                    {
-                        if (item["nombre"].ToString() == chofer)
-                        {
-                            cmbChofer.SelectedItem = item;
-                            break;
-                        }
-                    }
-                    if (cmbChofer.SelectedIndex == -1)
-                        cmbChofer.Text = chofer;
-                }
-
-                txtObservaciones.Text = drv["observaciones"]?.ToString() ?? "";
-                cmbSugerencia.SelectedItem = drv["sugerencia_produccion"]?.ToString();
-
-                // Cargar procedencia
-                string procedencia = drv["procedencia"]?.ToString();
-                if (!string.IsNullOrEmpty(procedencia))
-                {
-                    cmbProcedencia.SelectedIndex = -1;
+                    int idProc = Convert.ToInt32(drv["id_procedencia"]);
                     foreach (DataRowView item in cmbProcedencia.Items)
                     {
-                        if (item["nombre"].ToString() == procedencia)
+                        if (Convert.ToInt32(item["id_procedencia"]) == idProc)
                         {
                             cmbProcedencia.SelectedItem = item;
                             break;
                         }
                     }
-                    if (cmbProcedencia.SelectedIndex == -1)
-                        cmbProcedencia.Text = procedencia;
+                }
+                else
+                {
+                    cmbProcedencia.Text = drv["procedencia"]?.ToString() ?? "";
+                }
+
+                // Cargar Chofer por ID
+                if (drv["id_chofer"] != DBNull.Value)
+                {
+                    int idChof = Convert.ToInt32(drv["id_chofer"]);
+                    foreach (DataRowView item in cmbChofer.Items)
+                    {
+                        if (Convert.ToInt32(item["id_chofer"]) == idChof)
+                        {
+                            cmbChofer.SelectedItem = item;
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    cmbChofer.Text = drv["chofer"]?.ToString() ?? "";
+                }
+
+                txtTrailer.Text = drv["trailer"]?.ToString() ?? "";
+                nudEntradaCajones.Value = Convert.ToInt32(drv["entrada_cajones"]);
+                txtPesoBruto.Text = drv["peso_bruto"].ToString();
+
+                txtPesoPicoLargo.Text = drv["peso_pico_largo"] != DBNull.Value
+                    ? Convert.ToDecimal(drv["peso_pico_largo"]).ToString("0.##")
+                    : "0";
+
+                // Cargar peso_promedio (input usuario)
+                txtPromedioCajon.Text = drv["peso_promedio"] != DBNull.Value
+                    ? Convert.ToDecimal(drv["peso_promedio"]).ToString("0.##")
+                    : "0";
+
+                // Cargar peso_tara_unidad (input usuario)
+                TxtPesoTaraUnidad.Text = drv["peso_tara_unidad"] != DBNull.Value
+                    ? Convert.ToDecimal(drv["peso_tara_unidad"]).ToString("0.##")
+                    : "70";
+
+                cmbTamanio.SelectedItem = drv["tamanio"]?.ToString();
+                nudApuro.Value = drv["apuro"] != DBNull.Value ? Convert.ToInt32(drv["apuro"]) : 0;
+                cmbSemaforo.SelectedItem = drv["semaforo"]?.ToString() ?? "EN ESPERA DE ANALISIS";
+                txtObservaciones.Text = drv["observaciones"]?.ToString() ?? "";
+                cmbSugerencia.SelectedItem = drv["sugerencia_produccion"]?.ToString();
+
+                // Cargar procedencia (texto de respaldo)
+                string procedenciaTexto = drv["procedencia"]?.ToString();
+                if (!string.IsNullOrEmpty(procedenciaTexto) && cmbProcedencia.SelectedIndex == -1)
+                {
+                    cmbProcedencia.Text = procedenciaTexto;
+                }
+
+                // Cargar ubicación
+                string ubicacion = drv["ubicacion"]?.ToString();
+                if (!string.IsNullOrEmpty(ubicacion))
+                {
+                    foreach (DataRowView item in cmbUbicacion.Items)
+                    {
+                        if (item["nombre"].ToString() == ubicacion)
+                        {
+                            cmbUbicacion.SelectedItem = item;
+                            break;
+                        }
+                    }
                 }
 
                 // Cargar logo
                 string logo = drv["logo"]?.ToString();
                 if (!string.IsNullOrEmpty(logo))
                 {
-                    cmbLogo.SelectedIndex = -1;
                     foreach (DataRowView item in cmbLogo.Items)
                     {
                         if (item["logo"].ToString() == logo)
@@ -1094,29 +1163,14 @@ namespace Almacen
                         cmbLogo.Text = logo;
                 }
 
-                // ✅ Cargar Costo - Manejar DBNull y 0 correctamente
                 txtCosto.Text = drv["costo"] != DBNull.Value
                     ? Convert.ToDecimal(drv["costo"]).ToString("0.00")
                     : "";
 
-                string ubicacion = drv["ubicacion"]?.ToString();
-                if (!string.IsNullOrEmpty(ubicacion))
-                {
-                    cmbUbicacion.SelectedIndex = -1;
-                    foreach (DataRowView item in cmbUbicacion.Items)
-                    {
-                        if (item["nombre"].ToString() == ubicacion)
-                        {
-                            cmbUbicacion.SelectedItem = item;
-                            break;
-                        }
-                    }
-                }
-
-                
-
                 CalcularValores();
+                isEditMode = true;
                 habilitarDeshabilitarControles(true);
+                btnEditar.Enabled = false;
             }
             catch (Exception ex)
             {
@@ -1137,7 +1191,7 @@ namespace Almacen
             txtPesoPicoLargo.Clear();
             txtPesoTara.Clear();
             txtPesoNeto.Clear();
-            //txtPesoPromedio.Clear();
+            txtPromedioCajon.Clear();
             txtDiferenciaKg.Clear();
             cmbTamanio.SelectedIndex = -1;
             nudApuro.Value = 0;
@@ -1156,9 +1210,11 @@ namespace Almacen
             cmbTipoAlmacenamiento.Visible = false;
             lblTipoAlmacenamiento.Visible = false;
             cmbUbicacion.SelectedIndex = -1;
+            TxtPesoTaraUnidad.Text = "70";
 
             idEntradaEdit = 0;
             isEditMode = false;
+            btnEditar.Enabled = true;
 
             if (gridEntradas.SelectedRows.Count > 0)
                 gridEntradas.SelectedRows[0].Selected = false;
@@ -1206,12 +1262,16 @@ namespace Almacen
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(txtPesoBruto.Text) || !decimal.TryParse(txtPesoBruto.Text, out _))
+            // Validar peso_promedio (se puede dejar opcional)
+            if (!string.IsNullOrEmpty(txtPromedioCajon.Text))
             {
-                MetroMessageBox.Show(this, "Ingrese un peso bruto válido.",
-                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtPesoBruto.Focus();
-                return false;
+                if (!decimal.TryParse(txtPromedioCajon.Text, out _))
+                {
+                    MetroMessageBox.Show(this, "Ingrese un peso promedio válido.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtPromedioCajon.Focus();
+                    return false;
+                }
             }
 
             return true;
@@ -1229,11 +1289,11 @@ namespace Almacen
                 CargarEntradaEnCampos();
             }
         }
+
         private void ActualizarGridPrincipal()
         {
             if (formPrincipal != null && !formPrincipal.IsDisposed)
             {
-                // Llamar al método público de Form1 para recargar el inventario
                 formPrincipal.CargarEntradas_MP();
             }
         }
@@ -1245,6 +1305,7 @@ namespace Almacen
             if (e.KeyCode == Keys.Escape) this.Close();
             if (e.Control && e.KeyCode == Keys.S) GuardarEntrada();
         }
+
         private void MateriaPrimaEntradaForm_Load(object sender, EventArgs e)
         {
             dtpFechaEntrada.Value = DateTime.Today;
@@ -1259,6 +1320,7 @@ namespace Almacen
             CargarEntradaEnCampos();
             btnCancelar.Enabled = true;
         }
+
         private void habilitarDeshabilitarControles(bool habilitar)
         {
             dtpFechaEntrada.Enabled = habilitar;
@@ -1300,11 +1362,6 @@ namespace Almacen
             }
         }
 
-        private void txtPromedioCajon_TextChanged(object sender, EventArgs e)
-        {
-            CalcularValores();
-        }
-
         private void MateriaPrimaEntradaForm_Shown(object sender, EventArgs e)
         {
             this.WindowState = FormWindowState.Maximized;
@@ -1313,29 +1370,33 @@ namespace Almacen
 
         private void btnNuevo_Click(object sender, EventArgs e)
         {
+            LimpiarCampos();
             isEditMode = false;
             habilitarDeshabilitarControles(true);
-            txtLote.Focus();   
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+            txtLote.Focus();
         }
 
         private void btnGuardar_Click(object sender, EventArgs e)
         {
             GuardarEntrada();
-            ActualizarGridPrincipal();
         }
 
         private void btnEditar_Click(object sender, EventArgs e)
         {
-            if (gridEntradas.SelectedRows.Count > 0) 
+            if (gridEntradas.SelectedRows.Count > 0)
             {
                 isEditMode = true;
                 CargarEntradaEnCampos();
                 habilitarDeshabilitarControles(true);
                 btnEditar.Enabled = false;
-            }  
+            }
             else
+            {
                 MetroMessageBox.Show(this, "Seleccione una entrada para editar.",
                     "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void btnEliminar_Click(object sender, EventArgs e)
@@ -1344,25 +1405,28 @@ namespace Almacen
             LimpiarCampos();
             habilitarDeshabilitarControles(false);
             btnEliminar.Enabled = false;
+            btnEditar.Enabled = true;
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
             LimpiarCampos();
             habilitarDeshabilitarControles(false);
-            btnEditar.Enabled = false;
+            btnEditar.Enabled = true;
             btnEliminar.Enabled = false;
         }
 
+        // ================================================================
+        // VALIDACIONES DE TECLADO
+        // ================================================================
+
         private void TxtPesoTaraUnidad_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // ✅ Permitir solo números, punto decimal y teclas de control
             if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
             {
-                e.Handled = true; // Bloquea el carácter
+                e.Handled = true;
             }
 
-            // ✅ Evitar múltiples puntos decimales
             if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
             {
                 e.Handled = true;
@@ -1371,13 +1435,11 @@ namespace Almacen
 
         private void txtPromedioCajon_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // ✅ Permitir solo números, punto decimal y teclas de control
             if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
             {
-                e.Handled = true; // Bloquea el carácter
+                e.Handled = true;
             }
 
-            // ✅ Evitar múltiples puntos decimales
             if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
             {
                 e.Handled = true;
@@ -1386,13 +1448,11 @@ namespace Almacen
 
         private void txtCosto_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // ✅ Permitir solo números, punto decimal y teclas de control
             if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
             {
-                e.Handled = true; // Bloquea el carácter
+                e.Handled = true;
             }
 
-            // ✅ Evitar múltiples puntos decimales
             if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
             {
                 e.Handled = true;
@@ -1401,16 +1461,71 @@ namespace Almacen
 
         private void txtPesoPicoLargo_KeyPress(object sender, KeyPressEventArgs e)
         {
-            // ✅ Permitir solo números, punto decimal y teclas de control
             if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar) && e.KeyChar != '.')
             {
-                e.Handled = true; // Bloquea el carácter
+                e.Handled = true;
             }
 
-            // ✅ Evitar múltiples puntos decimales
             if (e.KeyChar == '.' && (sender as MetroTextBox).Text.Contains("."))
             {
                 e.Handled = true;
+            }
+        }
+
+        private void gridEntradas_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            // ✅ SOLO APLICAR A LA COLUMNA "tiempo_anaquel"
+            if (e.ColumnIndex >= 0 && e.RowIndex >= 0 &&
+                gridEntradas.Columns[e.ColumnIndex].Name == "tiempo_anaquel")
+            {
+                if (e.Value != null && e.Value != DBNull.Value)
+                {
+                    string tiempoStr = e.Value.ToString();
+
+                    // Extraer el número del string "X días"
+                    string numeroStr = System.Text.RegularExpressions.Regex.Match(tiempoStr, @"\d+").Value;
+
+                    if (!string.IsNullOrEmpty(numeroStr) && int.TryParse(numeroStr, out int dias))
+                    {
+                        // ✅ COLORES SOLO PARA ESTA CELDA
+                        if (dias <= 20)
+                        {
+                            e.CellStyle.BackColor = Color.FromArgb(200, 255, 200);
+                            e.CellStyle.ForeColor = Color.DarkGreen;
+                            e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
+                        }
+                        else if (dias <= 30)
+                        {
+                            e.CellStyle.BackColor = Color.FromArgb(255, 255, 200);
+                            e.CellStyle.ForeColor = Color.FromArgb(184, 134, 11);
+                            e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
+                        }
+                        else
+                        {
+                            e.CellStyle.BackColor = Color.FromArgb(255, 200, 200);
+                            e.CellStyle.ForeColor = Color.DarkRed;
+                            e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
+                        }
+
+                        // ✅ ALINEACIÓN CENTRADA
+                        e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    }
+                }
+            }
+        }
+
+        private void gridEntradas_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.ColumnIndex < 0 || e.RowIndex < 0) return;
+
+            // Solo para la columna "tiempo_anaquel"
+            if (gridEntradas.Columns[e.ColumnIndex].Name == "tiempo_anaquel")
+            {
+                if (e.Value != null && e.Value != DBNull.Value)
+                {
+                    string tiempoStr = e.Value.ToString();
+                    string numeroStr = System.Text.RegularExpressions.Regex.Match(tiempoStr, @"\d+").Value;
+                }
             }
         }
     }

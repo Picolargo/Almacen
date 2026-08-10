@@ -1,4 +1,6 @@
-﻿namespace Almacen
+﻿using System;
+
+namespace Almacen
 {
     partial class Form1
     {
@@ -61,6 +63,10 @@
             this.materialCard1 = new MaterialSkin.Controls.MaterialCard();
             this.grid_req = new MetroFramework.Controls.MetroGrid();
             this.metroTabPage2 = new MetroFramework.Controls.MetroTabPage();
+            this.panel4 = new System.Windows.Forms.Panel();
+            this.materialCard6 = new MaterialSkin.Controls.MaterialCard();
+            this.metroButton1 = new MetroFramework.Controls.MetroButton();
+            this.btn_Conv_Adm = new MetroFramework.Controls.MetroButton();
             this.panel_TOOL_MP = new System.Windows.Forms.Panel();
             this.materialCard5 = new MaterialSkin.Controls.MaterialCard();
             this.btnExportarExcel_MP = new MetroFramework.Controls.MetroButton();
@@ -89,6 +95,7 @@
             this.toolStripMenuItem5 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem6 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem7 = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuItem8 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip = new MetroFramework.Components.MetroToolTip();
             this.tab_principal.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
@@ -101,6 +108,8 @@
             this.materialCard1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_req)).BeginInit();
             this.metroTabPage2.SuspendLayout();
+            this.panel4.SuspendLayout();
+            this.materialCard6.SuspendLayout();
             this.panel_TOOL_MP.SuspendLayout();
             this.materialCard5.SuspendLayout();
             this.panel_Filtros_MP.SuspendLayout();
@@ -131,7 +140,7 @@
             this.tab_principal.FontWeight = MetroFramework.MetroTabControlWeight.Regular;
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
-            this.tab_principal.SelectedIndex = 0;
+            this.tab_principal.SelectedIndex = 1;
             this.tab_principal.Size = new System.Drawing.Size(1240, 908);
             this.tab_principal.Style = MetroFramework.MetroColorStyle.Black;
             this.tab_principal.TabIndex = 1;
@@ -236,7 +245,7 @@
             this.dtpFechaHastaInventario.Enabled = false;
             this.dtpFechaHastaInventario.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFechaHastaInventario.Location = new System.Drawing.Point(838, 23);
-            this.dtpFechaHastaInventario.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaHastaInventario.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaHastaInventario.Name = "dtpFechaHastaInventario";
             this.dtpFechaHastaInventario.Size = new System.Drawing.Size(142, 29);
             this.dtpFechaHastaInventario.TabIndex = 6;
@@ -255,7 +264,7 @@
             this.dtpFechaDesdeInventario.Enabled = false;
             this.dtpFechaDesdeInventario.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFechaDesdeInventario.Location = new System.Drawing.Point(630, 23);
-            this.dtpFechaDesdeInventario.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaDesdeInventario.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaDesdeInventario.Name = "dtpFechaDesdeInventario";
             this.dtpFechaDesdeInventario.Size = new System.Drawing.Size(142, 29);
             this.dtpFechaDesdeInventario.TabIndex = 4;
@@ -491,6 +500,7 @@
             // metroTabPage2
             // 
             this.metroTabPage2.AutoScroll = true;
+            this.metroTabPage2.Controls.Add(this.panel4);
             this.metroTabPage2.Controls.Add(this.panel_TOOL_MP);
             this.metroTabPage2.Controls.Add(this.panel_Filtros_MP);
             this.metroTabPage2.Controls.Add(this.panelGridMP);
@@ -508,10 +518,54 @@
             this.metroTabPage2.VerticalScrollbarHighlightOnWheel = false;
             this.metroTabPage2.VerticalScrollbarSize = 10;
             // 
+            // panel4
+            // 
+            this.panel4.Controls.Add(this.materialCard6);
+            this.panel4.Location = new System.Drawing.Point(857, 495);
+            this.panel4.Name = "panel4";
+            this.panel4.Padding = new System.Windows.Forms.Padding(2);
+            this.panel4.Size = new System.Drawing.Size(299, 122);
+            this.panel4.TabIndex = 16;
+            // 
+            // materialCard6
+            // 
+            this.materialCard6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.materialCard6.Controls.Add(this.metroButton1);
+            this.materialCard6.Controls.Add(this.btn_Conv_Adm);
+            this.materialCard6.Depth = 0;
+            this.materialCard6.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialCard6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.materialCard6.Location = new System.Drawing.Point(2, 2);
+            this.materialCard6.Margin = new System.Windows.Forms.Padding(14);
+            this.materialCard6.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialCard6.Name = "materialCard6";
+            this.materialCard6.Padding = new System.Windows.Forms.Padding(14);
+            this.materialCard6.Size = new System.Drawing.Size(295, 118);
+            this.materialCard6.TabIndex = 10;
+            // 
+            // metroButton1
+            // 
+            this.metroButton1.Location = new System.Drawing.Point(94, 12);
+            this.metroButton1.Name = "metroButton1";
+            this.metroButton1.Size = new System.Drawing.Size(100, 30);
+            this.metroButton1.TabIndex = 12;
+            this.metroButton1.Text = "📊 Exportar Excel";
+            this.metroButton1.UseSelectable = true;
+            // 
+            // btn_Conv_Adm
+            // 
+            this.btn_Conv_Adm.Location = new System.Drawing.Point(94, 48);
+            this.btn_Conv_Adm.Name = "btn_Conv_Adm";
+            this.btn_Conv_Adm.Size = new System.Drawing.Size(149, 53);
+            this.btn_Conv_Adm.TabIndex = 13;
+            this.btn_Conv_Adm.Text = "Inventario\r\nAtmosfera /Convencional";
+            this.btn_Conv_Adm.UseSelectable = true;
+            this.btn_Conv_Adm.Click += new System.EventHandler(this.btn_Conv_Adm_Click);
+            // 
             // panel_TOOL_MP
             // 
             this.panel_TOOL_MP.Controls.Add(this.materialCard5);
-            this.panel_TOOL_MP.Location = new System.Drawing.Point(855, 532);
+            this.panel_TOOL_MP.Location = new System.Drawing.Point(855, 358);
             this.panel_TOOL_MP.Name = "panel_TOOL_MP";
             this.panel_TOOL_MP.Padding = new System.Windows.Forms.Padding(2);
             this.panel_TOOL_MP.Size = new System.Drawing.Size(299, 122);
@@ -556,7 +610,7 @@
             // panel_Filtros_MP
             // 
             this.panel_Filtros_MP.Controls.Add(this.materialCard4);
-            this.panel_Filtros_MP.Location = new System.Drawing.Point(31, 530);
+            this.panel_Filtros_MP.Location = new System.Drawing.Point(31, 356);
             this.panel_Filtros_MP.Name = "panel_Filtros_MP";
             this.panel_Filtros_MP.Padding = new System.Windows.Forms.Padding(2);
             this.panel_Filtros_MP.Size = new System.Drawing.Size(809, 124);
@@ -671,7 +725,7 @@
             this.panelGridMP.Location = new System.Drawing.Point(31, 18);
             this.panelGridMP.Name = "panelGridMP";
             this.panelGridMP.Padding = new System.Windows.Forms.Padding(2);
-            this.panelGridMP.Size = new System.Drawing.Size(1125, 497);
+            this.panelGridMP.Size = new System.Drawing.Size(1125, 323);
             this.panelGridMP.TabIndex = 11;
             // 
             // materialCard3
@@ -686,7 +740,7 @@
             this.materialCard3.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard3.Name = "materialCard3";
             this.materialCard3.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard3.Size = new System.Drawing.Size(1121, 493);
+            this.materialCard3.Size = new System.Drawing.Size(1121, 319);
             this.materialCard3.TabIndex = 10;
             // 
             // gridEntradas
@@ -732,7 +786,7 @@
             this.gridEntradas.RowHeadersVisible = false;
             this.gridEntradas.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridEntradas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridEntradas.Size = new System.Drawing.Size(1093, 465);
+            this.gridEntradas.Size = new System.Drawing.Size(1093, 291);
             this.gridEntradas.TabIndex = 1;
             // 
             // menuStrip1
@@ -765,7 +819,7 @@
             // 
             this.inventarioToolStripMenuItem1.Image = global::Almacen.Properties.Resources.list_check_solid;
             this.inventarioToolStripMenuItem1.Name = "inventarioToolStripMenuItem1";
-            this.inventarioToolStripMenuItem1.Size = new System.Drawing.Size(180, 22);
+            this.inventarioToolStripMenuItem1.Size = new System.Drawing.Size(138, 22);
             this.inventarioToolStripMenuItem1.Text = "Inventario";
             this.inventarioToolStripMenuItem1.Click += new System.EventHandler(this.inventarioToolStripMenuItem1_Click);
             // 
@@ -773,7 +827,7 @@
             // 
             this.categoriaToolStripMenuItem.Image = global::Almacen.Properties.Resources.menu_12637182;
             this.categoriaToolStripMenuItem.Name = "categoriaToolStripMenuItem";
-            this.categoriaToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.categoriaToolStripMenuItem.Size = new System.Drawing.Size(138, 22);
             this.categoriaToolStripMenuItem.Text = "Categorias";
             this.categoriaToolStripMenuItem.Click += new System.EventHandler(this.categoriaToolStripMenuItem_Click);
             // 
@@ -790,7 +844,7 @@
             // 
             this.toolStripMenuItem1.Image = global::Almacen.Properties.Resources.money_8366542;
             this.toolStripMenuItem1.Name = "toolStripMenuItem1";
-            this.toolStripMenuItem1.Size = new System.Drawing.Size(180, 22);
+            this.toolStripMenuItem1.Size = new System.Drawing.Size(138, 22);
             this.toolStripMenuItem1.Text = "Costos";
             this.toolStripMenuItem1.Click += new System.EventHandler(this.toolStripMenuItem1_Click);
             // 
@@ -798,7 +852,7 @@
             // 
             this.toolStripMenuItem2.Image = global::Almacen.Properties.Resources.collaboration_800766;
             this.toolStripMenuItem2.Name = "toolStripMenuItem2";
-            this.toolStripMenuItem2.Size = new System.Drawing.Size(180, 22);
+            this.toolStripMenuItem2.Size = new System.Drawing.Size(138, 22);
             this.toolStripMenuItem2.Text = "Clientes";
             this.toolStripMenuItem2.Click += new System.EventHandler(this.toolStripMenuItem2_Click);
             // 
@@ -809,7 +863,8 @@
             this.toolStripMenuItem4,
             this.toolStripMenuItem5,
             this.toolStripMenuItem6,
-            this.toolStripMenuItem7});
+            this.toolStripMenuItem7,
+            this.toolStripMenuItem8});
             this.materiaPrimaToolStripMenuItem.Image = global::Almacen.Properties.Resources.wheel_barrow_15915334;
             this.materiaPrimaToolStripMenuItem.Name = "materiaPrimaToolStripMenuItem";
             this.materiaPrimaToolStripMenuItem.Size = new System.Drawing.Size(188, 20);
@@ -819,7 +874,7 @@
             // 
             this.toolStripMenuItem3.Image = global::Almacen.Properties.Resources.farmer_3673377;
             this.toolStripMenuItem3.Name = "toolStripMenuItem3";
-            this.toolStripMenuItem3.Size = new System.Drawing.Size(166, 22);
+            this.toolStripMenuItem3.Size = new System.Drawing.Size(189, 22);
             this.toolStripMenuItem3.Text = "Productores";
             this.toolStripMenuItem3.Click += new System.EventHandler(this.toolStripMenuItem3_Click);
             // 
@@ -827,7 +882,7 @@
             // 
             this.toolStripMenuItem4.Image = global::Almacen.Properties.Resources.apple_273405;
             this.toolStripMenuItem4.Name = "toolStripMenuItem4";
-            this.toolStripMenuItem4.Size = new System.Drawing.Size(166, 22);
+            this.toolStripMenuItem4.Size = new System.Drawing.Size(189, 22);
             this.toolStripMenuItem4.Text = "Variedades";
             this.toolStripMenuItem4.Click += new System.EventHandler(this.toolStripMenuItem4_Click);
             // 
@@ -835,7 +890,7 @@
             // 
             this.toolStripMenuItem5.Image = global::Almacen.Properties.Resources.frontal_truck_45882;
             this.toolStripMenuItem5.Name = "toolStripMenuItem5";
-            this.toolStripMenuItem5.Size = new System.Drawing.Size(166, 22);
+            this.toolStripMenuItem5.Size = new System.Drawing.Size(189, 22);
             this.toolStripMenuItem5.Text = "Motivos de salida";
             this.toolStripMenuItem5.Click += new System.EventHandler(this.toolStripMenuItem5_Click);
             // 
@@ -843,7 +898,7 @@
             // 
             this.toolStripMenuItem6.Image = global::Almacen.Properties.Resources.map_4550214;
             this.toolStripMenuItem6.Name = "toolStripMenuItem6";
-            this.toolStripMenuItem6.Size = new System.Drawing.Size(166, 22);
+            this.toolStripMenuItem6.Size = new System.Drawing.Size(189, 22);
             this.toolStripMenuItem6.Text = "Procedencia";
             this.toolStripMenuItem6.Click += new System.EventHandler(this.toolStripMenuItem6_Click);
             // 
@@ -851,9 +906,17 @@
             // 
             this.toolStripMenuItem7.Image = global::Almacen.Properties.Resources.steering_wheel_8268708;
             this.toolStripMenuItem7.Name = "toolStripMenuItem7";
-            this.toolStripMenuItem7.Size = new System.Drawing.Size(166, 22);
+            this.toolStripMenuItem7.Size = new System.Drawing.Size(189, 22);
             this.toolStripMenuItem7.Text = "Choferes";
             this.toolStripMenuItem7.Click += new System.EventHandler(this.toolStripMenuItem7_Click);
+            // 
+            // toolStripMenuItem8
+            // 
+            this.toolStripMenuItem8.Image = global::Almacen.Properties.Resources.open_box_4240608;
+            this.toolStripMenuItem8.Name = "toolStripMenuItem8";
+            this.toolStripMenuItem8.Size = new System.Drawing.Size(189, 22);
+            this.toolStripMenuItem8.Text = "Cajones Refrigeración";
+            this.toolStripMenuItem8.Click += new System.EventHandler(this.toolStripMenuItem8_Click);
             // 
             // toolTip
             // 
@@ -891,6 +954,8 @@
             this.materialCard1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_req)).EndInit();
             this.metroTabPage2.ResumeLayout(false);
+            this.panel4.ResumeLayout(false);
+            this.materialCard6.ResumeLayout(false);
             this.panel_TOOL_MP.ResumeLayout(false);
             this.materialCard5.ResumeLayout(false);
             this.panel_Filtros_MP.ResumeLayout(false);
@@ -947,10 +1012,6 @@
         private System.Windows.Forms.Panel panelGridMP;
         private MaterialSkin.Controls.MaterialCard materialCard3;
         private MetroFramework.Controls.MetroGrid gridEntradas;
-        private MetroFramework.Controls.MetroButton btn_Admin_MP;
-        private MetroFramework.Controls.MetroButton btnExportarExcel_MP;
-        private System.Windows.Forms.Panel panel_TOOL_MP;
-        private MaterialSkin.Controls.MaterialCard materialCard5;
         private System.Windows.Forms.Panel panel_Filtros_MP;
         private MaterialSkin.Controls.MaterialCard materialCard4;
         private MetroFramework.Controls.MetroLabel lblTituloFiltros_MP;
@@ -959,6 +1020,15 @@
         private MetroFramework.Controls.MetroButton btnFiltrar_MP;
         private MetroFramework.Controls.MetroButton btnLimpiarFiltros_MP;
         private MetroFramework.Controls.MetroLabel lblTotalRegistros;
+        private System.Windows.Forms.Panel panel4;
+        private MaterialSkin.Controls.MaterialCard materialCard6;
+        private MetroFramework.Controls.MetroButton metroButton1;
+        private MetroFramework.Controls.MetroButton btn_Conv_Adm;
+        private System.Windows.Forms.Panel panel_TOOL_MP;
+        private MaterialSkin.Controls.MaterialCard materialCard5;
+        private MetroFramework.Controls.MetroButton btnExportarExcel_MP;
+        private MetroFramework.Controls.MetroButton btn_Admin_MP;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem8;
     }
 }
 
