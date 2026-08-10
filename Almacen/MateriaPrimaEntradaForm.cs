@@ -619,6 +619,9 @@ namespace Almacen
                     });
                 }
             }
+            // ✅ ESTABLECER ALTURA DEL HEADER
+            gridEntradas.ColumnHeadersHeight = 45; // Altura en píxeles
+            gridEntradas.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
         }
 
         // ================================================================

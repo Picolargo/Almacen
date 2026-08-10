@@ -788,6 +788,8 @@ namespace Almacen
             this.gridEntradas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.gridEntradas.Size = new System.Drawing.Size(1093, 291);
             this.gridEntradas.TabIndex = 1;
+            this.gridEntradas.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.gridEntradas_CellFormatting);
+            this.gridEntradas.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.gridEntradas_CellPainting);
             // 
             // menuStrip1
             // 

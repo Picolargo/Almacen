@@ -82,7 +82,8 @@ namespace Almacen
                 m.peso_tara,
                 m.peso_neto,
                 m.peso_promedio,
-                m.peso_pico_largo,              -- ✅ AGREGADO EXPLÍCITAMENTE
+                m.peso_tara_unidad,
+                m.peso_pico_largo,
                 m.diferencia_kg,
                 m.tamanio,
                 m.apuro,
@@ -90,34 +91,30 @@ namespace Almacen
                 m.semaforo,
                 m.sugerencia_produccion,
                 m.ubicacion,
-                m.costo,                         -- ✅ YA ESTÁ PERO VERIFICA
-                m.observaciones,                 -- ✅ AGREGADO EXPLÍCITAMENTE
+                m.costo,
+                m.observaciones,
                 COALESCE(SUM(rmpd.cantidad_cajones), 0) AS entregas,
                 (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0)) AS restante,
-                TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro
+                TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro,
+                -- ✅ DÍAS COMO ENTERO (PARA COLORES Y CÁLCULOS)
+                (CURRENT_DATE - m.fecha_entrada) AS dias_anaquel,
+                -- ✅ DÍAS COMO TEXTO (PARA MOSTRAR)
+                (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel
             FROM materia_prima_entrada m
             LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
             LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
-            LEFT JOIN requisiciones_materia_prima_detalle rmpd ON m.id_entrada = rmpd.id_entrada_materia_prima
-            WHERE 1=1";
-
-                string filtroBuscar = txtBuscar_MP.Text.Trim();
-                if (!string.IsNullOrEmpty(filtroBuscar))
-                {
-                    query += $" AND (m.lote ILIKE '%{filtroBuscar}%' " +
-                             $"OR p.nombre ILIKE '%{filtroBuscar}%' " +
-                             $"OR m.trailer ILIKE '%{filtroBuscar}%' " +
-                             $"OR m.logo ILIKE '%{filtroBuscar}%')";
-                }
-
-                query += " GROUP BY m.id_entrada, m.fecha_entrada, m.lote, m.id_productor, p.nombre, " +
-                         "m.id_variedad, v.nombre, m.id_procedencia, m.procedencia, m.id_chofer, " +
-                         "m.nombre_chofer, m.logo, m.trailer, m.entrada_cajones, " +
-                         "m.peso_bruto, m.peso_tara, m.peso_neto, m.peso_promedio, " +
-                         "m.peso_pico_largo, m.diferencia_kg, m.tamanio, m.apuro, m.etiqueta, " +  // ✅ AGREGADO m.peso_pico_largo
-                         "m.semaforo, m.sugerencia_produccion, m.ubicacion, " +
-                         "m.costo, m.observaciones, m.fecha_registro " +  // ✅ AGREGADO m.observaciones
-                         "ORDER BY m.fecha_entrada DESC, m.id_entrada DESC";
+            LEFT JOIN requisiciones_materia_prima_detalle rmpd 
+                ON m.id_entrada = rmpd.id_entrada_materia_prima
+            WHERE 1=1
+            GROUP BY m.id_entrada, m.fecha_entrada, m.lote, m.id_productor, p.nombre, 
+                     m.id_variedad, v.nombre, m.id_procedencia, m.procedencia, 
+                     m.id_chofer, m.nombre_chofer, m.logo, m.trailer, 
+                     m.entrada_cajones, m.peso_promedio, m.peso_tara_unidad,
+                     m.peso_bruto, m.peso_tara, m.peso_neto, m.peso_pico_largo, 
+                     m.diferencia_kg, m.tamanio, m.apuro, m.etiqueta,
+                     m.semaforo, m.sugerencia_produccion, m.ubicacion,
+                     m.costo, m.observaciones, m.fecha_registro
+            ORDER BY m.fecha_entrada DESC, m.id_entrada DESC";
 
                 dtEntradas = dbHelper.ExecuteSelectQuery(query);
 
@@ -126,12 +123,10 @@ namespace Almacen
                     gridEntradas.DataSource = dtEntradas;
                     ConfigurarColumnasGrid();
                     gridEntradas.Columns[0].Visible = false;
-                    lblTotalRegistros.Text = $"Total: {dtEntradas.Rows.Count} registros";
                 }
                 else
                 {
                     gridEntradas.DataSource = null;
-                    lblTotalRegistros.Text = "Total: 0 registros";
                 }
             }
             catch (Exception ex)
@@ -152,9 +147,12 @@ namespace Almacen
         ("id_variedad", "ID Variedad", "id_variedad", 0, false),
         ("id_procedencia", "ID Procedencia", "id_procedencia", 0, false),
         ("id_chofer", "ID Chofer", "id_chofer", 0, false),
+        // ✅ OCULTAR dias_anaquel (solo para cálculos)
+        ("dias_anaquel", "Días", "dias_anaquel", 0, false),
         
         // Columnas visibles
         ("fecha_entrada", "Fecha", "fecha_entrada", 8, true),
+        ("tiempo_anaquel", "Tiempo Anaquel", "tiempo_anaquel", 8, true),
         ("lote", "Lote", "lote", 4, true),
         ("productor", "Productor", "productor", 10, true),
         ("variedad", "Variedad", "variedad", 8, true),
@@ -195,6 +193,9 @@ namespace Almacen
                     });
                 }
             }
+            // ✅ ESTABLECER ALTURA DEL HEADER
+            gridEntradas.ColumnHeadersHeight = 45; // Altura en píxeles
+            gridEntradas.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
         }
         private void inventarioToolStripMenuItem1_Click(object sender, EventArgs e)
         {
@@ -946,24 +947,39 @@ ORDER BY v.op ASC";
                         worksheet.Cells["A2"].Style.Font.Italic = true;
                         worksheet.Row(2).Height = 20;
 
-                        // Encabezados
+                        // ================================================================
+                        // ENCABEZADOS
+                        // ================================================================
                         int rowHeader = 4;
                         string[] headers = {
-                    "Fecha", "Lote", "Productor", "Variedad", "Logo",
+                    "Fecha",
+                    "Tiempo Anaquel (Días)",  // ✅ NUEVO ENCABEZADO
+                    "Lote", "Productor", "Variedad", "Logo",
                     "Tráiler", "Cajones", "Entregas", "Restante",
                     "Peso Bruto", "Tara", "Peso Neto", "Promedio",
                     "Tamaño", "Apuro", "Etiqueta", "Semáforo",
                     "Sugerencia", "Ubicación"
                 };
 
+                        string[] columnNames = {
+                    "fecha_entrada",
+                    "dias_anaquel",  // ✅ AHORA USA LA COLUMNA DE ENTEROS
+                    "lote", "productor", "variedad", "logo",
+                    "trailer", "entrada_cajones", "entregas", "restante",
+                    "peso_bruto", "peso_tara", "peso_neto", "peso_promedio",
+                    "tamanio", "apuro", "etiqueta", "semaforo",
+                    "sugerencia_produccion", "ubicacion"
+                };
+
                         // ✅ Definir qué columnas son numéricas
                         bool[] numericColumns = {
                     false, // fecha_entrada
+                    true,  // dias_anaquel (✅ AHORA ES NUMÉRICO)
                     false, // lote
                     false, // productor
                     false, // variedad
                     false, // logo
-                    true, // trailer
+                    true,  // trailer
                     true,  // entrada_cajones
                     true,  // entregas
                     true,  // restante
@@ -979,14 +995,7 @@ ORDER BY v.op ASC";
                     false  // ubicacion
                 };
 
-                        string[] columnNames = {
-                    "fecha_entrada", "lote", "productor", "variedad", "logo",
-                    "trailer", "entrada_cajones", "entregas", "restante",
-                    "peso_bruto", "peso_tara", "peso_neto", "peso_promedio",
-                    "tamanio", "apuro", "etiqueta", "semaforo",
-                    "sugerencia_produccion", "ubicacion"
-                };
-
+                        // Configurar encabezados
                         for (int i = 0; i < headers.Length; i++)
                         {
                             var cell = worksheet.Cells[rowHeader, i + 1];
@@ -1001,7 +1010,9 @@ ORDER BY v.op ASC";
                         }
                         worksheet.Row(rowHeader).Height = 25;
 
-                        // ✅ Datos - Usar el DataTable directamente
+                        // ================================================================
+                        // DATOS
+                        // ================================================================
                         int rowData = rowHeader + 1;
                         int totalRegistros = 0;
                         int totalCajones = 0;
@@ -1017,28 +1028,78 @@ ORDER BY v.op ASC";
                                 var cell = worksheet.Cells[rowData, i + 1];
                                 object value = row[columnNames[i]];
 
-                                // ✅ Asignar valor según el tipo de columna
-                                if (numericColumns[i] && value != DBNull.Value && !string.IsNullOrEmpty(value?.ToString()))
+                                // ✅ COLUMNA FECHA - Formato de fecha sin hora
+                                if (columnNames[i] == "fecha_entrada")
                                 {
-                                    // ✅ Columna numérica - asignar como número
+                                    if (value != DBNull.Value && value != null)
+                                    {
+                                        if (DateTime.TryParse(value.ToString(), out DateTime fecha))
+                                        {
+                                            cell.Value = fecha;
+                                            cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                        }
+                                        else
+                                        {
+                                            cell.Value = value.ToString();
+                                        }
+                                    }
+                                }
+                                // ✅ COLUMNA TIEMPO ANAQUEL - SOLO NÚMERO (dias_anaquel)
+                                else if (columnNames[i] == "dias_anaquel")
+                                {
+                                    if (value != DBNull.Value && value != null)
+                                    {
+                                        // ✅ OBTENER SOLO EL NÚMERO DE DÍAS
+                                        int dias = Convert.ToInt32(value);
+                                        cell.Value = dias;  // ✅ SOLO EL NÚMERO
+                                        cell.Style.Numberformat.Format = "0";  // ✅ SIN DECIMALES
+
+                                        // ✅ APLICAR COLOR SEGÚN DIAS
+                                        if (dias <= 20)
+                                        {
+                                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(200, 255, 200));
+                                            cell.Style.Font.Color.SetColor(Color.DarkGreen);
+                                            cell.Style.Font.Bold = true;
+                                        }
+                                        else if (dias <= 30)
+                                        {
+                                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+                                            cell.Style.Font.Color.SetColor(Color.FromArgb(184, 134, 11));
+                                            cell.Style.Font.Bold = true;
+                                        }
+                                        else
+                                        {
+                                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 200, 200));
+                                            cell.Style.Font.Color.SetColor(Color.DarkRed);
+                                            cell.Style.Font.Bold = true;
+                                        }
+                                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                    }
+                                }
+                                // ✅ COLUMNAS NUMÉRICAS
+                                else if (numericColumns[i] && value != DBNull.Value && !string.IsNullOrEmpty(value?.ToString()))
+                                {
                                     if (decimal.TryParse(value.ToString(), out decimal numero))
                                     {
                                         cell.Value = numero;
-                                        cell.Style.Numberformat.Format = "#,##0.00";  // Formato de número con 2 decimales
+                                        cell.Style.Numberformat.Format = "#,##0.00";
                                     }
                                     else
                                     {
                                         cell.Value = value?.ToString() ?? "";
                                     }
                                 }
+                                // ✅ OTRAS COLUMNAS DE TEXTO
                                 else
                                 {
-                                    // ✅ Columna de texto - asignar como texto
                                     cell.Value = value?.ToString() ?? "";
                                 }
 
                                 cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
-                                cell.Style.HorizontalAlignment = i >= 7 ? ExcelHorizontalAlignment.Center : ExcelHorizontalAlignment.Left;
+                                cell.Style.HorizontalAlignment = (i >= 6 && i <= 15) ? ExcelHorizontalAlignment.Center : ExcelHorizontalAlignment.Left;
                             }
 
                             totalRegistros++;
@@ -1053,17 +1114,18 @@ ORDER BY v.op ASC";
                         {
                             if (numericColumns[i])
                             {
-                                // Aplicar formato a toda la columna (desde la fila de datos hasta el final)
                                 string columna = GetExcelColumnName(i + 1);
                                 worksheet.Cells[$"{columna}{rowHeader + 1}:{columna}{rowData - 1}"]
                                     .Style.Numberformat.Format = "#,##0.00";
                             }
                         }
 
-                        // Resumen
+                        // ================================================================
+                        // RESUMEN
+                        // ================================================================
                         int rowFooter = rowData + 2;
                         worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN";
-                        worksheet.Cells[$"A{rowFooter}:Q{rowFooter}"].Merge = true;
+                        worksheet.Cells[$"A{rowFooter}:R{rowFooter}"].Merge = true;
                         worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
                         worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 12;
 
@@ -1086,7 +1148,9 @@ ORDER BY v.op ASC";
                         worksheet.Cells[$"I{rowFooter}"].Value = $"Generado por: {nom_empledo}";
                         worksheet.Cells[$"I{rowFooter}"].Style.Font.Bold = true;
 
+                        // ✅ Ajustar ancho de columnas
                         worksheet.Cells.AutoFitColumns();
+
                         package.SaveAs(new FileInfo(saveFileDialog.FileName));
                     }
 
@@ -1144,6 +1208,63 @@ ORDER BY v.op ASC";
                 connectionString
             );
             CajonesVaciosPicolargoForm.Show();
+        }
+
+        private void gridEntradas_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            // ✅ SOLO APLICAR A LA COLUMNA "tiempo_anaquel"
+            if (e.ColumnIndex >= 0 && e.RowIndex >= 0 &&
+                gridEntradas.Columns[e.ColumnIndex].Name == "tiempo_anaquel")
+            {
+                if (e.Value != null && e.Value != DBNull.Value)
+                {
+                    string tiempoStr = e.Value.ToString();
+
+                    // Extraer el número del string "X días"
+                    string numeroStr = System.Text.RegularExpressions.Regex.Match(tiempoStr, @"\d+").Value;
+
+                    if (!string.IsNullOrEmpty(numeroStr) && int.TryParse(numeroStr, out int dias))
+                    {
+                        // ✅ COLORES SOLO PARA ESTA CELDA
+                        if (dias <= 20)
+                        {
+                            e.CellStyle.BackColor = Color.FromArgb(200, 255, 200);
+                            e.CellStyle.ForeColor = Color.DarkGreen;
+                            e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
+                        }
+                        else if (dias <= 30)
+                        {
+                            e.CellStyle.BackColor = Color.FromArgb(255, 255, 200);
+                            e.CellStyle.ForeColor = Color.FromArgb(184, 134, 11);
+                            e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
+                        }
+                        else
+                        {
+                            e.CellStyle.BackColor = Color.FromArgb(255, 200, 200);
+                            e.CellStyle.ForeColor = Color.DarkRed;
+                            e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
+                        }
+
+                        // ✅ ALINEACIÓN CENTRADA
+                        e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    }
+                }
+            }
+        }
+
+        private void gridEntradas_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.ColumnIndex < 0 || e.RowIndex < 0) return;
+
+            // Solo para la columna "tiempo_anaquel"
+            if (gridEntradas.Columns[e.ColumnIndex].Name == "tiempo_anaquel")
+            {
+                if (e.Value != null && e.Value != DBNull.Value)
+                {
+                    string tiempoStr = e.Value.ToString();
+                    string numeroStr = System.Text.RegularExpressions.Regex.Match(tiempoStr, @"\d+").Value;
+                }
+            }
         }
     }
 }
