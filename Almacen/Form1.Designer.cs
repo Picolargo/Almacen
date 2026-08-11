@@ -73,6 +73,11 @@ namespace Almacen
             this.btn_Admin_MP = new MetroFramework.Controls.MetroButton();
             this.panel_Filtros_MP = new System.Windows.Forms.Panel();
             this.materialCard4 = new MaterialSkin.Controls.MaterialCard();
+            this.check_rango_fechas_mp = new MetroFramework.Controls.MetroCheckBox();
+            this.lbl_date_final_mp = new MetroFramework.Controls.MetroLabel();
+            this.dt_final_MP = new MetroFramework.Controls.MetroDateTime();
+            this.lbl_date_inicio_mp = new MetroFramework.Controls.MetroLabel();
+            this.dt_inicio_MP = new MetroFramework.Controls.MetroDateTime();
             this.lblTituloFiltros_MP = new MetroFramework.Controls.MetroLabel();
             this.lblBuscar_MP = new MetroFramework.Controls.MetroLabel();
             this.txtBuscar_MP = new MetroFramework.Controls.MetroTextBox();
@@ -97,6 +102,7 @@ namespace Almacen
             this.toolStripMenuItem7 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem8 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip = new MetroFramework.Components.MetroToolTip();
+            this.materialDivider1 = new MaterialSkin.Controls.MaterialDivider();
             this.tab_principal.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -521,10 +527,10 @@ namespace Almacen
             // panel4
             // 
             this.panel4.Controls.Add(this.materialCard6);
-            this.panel4.Location = new System.Drawing.Point(857, 495);
+            this.panel4.Location = new System.Drawing.Point(958, 495);
             this.panel4.Name = "panel4";
             this.panel4.Padding = new System.Windows.Forms.Padding(2);
-            this.panel4.Size = new System.Drawing.Size(299, 122);
+            this.panel4.Size = new System.Drawing.Size(198, 122);
             this.panel4.TabIndex = 16;
             // 
             // materialCard6
@@ -540,12 +546,12 @@ namespace Almacen
             this.materialCard6.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard6.Name = "materialCard6";
             this.materialCard6.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard6.Size = new System.Drawing.Size(295, 118);
+            this.materialCard6.Size = new System.Drawing.Size(194, 118);
             this.materialCard6.TabIndex = 10;
             // 
             // metroButton1
             // 
-            this.metroButton1.Location = new System.Drawing.Point(94, 12);
+            this.metroButton1.Location = new System.Drawing.Point(8, 12);
             this.metroButton1.Name = "metroButton1";
             this.metroButton1.Size = new System.Drawing.Size(100, 30);
             this.metroButton1.TabIndex = 12;
@@ -554,7 +560,7 @@ namespace Almacen
             // 
             // btn_Conv_Adm
             // 
-            this.btn_Conv_Adm.Location = new System.Drawing.Point(94, 48);
+            this.btn_Conv_Adm.Location = new System.Drawing.Point(8, 48);
             this.btn_Conv_Adm.Name = "btn_Conv_Adm";
             this.btn_Conv_Adm.Size = new System.Drawing.Size(149, 53);
             this.btn_Conv_Adm.TabIndex = 13;
@@ -565,10 +571,10 @@ namespace Almacen
             // panel_TOOL_MP
             // 
             this.panel_TOOL_MP.Controls.Add(this.materialCard5);
-            this.panel_TOOL_MP.Location = new System.Drawing.Point(855, 358);
+            this.panel_TOOL_MP.Location = new System.Drawing.Point(958, 358);
             this.panel_TOOL_MP.Name = "panel_TOOL_MP";
             this.panel_TOOL_MP.Padding = new System.Windows.Forms.Padding(2);
-            this.panel_TOOL_MP.Size = new System.Drawing.Size(299, 122);
+            this.panel_TOOL_MP.Size = new System.Drawing.Size(196, 122);
             this.panel_TOOL_MP.TabIndex = 15;
             // 
             // materialCard5
@@ -584,12 +590,12 @@ namespace Almacen
             this.materialCard5.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard5.Name = "materialCard5";
             this.materialCard5.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard5.Size = new System.Drawing.Size(295, 118);
+            this.materialCard5.Size = new System.Drawing.Size(192, 118);
             this.materialCard5.TabIndex = 10;
             // 
             // btnExportarExcel_MP
             // 
-            this.btnExportarExcel_MP.Location = new System.Drawing.Point(94, 12);
+            this.btnExportarExcel_MP.Location = new System.Drawing.Point(6, 12);
             this.btnExportarExcel_MP.Name = "btnExportarExcel_MP";
             this.btnExportarExcel_MP.Size = new System.Drawing.Size(100, 30);
             this.btnExportarExcel_MP.TabIndex = 12;
@@ -599,7 +605,7 @@ namespace Almacen
             // 
             // btn_Admin_MP
             // 
-            this.btn_Admin_MP.Location = new System.Drawing.Point(62, 48);
+            this.btn_Admin_MP.Location = new System.Drawing.Point(6, 48);
             this.btn_Admin_MP.Name = "btn_Admin_MP";
             this.btn_Admin_MP.Size = new System.Drawing.Size(169, 30);
             this.btn_Admin_MP.TabIndex = 13;
@@ -613,12 +619,18 @@ namespace Almacen
             this.panel_Filtros_MP.Location = new System.Drawing.Point(31, 356);
             this.panel_Filtros_MP.Name = "panel_Filtros_MP";
             this.panel_Filtros_MP.Padding = new System.Windows.Forms.Padding(2);
-            this.panel_Filtros_MP.Size = new System.Drawing.Size(809, 124);
+            this.panel_Filtros_MP.Size = new System.Drawing.Size(912, 124);
             this.panel_Filtros_MP.TabIndex = 14;
             // 
             // materialCard4
             // 
             this.materialCard4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.materialCard4.Controls.Add(this.materialDivider1);
+            this.materialCard4.Controls.Add(this.check_rango_fechas_mp);
+            this.materialCard4.Controls.Add(this.lbl_date_final_mp);
+            this.materialCard4.Controls.Add(this.dt_final_MP);
+            this.materialCard4.Controls.Add(this.lbl_date_inicio_mp);
+            this.materialCard4.Controls.Add(this.dt_inicio_MP);
             this.materialCard4.Controls.Add(this.lblTituloFiltros_MP);
             this.materialCard4.Controls.Add(this.lblBuscar_MP);
             this.materialCard4.Controls.Add(this.txtBuscar_MP);
@@ -633,8 +645,57 @@ namespace Almacen
             this.materialCard4.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard4.Name = "materialCard4";
             this.materialCard4.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard4.Size = new System.Drawing.Size(805, 120);
+            this.materialCard4.Size = new System.Drawing.Size(908, 120);
             this.materialCard4.TabIndex = 10;
+            // 
+            // check_rango_fechas_mp
+            // 
+            this.check_rango_fechas_mp.AutoSize = true;
+            this.check_rango_fechas_mp.Location = new System.Drawing.Point(576, 15);
+            this.check_rango_fechas_mp.Name = "check_rango_fechas_mp";
+            this.check_rango_fechas_mp.Size = new System.Drawing.Size(113, 15);
+            this.check_rango_fechas_mp.TabIndex = 15;
+            this.check_rango_fechas_mp.Text = "Filtrar por Fechas";
+            this.check_rango_fechas_mp.UseSelectable = true;
+            this.check_rango_fechas_mp.CheckedChanged += new System.EventHandler(this.check_rango_fechas_mp_CheckedChanged);
+            // 
+            // lbl_date_final_mp
+            // 
+            this.lbl_date_final_mp.AutoSize = true;
+            this.lbl_date_final_mp.Location = new System.Drawing.Point(576, 86);
+            this.lbl_date_final_mp.Name = "lbl_date_final_mp";
+            this.lbl_date_final_mp.Size = new System.Drawing.Size(79, 19);
+            this.lbl_date_final_mp.TabIndex = 14;
+            this.lbl_date_final_mp.Text = "Fecha Inicial";
+            this.lbl_date_final_mp.UseCustomBackColor = true;
+            // 
+            // dt_final_MP
+            // 
+            this.dt_final_MP.Enabled = false;
+            this.dt_final_MP.Location = new System.Drawing.Point(661, 76);
+            this.dt_final_MP.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dt_final_MP.Name = "dt_final_MP";
+            this.dt_final_MP.Size = new System.Drawing.Size(200, 29);
+            this.dt_final_MP.TabIndex = 13;
+            // 
+            // lbl_date_inicio_mp
+            // 
+            this.lbl_date_inicio_mp.AutoSize = true;
+            this.lbl_date_inicio_mp.Location = new System.Drawing.Point(576, 51);
+            this.lbl_date_inicio_mp.Name = "lbl_date_inicio_mp";
+            this.lbl_date_inicio_mp.Size = new System.Drawing.Size(79, 19);
+            this.lbl_date_inicio_mp.TabIndex = 12;
+            this.lbl_date_inicio_mp.Text = "Fecha Inicial";
+            this.lbl_date_inicio_mp.UseCustomBackColor = true;
+            // 
+            // dt_inicio_MP
+            // 
+            this.dt_inicio_MP.Enabled = false;
+            this.dt_inicio_MP.Location = new System.Drawing.Point(661, 41);
+            this.dt_inicio_MP.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dt_inicio_MP.Name = "dt_inicio_MP";
+            this.dt_inicio_MP.Size = new System.Drawing.Size(200, 29);
+            this.dt_inicio_MP.TabIndex = 11;
             // 
             // lblTituloFiltros_MP
             // 
@@ -701,7 +762,7 @@ namespace Almacen
             // 
             // btnLimpiarFiltros_MP
             // 
-            this.btnLimpiarFiltros_MP.Location = new System.Drawing.Point(432, 45);
+            this.btnLimpiarFiltros_MP.Location = new System.Drawing.Point(428, 45);
             this.btnLimpiarFiltros_MP.Name = "btnLimpiarFiltros_MP";
             this.btnLimpiarFiltros_MP.Size = new System.Drawing.Size(80, 25);
             this.btnLimpiarFiltros_MP.TabIndex = 10;
@@ -926,6 +987,17 @@ namespace Almacen
             this.toolTip.StyleManager = null;
             this.toolTip.Theme = MetroFramework.MetroThemeStyle.Light;
             // 
+            // materialDivider1
+            // 
+            this.materialDivider1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.materialDivider1.Depth = 0;
+            this.materialDivider1.Location = new System.Drawing.Point(560, 14);
+            this.materialDivider1.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialDivider1.Name = "materialDivider1";
+            this.materialDivider1.Size = new System.Drawing.Size(3, 90);
+            this.materialDivider1.TabIndex = 17;
+            this.materialDivider1.Text = "materialDivider1";
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1031,6 +1103,12 @@ namespace Almacen
         private MetroFramework.Controls.MetroButton btnExportarExcel_MP;
         private MetroFramework.Controls.MetroButton btn_Admin_MP;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem8;
+        private MetroFramework.Controls.MetroCheckBox check_rango_fechas_mp;
+        private MetroFramework.Controls.MetroLabel lbl_date_final_mp;
+        private MetroFramework.Controls.MetroDateTime dt_final_MP;
+        private MetroFramework.Controls.MetroLabel lbl_date_inicio_mp;
+        private MetroFramework.Controls.MetroDateTime dt_inicio_MP;
+        private MaterialSkin.Controls.MaterialDivider materialDivider1;
     }
 }
 

@@ -31,7 +31,6 @@ namespace Almacen
         private string conexionstring_emp = string.Empty;
         private DatabaseHelper dbHelper;
         private DataTable dtEntradas;
-        //private FormScaler _scaler;
         public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring_var, string conexionstring_empleados)
         {
             InitializeComponent();
@@ -44,8 +43,6 @@ namespace Almacen
             dbHelper = new DatabaseHelper(connectionString);
             ConfigurarEstilos_MP();
             CargarEntradas_MP();
-            // ✅ Configurar escalado
-            //_scaler = new FormScaler(this);
         }
         private void ConfigurarEstilos_MP()
         {
@@ -881,23 +878,160 @@ ORDER BY v.op ASC";
             formmateriaprima.Show();
         }
 
-        private void txtBuscar_MP_KeyPress(object sender, KeyPressEventArgs e)
+        /// <summary>
+        /// Filtrar los datos según los criterios seleccionados
+        /// </summary>
+        private void btnFiltrar_MP_Click(object sender, EventArgs e)
         {
-            if (e.KeyChar == (char)Keys.Enter)
+            try
             {
-                CargarEntradas_MP();
-                e.Handled = true;
+                string filtroTexto = txtBuscar_MP.Text.Trim().ToLower();
+                bool filtrarPorFecha = check_rango_fechas_mp.CheckState == CheckState.Checked;
+
+                if (string.IsNullOrEmpty(filtroTexto) && !filtrarPorFecha)
+                {
+                    MetroMessageBox.Show(this,
+                        "No hay filtros aplicados.\n\n" +
+                        "Escriba un texto para buscar o active el filtro por fechas.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // ✅ OBTENER EL DataTable ORIGINAL (sin filtrar)
+                DataTable dtOriginal = (DataTable)gridEntradas.DataSource;
+                if (dtOriginal == null)
+                {
+                    MetroMessageBox.Show(this,
+                        "No hay datos para filtrar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // ✅ CREAR UN DataView PARA FILTRAR
+                DataView dv = dtOriginal.DefaultView;
+                List<string> filtros = new List<string>();
+
+                // ✅ FILTRO POR FECHA
+                if (filtrarPorFecha)
+                {
+                    DateTime fechaInicio = dt_inicio_MP.Value.Date;
+                    DateTime fechaFin = dt_final_MP.Value.Date;
+
+                    if (fechaInicio > fechaFin)
+                    {
+                        MetroMessageBox.Show(this,
+                            "❌ La fecha de inicio no puede ser mayor a la fecha final.",
+                            "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // ✅ FILTRO POR FECHA EN EL DATAVIEW
+                    filtros.Add($"fecha_entrada >= #{fechaInicio:yyyy-MM-dd}# AND fecha_entrada <= #{fechaFin:yyyy-MM-dd}#");
+                }
+
+                // ✅ FILTRO POR TEXTO EN TODAS LAS COLUMNAS
+                if (!string.IsNullOrEmpty(filtroTexto))
+                {
+                    List<string> condicionesTexto = new List<string>();
+
+                    // ✅ Columnas de texto
+                    string[] columnasTexto = {
+                "productor", "lote", "procedencia", "chofer", "logo",
+                "variedad", "ubicacion", "trailer", "sugerencia_produccion",
+                "observaciones", "tamanio", "etiqueta", "semaforo"
+            };
+
+                    foreach (string col in columnasTexto)
+                    {
+                        if (dtOriginal.Columns.Contains(col))
+                        {
+                            condicionesTexto.Add($"{col} LIKE '%{filtroTexto}%'");
+                        }
+                    }
+
+                    // ✅ Columnas numéricas (convertir a string para buscar)
+                    string[] columnasNumericas = {
+                "entrada_cajones", "apuro", "restante", "entregas",
+                "peso_neto", "peso_bruto", "peso_tara", "peso_promedio"
+            };
+
+                    foreach (string col in columnasNumericas)
+                    {
+                        if (dtOriginal.Columns.Contains(col))
+                        {
+                            condicionesTexto.Add($"CONVERT({col}, 'System.String') LIKE '%{filtroTexto}%'");
+                        }
+                    }
+
+                    // ✅ Columna Tiempo Anaquel (texto)
+                    if (dtOriginal.Columns.Contains("tiempo_anaquel"))
+                    {
+                        condicionesTexto.Add($"tiempo_anaquel LIKE '%{filtroTexto}%'");
+                    }
+
+                    // ✅ Columna Tiempo Anaquel (número de días)
+                    if (dtOriginal.Columns.Contains("dias_anaquel"))
+                    {
+                        if (int.TryParse(filtroTexto, out int numero))
+                        {
+                            condicionesTexto.Add($"dias_anaquel = {numero}");
+                        }
+                    }
+
+                    // ✅ Agregar al filtro principal
+                    if (condicionesTexto.Count > 0)
+                    {
+                        filtros.Add("(" + string.Join(" OR ", condicionesTexto) + ")");
+                    }
+                }
+
+                // ✅ APLICAR FILTRO
+                if (filtros.Count > 0)
+                {
+                    dv.RowFilter = string.Join(" AND ", filtros);
+                }
+
+                // ✅ MOSTRAR RESULTADOS
+                if (dv.Count > 0)
+                {
+                    gridEntradas.DataSource = dv;
+                    lblTotalRegistros.Text = $"Total: {dv.Count} registros (Filtrado)";
+
+                    // ✅ Configurar columnas (si es necesario)
+                    ConfigurarColumnasGrid();
+                    gridEntradas.Columns[0].Visible = false;
+                }
+                else
+                {
+                    gridEntradas.DataSource = null;
+                    MetroMessageBox.Show(this,
+                        "❌ No se encontraron registros con los filtros aplicados.\n\n" +
+                        "Intente con otros criterios de búsqueda.",
+                        "Sin resultados", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    lblTotalRegistros.Text = "Total: 0 registros (Sin resultados)";
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al filtrar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private void btnFiltrar_MP_Click(object sender, EventArgs e)
-        {
-            CargarEntradas_MP();
-        }
-
+        /// <summary>
+        /// Limpiar todos los filtros y recargar todos los datos
+        /// </summary>
         private void btnLimpiarFiltros_MP_Click(object sender, EventArgs e)
         {
+            // ✅ LIMPIAR CONTROLES
             txtBuscar_MP.Clear();
+            check_rango_fechas_mp.CheckState = CheckState.Unchecked;
+            dt_inicio_MP.Enabled = false;
+            dt_final_MP.Enabled = false;
+            dt_inicio_MP.Value = DateTime.Now.AddDays(-30);
+            dt_final_MP.Value = DateTime.Now;
+
+            // ✅ RECARGAR TODOS LOS DATOS
             CargarEntradas_MP();
         }
 
@@ -1264,6 +1398,33 @@ ORDER BY v.op ASC";
                     string tiempoStr = e.Value.ToString();
                     string numeroStr = System.Text.RegularExpressions.Regex.Match(tiempoStr, @"\d+").Value;
                 }
+            }
+        }
+
+        private void txtBuscar_MP_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            if (e.KeyChar == (char)Keys.Enter)
+            {
+                btnFiltrar_MP.PerformClick();
+                e.Handled = true;
+            }
+        }
+
+        private void check_rango_fechas_mp_CheckedChanged(object sender, EventArgs e)
+        {
+            bool habilitar = check_rango_fechas_mp.CheckState == CheckState.Checked;
+            dt_inicio_MP.Enabled = habilitar;
+            dt_final_MP.Enabled = habilitar;
+
+            if (habilitar)
+            {
+                // Establecer fechas por defecto si no tienen valor
+                if (dt_inicio_MP.Value == DateTime.MinValue)
+                    dt_inicio_MP.Value = DateTime.Now.AddDays(-30);
+                if (dt_final_MP.Value == DateTime.MinValue)
+                    dt_final_MP.Value = DateTime.Now;
+
+                dt_inicio_MP.Focus();
             }
         }
     }
