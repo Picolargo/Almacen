@@ -485,7 +485,7 @@ namespace Almacen
                         }
 
                         // Configurar opciones de visualización
-                        gridView.AutoSizeColumnsMode = GridViewAutoSizeColumnsMode.Fill;
+                       // gridView.AutoSizeColumnsMode = GridViewAutoSizeColumnsMode.Fill;
                         gridView.EnableFiltering = true;
                         gridView.ShowHeaderCellButtons = true;
                         gridView.ReadOnly = true;

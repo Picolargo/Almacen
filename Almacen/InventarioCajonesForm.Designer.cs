@@ -22,74 +22,71 @@ namespace Almacen
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            Telerik.WinControls.UI.TableViewDefinition tableViewDefinition3 = new Telerik.WinControls.UI.TableViewDefinition();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
+            Telerik.WinControls.UI.TableViewDefinition tableViewDefinition4 = new Telerik.WinControls.UI.TableViewDefinition();
             this.panelSuperior = new System.Windows.Forms.Panel();
             this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
             this.txtBuscar = new MetroFramework.Controls.MetroTextBox();
             this.btnExportarExcel = new MetroFramework.Controls.MetroButton();
             this.btnLimpiar = new System.Windows.Forms.Button();
-            this.btnCerrar = new System.Windows.Forms.Button();
-            this.btnEditar = new System.Windows.Forms.Button();
             this.btnEliminar = new System.Windows.Forms.Button();
             this.panelGrid = new System.Windows.Forms.Panel();
             this.gridMovimientos = new MetroFramework.Controls.MetroGrid();
             this.panelInferior = new System.Windows.Forms.Panel();
             this.panelSalida = new System.Windows.Forms.Panel();
+            this.cmbProductorSalida = new MetroFramework.Controls.MetroComboBox();
+            this.metroLabel1 = new MetroFramework.Controls.MetroLabel();
+            this.lblInfoSalida = new MetroFramework.Controls.MetroLabel();
+            this.MultiColumnCbLogoSegundo = new Telerik.WinControls.UI.RadMultiColumnComboBox();
+            this.cmbTipoSalida = new MetroFramework.Controls.MetroComboBox();
             this.lblTituloSalida = new MetroFramework.Controls.MetroLabel();
             this.lblEntradasDisponibles = new MetroFramework.Controls.MetroLabel();
             this.gridEntradasDisponibles = new MetroFramework.Controls.MetroGrid();
             this.btnSeleccionarEntrada = new System.Windows.Forms.Button();
             this.lblEntradaSeleccionada = new MetroFramework.Controls.MetroLabel();
-            this.lblFolioSalida = new MetroFramework.Controls.MetroLabel();
             this.txtFolioSalida = new MetroFramework.Controls.MetroTextBox();
-            this.lblChoferSalida = new MetroFramework.Controls.MetroLabel();
             this.cmbChoferSalida = new MetroFramework.Controls.MetroComboBox();
-            this.lblDestinoSalida = new MetroFramework.Controls.MetroLabel();
-            this.txtDestinoSalida = new MetroFramework.Controls.MetroTextBox();
-            this.lblProcedenciaSalida = new MetroFramework.Controls.MetroLabel();
-            this.txtProcedenciaSalida = new MetroFramework.Controls.MetroTextBox();
             this.lblCantidadSalida = new MetroFramework.Controls.MetroLabel();
             this.nudCantidadSalida = new System.Windows.Forms.NumericUpDown();
-            this.lblObservacionesSalida = new MetroFramework.Controls.MetroLabel();
             this.txtObservacionesSalida = new MetroFramework.Controls.MetroTextBox();
             this.btnRegistrarSalida = new System.Windows.Forms.Button();
             this.panelEntrada = new System.Windows.Forms.Panel();
+            this.CbbDestinoEntrada = new System.Windows.Forms.ComboBox();
+            this.MulticolumCbLogoEntrada = new Telerik.WinControls.UI.RadMultiColumnComboBox();
             this.lblTituloEntrada = new MetroFramework.Controls.MetroLabel();
             this.lblFechaEntrada = new MetroFramework.Controls.MetroLabel();
             this.dtpFechaEntrada = new System.Windows.Forms.DateTimePicker();
-            this.lblFolioEntrada = new MetroFramework.Controls.MetroLabel();
             this.txtFolioEntrada = new MetroFramework.Controls.MetroTextBox();
-            this.lblProductorEntrada = new MetroFramework.Controls.MetroLabel();
             this.cmbProductorEntrada = new MetroFramework.Controls.MetroComboBox();
-            this.lblTipoEntrada = new MetroFramework.Controls.MetroLabel();
             this.cmbTipoEntrada = new MetroFramework.Controls.MetroComboBox();
-            this.lblAlmacenamientoEntrada = new MetroFramework.Controls.MetroLabel();
             this.cmbAlmacenamientoEntrada = new MetroFramework.Controls.MetroComboBox();
             this.lblLogoEntrada = new MetroFramework.Controls.MetroLabel();
-            this.txtLogoEntrada = new MetroFramework.Controls.MetroTextBox();
-            this.lblVariedadEntrada = new MetroFramework.Controls.MetroLabel();
             this.cmbVariedadEntrada = new MetroFramework.Controls.MetroComboBox();
-            this.lblChoferEntrada = new MetroFramework.Controls.MetroLabel();
             this.cmbChoferEntrada = new MetroFramework.Controls.MetroComboBox();
-            this.lblDestinoEntrada = new MetroFramework.Controls.MetroLabel();
-            this.txtDestinoEntrada = new MetroFramework.Controls.MetroTextBox();
-            this.lblProcedenciaEntrada = new MetroFramework.Controls.MetroLabel();
-            this.txtProcedenciaEntrada = new MetroFramework.Controls.MetroTextBox();
             this.lblCantidadEntrada = new MetroFramework.Controls.MetroLabel();
             this.nudCantidadEntrada = new System.Windows.Forms.NumericUpDown();
-            this.lblObservacionesEntrada = new MetroFramework.Controls.MetroLabel();
             this.txtObservacionesEntrada = new MetroFramework.Controls.MetroTextBox();
             this.btnRegistrarEntrada = new System.Windows.Forms.Button();
+            this.CbbProcedenciaEntrada = new System.Windows.Forms.ComboBox();
+            this.metroLabel2 = new MetroFramework.Controls.MetroLabel();
+            this.metroLabel3 = new MetroFramework.Controls.MetroLabel();
             this.panelSuperior.SuspendLayout();
             this.panelGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridMovimientos)).BeginInit();
             this.panelInferior.SuspendLayout();
             this.panelSalida.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.MultiColumnCbLogoSegundo)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.MultiColumnCbLogoSegundo.EditorControl)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradasDisponibles)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidadSalida)).BeginInit();
             this.panelEntrada.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada.EditorControl)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidadEntrada)).BeginInit();
             this.SuspendLayout();
             // 
@@ -99,8 +96,6 @@ namespace Almacen
             this.panelSuperior.Controls.Add(this.txtBuscar);
             this.panelSuperior.Controls.Add(this.btnExportarExcel);
             this.panelSuperior.Controls.Add(this.btnLimpiar);
-            this.panelSuperior.Controls.Add(this.btnCerrar);
-            this.panelSuperior.Controls.Add(this.btnEditar);
             this.panelSuperior.Controls.Add(this.btnEliminar);
             this.panelSuperior.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelSuperior.Location = new System.Drawing.Point(20, 60);
@@ -170,25 +165,6 @@ namespace Almacen
             this.btnLimpiar.Text = "🧹 Limpiar";
             this.btnLimpiar.Click += new System.EventHandler(this.btnLimpiar_Click);
             // 
-            // btnCerrar
-            // 
-            this.btnCerrar.Location = new System.Drawing.Point(1031, 8);
-            this.btnCerrar.Name = "btnCerrar";
-            this.btnCerrar.Size = new System.Drawing.Size(110, 30);
-            this.btnCerrar.TabIndex = 4;
-            this.btnCerrar.Text = "❌ Cerrar";
-            this.btnCerrar.Click += new System.EventHandler(this.btnCerrar_Click);
-            // 
-            // btnEditar
-            // 
-            this.btnEditar.Enabled = false;
-            this.btnEditar.Location = new System.Drawing.Point(1147, 8);
-            this.btnEditar.Name = "btnEditar";
-            this.btnEditar.Size = new System.Drawing.Size(100, 30);
-            this.btnEditar.TabIndex = 5;
-            this.btnEditar.Text = "✏️ Editar";
-            this.btnEditar.Click += new System.EventHandler(this.btnEditar_Click);
-            // 
             // btnEliminar
             // 
             this.btnEliminar.Enabled = false;
@@ -257,6 +233,7 @@ namespace Almacen
             // 
             // panelInferior
             // 
+            this.panelInferior.AutoScroll = true;
             this.panelInferior.Controls.Add(this.panelSalida);
             this.panelInferior.Controls.Add(this.panelEntrada);
             this.panelInferior.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -269,22 +246,20 @@ namespace Almacen
             // panelSalida
             // 
             this.panelSalida.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(250)))), ((int)(((byte)(240)))));
+            this.panelSalida.Controls.Add(this.cmbProductorSalida);
+            this.panelSalida.Controls.Add(this.metroLabel1);
+            this.panelSalida.Controls.Add(this.lblInfoSalida);
+            this.panelSalida.Controls.Add(this.MultiColumnCbLogoSegundo);
+            this.panelSalida.Controls.Add(this.cmbTipoSalida);
             this.panelSalida.Controls.Add(this.lblTituloSalida);
             this.panelSalida.Controls.Add(this.lblEntradasDisponibles);
             this.panelSalida.Controls.Add(this.gridEntradasDisponibles);
             this.panelSalida.Controls.Add(this.btnSeleccionarEntrada);
             this.panelSalida.Controls.Add(this.lblEntradaSeleccionada);
-            this.panelSalida.Controls.Add(this.lblFolioSalida);
             this.panelSalida.Controls.Add(this.txtFolioSalida);
-            this.panelSalida.Controls.Add(this.lblChoferSalida);
             this.panelSalida.Controls.Add(this.cmbChoferSalida);
-            this.panelSalida.Controls.Add(this.lblDestinoSalida);
-            this.panelSalida.Controls.Add(this.txtDestinoSalida);
-            this.panelSalida.Controls.Add(this.lblProcedenciaSalida);
-            this.panelSalida.Controls.Add(this.txtProcedenciaSalida);
             this.panelSalida.Controls.Add(this.lblCantidadSalida);
             this.panelSalida.Controls.Add(this.nudCantidadSalida);
-            this.panelSalida.Controls.Add(this.lblObservacionesSalida);
             this.panelSalida.Controls.Add(this.txtObservacionesSalida);
             this.panelSalida.Controls.Add(this.btnRegistrarSalida);
             this.panelSalida.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -293,6 +268,89 @@ namespace Almacen
             this.panelSalida.Padding = new System.Windows.Forms.Padding(10);
             this.panelSalida.Size = new System.Drawing.Size(740, 470);
             this.panelSalida.TabIndex = 0;
+            // 
+            // cmbProductorSalida
+            // 
+            this.cmbProductorSalida.ItemHeight = 23;
+            this.cmbProductorSalida.Location = new System.Drawing.Point(400, 377);
+            this.cmbProductorSalida.Name = "cmbProductorSalida";
+            this.cmbProductorSalida.PromptText = "Productor";
+            this.cmbProductorSalida.Size = new System.Drawing.Size(290, 29);
+            this.cmbProductorSalida.TabIndex = 23;
+            this.cmbProductorSalida.UseSelectable = true;
+            // 
+            // metroLabel1
+            // 
+            this.metroLabel1.AutoSize = true;
+            this.metroLabel1.Location = new System.Drawing.Point(13, 307);
+            this.metroLabel1.Name = "metroLabel1";
+            this.metroLabel1.Size = new System.Drawing.Size(42, 19);
+            this.metroLabel1.TabIndex = 22;
+            this.metroLabel1.Text = "Logo:";
+            this.metroLabel1.UseCustomBackColor = true;
+            this.metroLabel1.UseCustomForeColor = true;
+            this.metroLabel1.UseStyleColors = true;
+            // 
+            // lblInfoSalida
+            // 
+            this.lblInfoSalida.AutoSize = true;
+            this.lblInfoSalida.FontSize = MetroFramework.MetroLabelSize.Small;
+            this.lblInfoSalida.Location = new System.Drawing.Point(13, 89);
+            this.lblInfoSalida.Name = "lblInfoSalida";
+            this.lblInfoSalida.Size = new System.Drawing.Size(10, 15);
+            this.lblInfoSalida.TabIndex = 21;
+            this.lblInfoSalida.Text = " ";
+            this.lblInfoSalida.UseCustomBackColor = true;
+            this.lblInfoSalida.UseCustomForeColor = true;
+            this.lblInfoSalida.UseStyleColors = true;
+            this.lblInfoSalida.Visible = false;
+            // 
+            // MultiColumnCbLogoSegundo
+            // 
+            this.MultiColumnCbLogoSegundo.AutoSizeDropDownHeight = true;
+            this.MultiColumnCbLogoSegundo.AutoSizeDropDownToBestFit = true;
+            // 
+            // MultiColumnCbLogoSegundo.NestedRadGridView
+            // 
+            this.MultiColumnCbLogoSegundo.EditorControl.BackColor = System.Drawing.SystemColors.Window;
+            this.MultiColumnCbLogoSegundo.EditorControl.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.MultiColumnCbLogoSegundo.EditorControl.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.MultiColumnCbLogoSegundo.EditorControl.Location = new System.Drawing.Point(0, 0);
+            // 
+            // 
+            // 
+            this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.AllowAddNewRow = false;
+            this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.AllowCellContextMenu = false;
+            this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.AllowColumnChooser = false;
+            this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.EnableGrouping = false;
+            this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.ShowFilteringRow = false;
+            this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.ViewDefinition = tableViewDefinition3;
+            this.MultiColumnCbLogoSegundo.EditorControl.Name = "NestedRadGridView";
+            this.MultiColumnCbLogoSegundo.EditorControl.ReadOnly = true;
+            this.MultiColumnCbLogoSegundo.EditorControl.ShowGroupPanel = false;
+            this.MultiColumnCbLogoSegundo.EditorControl.Size = new System.Drawing.Size(240, 150);
+            this.MultiColumnCbLogoSegundo.EditorControl.TabIndex = 0;
+            this.MultiColumnCbLogoSegundo.Enabled = false;
+            this.MultiColumnCbLogoSegundo.Location = new System.Drawing.Point(13, 330);
+            this.MultiColumnCbLogoSegundo.Name = "MultiColumnCbLogoSegundo";
+            this.MultiColumnCbLogoSegundo.Size = new System.Drawing.Size(151, 20);
+            this.MultiColumnCbLogoSegundo.TabIndex = 20;
+            this.MultiColumnCbLogoSegundo.TabStop = false;
+            this.MultiColumnCbLogoSegundo.SelectedIndexChanged += new System.EventHandler(this.MultiColumnCbLogoSegundo_SelectedIndexChanged);
+            // 
+            // cmbTipoSalida
+            // 
+            this.cmbTipoSalida.ItemHeight = 23;
+            this.cmbTipoSalida.Items.AddRange(new object[] {
+            "LLENOS",
+            "VACIOS"});
+            this.cmbTipoSalida.Location = new System.Drawing.Point(10, 45);
+            this.cmbTipoSalida.Name = "cmbTipoSalida";
+            this.cmbTipoSalida.PromptText = "Tipo Salida";
+            this.cmbTipoSalida.Size = new System.Drawing.Size(150, 29);
+            this.cmbTipoSalida.TabIndex = 19;
+            this.cmbTipoSalida.UseSelectable = true;
+            this.cmbTipoSalida.SelectedIndexChanged += new System.EventHandler(this.cmbTipoSalida_SelectedIndexChanged);
             // 
             // lblTituloSalida
             // 
@@ -305,16 +363,22 @@ namespace Almacen
             this.lblTituloSalida.Size = new System.Drawing.Size(211, 25);
             this.lblTituloSalida.TabIndex = 0;
             this.lblTituloSalida.Text = "📤 REGISTRAR SALIDA";
+            this.lblTituloSalida.UseCustomBackColor = true;
+            this.lblTituloSalida.UseCustomForeColor = true;
+            this.lblTituloSalida.UseStyleColors = true;
             // 
             // lblEntradasDisponibles
             // 
             this.lblEntradasDisponibles.AutoSize = true;
             this.lblEntradasDisponibles.FontSize = MetroFramework.MetroLabelSize.Small;
-            this.lblEntradasDisponibles.Location = new System.Drawing.Point(10, 45);
+            this.lblEntradasDisponibles.Location = new System.Drawing.Point(180, 45);
             this.lblEntradasDisponibles.Name = "lblEntradasDisponibles";
             this.lblEntradasDisponibles.Size = new System.Drawing.Size(174, 15);
             this.lblEntradasDisponibles.TabIndex = 1;
             this.lblEntradasDisponibles.Text = "📦 Entradas con saldo disponible:";
+            this.lblEntradasDisponibles.UseCustomBackColor = true;
+            this.lblEntradasDisponibles.UseCustomForeColor = true;
+            this.lblEntradasDisponibles.UseStyleColors = true;
             this.lblEntradasDisponibles.Visible = false;
             // 
             // gridEntradasDisponibles
@@ -343,7 +407,7 @@ namespace Almacen
             this.gridEntradasDisponibles.EnableHeadersVisualStyles = false;
             this.gridEntradasDisponibles.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.gridEntradasDisponibles.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.gridEntradasDisponibles.Location = new System.Drawing.Point(10, 65);
+            this.gridEntradasDisponibles.Location = new System.Drawing.Point(180, 65);
             this.gridEntradasDisponibles.Name = "gridEntradasDisponibles";
             this.gridEntradasDisponibles.ReadOnly = true;
             this.gridEntradasDisponibles.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
@@ -358,7 +422,7 @@ namespace Almacen
             this.gridEntradasDisponibles.RowHeadersVisible = false;
             this.gridEntradasDisponibles.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridEntradasDisponibles.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridEntradasDisponibles.Size = new System.Drawing.Size(717, 120);
+            this.gridEntradasDisponibles.Size = new System.Drawing.Size(540, 173);
             this.gridEntradasDisponibles.TabIndex = 2;
             this.gridEntradasDisponibles.Visible = false;
             // 
@@ -368,7 +432,7 @@ namespace Almacen
             this.btnSeleccionarEntrada.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSeleccionarEntrada.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold);
             this.btnSeleccionarEntrada.ForeColor = System.Drawing.Color.White;
-            this.btnSeleccionarEntrada.Location = new System.Drawing.Point(10, 192);
+            this.btnSeleccionarEntrada.Location = new System.Drawing.Point(520, 29);
             this.btnSeleccionarEntrada.Name = "btnSeleccionarEntrada";
             this.btnSeleccionarEntrada.Size = new System.Drawing.Size(200, 30);
             this.btnSeleccionarEntrada.TabIndex = 3;
@@ -382,20 +446,15 @@ namespace Almacen
             this.lblEntradaSeleccionada.AutoSize = true;
             this.lblEntradaSeleccionada.FontSize = MetroFramework.MetroLabelSize.Small;
             this.lblEntradaSeleccionada.ForeColor = System.Drawing.Color.Green;
-            this.lblEntradaSeleccionada.Location = new System.Drawing.Point(220, 198);
+            this.lblEntradaSeleccionada.Location = new System.Drawing.Point(183, 241);
             this.lblEntradaSeleccionada.Name = "lblEntradaSeleccionada";
-            this.lblEntradaSeleccionada.Size = new System.Drawing.Size(0, 0);
+            this.lblEntradaSeleccionada.Size = new System.Drawing.Size(10, 15);
             this.lblEntradaSeleccionada.TabIndex = 4;
+            this.lblEntradaSeleccionada.Text = " ";
+            this.lblEntradaSeleccionada.UseCustomBackColor = true;
+            this.lblEntradaSeleccionada.UseCustomForeColor = true;
+            this.lblEntradaSeleccionada.UseStyleColors = true;
             this.lblEntradaSeleccionada.Visible = false;
-            // 
-            // lblFolioSalida
-            // 
-            this.lblFolioSalida.AutoSize = true;
-            this.lblFolioSalida.Location = new System.Drawing.Point(10, 235);
-            this.lblFolioSalida.Name = "lblFolioSalida";
-            this.lblFolioSalida.Size = new System.Drawing.Size(80, 19);
-            this.lblFolioSalida.TabIndex = 5;
-            this.lblFolioSalida.Text = "Folio Salida:";
             // 
             // txtFolioSalida
             // 
@@ -413,10 +472,11 @@ namespace Almacen
             this.txtFolioSalida.CustomButton.Visible = false;
             this.txtFolioSalida.Enabled = false;
             this.txtFolioSalida.Lines = new string[0];
-            this.txtFolioSalida.Location = new System.Drawing.Point(10, 257);
+            this.txtFolioSalida.Location = new System.Drawing.Point(180, 329);
             this.txtFolioSalida.MaxLength = 32767;
             this.txtFolioSalida.Name = "txtFolioSalida";
             this.txtFolioSalida.PasswordChar = '\0';
+            this.txtFolioSalida.PromptText = "Folio";
             this.txtFolioSalida.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFolioSalida.SelectedText = "";
             this.txtFolioSalida.SelectionLength = 0;
@@ -425,121 +485,37 @@ namespace Almacen
             this.txtFolioSalida.Size = new System.Drawing.Size(150, 23);
             this.txtFolioSalida.TabIndex = 6;
             this.txtFolioSalida.UseSelectable = true;
+            this.txtFolioSalida.WaterMark = "Folio";
             this.txtFolioSalida.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFolioSalida.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblChoferSalida
-            // 
-            this.lblChoferSalida.AutoSize = true;
-            this.lblChoferSalida.Location = new System.Drawing.Point(180, 235);
-            this.lblChoferSalida.Name = "lblChoferSalida";
-            this.lblChoferSalida.Size = new System.Drawing.Size(53, 19);
-            this.lblChoferSalida.TabIndex = 7;
-            this.lblChoferSalida.Text = "Chofer:";
             // 
             // cmbChoferSalida
             // 
             this.cmbChoferSalida.Enabled = false;
             this.cmbChoferSalida.ItemHeight = 23;
-            this.cmbChoferSalida.Location = new System.Drawing.Point(180, 257);
+            this.cmbChoferSalida.Location = new System.Drawing.Point(350, 329);
             this.cmbChoferSalida.Name = "cmbChoferSalida";
+            this.cmbChoferSalida.PromptText = "Chofer";
             this.cmbChoferSalida.Size = new System.Drawing.Size(200, 29);
             this.cmbChoferSalida.TabIndex = 8;
             this.cmbChoferSalida.UseSelectable = true;
             // 
-            // lblDestinoSalida
-            // 
-            this.lblDestinoSalida.AutoSize = true;
-            this.lblDestinoSalida.Location = new System.Drawing.Point(400, 235);
-            this.lblDestinoSalida.Name = "lblDestinoSalida";
-            this.lblDestinoSalida.Size = new System.Drawing.Size(55, 19);
-            this.lblDestinoSalida.TabIndex = 9;
-            this.lblDestinoSalida.Text = "Destino:";
-            // 
-            // txtDestinoSalida
-            // 
-            // 
-            // 
-            // 
-            this.txtDestinoSalida.CustomButton.Image = null;
-            this.txtDestinoSalida.CustomButton.Location = new System.Drawing.Point(158, 1);
-            this.txtDestinoSalida.CustomButton.Name = "";
-            this.txtDestinoSalida.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtDestinoSalida.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtDestinoSalida.CustomButton.TabIndex = 1;
-            this.txtDestinoSalida.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtDestinoSalida.CustomButton.UseSelectable = true;
-            this.txtDestinoSalida.CustomButton.Visible = false;
-            this.txtDestinoSalida.Enabled = false;
-            this.txtDestinoSalida.Lines = new string[0];
-            this.txtDestinoSalida.Location = new System.Drawing.Point(400, 257);
-            this.txtDestinoSalida.MaxLength = 32767;
-            this.txtDestinoSalida.Name = "txtDestinoSalida";
-            this.txtDestinoSalida.PasswordChar = '\0';
-            this.txtDestinoSalida.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtDestinoSalida.SelectedText = "";
-            this.txtDestinoSalida.SelectionLength = 0;
-            this.txtDestinoSalida.SelectionStart = 0;
-            this.txtDestinoSalida.ShortcutsEnabled = true;
-            this.txtDestinoSalida.Size = new System.Drawing.Size(180, 23);
-            this.txtDestinoSalida.TabIndex = 10;
-            this.txtDestinoSalida.UseSelectable = true;
-            this.txtDestinoSalida.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtDestinoSalida.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblProcedenciaSalida
-            // 
-            this.lblProcedenciaSalida.AutoSize = true;
-            this.lblProcedenciaSalida.Location = new System.Drawing.Point(13, 314);
-            this.lblProcedenciaSalida.Name = "lblProcedenciaSalida";
-            this.lblProcedenciaSalida.Size = new System.Drawing.Size(84, 19);
-            this.lblProcedenciaSalida.TabIndex = 11;
-            this.lblProcedenciaSalida.Text = "Procedencia:";
-            // 
-            // txtProcedenciaSalida
-            // 
-            // 
-            // 
-            // 
-            this.txtProcedenciaSalida.CustomButton.Image = null;
-            this.txtProcedenciaSalida.CustomButton.Location = new System.Drawing.Point(258, 1);
-            this.txtProcedenciaSalida.CustomButton.Name = "";
-            this.txtProcedenciaSalida.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtProcedenciaSalida.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtProcedenciaSalida.CustomButton.TabIndex = 1;
-            this.txtProcedenciaSalida.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtProcedenciaSalida.CustomButton.UseSelectable = true;
-            this.txtProcedenciaSalida.CustomButton.Visible = false;
-            this.txtProcedenciaSalida.Enabled = false;
-            this.txtProcedenciaSalida.Lines = new string[0];
-            this.txtProcedenciaSalida.Location = new System.Drawing.Point(10, 336);
-            this.txtProcedenciaSalida.MaxLength = 32767;
-            this.txtProcedenciaSalida.Name = "txtProcedenciaSalida";
-            this.txtProcedenciaSalida.PasswordChar = '\0';
-            this.txtProcedenciaSalida.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtProcedenciaSalida.SelectedText = "";
-            this.txtProcedenciaSalida.SelectionLength = 0;
-            this.txtProcedenciaSalida.SelectionStart = 0;
-            this.txtProcedenciaSalida.ShortcutsEnabled = true;
-            this.txtProcedenciaSalida.Size = new System.Drawing.Size(280, 23);
-            this.txtProcedenciaSalida.TabIndex = 12;
-            this.txtProcedenciaSalida.UseSelectable = true;
-            this.txtProcedenciaSalida.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtProcedenciaSalida.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
             // lblCantidadSalida
             // 
             this.lblCantidadSalida.AutoSize = true;
-            this.lblCantidadSalida.Location = new System.Drawing.Point(303, 314);
+            this.lblCantidadSalida.Location = new System.Drawing.Point(570, 307);
             this.lblCantidadSalida.Name = "lblCantidadSalida";
             this.lblCantidadSalida.Size = new System.Drawing.Size(117, 19);
-            this.lblCantidadSalida.TabIndex = 13;
+            this.lblCantidadSalida.TabIndex = 9;
             this.lblCantidadSalida.Text = "Cantidad a retirar:";
+            this.lblCantidadSalida.UseCustomBackColor = true;
+            this.lblCantidadSalida.UseCustomForeColor = true;
+            this.lblCantidadSalida.UseStyleColors = true;
             // 
             // nudCantidadSalida
             // 
             this.nudCantidadSalida.Enabled = false;
-            this.nudCantidadSalida.Location = new System.Drawing.Point(303, 336);
+            this.nudCantidadSalida.Location = new System.Drawing.Point(570, 329);
             this.nudCantidadSalida.Maximum = new decimal(new int[] {
             99999,
             0,
@@ -547,16 +523,7 @@ namespace Almacen
             0});
             this.nudCantidadSalida.Name = "nudCantidadSalida";
             this.nudCantidadSalida.Size = new System.Drawing.Size(120, 20);
-            this.nudCantidadSalida.TabIndex = 14;
-            // 
-            // lblObservacionesSalida
-            // 
-            this.lblObservacionesSalida.AutoSize = true;
-            this.lblObservacionesSalida.Location = new System.Drawing.Point(433, 314);
-            this.lblObservacionesSalida.Name = "lblObservacionesSalida";
-            this.lblObservacionesSalida.Size = new System.Drawing.Size(98, 19);
-            this.lblObservacionesSalida.TabIndex = 15;
-            this.lblObservacionesSalida.Text = "Observaciones:";
+            this.nudCantidadSalida.TabIndex = 10;
             // 
             // txtObservacionesSalida
             // 
@@ -564,7 +531,7 @@ namespace Almacen
             // 
             // 
             this.txtObservacionesSalida.CustomButton.Image = null;
-            this.txtObservacionesSalida.CustomButton.Location = new System.Drawing.Point(216, 1);
+            this.txtObservacionesSalida.CustomButton.Location = new System.Drawing.Point(335, 1);
             this.txtObservacionesSalida.CustomButton.Name = "";
             this.txtObservacionesSalida.CustomButton.Size = new System.Drawing.Size(21, 21);
             this.txtObservacionesSalida.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
@@ -574,18 +541,20 @@ namespace Almacen
             this.txtObservacionesSalida.CustomButton.Visible = false;
             this.txtObservacionesSalida.Enabled = false;
             this.txtObservacionesSalida.Lines = new string[0];
-            this.txtObservacionesSalida.Location = new System.Drawing.Point(433, 336);
+            this.txtObservacionesSalida.Location = new System.Drawing.Point(13, 377);
             this.txtObservacionesSalida.MaxLength = 32767;
             this.txtObservacionesSalida.Name = "txtObservacionesSalida";
             this.txtObservacionesSalida.PasswordChar = '\0';
+            this.txtObservacionesSalida.PromptText = "Observaciones";
             this.txtObservacionesSalida.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservacionesSalida.SelectedText = "";
             this.txtObservacionesSalida.SelectionLength = 0;
             this.txtObservacionesSalida.SelectionStart = 0;
             this.txtObservacionesSalida.ShortcutsEnabled = true;
-            this.txtObservacionesSalida.Size = new System.Drawing.Size(238, 23);
-            this.txtObservacionesSalida.TabIndex = 16;
+            this.txtObservacionesSalida.Size = new System.Drawing.Size(357, 23);
+            this.txtObservacionesSalida.TabIndex = 12;
             this.txtObservacionesSalida.UseSelectable = true;
+            this.txtObservacionesSalida.WaterMark = "Observaciones";
             this.txtObservacionesSalida.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtObservacionesSalida.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
             // 
@@ -596,10 +565,10 @@ namespace Almacen
             this.btnRegistrarSalida.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRegistrarSalida.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold);
             this.btnRegistrarSalida.ForeColor = System.Drawing.Color.White;
-            this.btnRegistrarSalida.Location = new System.Drawing.Point(10, 403);
+            this.btnRegistrarSalida.Location = new System.Drawing.Point(13, 412);
             this.btnRegistrarSalida.Name = "btnRegistrarSalida";
             this.btnRegistrarSalida.Size = new System.Drawing.Size(717, 45);
-            this.btnRegistrarSalida.TabIndex = 17;
+            this.btnRegistrarSalida.TabIndex = 13;
             this.btnRegistrarSalida.Text = "📤 REGISTRAR SALIDA";
             this.btnRegistrarSalida.UseVisualStyleBackColor = false;
             this.btnRegistrarSalida.Click += new System.EventHandler(this.btnRegistrarSalida_Click);
@@ -607,30 +576,23 @@ namespace Almacen
             // panelEntrada
             // 
             this.panelEntrada.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(248)))), ((int)(((byte)(255)))));
+            this.panelEntrada.Controls.Add(this.metroLabel3);
+            this.panelEntrada.Controls.Add(this.metroLabel2);
+            this.panelEntrada.Controls.Add(this.CbbProcedenciaEntrada);
+            this.panelEntrada.Controls.Add(this.CbbDestinoEntrada);
+            this.panelEntrada.Controls.Add(this.MulticolumCbLogoEntrada);
             this.panelEntrada.Controls.Add(this.lblTituloEntrada);
             this.panelEntrada.Controls.Add(this.lblFechaEntrada);
             this.panelEntrada.Controls.Add(this.dtpFechaEntrada);
-            this.panelEntrada.Controls.Add(this.lblFolioEntrada);
             this.panelEntrada.Controls.Add(this.txtFolioEntrada);
-            this.panelEntrada.Controls.Add(this.lblProductorEntrada);
             this.panelEntrada.Controls.Add(this.cmbProductorEntrada);
-            this.panelEntrada.Controls.Add(this.lblTipoEntrada);
             this.panelEntrada.Controls.Add(this.cmbTipoEntrada);
-            this.panelEntrada.Controls.Add(this.lblAlmacenamientoEntrada);
             this.panelEntrada.Controls.Add(this.cmbAlmacenamientoEntrada);
             this.panelEntrada.Controls.Add(this.lblLogoEntrada);
-            this.panelEntrada.Controls.Add(this.txtLogoEntrada);
-            this.panelEntrada.Controls.Add(this.lblVariedadEntrada);
             this.panelEntrada.Controls.Add(this.cmbVariedadEntrada);
-            this.panelEntrada.Controls.Add(this.lblChoferEntrada);
             this.panelEntrada.Controls.Add(this.cmbChoferEntrada);
-            this.panelEntrada.Controls.Add(this.lblDestinoEntrada);
-            this.panelEntrada.Controls.Add(this.txtDestinoEntrada);
-            this.panelEntrada.Controls.Add(this.lblProcedenciaEntrada);
-            this.panelEntrada.Controls.Add(this.txtProcedenciaEntrada);
             this.panelEntrada.Controls.Add(this.lblCantidadEntrada);
             this.panelEntrada.Controls.Add(this.nudCantidadEntrada);
-            this.panelEntrada.Controls.Add(this.lblObservacionesEntrada);
             this.panelEntrada.Controls.Add(this.txtObservacionesEntrada);
             this.panelEntrada.Controls.Add(this.btnRegistrarEntrada);
             this.panelEntrada.Dock = System.Windows.Forms.DockStyle.Left;
@@ -639,6 +601,51 @@ namespace Almacen
             this.panelEntrada.Padding = new System.Windows.Forms.Padding(10);
             this.panelEntrada.Size = new System.Drawing.Size(600, 470);
             this.panelEntrada.TabIndex = 1;
+            // 
+            // CbbDestinoEntrada
+            // 
+            this.CbbDestinoEntrada.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.CbbDestinoEntrada.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.CbbDestinoEntrada.FormattingEnabled = true;
+            this.CbbDestinoEntrada.Items.AddRange(new object[] {
+            "Cuauhtemoc",
+            "Chihuahua",
+            "Guerrero"});
+            this.CbbDestinoEntrada.Location = new System.Drawing.Point(10, 286);
+            this.CbbDestinoEntrada.Name = "CbbDestinoEntrada";
+            this.CbbDestinoEntrada.Size = new System.Drawing.Size(250, 21);
+            this.CbbDestinoEntrada.TabIndex = 27;
+            // 
+            // MulticolumCbLogoEntrada
+            // 
+            this.MulticolumCbLogoEntrada.AutoSizeDropDownHeight = true;
+            this.MulticolumCbLogoEntrada.AutoSizeDropDownToBestFit = true;
+            // 
+            // MulticolumCbLogoEntrada.NestedRadGridView
+            // 
+            this.MulticolumCbLogoEntrada.EditorControl.BackColor = System.Drawing.SystemColors.Window;
+            this.MulticolumCbLogoEntrada.EditorControl.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.MulticolumCbLogoEntrada.EditorControl.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.MulticolumCbLogoEntrada.EditorControl.Location = new System.Drawing.Point(0, 0);
+            // 
+            // 
+            // 
+            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.AllowAddNewRow = false;
+            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.AllowCellContextMenu = false;
+            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.AllowColumnChooser = false;
+            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.EnableGrouping = false;
+            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.ShowFilteringRow = false;
+            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.ViewDefinition = tableViewDefinition4;
+            this.MulticolumCbLogoEntrada.EditorControl.Name = "NestedRadGridView";
+            this.MulticolumCbLogoEntrada.EditorControl.ReadOnly = true;
+            this.MulticolumCbLogoEntrada.EditorControl.ShowGroupPanel = false;
+            this.MulticolumCbLogoEntrada.EditorControl.Size = new System.Drawing.Size(240, 150);
+            this.MulticolumCbLogoEntrada.EditorControl.TabIndex = 0;
+            this.MulticolumCbLogoEntrada.Location = new System.Drawing.Point(10, 225);
+            this.MulticolumCbLogoEntrada.Name = "MulticolumCbLogoEntrada";
+            this.MulticolumCbLogoEntrada.Size = new System.Drawing.Size(178, 20);
+            this.MulticolumCbLogoEntrada.TabIndex = 26;
+            this.MulticolumCbLogoEntrada.TabStop = false;
             // 
             // lblTituloEntrada
             // 
@@ -651,32 +658,29 @@ namespace Almacen
             this.lblTituloEntrada.Size = new System.Drawing.Size(233, 25);
             this.lblTituloEntrada.TabIndex = 0;
             this.lblTituloEntrada.Text = "📥 REGISTRAR ENTRADA";
+            this.lblTituloEntrada.UseCustomBackColor = true;
+            this.lblTituloEntrada.UseCustomForeColor = true;
+            this.lblTituloEntrada.UseStyleColors = true;
             // 
             // lblFechaEntrada
             // 
             this.lblFechaEntrada.AutoSize = true;
-            this.lblFechaEntrada.Location = new System.Drawing.Point(10, 46);
+            this.lblFechaEntrada.Location = new System.Drawing.Point(10, 67);
             this.lblFechaEntrada.Name = "lblFechaEntrada";
             this.lblFechaEntrada.Size = new System.Drawing.Size(46, 19);
             this.lblFechaEntrada.TabIndex = 1;
             this.lblFechaEntrada.Text = "Fecha:";
+            this.lblFechaEntrada.UseCustomBackColor = true;
+            this.lblFechaEntrada.UseCustomForeColor = true;
+            this.lblFechaEntrada.UseStyleColors = true;
             // 
             // dtpFechaEntrada
             // 
             this.dtpFechaEntrada.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtpFechaEntrada.Location = new System.Drawing.Point(10, 68);
+            this.dtpFechaEntrada.Location = new System.Drawing.Point(10, 89);
             this.dtpFechaEntrada.Name = "dtpFechaEntrada";
             this.dtpFechaEntrada.Size = new System.Drawing.Size(120, 20);
             this.dtpFechaEntrada.TabIndex = 2;
-            // 
-            // lblFolioEntrada
-            // 
-            this.lblFolioEntrada.AutoSize = true;
-            this.lblFolioEntrada.Location = new System.Drawing.Point(150, 46);
-            this.lblFolioEntrada.Name = "lblFolioEntrada";
-            this.lblFolioEntrada.Size = new System.Drawing.Size(41, 19);
-            this.lblFolioEntrada.TabIndex = 3;
-            this.lblFolioEntrada.Text = "Folio:";
             // 
             // txtFolioEntrada
             // 
@@ -693,10 +697,11 @@ namespace Almacen
             this.txtFolioEntrada.CustomButton.UseSelectable = true;
             this.txtFolioEntrada.CustomButton.Visible = false;
             this.txtFolioEntrada.Lines = new string[0];
-            this.txtFolioEntrada.Location = new System.Drawing.Point(150, 68);
+            this.txtFolioEntrada.Location = new System.Drawing.Point(150, 89);
             this.txtFolioEntrada.MaxLength = 32767;
             this.txtFolioEntrada.Name = "txtFolioEntrada";
             this.txtFolioEntrada.PasswordChar = '\0';
+            this.txtFolioEntrada.PromptText = "Folio";
             this.txtFolioEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFolioEntrada.SelectedText = "";
             this.txtFolioEntrada.SelectionLength = 0;
@@ -705,35 +710,19 @@ namespace Almacen
             this.txtFolioEntrada.Size = new System.Drawing.Size(150, 23);
             this.txtFolioEntrada.TabIndex = 4;
             this.txtFolioEntrada.UseSelectable = true;
+            this.txtFolioEntrada.WaterMark = "Folio";
             this.txtFolioEntrada.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtFolioEntrada.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblProductorEntrada
-            // 
-            this.lblProductorEntrada.AutoSize = true;
-            this.lblProductorEntrada.Location = new System.Drawing.Point(13, 116);
-            this.lblProductorEntrada.Name = "lblProductorEntrada";
-            this.lblProductorEntrada.Size = new System.Drawing.Size(72, 19);
-            this.lblProductorEntrada.TabIndex = 5;
-            this.lblProductorEntrada.Text = "Productor:";
             // 
             // cmbProductorEntrada
             // 
             this.cmbProductorEntrada.ItemHeight = 23;
-            this.cmbProductorEntrada.Location = new System.Drawing.Point(13, 138);
+            this.cmbProductorEntrada.Location = new System.Drawing.Point(10, 154);
             this.cmbProductorEntrada.Name = "cmbProductorEntrada";
+            this.cmbProductorEntrada.PromptText = "Productor";
             this.cmbProductorEntrada.Size = new System.Drawing.Size(290, 29);
             this.cmbProductorEntrada.TabIndex = 6;
             this.cmbProductorEntrada.UseSelectable = true;
-            // 
-            // lblTipoEntrada
-            // 
-            this.lblTipoEntrada.AutoSize = true;
-            this.lblTipoEntrada.Location = new System.Drawing.Point(313, 116);
-            this.lblTipoEntrada.Name = "lblTipoEntrada";
-            this.lblTipoEntrada.Size = new System.Drawing.Size(38, 19);
-            this.lblTipoEntrada.TabIndex = 7;
-            this.lblTipoEntrada.Text = "Tipo:";
             // 
             // cmbTipoEntrada
             // 
@@ -741,20 +730,13 @@ namespace Almacen
             this.cmbTipoEntrada.Items.AddRange(new object[] {
             "LLENOS",
             "VACIOS"});
-            this.cmbTipoEntrada.Location = new System.Drawing.Point(313, 138);
+            this.cmbTipoEntrada.Location = new System.Drawing.Point(310, 154);
             this.cmbTipoEntrada.Name = "cmbTipoEntrada";
+            this.cmbTipoEntrada.PromptText = "Tipo";
             this.cmbTipoEntrada.Size = new System.Drawing.Size(120, 29);
             this.cmbTipoEntrada.TabIndex = 8;
             this.cmbTipoEntrada.UseSelectable = true;
-            // 
-            // lblAlmacenamientoEntrada
-            // 
-            this.lblAlmacenamientoEntrada.AutoSize = true;
-            this.lblAlmacenamientoEntrada.Location = new System.Drawing.Point(443, 116);
-            this.lblAlmacenamientoEntrada.Name = "lblAlmacenamientoEntrada";
-            this.lblAlmacenamientoEntrada.Size = new System.Drawing.Size(111, 19);
-            this.lblAlmacenamientoEntrada.TabIndex = 9;
-            this.lblAlmacenamientoEntrada.Text = "Almacenamiento:";
+            this.cmbTipoEntrada.SelectedIndexChanged += new System.EventHandler(this.cmbTipoEntrada_SelectedIndexChanged);
             // 
             // cmbAlmacenamientoEntrada
             // 
@@ -762,8 +744,9 @@ namespace Almacen
             this.cmbAlmacenamientoEntrada.Items.AddRange(new object[] {
             "ATMOSFERA",
             "CONVENCIONAL"});
-            this.cmbAlmacenamientoEntrada.Location = new System.Drawing.Point(443, 138);
+            this.cmbAlmacenamientoEntrada.Location = new System.Drawing.Point(440, 154);
             this.cmbAlmacenamientoEntrada.Name = "cmbAlmacenamientoEntrada";
+            this.cmbAlmacenamientoEntrada.PromptText = "Almacenamiento";
             this.cmbAlmacenamientoEntrada.Size = new System.Drawing.Size(140, 29);
             this.cmbAlmacenamientoEntrada.TabIndex = 10;
             this.cmbAlmacenamientoEntrada.UseSelectable = true;
@@ -771,168 +754,50 @@ namespace Almacen
             // lblLogoEntrada
             // 
             this.lblLogoEntrada.AutoSize = true;
-            this.lblLogoEntrada.Location = new System.Drawing.Point(13, 186);
+            this.lblLogoEntrada.Location = new System.Drawing.Point(10, 203);
             this.lblLogoEntrada.Name = "lblLogoEntrada";
             this.lblLogoEntrada.Size = new System.Drawing.Size(42, 19);
             this.lblLogoEntrada.TabIndex = 11;
             this.lblLogoEntrada.Text = "Logo:";
-            // 
-            // txtLogoEntrada
-            // 
-            // 
-            // 
-            // 
-            this.txtLogoEntrada.CustomButton.Image = null;
-            this.txtLogoEntrada.CustomButton.Location = new System.Drawing.Point(178, 1);
-            this.txtLogoEntrada.CustomButton.Name = "";
-            this.txtLogoEntrada.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtLogoEntrada.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtLogoEntrada.CustomButton.TabIndex = 1;
-            this.txtLogoEntrada.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtLogoEntrada.CustomButton.UseSelectable = true;
-            this.txtLogoEntrada.CustomButton.Visible = false;
-            this.txtLogoEntrada.Lines = new string[0];
-            this.txtLogoEntrada.Location = new System.Drawing.Point(13, 208);
-            this.txtLogoEntrada.MaxLength = 32767;
-            this.txtLogoEntrada.Name = "txtLogoEntrada";
-            this.txtLogoEntrada.PasswordChar = '\0';
-            this.txtLogoEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtLogoEntrada.SelectedText = "";
-            this.txtLogoEntrada.SelectionLength = 0;
-            this.txtLogoEntrada.SelectionStart = 0;
-            this.txtLogoEntrada.ShortcutsEnabled = true;
-            this.txtLogoEntrada.Size = new System.Drawing.Size(200, 23);
-            this.txtLogoEntrada.TabIndex = 12;
-            this.txtLogoEntrada.UseSelectable = true;
-            this.txtLogoEntrada.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtLogoEntrada.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblVariedadEntrada
-            // 
-            this.lblVariedadEntrada.AutoSize = true;
-            this.lblVariedadEntrada.Location = new System.Drawing.Point(223, 186);
-            this.lblVariedadEntrada.Name = "lblVariedadEntrada";
-            this.lblVariedadEntrada.Size = new System.Drawing.Size(63, 19);
-            this.lblVariedadEntrada.TabIndex = 13;
-            this.lblVariedadEntrada.Text = "Variedad:";
+            this.lblLogoEntrada.UseCustomBackColor = true;
+            this.lblLogoEntrada.UseCustomForeColor = true;
+            this.lblLogoEntrada.UseStyleColors = true;
             // 
             // cmbVariedadEntrada
             // 
             this.cmbVariedadEntrada.ItemHeight = 23;
-            this.cmbVariedadEntrada.Location = new System.Drawing.Point(223, 208);
+            this.cmbVariedadEntrada.Location = new System.Drawing.Point(219, 225);
             this.cmbVariedadEntrada.Name = "cmbVariedadEntrada";
+            this.cmbVariedadEntrada.PromptText = "Variedad";
             this.cmbVariedadEntrada.Size = new System.Drawing.Size(180, 29);
             this.cmbVariedadEntrada.TabIndex = 14;
             this.cmbVariedadEntrada.UseSelectable = true;
             // 
-            // lblChoferEntrada
-            // 
-            this.lblChoferEntrada.AutoSize = true;
-            this.lblChoferEntrada.Location = new System.Drawing.Point(413, 186);
-            this.lblChoferEntrada.Name = "lblChoferEntrada";
-            this.lblChoferEntrada.Size = new System.Drawing.Size(53, 19);
-            this.lblChoferEntrada.TabIndex = 15;
-            this.lblChoferEntrada.Text = "Chofer:";
-            // 
             // cmbChoferEntrada
             // 
             this.cmbChoferEntrada.ItemHeight = 23;
-            this.cmbChoferEntrada.Location = new System.Drawing.Point(413, 208);
+            this.cmbChoferEntrada.Location = new System.Drawing.Point(409, 225);
             this.cmbChoferEntrada.Name = "cmbChoferEntrada";
+            this.cmbChoferEntrada.PromptText = "Chofer";
             this.cmbChoferEntrada.Size = new System.Drawing.Size(170, 29);
             this.cmbChoferEntrada.TabIndex = 16;
             this.cmbChoferEntrada.UseSelectable = true;
             // 
-            // lblDestinoEntrada
-            // 
-            this.lblDestinoEntrada.AutoSize = true;
-            this.lblDestinoEntrada.Location = new System.Drawing.Point(13, 257);
-            this.lblDestinoEntrada.Name = "lblDestinoEntrada";
-            this.lblDestinoEntrada.Size = new System.Drawing.Size(55, 19);
-            this.lblDestinoEntrada.TabIndex = 17;
-            this.lblDestinoEntrada.Text = "Destino:";
-            // 
-            // txtDestinoEntrada
-            // 
-            // 
-            // 
-            // 
-            this.txtDestinoEntrada.CustomButton.Image = null;
-            this.txtDestinoEntrada.CustomButton.Location = new System.Drawing.Point(258, 1);
-            this.txtDestinoEntrada.CustomButton.Name = "";
-            this.txtDestinoEntrada.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtDestinoEntrada.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtDestinoEntrada.CustomButton.TabIndex = 1;
-            this.txtDestinoEntrada.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtDestinoEntrada.CustomButton.UseSelectable = true;
-            this.txtDestinoEntrada.CustomButton.Visible = false;
-            this.txtDestinoEntrada.Lines = new string[0];
-            this.txtDestinoEntrada.Location = new System.Drawing.Point(13, 280);
-            this.txtDestinoEntrada.MaxLength = 32767;
-            this.txtDestinoEntrada.Name = "txtDestinoEntrada";
-            this.txtDestinoEntrada.PasswordChar = '\0';
-            this.txtDestinoEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtDestinoEntrada.SelectedText = "";
-            this.txtDestinoEntrada.SelectionLength = 0;
-            this.txtDestinoEntrada.SelectionStart = 0;
-            this.txtDestinoEntrada.ShortcutsEnabled = true;
-            this.txtDestinoEntrada.Size = new System.Drawing.Size(280, 23);
-            this.txtDestinoEntrada.TabIndex = 18;
-            this.txtDestinoEntrada.UseSelectable = true;
-            this.txtDestinoEntrada.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtDestinoEntrada.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
-            // lblProcedenciaEntrada
-            // 
-            this.lblProcedenciaEntrada.AutoSize = true;
-            this.lblProcedenciaEntrada.Location = new System.Drawing.Point(303, 257);
-            this.lblProcedenciaEntrada.Name = "lblProcedenciaEntrada";
-            this.lblProcedenciaEntrada.Size = new System.Drawing.Size(84, 19);
-            this.lblProcedenciaEntrada.TabIndex = 19;
-            this.lblProcedenciaEntrada.Text = "Procedencia:";
-            // 
-            // txtProcedenciaEntrada
-            // 
-            // 
-            // 
-            // 
-            this.txtProcedenciaEntrada.CustomButton.Image = null;
-            this.txtProcedenciaEntrada.CustomButton.Location = new System.Drawing.Point(255, 1);
-            this.txtProcedenciaEntrada.CustomButton.Name = "";
-            this.txtProcedenciaEntrada.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtProcedenciaEntrada.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtProcedenciaEntrada.CustomButton.TabIndex = 1;
-            this.txtProcedenciaEntrada.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtProcedenciaEntrada.CustomButton.UseSelectable = true;
-            this.txtProcedenciaEntrada.CustomButton.Visible = false;
-            this.txtProcedenciaEntrada.Lines = new string[0];
-            this.txtProcedenciaEntrada.Location = new System.Drawing.Point(303, 280);
-            this.txtProcedenciaEntrada.MaxLength = 32767;
-            this.txtProcedenciaEntrada.Name = "txtProcedenciaEntrada";
-            this.txtProcedenciaEntrada.PasswordChar = '\0';
-            this.txtProcedenciaEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtProcedenciaEntrada.SelectedText = "";
-            this.txtProcedenciaEntrada.SelectionLength = 0;
-            this.txtProcedenciaEntrada.SelectionStart = 0;
-            this.txtProcedenciaEntrada.ShortcutsEnabled = true;
-            this.txtProcedenciaEntrada.Size = new System.Drawing.Size(277, 23);
-            this.txtProcedenciaEntrada.TabIndex = 20;
-            this.txtProcedenciaEntrada.UseSelectable = true;
-            this.txtProcedenciaEntrada.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtProcedenciaEntrada.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            // 
             // lblCantidadEntrada
             // 
             this.lblCantidadEntrada.AutoSize = true;
-            this.lblCantidadEntrada.Location = new System.Drawing.Point(13, 314);
+            this.lblCantidadEntrada.Location = new System.Drawing.Point(10, 317);
             this.lblCantidadEntrada.Name = "lblCantidadEntrada";
             this.lblCantidadEntrada.Size = new System.Drawing.Size(65, 19);
             this.lblCantidadEntrada.TabIndex = 21;
             this.lblCantidadEntrada.Text = "Cantidad:";
+            this.lblCantidadEntrada.UseCustomBackColor = true;
+            this.lblCantidadEntrada.UseCustomForeColor = true;
+            this.lblCantidadEntrada.UseStyleColors = true;
             // 
             // nudCantidadEntrada
             // 
-            this.nudCantidadEntrada.Location = new System.Drawing.Point(13, 336);
+            this.nudCantidadEntrada.Location = new System.Drawing.Point(10, 339);
             this.nudCantidadEntrada.Maximum = new decimal(new int[] {
             99999,
             0,
@@ -941,15 +806,6 @@ namespace Almacen
             this.nudCantidadEntrada.Name = "nudCantidadEntrada";
             this.nudCantidadEntrada.Size = new System.Drawing.Size(120, 20);
             this.nudCantidadEntrada.TabIndex = 22;
-            // 
-            // lblObservacionesEntrada
-            // 
-            this.lblObservacionesEntrada.AutoSize = true;
-            this.lblObservacionesEntrada.Location = new System.Drawing.Point(150, 314);
-            this.lblObservacionesEntrada.Name = "lblObservacionesEntrada";
-            this.lblObservacionesEntrada.Size = new System.Drawing.Size(98, 19);
-            this.lblObservacionesEntrada.TabIndex = 23;
-            this.lblObservacionesEntrada.Text = "Observaciones:";
             // 
             // txtObservacionesEntrada
             // 
@@ -966,10 +822,11 @@ namespace Almacen
             this.txtObservacionesEntrada.CustomButton.UseSelectable = true;
             this.txtObservacionesEntrada.CustomButton.Visible = false;
             this.txtObservacionesEntrada.Lines = new string[0];
-            this.txtObservacionesEntrada.Location = new System.Drawing.Point(150, 336);
+            this.txtObservacionesEntrada.Location = new System.Drawing.Point(147, 339);
             this.txtObservacionesEntrada.MaxLength = 32767;
             this.txtObservacionesEntrada.Name = "txtObservacionesEntrada";
             this.txtObservacionesEntrada.PasswordChar = '\0';
+            this.txtObservacionesEntrada.PromptText = "Observaciones";
             this.txtObservacionesEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservacionesEntrada.SelectedText = "";
             this.txtObservacionesEntrada.SelectionLength = 0;
@@ -978,6 +835,7 @@ namespace Almacen
             this.txtObservacionesEntrada.Size = new System.Drawing.Size(430, 23);
             this.txtObservacionesEntrada.TabIndex = 24;
             this.txtObservacionesEntrada.UseSelectable = true;
+            this.txtObservacionesEntrada.WaterMark = "Observaciones";
             this.txtObservacionesEntrada.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtObservacionesEntrada.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
             // 
@@ -987,7 +845,7 @@ namespace Almacen
             this.btnRegistrarEntrada.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnRegistrarEntrada.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold);
             this.btnRegistrarEntrada.ForeColor = System.Drawing.Color.White;
-            this.btnRegistrarEntrada.Location = new System.Drawing.Point(13, 403);
+            this.btnRegistrarEntrada.Location = new System.Drawing.Point(13, 412);
             this.btnRegistrarEntrada.Name = "btnRegistrarEntrada";
             this.btnRegistrarEntrada.Size = new System.Drawing.Size(570, 45);
             this.btnRegistrarEntrada.TabIndex = 25;
@@ -995,10 +853,49 @@ namespace Almacen
             this.btnRegistrarEntrada.UseVisualStyleBackColor = false;
             this.btnRegistrarEntrada.Click += new System.EventHandler(this.btnRegistrarEntrada_Click);
             // 
+            // CbbProcedenciaEntrada
+            // 
+            this.CbbProcedenciaEntrada.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.CbbProcedenciaEntrada.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.CbbProcedenciaEntrada.FormattingEnabled = true;
+            this.CbbProcedenciaEntrada.Items.AddRange(new object[] {
+            "Cuauhtemoc",
+            "Chihuahua",
+            "Guerrero"});
+            this.CbbProcedenciaEntrada.Location = new System.Drawing.Point(310, 286);
+            this.CbbProcedenciaEntrada.Name = "CbbProcedenciaEntrada";
+            this.CbbProcedenciaEntrada.Size = new System.Drawing.Size(250, 21);
+            this.CbbProcedenciaEntrada.TabIndex = 28;
+            // 
+            // metroLabel2
+            // 
+            this.metroLabel2.AutoSize = true;
+            this.metroLabel2.Location = new System.Drawing.Point(10, 264);
+            this.metroLabel2.Name = "metroLabel2";
+            this.metroLabel2.Size = new System.Drawing.Size(55, 19);
+            this.metroLabel2.TabIndex = 29;
+            this.metroLabel2.Text = "Destino:";
+            this.metroLabel2.UseCustomBackColor = true;
+            this.metroLabel2.UseCustomForeColor = true;
+            this.metroLabel2.UseStyleColors = true;
+            // 
+            // metroLabel3
+            // 
+            this.metroLabel3.AutoSize = true;
+            this.metroLabel3.Location = new System.Drawing.Point(310, 264);
+            this.metroLabel3.Name = "metroLabel3";
+            this.metroLabel3.Size = new System.Drawing.Size(84, 19);
+            this.metroLabel3.TabIndex = 30;
+            this.metroLabel3.Text = "Procedencia:";
+            this.metroLabel3.UseCustomBackColor = true;
+            this.metroLabel3.UseCustomForeColor = true;
+            this.metroLabel3.UseStyleColors = true;
+            // 
             // InventarioCajonesForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScroll = true;
             this.ClientSize = new System.Drawing.Size(1400, 850);
             this.Controls.Add(this.panelInferior);
             this.Controls.Add(this.panelGrid);
@@ -1013,10 +910,16 @@ namespace Almacen
             this.panelInferior.ResumeLayout(false);
             this.panelSalida.ResumeLayout(false);
             this.panelSalida.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.MultiColumnCbLogoSegundo.EditorControl)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.MultiColumnCbLogoSegundo)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradasDisponibles)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidadSalida)).EndInit();
             this.panelEntrada.ResumeLayout(false);
             this.panelEntrada.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada.EditorControl)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidadEntrada)).EndInit();
             this.ResumeLayout(false);
 
@@ -1035,8 +938,6 @@ namespace Almacen
         private MetroFramework.Controls.MetroTextBox txtBuscar;
         private MetroFramework.Controls.MetroButton btnExportarExcel;
         private System.Windows.Forms.Button btnLimpiar;
-        private System.Windows.Forms.Button btnCerrar;
-        private System.Windows.Forms.Button btnEditar;
         private System.Windows.Forms.Button btnEliminar;
 
         private MetroFramework.Controls.MetroGrid gridMovimientos;
@@ -1046,47 +947,38 @@ namespace Almacen
         private MetroFramework.Controls.MetroLabel lblTituloEntrada;
         private MetroFramework.Controls.MetroLabel lblFechaEntrada;
         private System.Windows.Forms.DateTimePicker dtpFechaEntrada;
-        private MetroFramework.Controls.MetroLabel lblFolioEntrada;
         private MetroFramework.Controls.MetroTextBox txtFolioEntrada;
-        private MetroFramework.Controls.MetroLabel lblProductorEntrada;
         private MetroFramework.Controls.MetroComboBox cmbProductorEntrada;
-        private MetroFramework.Controls.MetroLabel lblTipoEntrada;
         private MetroFramework.Controls.MetroComboBox cmbTipoEntrada;
-        private MetroFramework.Controls.MetroLabel lblAlmacenamientoEntrada;
         private MetroFramework.Controls.MetroComboBox cmbAlmacenamientoEntrada;
         private MetroFramework.Controls.MetroLabel lblLogoEntrada;
-        private MetroFramework.Controls.MetroTextBox txtLogoEntrada;
-        private MetroFramework.Controls.MetroLabel lblVariedadEntrada;
         private MetroFramework.Controls.MetroComboBox cmbVariedadEntrada;
-        private MetroFramework.Controls.MetroLabel lblChoferEntrada;
         private MetroFramework.Controls.MetroComboBox cmbChoferEntrada;
-        private MetroFramework.Controls.MetroLabel lblDestinoEntrada;
-        private MetroFramework.Controls.MetroTextBox txtDestinoEntrada;
-        private MetroFramework.Controls.MetroLabel lblProcedenciaEntrada;
-        private MetroFramework.Controls.MetroTextBox txtProcedenciaEntrada;
-        private MetroFramework.Controls.MetroLabel lblObservacionesEntrada;
         private MetroFramework.Controls.MetroTextBox txtObservacionesEntrada;
         private MetroFramework.Controls.MetroLabel lblCantidadEntrada;
         private System.Windows.Forms.NumericUpDown nudCantidadEntrada;
         private System.Windows.Forms.Button btnRegistrarEntrada;
+        private Telerik.WinControls.UI.RadMultiColumnComboBox MulticolumCbLogoEntrada;
 
         // Controles SALIDA
         private MetroFramework.Controls.MetroLabel lblTituloSalida;
-        private MetroFramework.Controls.MetroLabel lblFolioSalida;
         private MetroFramework.Controls.MetroTextBox txtFolioSalida;
         private MetroFramework.Controls.MetroLabel lblEntradasDisponibles;
         private MetroFramework.Controls.MetroLabel lblEntradaSeleccionada;
         private System.Windows.Forms.Button btnSeleccionarEntrada;
-        private MetroFramework.Controls.MetroLabel lblChoferSalida;
         private MetroFramework.Controls.MetroComboBox cmbChoferSalida;
-        private MetroFramework.Controls.MetroLabel lblDestinoSalida;
-        private MetroFramework.Controls.MetroTextBox txtDestinoSalida;
-        private MetroFramework.Controls.MetroLabel lblProcedenciaSalida;
-        private MetroFramework.Controls.MetroTextBox txtProcedenciaSalida;
-        private MetroFramework.Controls.MetroLabel lblObservacionesSalida;
-        private MetroFramework.Controls.MetroTextBox txtObservacionesSalida;
         private MetroFramework.Controls.MetroLabel lblCantidadSalida;
         private System.Windows.Forms.NumericUpDown nudCantidadSalida;
+        private MetroFramework.Controls.MetroTextBox txtObservacionesSalida;
         private System.Windows.Forms.Button btnRegistrarSalida;
+        private MetroFramework.Controls.MetroComboBox cmbTipoSalida;
+        private Telerik.WinControls.UI.RadMultiColumnComboBox MultiColumnCbLogoSegundo;
+        private MetroFramework.Controls.MetroLabel lblInfoSalida;
+        private MetroFramework.Controls.MetroLabel metroLabel1;
+        private MetroFramework.Controls.MetroComboBox cmbProductorSalida;
+        private ComboBox CbbDestinoEntrada;
+        private ComboBox CbbProcedenciaEntrada;
+        private MetroFramework.Controls.MetroLabel metroLabel3;
+        private MetroFramework.Controls.MetroLabel metroLabel2;
     }
 }
