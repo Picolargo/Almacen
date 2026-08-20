@@ -1339,7 +1339,8 @@ ORDER BY v.op ASC";
             var CajonesVaciosPicolargoForm = new CajonesVaciosPicolargoForm(
                 ID_usuario_var,
                 nom_empledo,
-                connectionString
+                connectionString,
+                conexionstring_emp
             );
             CajonesVaciosPicolargoForm.Show();
         }

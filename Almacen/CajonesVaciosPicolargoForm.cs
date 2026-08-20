@@ -4,6 +4,7 @@ using Npgsql;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.IO;
@@ -24,17 +25,19 @@ namespace Almacen
         private bool isEditMode = false;
         private int idEditando = 0;
         private ToolTip toolTip = new ToolTip();
+        private string connectionStringEmpleados;
 
         // ================================================================
         // CONSTRUCTOR
         // ================================================================
-        public CajonesVaciosPicolargoForm(int idUsuario, string nombreUsuario, string connString)
+        public CajonesVaciosPicolargoForm(int idUsuario, string nombreUsuario, string connString,string connStringEmpl)
         {
             InitializeComponent();
 
             this.idUsuarioActual = idUsuario;
             this.nombreUsuarioActual = nombreUsuario;
             this.connectionString = connString;
+            this.connectionStringEmpleados = connStringEmpl;
             this.dbHelper = new DatabaseHelper(connectionString);
 
             this.StartPosition = FormStartPosition.CenterParent;
@@ -83,11 +86,33 @@ namespace Almacen
         {
             try
             {
-                // ✅ VERSIÓN CORREGIDA - Usar columna "Usuario" en lugar de nombre y apellidos
-                string query = @"
+                // 🔹 Extraer el host de la cadena de conexión
+                string host = "localhost"; // Valor por defecto
+                string port = "5433";
+                string dbname = "Empleados";
+                string user = "postgres";
+                string password = "Picolargo789";
+
+                // Si tienes una cadena de conexión válida, extrae los valores
+                if (!string.IsNullOrEmpty(connectionString))
+                {
+                    // Método para extraer valores de la cadena de conexión
+                    var dict = ParseConnectionString(connectionStringEmpleados);
+                    if (dict.ContainsKey("Host")) host = dict["Host"];
+                    if (dict.ContainsKey("Port")) port = dict["Port"];
+                    if (dict.ContainsKey("Database")) dbname = "Empleados"; // Siempre usar Empleados
+                    if (dict.ContainsKey("Username")) user = dict["Username"];
+                    if (dict.ContainsKey("Password")) password = dict["Password"];
+                }
+
+                // 🔹 Construir la cadena de conexión para dblink
+                string dblinkConnString = $"host={host} port={port} dbname=Empleados user={user} password={password}";
+
+                // ✅ QUERY CON DB_LINK DINÁMICO
+                string query = $@"
             WITH usuarios AS (
                 SELECT * 
-                FROM dblink('host=localhost port=5433 dbname=Empleados user=postgres password=Picolargo789',
+                FROM dblink('{dblinkConnString}',
                            'SELECT ""ID_User"", ""Usuario"" FROM public.""Usuarios""')
                 AS t(id_user integer, usuario text)
             )
@@ -101,17 +126,14 @@ namespace Almacen
                 icv.created_at,
                 icv.actualizado_por,
                 icv.created_by,
-                -- ✅ NOMBRE DEL USUARIO QUE ACTUALIZÓ (usando columna Usuario)
                 COALESCE(
                     (SELECT usuario FROM usuarios WHERE id_user = icv.actualizado_por),
                     'Sistema'
                 ) AS actualizado_por_nombre,
-                -- ✅ NOMBRE DEL USUARIO QUE CREÓ (usando columna Usuario)
                 COALESCE(
                     (SELECT usuario FROM usuarios WHERE id_user = icv.created_by),
                     'Sistema'
                 ) AS creado_por_nombre,
-                -- ✅ FECHAS FORMATEADAS
                 TO_CHAR(icv.fecha_actualizacion, 'DD/MM/YYYY HH24:MI') AS fecha_actualizacion_str,
                 TO_CHAR(icv.created_at, 'DD/MM/YYYY HH24:MI') AS fecha_creacion_str
             FROM inventario_cajones_vacios_picolargo icv
@@ -124,10 +146,6 @@ namespace Almacen
                     gridCajonesVacios.DataSource = dtCajonesVacios;
                     ConfigurarColumnasGrid();
                     OcultarColumnaSiExiste("id_cajon_vacio");
-                    //OcultarColumnaSiExiste("fecha_actualizacion");
-                    //OcultarColumnaSiExiste("created_at");
-                    //OcultarColumnaSiExiste("actualizado_por");
-                    //OcultarColumnaSiExiste("created_by");
                     lblTotalRegistros.Text = $"Total: {dtCajonesVacios.Rows.Count} registros";
                 }
                 else
@@ -163,6 +181,22 @@ namespace Almacen
                         "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+
+        // 🔹 Método auxiliar para parsear la cadena de conexión
+        private Dictionary<string, string> ParseConnectionString(string connString)
+        {
+            var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var parts = connString.Split(';');
+            foreach (var part in parts)
+            {
+                var kv = part.Split('=');
+                if (kv.Length == 2)
+                {
+                    dict[kv[0].Trim()] = kv[1].Trim();
+                }
+            }
+            return dict;
         }
 
         private void OcultarColumnaSiExiste(string columna)
@@ -253,7 +287,7 @@ namespace Almacen
                 {
                     // UPDATE
                     string query = @"
-                        UPDATE inventario_cajones_vacios_picolargo
+                        UPDATE 
                         SET logo = @logo,
                             cantidad = @cantidad,
                             observaciones = @observaciones,
