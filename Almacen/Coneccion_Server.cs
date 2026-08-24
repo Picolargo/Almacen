@@ -148,7 +148,7 @@ namespace Almacen
                 txt_user.Text = var_usuario;
             if (!string.IsNullOrEmpty(var_password))
                 txt_contrasena.Text = var_password;
-            
+            this.BringToFront();
             // Enfocar el primer campo
             txt_server.Focus();
         }

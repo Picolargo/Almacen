@@ -55,6 +55,128 @@ namespace Almacen
             gridEntradas.RowHeadersVisible = false;
             gridEntradas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
+        /// <summary>
+        /// Carga el resumen de cajones por productor en el Grid_resumen_cajones
+        /// </summary>
+        private void CargarResumenCajones()
+        {
+            try
+            {
+                string query = @"
+            SELECT 
+                p.nombre AS productor,
+                SUM(s.cajones_prestados) AS cajones_prestados,
+                SUM(s.cajones_adeudo) AS cajones_adeudo
+            FROM inventario_saldos s
+            INNER JOIN cat_productores p ON s.id_productor = p.id_productor
+            WHERE p.activo = true
+              AND (s.cajones_prestados > 0 OR s.cajones_adeudo > 0)
+            GROUP BY p.id_productor, p.nombre
+            ORDER BY p.nombre";
+
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                // Crear DataTable con estructura para mostrar
+                DataTable dtResumen = new DataTable();
+                dtResumen.Columns.Add("Productor", typeof(string));
+                dtResumen.Columns.Add("Cajones Prestados", typeof(int));
+                dtResumen.Columns.Add("Cajones en Adeudo", typeof(int));
+
+                int totalPrestados = 0;
+                int totalAdeudo = 0;
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        DataRow newRow = dtResumen.NewRow();
+                        newRow["Productor"] = row["productor"].ToString();
+                        newRow["Cajones Prestados"] = Convert.ToInt32(row["cajones_prestados"]);
+                        newRow["Cajones en Adeudo"] = Convert.ToInt32(row["cajones_adeudo"]);
+                        dtResumen.Rows.Add(newRow);
+
+                        totalPrestados += Convert.ToInt32(row["cajones_prestados"]);
+                        totalAdeudo += Convert.ToInt32(row["cajones_adeudo"]);
+                    }
+
+                    // ✅ Agregar fila de totales
+                    DataRow totalRow = dtResumen.NewRow();
+                    totalRow["Productor"] = "📊 TOTAL GENERAL";
+                    totalRow["Cajones Prestados"] = totalPrestados;
+                    totalRow["Cajones en Adeudo"] = totalAdeudo;
+                    dtResumen.Rows.Add(totalRow);
+                }
+                else
+                {
+                    // Sin datos
+                    DataRow emptyRow = dtResumen.NewRow();
+                    emptyRow["Productor"] = "📭 Sin movimientos de cajones";
+                    emptyRow["Cajones Prestados"] = 0;
+                    emptyRow["Cajones en Adeudo"] = 0;
+                    dtResumen.Rows.Add(emptyRow);
+                }
+
+                // ✅ Asignar al grid
+                Grid_resumen_cajones.DataSource = dtResumen;
+                ConfigurarGridResumenCajones();
+                Grid_resumen_cajones.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar resumen de cajones: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Configura las columnas del Grid_resumen_cajones
+        /// </summary>
+        private void ConfigurarGridResumenCajones()
+        {
+            if (Grid_resumen_cajones.Columns.Contains("Productor"))
+            {
+                Grid_resumen_cajones.Columns["Productor"].HeaderText = "Productor";
+                Grid_resumen_cajones.Columns["Productor"].DefaultCellStyle.Font =
+                    new Font(Grid_resumen_cajones.Font, FontStyle.Regular);
+                Grid_resumen_cajones.Columns["Productor"].FillWeight = 40;
+            }
+
+            if (Grid_resumen_cajones.Columns.Contains("Cajones Prestados"))
+            {
+                Grid_resumen_cajones.Columns["Cajones Prestados"].HeaderText = "Cajones Prestados";
+                Grid_resumen_cajones.Columns["Cajones Prestados"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+                Grid_resumen_cajones.Columns["Cajones Prestados"].DefaultCellStyle.Format = "N0";
+                Grid_resumen_cajones.Columns["Cajones Prestados"].FillWeight = 30;
+            }
+
+            if (Grid_resumen_cajones.Columns.Contains("Cajones en Adeudo"))
+            {
+                Grid_resumen_cajones.Columns["Cajones en Adeudo"].HeaderText = "Cajones en Adeudo";
+                Grid_resumen_cajones.Columns["Cajones en Adeudo"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+                Grid_resumen_cajones.Columns["Cajones en Adeudo"].DefaultCellStyle.Format = "N0";
+                Grid_resumen_cajones.Columns["Cajones en Adeudo"].FillWeight = 30;
+            }
+
+            // ✅ Estilo especial para la fila de total
+            foreach (DataGridViewRow row in Grid_resumen_cajones.Rows)
+            {
+                if (row.Cells["Productor"].Value?.ToString()?.Contains("TOTAL GENERAL") == true)
+                {
+                    row.DefaultCellStyle.BackColor = Color.LightYellow;
+                    row.DefaultCellStyle.Font = new Font(Grid_resumen_cajones.Font, FontStyle.Bold);
+                    row.DefaultCellStyle.ForeColor = Color.DarkBlue;
+                    break;
+                }
+            }
+
+            // ✅ Establecer altura del header
+            Grid_resumen_cajones.ColumnHeadersHeight = 45;
+            Grid_resumen_cajones.ColumnHeadersHeightSizeMode =
+                DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+        }
         public void CargarEntradas_MP()
         {
             try
@@ -203,6 +325,7 @@ namespace Almacen
         private void Form1_Load(object sender, EventArgs e)
         {
             CargarInventario();
+            CargarResumenCajones();
             gridEntradas.ClearSelection();
         }
         public void CargarInventario()

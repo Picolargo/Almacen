@@ -192,6 +192,7 @@ namespace Almacen
             toolTip.SetToolTip(btnLimpiar, "Limpiar los campos del formulario");
             toolTip.SetToolTip(btnExportarExcel, "Exportar a Excel");
             toolTip.SetToolTip(btnEliminar, "Eliminar el movimiento seleccionado");
+            toolTip.SetToolTip(btn_close, "Cerrar el formulario");
         }
 
         //private void ConfigurarEventosSalida()
@@ -1644,6 +1645,9 @@ namespace Almacen
 
                 int idMovimiento = Convert.ToInt32(drv["id_inventario"]);
                 string tipoMovimiento = drv["tipo_movimiento"]?.ToString() ?? "";
+                int idProductor = Convert.ToInt32(drv["id_productor"]);
+                string logo = drv["logo"]?.ToString() ?? "";
+                string tipoAlmacenamiento = drv["tipo_almacenamiento"]?.ToString() ?? "";
 
                 // ✅ Verificar si la columna existe antes de acceder
                 int? idEntradaOrigen = null;
@@ -1654,14 +1658,13 @@ namespace Almacen
 
                 int cantidad = Convert.ToInt32(drv["cantidad"]);
                 string tipoCarga = drv["tipo_carga"]?.ToString() ?? "";
-                string logo = drv["logo"]?.ToString() ?? "";
 
                 // ================================================================
                 // CASO 1: ELIMINAR UNA SALIDA
                 // ================================================================
                 if (tipoMovimiento == "SALIDA" && idEntradaOrigen.HasValue)
                 {
-                    // Restar la cantidad de la entrada origen
+                    // ✅ PASO 1: Restar la cantidad de la entrada origen
                     string queryUpdateEntrada = @"
                 UPDATE inventario_cajones 
                 SET salida = salida - @cantidad
@@ -1682,7 +1685,7 @@ namespace Almacen
                         return;
                     }
 
-                    // Eliminar la salida
+                    // ✅ PASO 2: Eliminar la salida
                     string queryDelete = "DELETE FROM inventario_cajones WHERE id_inventario = @id";
                     NpgsqlParameter[] deleteParams = new NpgsqlParameter[]
                     {
@@ -1693,9 +1696,13 @@ namespace Almacen
 
                     if (filasEliminadas > 0)
                     {
+                        // ✅ PASO 3: RECALCULAR SALDOS (CORREGIDO)
+                        RecalcularSaldosProductor(idProductor, logo, tipoAlmacenamiento);
+
                         MetroMessageBox.Show(this,
                             $"✅ Salida eliminada correctamente.\n\n" +
-                            $"📋 Se ha restado {cantidad} cajones del inventario de la entrada origen.",
+                            $"📋 Se ha restado {cantidad} cajones del inventario de la entrada origen.\n" +
+                            $"📌 Los saldos han sido recalculados.",
                             "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         CargarInventario();
@@ -1730,7 +1737,7 @@ namespace Almacen
                         return;
                     }
 
-                    // Si la entrada es de VACIOS, actualizar inventario_cajones_vacios_picolargo
+                    // ✅ PASO 1: Si la entrada es de VACIOS, actualizar inventario_cajones_vacios_picolargo
                     if (tipoCarga == "VACIOS" && !string.IsNullOrEmpty(logo))
                     {
                         string queryCheckLogo = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
@@ -1748,10 +1755,10 @@ namespace Almacen
                             if (nuevaCantidad < 0) nuevaCantidad = 0;
 
                             string queryUpdateLogo = @"UPDATE inventario_cajones_vacios_picolargo 
-                                              SET cantidad = @cantidad, 
-                                                  fecha_actualizacion = NOW(), 
-                                                  actualizado_por = @usuario
-                                              WHERE logo = @logo";
+                                      SET cantidad = @cantidad, 
+                                          fecha_actualizacion = NOW(), 
+                                          actualizado_por = @usuario
+                                      WHERE logo = @logo";
 
                             NpgsqlParameter[] updateLogoParams = new NpgsqlParameter[]
                             {
@@ -1764,7 +1771,7 @@ namespace Almacen
                         }
                     }
 
-                    // Eliminar la entrada
+                    // ✅ PASO 2: Eliminar la entrada
                     string queryDelete = "DELETE FROM inventario_cajones WHERE id_inventario = @id";
                     NpgsqlParameter[] deleteParams = new NpgsqlParameter[]
                     {
@@ -1775,9 +1782,13 @@ namespace Almacen
 
                     if (filasEliminadas > 0)
                     {
+                        // ✅ PASO 3: RECALCULAR SALDOS (CORREGIDO)
+                        RecalcularSaldosProductor(idProductor, logo, tipoAlmacenamiento);
+
                         MetroMessageBox.Show(this,
                             $"✅ Entrada eliminada correctamente.\n\n" +
-                            (tipoCarga == "VACIOS" ? "📌 Se ha actualizado el inventario de cajones vacíos." : ""),
+                            (tipoCarga == "VACIOS" ? "📌 Se ha actualizado el inventario de cajones vacíos.\n" : "") +
+                            "📌 Los saldos han sido recalculados.",
                             "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         CargarInventario();
@@ -1798,7 +1809,10 @@ namespace Almacen
 
                     if (filas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Movimiento eliminado correctamente.",
+                        // ✅ RECALCULAR SALDOS
+                        RecalcularSaldosProductor(idProductor, logo, tipoAlmacenamiento);
+
+                        MetroMessageBox.Show(this, "✅ Movimiento eliminado correctamente.\n\n📌 Los saldos han sido recalculados.",
                             "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarInventario();
                         CargarEntradasDisponibles();
@@ -1810,6 +1824,89 @@ namespace Almacen
             {
                 MetroMessageBox.Show(this, $"Error al eliminar: {ex.Message}",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Recalcula los saldos para un productor específico
+        /// </summary>
+        private void RecalcularSaldosProductor(int idProductor, string logo, string tipoAlmacenamiento)
+        {
+            try
+            {
+                // ✅ Eliminar el saldo actual del productor para ese logo/tipo
+                string queryDelete = @"
+            DELETE FROM inventario_saldos 
+            WHERE id_productor = @idProductor 
+              AND logo = @logo 
+              AND COALESCE(tipo_almacenamiento, '') = COALESCE(@tipoAlmacenamiento, '')";
+
+                NpgsqlParameter[] deleteParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@idProductor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
+            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo },
+            new NpgsqlParameter("@tipoAlmacenamiento", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(tipoAlmacenamiento) ? (object)DBNull.Value : tipoAlmacenamiento }
+                };
+
+                dbHelper.ExecuteNonQuery(queryDelete, deleteParams);
+
+                // ✅ Recalcular el saldo desde inventario_cajones
+                string queryInsert = @"
+            INSERT INTO inventario_saldos (id_productor, logo, tipo_almacenamiento, 
+                                           cajones_llenos, cajones_vacios, 
+                                           cajones_prestados, cajones_adeudo, 
+                                           ultimo_movimiento)
+            SELECT 
+                @idProductor,
+                @logo,
+                COALESCE(@tipoAlmacenamiento, 'CONVENCIONAL') AS tipo_almacenamiento,
+                SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'LLENOS' THEN ic.entrada
+                    WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'LLENOS' THEN -ic.salida
+                    ELSE 0
+                END) AS cajones_llenos,
+                SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'VACIOS' THEN ic.entrada
+                    WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'VACIOS' THEN -ic.salida
+                    ELSE 0
+                END) AS cajones_vacios,
+                SUM(CASE 
+                    WHEN upper(COALESCE(ic.logo, '')) LIKE '%PICOLARGO%' THEN
+                        CASE 
+                            WHEN ic.tipo_movimiento = 'ENTRADA' THEN ic.entrada
+                            WHEN ic.tipo_movimiento = 'SALIDA' THEN -ic.salida
+                            ELSE 0
+                        END
+                    ELSE 0
+                END) AS cajones_prestados,
+                SUM(CASE 
+                    WHEN upper(COALESCE(ic.logo, '')) NOT LIKE '%PICOLARGO%' THEN
+                        CASE 
+                            WHEN ic.tipo_movimiento = 'ENTRADA' THEN ic.entrada
+                            WHEN ic.tipo_movimiento = 'SALIDA' THEN -ic.salida
+                            ELSE 0
+                        END
+                    ELSE 0
+                END) AS cajones_adeudo,
+                MAX(ic.fecha_registro) AS ultimo_movimiento
+            FROM inventario_cajones ic
+            WHERE ic.id_productor = @idProductor
+              AND ic.logo = @logo
+            GROUP BY ic.id_productor, ic.logo";
+
+                NpgsqlParameter[] insertParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@idProductor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
+            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo },
+            new NpgsqlParameter("@tipoAlmacenamiento", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(tipoAlmacenamiento) ? (object)DBNull.Value : tipoAlmacenamiento }
+                };
+
+                dbHelper.ExecuteNonQuery(queryInsert, insertParams);
+            }
+            catch (Exception ex)
+            {
+                // Log del error pero no interrumpir la operación principal
+                System.Diagnostics.Debug.WriteLine($"Error al recalcular saldos: {ex.Message}");
             }
         }
 
@@ -1828,6 +1925,11 @@ namespace Almacen
                 cmbAlmacenamientoEntrada.Visible = true;
                 cmbVariedadEntrada.Visible = true;
             }
+        }
+
+        private void btn_close_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }

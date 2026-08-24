@@ -58,5 +58,17 @@ namespace Almacen.Properties {
                 this["Contrasena"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool ConfiguracionMigrada {
+            get {
+                return ((bool)(this["ConfiguracionMigrada"]));
+            }
+            set {
+                this["ConfiguracionMigrada"] = value;
+            }
+        }
     }
 }
