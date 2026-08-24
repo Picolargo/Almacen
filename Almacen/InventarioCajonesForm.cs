@@ -1443,6 +1443,10 @@ namespace Almacen
         {
             RegistrarEntrada();
             CargarCombos();
+            if (this.Owner is Form1 form1)
+            {
+                form1.CargarResumenMovimientosCajones();
+            }
         }
 
         private void btnRegistrarSalida_Click(object sender, EventArgs e)
@@ -1465,6 +1469,10 @@ namespace Almacen
             if (confirm != DialogResult.Yes)
                 return;
             RegistrarSalida();
+            if (this.Owner is Form1 form1)
+            {
+                form1.CargarResumenMovimientosCajones();
+            }
         }
 
         private void btnLimpiar_Click(object sender, EventArgs e)
@@ -1818,6 +1826,10 @@ namespace Almacen
                         CargarEntradasDisponibles();
                         CargarMultiColumnCombos();
                     }
+                }
+                if (this.Owner is Form1 form1)
+                {
+                    form1.CargarResumenMovimientosCajones();
                 }
             }
             catch (Exception ex)

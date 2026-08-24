@@ -31,9 +31,30 @@ namespace Almacen
         private string conexionstring_emp = string.Empty;
         private DatabaseHelper dbHelper;
         private DataTable dtEntradas;
+        private readonly MaterialSkinManager materialSkinManager;
         public Form1(string var_no_empledo, string var_nom_empledo, int ID_usuario, string nivel, string conexionstring_var, string conexionstring_empleados)
         {
             InitializeComponent();
+
+            // ✅ Inicializar MaterialSkinManager (SIN AddFormToManage)
+            materialSkinManager = MaterialSkinManager.Instance;
+            materialSkinManager.Theme = MaterialSkinManager.Themes.LIGHT;
+            materialSkinManager.ColorScheme = new ColorScheme(
+                Primary.BlueGrey800,
+                Primary.BlueGrey900,
+                Primary.BlueGrey500,
+                Accent.LightBlue200,
+                TextShade.WHITE
+            );
+            //// Aplicar el tema al control (sin AddFormToManage)
+            //materialSkinManager.ColorScheme = new ColorScheme(
+            //    Primary.BlueGrey800,
+            //    Primary.BlueGrey900,
+            //    Primary.BlueGrey500,
+            //    Accent.LightBlue200,
+            //    TextShade.WHITE
+            //);
+
             no_empledo = var_no_empledo;
             nom_empledo=var_nom_empledo;
             ID_usuario_var = ID_usuario;
@@ -43,6 +64,262 @@ namespace Almacen
             dbHelper = new DatabaseHelper(connectionString);
             ConfigurarEstilos_MP();
             CargarEntradas_MP();
+            ConfigurarTemaPersonalizadoAvanzado();
+            CargarResumenMovimientosCajones();
+        }
+
+        /// <summary>
+        /// Carga el resumen de movimientos de cajones (entradas/salidas por tipo) en el Grid_vacios_llenos
+        /// </summary>
+        public void CargarResumenMovimientosCajones()
+        {
+            try
+            {
+                string query = @"
+            SELECT 
+                p.nombre AS productor,
+                SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'LLENOS' THEN ic.entrada 
+                    ELSE 0 
+                END) AS entradas_llenos,
+                SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'VACIOS' THEN ic.entrada 
+                    ELSE 0 
+                END) AS entradas_vacios,
+                SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'LLENOS' THEN ic.salida 
+                    ELSE 0 
+                END) AS salidas_llenos,
+                SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'VACIOS' THEN ic.salida 
+                    ELSE 0 
+                END) AS salidas_vacios
+            FROM inventario_cajones ic
+            INNER JOIN cat_productores p ON ic.id_productor = p.id_productor
+            WHERE p.activo = true
+              AND (ic.tipo_carga IN ('LLENOS', 'VACIOS'))
+            GROUP BY p.id_productor, p.nombre
+            HAVING 
+                SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'LLENOS' THEN ic.entrada 
+                    ELSE 0 
+                END) > 0
+                OR SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'VACIOS' THEN ic.entrada 
+                    ELSE 0 
+                END) > 0
+                OR SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'LLENOS' THEN ic.salida 
+                    ELSE 0 
+                END) > 0
+                OR SUM(CASE 
+                    WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'VACIOS' THEN ic.salida 
+                    ELSE 0 
+                END) > 0
+            ORDER BY p.nombre";
+
+                DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                // Crear DataTable con estructura para mostrar
+                DataTable dtResumen = new DataTable();
+                dtResumen.Columns.Add("Productor", typeof(string));
+                dtResumen.Columns.Add("Entradas LLENOS", typeof(int));
+                dtResumen.Columns.Add("Entradas VACIOS", typeof(int));
+                dtResumen.Columns.Add("Salidas LLENOS", typeof(int));
+                dtResumen.Columns.Add("Salidas VACIOS", typeof(int));
+
+                int totalEntradasLlenos = 0;
+                int totalEntradasVacios = 0;
+                int totalSalidasLlenos = 0;
+                int totalSalidasVacios = 0;
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        DataRow newRow = dtResumen.NewRow();
+                        newRow["Productor"] = row["productor"].ToString();
+                        newRow["Entradas LLENOS"] = Convert.ToInt32(row["entradas_llenos"]);
+                        newRow["Entradas VACIOS"] = Convert.ToInt32(row["entradas_vacios"]);
+                        newRow["Salidas LLENOS"] = Convert.ToInt32(row["salidas_llenos"]);
+                        newRow["Salidas VACIOS"] = Convert.ToInt32(row["salidas_vacios"]);
+                        dtResumen.Rows.Add(newRow);
+
+                        totalEntradasLlenos += Convert.ToInt32(row["entradas_llenos"]);
+                        totalEntradasVacios += Convert.ToInt32(row["entradas_vacios"]);
+                        totalSalidasLlenos += Convert.ToInt32(row["salidas_llenos"]);
+                        totalSalidasVacios += Convert.ToInt32(row["salidas_vacios"]);
+                    }
+
+                    // ✅ Agregar fila de totales
+                    DataRow totalRow = dtResumen.NewRow();
+                    totalRow["Productor"] = "📊 TOTAL GENERAL";
+                    totalRow["Entradas LLENOS"] = totalEntradasLlenos;
+                    totalRow["Entradas VACIOS"] = totalEntradasVacios;
+                    totalRow["Salidas LLENOS"] = totalSalidasLlenos;
+                    totalRow["Salidas VACIOS"] = totalSalidasVacios;
+                    dtResumen.Rows.Add(totalRow);
+                }
+                else
+                {
+                    // Sin datos
+                    DataRow emptyRow = dtResumen.NewRow();
+                    emptyRow["Productor"] = "📭 Sin movimientos de cajones";
+                    emptyRow["Entradas LLENOS"] = 0;
+                    emptyRow["Entradas VACIOS"] = 0;
+                    emptyRow["Salidas LLENOS"] = 0;
+                    emptyRow["Salidas VACIOS"] = 0;
+                    dtResumen.Rows.Add(emptyRow);
+                }
+
+                // ✅ Asignar al grid
+                Grid_vacios_llenos.DataSource = dtResumen;
+                ConfigurarGridMovimientosCajones();
+                Grid_vacios_llenos.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar resumen de movimientos de cajones: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Configura las columnas del Grid_vacios_llenos
+        /// </summary>
+        private void ConfigurarGridMovimientosCajones()
+        {
+            if (Grid_vacios_llenos.Columns.Contains("Productor"))
+            {
+                Grid_vacios_llenos.Columns["Productor"].HeaderText = "Productor";
+                Grid_vacios_llenos.Columns["Productor"].DefaultCellStyle.Font =
+                    new Font(Grid_vacios_llenos.Font, FontStyle.Regular);
+                Grid_vacios_llenos.Columns["Productor"].FillWeight = 30;
+            }
+
+            if (Grid_vacios_llenos.Columns.Contains("Entradas LLENOS"))
+            {
+                Grid_vacios_llenos.Columns["Entradas LLENOS"].HeaderText = "Entradas LLENOS";
+                Grid_vacios_llenos.Columns["Entradas LLENOS"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+                Grid_vacios_llenos.Columns["Entradas LLENOS"].DefaultCellStyle.Format = "N0";
+                Grid_vacios_llenos.Columns["Entradas LLENOS"].FillWeight = 17;
+                Grid_vacios_llenos.Columns["Entradas LLENOS"].DefaultCellStyle.BackColor = Color.FromArgb(220, 240, 220);
+            }
+
+            if (Grid_vacios_llenos.Columns.Contains("Entradas VACIOS"))
+            {
+                Grid_vacios_llenos.Columns["Entradas VACIOS"].HeaderText = "Entradas VACIOS";
+                Grid_vacios_llenos.Columns["Entradas VACIOS"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+                Grid_vacios_llenos.Columns["Entradas VACIOS"].DefaultCellStyle.Format = "N0";
+                Grid_vacios_llenos.Columns["Entradas VACIOS"].FillWeight = 17;
+                Grid_vacios_llenos.Columns["Entradas VACIOS"].DefaultCellStyle.BackColor = Color.FromArgb(220, 235, 255);
+            }
+
+            if (Grid_vacios_llenos.Columns.Contains("Salidas LLENOS"))
+            {
+                Grid_vacios_llenos.Columns["Salidas LLENOS"].HeaderText = "Salidas LLENOS";
+                Grid_vacios_llenos.Columns["Salidas LLENOS"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+                Grid_vacios_llenos.Columns["Salidas LLENOS"].DefaultCellStyle.Format = "N0";
+                Grid_vacios_llenos.Columns["Salidas LLENOS"].FillWeight = 17;
+                Grid_vacios_llenos.Columns["Salidas LLENOS"].DefaultCellStyle.BackColor = Color.FromArgb(255, 235, 220);
+            }
+
+            if (Grid_vacios_llenos.Columns.Contains("Salidas VACIOS"))
+            {
+                Grid_vacios_llenos.Columns["Salidas VACIOS"].HeaderText = "Salidas VACIOS";
+                Grid_vacios_llenos.Columns["Salidas VACIOS"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+                Grid_vacios_llenos.Columns["Salidas VACIOS"].DefaultCellStyle.Format = "N0";
+                Grid_vacios_llenos.Columns["Salidas VACIOS"].FillWeight = 17;
+                Grid_vacios_llenos.Columns["Salidas VACIOS"].DefaultCellStyle.BackColor = Color.FromArgb(255, 220, 235);
+            }
+
+            // ✅ Estilo especial para la fila de total
+            foreach (DataGridViewRow row in Grid_vacios_llenos.Rows)
+            {
+                if (row.Cells["Productor"].Value?.ToString()?.Contains("TOTAL GENERAL") == true)
+                {
+                    row.DefaultCellStyle.BackColor = Color.LightYellow;
+                    row.DefaultCellStyle.Font = new Font(Grid_vacios_llenos.Font, FontStyle.Bold);
+                    row.DefaultCellStyle.ForeColor = Color.DarkBlue;
+                    break;
+                }
+            }
+
+            // ✅ Establecer altura del header
+            Grid_vacios_llenos.ColumnHeadersHeight = 45;
+            Grid_vacios_llenos.ColumnHeadersHeightSizeMode =
+                DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+        }
+
+        /// <summary>
+        /// Crea un tema personalizado con el color #00aedb
+        /// </summary>
+        private void ConfigurarTemaPersonalizadoAvanzado()
+        {
+            // Convertir #00aedb a Color
+            Color primaryColor = Color.FromArgb(0, 174, 219); // #00aedb
+            Color primaryDarkColor = Color.FromArgb(0, 130, 170);
+            Color primaryLightColor = Color.FromArgb(100, 210, 240);
+            Color accentColor = Color.FromArgb(0, 200, 250);
+            Color textColor = Color.White;
+            Color backgroundColor = Color.FromArgb(240, 248, 255);
+
+            // Inicializar MaterialSkinManager
+            //materialSkinManager = MaterialSkinManager.Instance;
+            materialSkinManager.Theme = MaterialSkinManager.Themes.LIGHT;
+
+            // ✅ USAR UN COLOR PREDEFINIDO Y LUEGO SOBRESCRIBIR
+            // MaterialSkin no permite colores personalizados directamente,
+            // pero podemos usar el más cercano y luego hacer override en los controles
+            materialSkinManager.ColorScheme = new ColorScheme(
+                Primary.LightBlue700,
+                Primary.LightBlue900,
+                Primary.LightBlue500,
+                Accent.LightBlue200,
+                TextShade.WHITE
+            );
+
+            // ✅ Personalizar colores específicos después de la inicialización
+            // Nota: Esto requiere que los controles sean accesibles
+            this.BackColor = backgroundColor;
+        }
+
+        /// <summary>
+        /// Aplica colores personalizados a todos los controles (recursivo)
+        /// </summary>
+        private void AplicarColoresPersonalizados(Control parent)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                // Cambiar color de fondo de labels, buttons, etc.
+                if (control is MaterialLabel label)
+                {
+                    label.ForeColor = Color.FromArgb(0, 174, 219);
+                }
+                else if (control is MaterialButton button)
+                {
+                    button.BackColor = Color.FromArgb(0, 174, 219);
+                    button.ForeColor = Color.White;
+                    button.FlatStyle = FlatStyle.Flat;
+                    button.FlatAppearance.BorderSize = 0;
+                }
+                else if (control is MaterialTabSelector selector)
+                {
+                    selector.BackColor = Color.FromArgb(0, 174, 219);
+                    selector.ForeColor = Color.White;
+                }
+
+                // Recursivo para controles hijos
+                if (control.HasChildren)
+                {
+                    AplicarColoresPersonalizados(control);
+                }
+            }
         }
         private void ConfigurarEstilos_MP()
         {
@@ -58,7 +335,7 @@ namespace Almacen
         /// <summary>
         /// Carga el resumen de cajones por productor en el Grid_resumen_cajones
         /// </summary>
-        private void CargarResumenCajones()
+        public void CargarResumenCajones()
         {
             try
             {
@@ -139,7 +416,7 @@ namespace Almacen
                 Grid_resumen_cajones.Columns["Productor"].HeaderText = "Productor";
                 Grid_resumen_cajones.Columns["Productor"].DefaultCellStyle.Font =
                     new Font(Grid_resumen_cajones.Font, FontStyle.Regular);
-                Grid_resumen_cajones.Columns["Productor"].FillWeight = 40;
+                //Grid_resumen_cajones.Columns["Productor"].FillWeight = 40;
             }
 
             if (Grid_resumen_cajones.Columns.Contains("Cajones Prestados"))
@@ -148,7 +425,7 @@ namespace Almacen
                 Grid_resumen_cajones.Columns["Cajones Prestados"].DefaultCellStyle.Alignment =
                     DataGridViewContentAlignment.MiddleCenter;
                 Grid_resumen_cajones.Columns["Cajones Prestados"].DefaultCellStyle.Format = "N0";
-                Grid_resumen_cajones.Columns["Cajones Prestados"].FillWeight = 30;
+                //Grid_resumen_cajones.Columns["Cajones Prestados"].FillWeight = 30;
             }
 
             if (Grid_resumen_cajones.Columns.Contains("Cajones en Adeudo"))
@@ -157,7 +434,7 @@ namespace Almacen
                 Grid_resumen_cajones.Columns["Cajones en Adeudo"].DefaultCellStyle.Alignment =
                     DataGridViewContentAlignment.MiddleCenter;
                 Grid_resumen_cajones.Columns["Cajones en Adeudo"].DefaultCellStyle.Format = "N0";
-                Grid_resumen_cajones.Columns["Cajones en Adeudo"].FillWeight = 30;
+                //Grid_resumen_cajones.Columns["Cajones en Adeudo"].FillWeight = 30;
             }
 
             // ✅ Estilo especial para la fila de total
@@ -1549,6 +1826,193 @@ ORDER BY v.op ASC";
                     dt_final_MP.Value = DateTime.Now;
 
                 dt_inicio_MP.Focus();
+            }
+        }
+
+        /// <summary>
+        /// Exporta a Excel el grid correspondiente según la pestaña seleccionada en tap_cajones
+        /// </summary>
+        private void btn_canojes_exp_excel_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // ✅ Determinar qué pestaña está seleccionada
+                int selectedIndex = tap_cajones.SelectedIndex;
+                string nombrePestana = tap_cajones.SelectedTab?.Text ?? "";
+
+                // ✅ Validar que haya datos en el grid correspondiente
+                if (selectedIndex == 0) // tabPage1 - Adeudos Productores
+                {
+                    if (Grid_resumen_cajones.Rows.Count == 0 ||
+                        (Grid_resumen_cajones.Rows.Count == 1 &&
+                         Grid_resumen_cajones.Rows[0].Cells["Productor"].Value?.ToString()?.Contains("Sin movimientos") == true))
+                    {
+                        MetroMessageBox.Show(this, "No hay datos en 'Adeudos Productores' para exportar.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    ExportarGridAExcel(Grid_resumen_cajones, "Adeudos_Productores", "Adeudos Productores");
+                }
+                else if (selectedIndex == 1) // tabPage2 - Cajones vacios y/o Llenos
+                {
+                    if (Grid_vacios_llenos.Rows.Count == 0 ||
+                        (Grid_vacios_llenos.Rows.Count == 1 &&
+                         Grid_vacios_llenos.Rows[0].Cells["Productor"].Value?.ToString()?.Contains("Sin movimientos") == true))
+                    {
+                        MetroMessageBox.Show(this, "No hay datos en 'Cajones vacios y/o Llenos' para exportar.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    ExportarGridAExcel(Grid_vacios_llenos, "Movimientos_Cajones", "Movimientos de Cajones");
+                }
+                else
+                {
+                    MetroMessageBox.Show(this, "Seleccione una pestaña válida para exportar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Exporta un DataGridView a Excel (Versión mejorada)
+        /// </summary>
+        private void ExportarGridAExcel(DataGridView grid, string nombreArchivo, string titulo)
+        {
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Libro de Excel|*.xlsx";
+                saveFileDialog.Title = $"Exportar {titulo}";
+                saveFileDialog.FileName = $"{nombreArchivo}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                ExcelPackage.License.SetNonCommercialPersonal("AlmacenExport");
+
+                using (var package = new ExcelPackage())
+                {
+                    var worksheet = package.Workbook.Worksheets.Add("Reporte");
+
+                    // ========== TÍTULO ==========
+                    worksheet.Cells["A1"].Value = $"📊 {titulo}";
+                    worksheet.Cells["A1:F1"].Merge = true;
+                    worksheet.Cells["A1"].Style.Font.Size = 16;
+                    worksheet.Cells["A1"].Style.Font.Bold = true;
+                    worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                    worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                    worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Row(1).Height = 35;
+
+                    // ========== SUBTÍTULO ==========
+                    string periodo = tap_cajones.SelectedIndex == 0 ? "Resumen de Adeudos y Préstamos" : "Resumen de Movimientos de Cajones";
+                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | {periodo}";
+                    worksheet.Cells["A2:F2"].Merge = true;
+                    worksheet.Cells["A2"].Style.Font.Size = 10;
+                    worksheet.Cells["A2"].Style.Font.Italic = true;
+                    worksheet.Row(2).Height = 20;
+
+                    // ========== OBTENER COLUMNAS VISIBLES ==========
+                    var columnasVisibles = new List<DataGridViewColumn>();
+                    foreach (DataGridViewColumn col in grid.Columns)
+                    {
+                        if (col.Visible)
+                            columnasVisibles.Add(col);
+                    }
+
+                    if (columnasVisibles.Count == 0)
+                    {
+                        MetroMessageBox.Show(this, "No hay columnas visibles para exportar.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    // ========== ENCABEZADOS ==========
+                    int rowHeader = 4;
+                    for (int i = 0; i < columnasVisibles.Count; i++)
+                    {
+                        var cell = worksheet.Cells[rowHeader, i + 1];
+                        cell.Value = columnasVisibles[i].HeaderText;
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.Size = 11;
+                        cell.Style.Font.Color.SetColor(Color.White);
+                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                    }
+                    worksheet.Row(rowHeader).Height = 25;
+
+                    // ========== DATOS ==========
+                    int rowData = rowHeader + 1;
+                    foreach (DataGridViewRow row in grid.Rows)
+                    {
+                        if (row.IsNewRow) continue;
+
+                        for (int i = 0; i < columnasVisibles.Count; i++)
+                        {
+                            var cell = worksheet.Cells[rowData, i + 1];
+                            object valor = row.Cells[columnasVisibles[i].Index].Value;
+
+                            if (valor == null || valor == DBNull.Value)
+                            {
+                                cell.Value = "";
+                            }
+                            else
+                            {
+                                // ✅ Verificar si es numérico para aplicar formato
+                                if (valor is int)
+                                {
+                                    cell.Value = Convert.ToInt32(valor);
+                                    cell.Style.Numberformat.Format = "#,##0";
+                                }
+                                else if (valor is decimal || valor is double)
+                                {
+                                    cell.Value = Convert.ToDouble(valor);
+                                    cell.Style.Numberformat.Format = "#,##0";
+                                }
+                                else if (valor is DateTime fecha)
+                                {
+                                    cell.Value = fecha;
+                                    cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                }
+                                else
+                                {
+                                    cell.Value = valor.ToString();
+                                }
+                            }
+
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // ✅ Alineación
+                            if (i == 0)
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                            else
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        }
+                        rowData++;
+                    }
+
+                    // ========== AUTO AJUSTAR COLUMNAS ==========
+                    worksheet.Cells.AutoFitColumns();
+
+                    // ========== GUARDAR ==========
+                    package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                }
+
+                MetroMessageBox.Show(this, $"✅ {titulo} exportado correctamente a Excel.",
+                    "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

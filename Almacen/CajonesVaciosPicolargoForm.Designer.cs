@@ -217,6 +217,7 @@
             // chkActivo
             // 
             this.chkActivo.AutoSize = true;
+            this.chkActivo.Enabled = false;
             this.chkActivo.Location = new System.Drawing.Point(10, 131);
             this.chkActivo.Name = "chkActivo";
             this.chkActivo.Size = new System.Drawing.Size(57, 15);
@@ -247,6 +248,7 @@
             this.txtLogo.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
             this.txtLogo.CustomButton.UseSelectable = true;
             this.txtLogo.CustomButton.Visible = false;
+            this.txtLogo.Enabled = false;
             this.txtLogo.Lines = new string[0];
             this.txtLogo.Location = new System.Drawing.Point(10, 47);
             this.txtLogo.MaxLength = 32767;
@@ -276,6 +278,7 @@
             // 
             // nudCantidad
             // 
+            this.nudCantidad.Enabled = false;
             this.nudCantidad.Location = new System.Drawing.Point(316, 47);
             this.nudCantidad.Maximum = new decimal(new int[] {
             999999,
@@ -311,6 +314,7 @@
             this.txtObservaciones.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
             this.txtObservaciones.CustomButton.UseSelectable = true;
             this.txtObservaciones.CustomButton.Visible = false;
+            this.txtObservaciones.Enabled = false;
             this.txtObservaciones.Lines = new string[0];
             this.txtObservaciones.Location = new System.Drawing.Point(10, 102);
             this.txtObservaciones.MaxLength = 32767;
