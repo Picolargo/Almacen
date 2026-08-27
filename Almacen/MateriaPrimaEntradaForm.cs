@@ -23,9 +23,22 @@ namespace Almacen
         private string nombreUsuarioActual;
         private bool isEditMode = false;
         private int idEntradaEdit = 0;
+        private int idSalidaEdit = 0;
         private DataTable dtEntradas;
         private ToolTip toolTip = new ToolTip();
         private Form1 formPrincipal;
+        // ================================================================
+        // VARIABLES PARA MERMA
+        // ================================================================
+        private int idEntradaMermaSeleccionada = 0;
+        private string loteMermaSeleccionado = "";
+        private decimal pesoPicolargoMerma = 0;
+
+        // ================================================================
+        // VARIABLES PARA GESTIÓN DE TEMPORADAS
+        // ================================================================
+        private int idTemporadaActual = 0;
+        private string nombreTemporadaActual = "";
 
         // ================================================================
         // CONSTRUCTOR
@@ -44,6 +57,9 @@ namespace Almacen
             CargarEntradas();
             LimpiarCampos();
             ConfigurarToolTips();
+            CargarSalidasMerma();
+            tab_grids.SelectedIndex = 0;
+            CargarTemporadaActual();
 
             // Ocultar campos que no son visibles inicialmente
             cmbTipoAlmacenamiento.Visible = false;
@@ -519,11 +535,22 @@ namespace Almacen
                 m.costo,
                 m.observaciones,
                 COALESCE(SUM(rmpd.cantidad_cajones), 0) AS entregas,
-                (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0)) AS restante,
+                COALESCE(
+                    (SELECT SUM(sm.cantidad_cajones) 
+                     FROM salidas_merma sm 
+                     WHERE sm.id_entrada_materia_prima = m.id_entrada 
+                       AND sm.activo = true), 0
+                ) AS merma_acumulada,
+                -- ✅ RESTANTE = entrada_cajones - entregas - merma_acumulada
+                (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0) - 
+                 COALESCE(
+                    (SELECT SUM(sm.cantidad_cajones) 
+                     FROM salidas_merma sm 
+                     WHERE sm.id_entrada_materia_prima = m.id_entrada 
+                       AND sm.activo = true), 0
+                 )) AS restante,
                 TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro,
-                -- ✅ DÍAS COMO ENTERO (PARA COLORES Y CÁLCULOS)
                 (CURRENT_DATE - m.fecha_entrada) AS dias_anaquel,
-                -- ✅ DÍAS COMO TEXTO (PARA MOSTRAR)
                 (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel
             FROM materia_prima_entrada m
             LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
@@ -547,7 +574,7 @@ namespace Almacen
                 {
                     gridEntradas.DataSource = dtEntradas;
                     ConfigurarColumnasGrid();
-                    gridEntradas.Columns[0].Visible = false;
+                    gridEntradas.Columns[0].Visible = true;
                 }
                 else
                 {
@@ -567,32 +594,33 @@ namespace Almacen
 
             var columns = new (string name, string header, string property, int fillWeight, bool visible)[]
             {
-        // Columnas ocultas (ID)
-        ("id_entrada", "ID", "id_entrada", 0, false),
-        ("id_productor", "ID Productor", "id_productor", 0, false),
-        ("id_variedad", "ID Variedad", "id_variedad", 0, false),
-        ("id_procedencia", "ID Procedencia", "id_procedencia", 0, false),
-        ("id_chofer", "ID Chofer", "id_chofer", 0, false),
-        // ✅ OCULTAR dias_anaquel (solo para cálculos)
-        ("dias_anaquel", "Días", "dias_anaquel", 0, false),
-        
-        // Columnas visibles
-        ("fecha_entrada", "Fecha", "fecha_entrada", 8, true),
-        ("tiempo_anaquel", "Tiempo Anaquel", "tiempo_anaquel", 8, true),
-        ("lote", "Lote", "lote", 4, true),
-        ("productor", "Productor", "productor", 10, true),
-        ("variedad", "Variedad", "variedad", 8, true),
-        ("logo", "Logo", "logo", 8, true),
-        ("trailer", "Tráiler", "trailer", 6, true),
-        ("entrada_cajones", "Cajones", "entrada_cajones", 5, true),
-        ("entregas", "Entregas", "entregas", 5, true),
-        ("restante", "Restante", "restante", 5, true),
-        ("peso_neto", "Kilos", "peso_neto", 7, true),
-        ("tamanio", "Tamaño", "tamanio", 6, true),
-        ("etiqueta", "Etiqueta", "etiqueta", 6, true),
-        ("sugerencia_produccion", "Sugerencia", "sugerencia_produccion", 8, true),
-        ("ubicacion", "Ubicación", "ubicacion", 8, true),
-        ("semaforo", "Semáforo", "semaforo", 8, true)
+                // Columnas ocultas (ID)
+                ("id_entrada", "ID", "id_entrada", 10, true),
+                ("id_productor", "ID Productor", "id_productor", 0, false),
+                ("id_variedad", "ID Variedad", "id_variedad", 0, false),
+                ("id_procedencia", "ID Procedencia", "id_procedencia", 0, false),
+                ("id_chofer", "ID Chofer", "id_chofer", 0, false),
+                // ✅ OCULTAR dias_anaquel (solo para cálculos)
+                ("dias_anaquel", "Días", "dias_anaquel", 0, false),
+
+                // Columnas visibles
+                ("fecha_entrada", "Fecha", "fecha_entrada", 8, true),
+                ("tiempo_anaquel", "Tiempo Anaquel", "tiempo_anaquel", 8, true),
+                ("lote", "Lote", "lote", 4, true),
+                ("productor", "Productor", "productor", 10, true),
+                ("variedad", "Variedad", "variedad", 8, true),
+                ("logo", "Logo", "logo", 8, true),
+                ("trailer", "Tráiler", "trailer", 6, true),
+                ("entrada_cajones", "Cajones", "entrada_cajones", 5, true),
+                ("entregas", "Entregas", "entregas", 5, true),
+                ("restante", "Restante", "restante", 5, true),
+                ("peso_neto", "Kilos", "peso_neto", 7, true),
+                ("peso_pico_largo", "Kilos(Pico Largo)", "peso_pico_largo", 7, true),
+                ("tamanio", "Tamaño", "tamanio", 6, true),
+                ("etiqueta", "Etiqueta", "etiqueta", 6, true),
+                ("sugerencia_produccion", "Sugerencia", "sugerencia_produccion", 8, true),
+                ("ubicacion", "Ubicación", "ubicacion", 8, true),
+                ("semaforo", "Semáforo", "semaforo", 8, true)
             };
 
             foreach (var col in columns)
@@ -695,6 +723,146 @@ namespace Almacen
             }
         }
 
+        // ================================================================
+        // GESTIÓN DE TEMPORADAS
+        // ================================================================
+
+        private void CargarTemporadaActual()
+        {
+            try
+            {
+                string query = "SELECT id_temporada, nombre, fecha_inicio, fecha_fin FROM public.get_temporada_activa()";
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    idTemporadaActual = Convert.ToInt32(dt.Rows[0]["id_temporada"]);
+                    nombreTemporadaActual = dt.Rows[0]["nombre"].ToString();
+                }
+                else
+                {
+                    idTemporadaActual = 0;
+                    nombreTemporadaActual = "";
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al cargar temporada: {ex.Message}");
+            }
+        }
+
+        private void VerificarTemporadaAlGuardar(string trailer, DateTime fechaEntrada)
+        {
+            try
+            {
+                // 1. Verificar si hay temporada activa
+                string queryTemporadaActiva = "SELECT COUNT(*) FROM cat_temporadas WHERE activo = TRUE";
+                int count = dbHelper.ExecuteScalarInt(queryTemporadaActiva);
+
+                // 2. Si no hay temporada activa, preguntar
+                if (count == 0)
+                {
+                    DialogResult result = MetroMessageBox.Show(this,
+                        "No hay una temporada activa en el sistema.\n\n" +
+                        $"Fecha de entrada: {fechaEntrada:dd/MM/yyyy}\n" +
+                        "¿Desea iniciar una nueva temporada con esta fecha?",
+                        "Iniciar Temporada",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question);
+
+                    if (result == DialogResult.Yes)
+                    {
+                        // Obtener el ID de la entrada actual (si estamos editando)
+                        int idEntrada = isEditMode ? idEntradaEdit : 0;
+
+                        string queryIniciar = "SELECT public.iniciar_temporada(@p_trailer, @p_fecha, @p_usuario, @p_id_entrada)";
+                        NpgsqlParameter[] paramsIniciar = new NpgsqlParameter[]
+                        {
+                            new NpgsqlParameter("@p_trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(trailer) ? "N/A" : trailer },
+                            new NpgsqlParameter("@p_fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada.Date },
+                            new NpgsqlParameter("@p_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+                            new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntrada > 0 ? (object)idEntrada : DBNull.Value }
+                        };
+
+                        string resultado = dbHelper.ExecuteScalar(queryIniciar, paramsIniciar)?.ToString() ?? "";
+                        MetroMessageBox.Show(this, $"✅ {resultado}", "Temporada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                        CargarTemporadaActual();
+                    }
+                    return;
+                }
+
+                // 3. Si trailer es N/A, no comparar
+                if (string.IsNullOrEmpty(trailer) || trailer.ToUpper() == "N/A")
+                    return;
+
+                // 4. Obtener el trailer más reciente (excluyendo N/A)
+                string queryUltimoTrailer = @"
+                    SELECT trailer 
+                    FROM materia_prima_entrada 
+                    WHERE trailer IS NOT NULL 
+                      AND trailer != '' 
+                      AND trailer != 'N/A'
+                      AND UPPER(trailer) != 'N/A'
+                    ORDER BY fecha_entrada DESC, id_entrada DESC 
+                    LIMIT 1";
+
+                object resultTrailer = dbHelper.ExecuteScalar(queryUltimoTrailer);
+                string ultimoTrailer = resultTrailer != null ? resultTrailer.ToString() : null;
+
+                // 5. Si el trailer es numérico, comparar
+                if (int.TryParse(trailer, out int trailerActual) &&
+                    !string.IsNullOrEmpty(ultimoTrailer) &&
+                    int.TryParse(ultimoTrailer, out int trailerAnterior))
+                {
+                    // Si el trailer actual es MENOR que el anterior, es posible inicio de temporada
+                    if (trailerActual < trailerAnterior)
+                    {
+                        DialogResult resultDialog = MetroMessageBox.Show(this,
+                            $"⚠️ El tráiler '{trailer}' es menor que el anterior '{ultimoTrailer}'.\n\n" +
+                            "¿Está iniciando una NUEVA TEMPORADA?\n\n" +
+                            "Si responde SÍ:\n" +
+                            "• Se cerrará la temporada actual\n" +
+                            "• Se iniciará una nueva temporada\n" +
+                            "• El tráiler anterior marcará el fin de temporada\n\n" +
+                            "Si responde NO:\n" +
+                            "• Se registrará normalmente (puede ser un error de captura)",
+                            "⚠️ Inicio de Nueva Temporada",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Question);
+
+                        if (resultDialog == DialogResult.Yes)
+                        {
+                            int idEntrada = isEditMode ? idEntradaEdit : 0;
+
+                            string queryIniciar = "SELECT public.iniciar_temporada(@p_trailer, @p_fecha, @p_usuario, @p_id_entrada)";
+                            NpgsqlParameter[] paramsIniciar = new NpgsqlParameter[]
+                            {
+                                new NpgsqlParameter("@p_trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = trailer },
+                                new NpgsqlParameter("@p_fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada.Date },
+                                new NpgsqlParameter("@p_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+                                new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntrada > 0 ? (object)idEntrada : DBNull.Value }
+                            };
+
+                            string resultado = dbHelper.ExecuteScalar(queryIniciar, paramsIniciar)?.ToString() ?? "";
+                            MetroMessageBox.Show(this, $"✅ {resultado}", "Temporada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                            CargarTemporadaActual();
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // No interrumpir el flujo principal, solo registrar
+                Console.WriteLine($"Error al verificar temporada: {ex.Message}");
+            }
+        }
+
+        // ================================================================
+        // GUARDAR ENTRADA
+        // ================================================================
+
         private void GuardarEntrada()
         {
             try
@@ -716,6 +884,11 @@ namespace Almacen
                 // ✅ VALORES QUE EL USUARIO INGRESA MANUALMENTE
                 decimal pesoPromedio = string.IsNullOrEmpty(txtPromedioCajon.Text) ? 0 : decimal.Parse(txtPromedioCajon.Text);
                 decimal pesoTaraUnidad = string.IsNullOrEmpty(TxtPesoTaraUnidad.Text) ? 70 : decimal.Parse(TxtPesoTaraUnidad.Text);
+
+                // ================================================================
+                // ✅ VERIFICAR TEMPORADA ANTES DE GUARDAR
+                // ================================================================
+                VerificarTemporadaAlGuardar(trailer, fechaEntrada);
 
                 // ================================================================
                 // OBTENER CHOFER (si escribió uno nuevo, guardarlo)
@@ -784,7 +957,6 @@ namespace Almacen
                 if (isEditMode && idEntradaEdit > 0)
                 {
                     // ✅ UPDATE - SOLO campos que el usuario ingresa manualmente
-                    // ❌ NO incluir: peso_tara, peso_neto, peso_bruto, diferencia_kg, etiqueta (calculados por BD)
                     string query = @"
                         UPDATE materia_prima_entrada SET
                             fecha_entrada = @fecha_entrada,
@@ -1172,8 +1344,6 @@ namespace Almacen
 
                 CalcularValores();
                 isEditMode = true;
-                habilitarDeshabilitarControles(true);
-                btnEditar.Enabled = false;
             }
             catch (Exception ex)
             {
@@ -1217,7 +1387,6 @@ namespace Almacen
 
             idEntradaEdit = 0;
             isEditMode = false;
-            btnEditar.Enabled = true;
 
             if (gridEntradas.SelectedRows.Count > 0)
                 gridEntradas.SelectedRows[0].Selected = false;
@@ -1284,15 +1453,6 @@ namespace Almacen
         // EVENTOS
         // ================================================================
 
-        private void gridEntradas_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0)
-            {
-                gridEntradas.Rows[e.RowIndex].Selected = true;
-                CargarEntradaEnCampos();
-            }
-        }
-
         private void ActualizarGridPrincipal()
         {
             if (formPrincipal != null && !formPrincipal.IsDisposed)
@@ -1312,16 +1472,42 @@ namespace Almacen
         private void MateriaPrimaEntradaForm_Load(object sender, EventArgs e)
         {
             dtpFechaEntrada.Value = DateTime.Today;
+            radio_in.Checked = true;
             gridEntradas.ClearSelection();
         }
 
         private void gridEntradas_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            habilitarDeshabilitarControles(false);
-            btnEditar.Enabled = true;
-            btnEliminar.Enabled = true;
-            CargarEntradaEnCampos();
-            btnCancelar.Enabled = true;
+            if (radio_in.Checked)
+            {
+                habilitarDeshabilitarControles(false);
+                CargarEntradaEnCampos();
+                btnCancelar.Enabled = true;
+                btnEditar.Enabled = true;
+                btnEliminar.Enabled = true;
+            }
+            if (radio_out.Checked)
+            {
+                carga_salidas();
+            }
+        }
+
+        // ================================================================
+        // EVENTO: carga_salidas
+        // ================================================================
+        private void carga_salidas()
+        {
+            if (gridEntradas.SelectedRows.Count == 0)
+                return;
+
+            DataGridViewRow row = gridEntradas.SelectedRows[0];
+            if (row.DataBoundItem == null)
+                return;
+
+            DataRowView drv = (DataRowView)row.DataBoundItem;
+
+            // Cargar datos en campos de merma
+            CargarEntradaEnCamposMerma(drv);
         }
 
         private void habilitarDeshabilitarControles(bool habilitar)
@@ -1391,9 +1577,9 @@ namespace Almacen
             if (gridEntradas.SelectedRows.Count > 0)
             {
                 isEditMode = true;
-                CargarEntradaEnCampos();
                 habilitarDeshabilitarControles(true);
                 btnEditar.Enabled = false;
+                btnEliminar.Enabled = false;
             }
             else
             {
@@ -1415,7 +1601,7 @@ namespace Almacen
         {
             LimpiarCampos();
             habilitarDeshabilitarControles(false);
-            btnEditar.Enabled = true;
+            btnEditar.Enabled = false;
             btnEliminar.Enabled = false;
         }
 
@@ -1529,6 +1715,604 @@ namespace Almacen
                     string tiempoStr = e.Value.ToString();
                     string numeroStr = System.Text.RegularExpressions.Regex.Match(tiempoStr, @"\d+").Value;
                 }
+            }
+        }
+
+        // ================================================================
+        // EVENTO: btn_new_out_scrap_Click
+        // ================================================================
+        private void btn_new_out_scrap_Click(object sender, EventArgs e)
+        {
+            if (idEntradaMermaSeleccionada <= 0)
+            {
+                MetroMessageBox.Show(this, "Seleccione una entrada de materia prima primero.",
+                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // ✅ Validar que haya cajones disponibles
+            if (numericUpDown_merma.Maximum <= 0)
+            {
+                MetroMessageBox.Show(this, "No hay cajones disponibles para dar de baja.",
+                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            numericUpDown_merma.Enabled = true;
+            txt_disposicion.Enabled = true;
+            btn_save_out_scrap.Enabled = true;
+            numericUpDown_merma.Focus();
+        }
+
+        private void btn_save_out_scrap_Click(object sender, EventArgs e)
+        {
+            RegistrarSalidaMerma();
+        }
+
+        private void btn_cancel_out_scrap_Click(object sender, EventArgs e)
+        {
+            cancelar_out_scrap();
+        }
+
+        private void cancelar_out_scrap()
+        {
+            lbl_lote_merma.Text = "Lote:";
+            lbl_peso_PL.Text = "Peso Picolargo:";
+            numericUpDown_merma.Value = 0;
+            txt_disposicion.Text = string.Empty;
+
+            //deshabilitar controles de merma
+            numericUpDown_merma.Enabled = false;
+            txt_disposicion.Enabled = false;
+            btn_save_out_scrap.Enabled = false;
+            gridEntradas.ClearSelection();
+        }
+
+        private void radio_in_CheckedChanged(object sender, EventArgs e)
+        {
+            gridEntradas.ClearSelection();
+            btn_new_out_scrap.Enabled = false;
+            btn_cancel_out_scrap.Enabled = false;
+            cancelar_out_scrap();
+            card_entrada.Enabled = true;
+        }
+
+        private void radio_out_CheckedChanged(object sender, EventArgs e)
+        {
+            gridEntradas.ClearSelection();
+            btn_new_out_scrap.Enabled = true;
+            btn_cancel_out_scrap.Enabled = true;
+            card_entrada.Enabled = false;
+
+            // ✅ Recargar el grid de salidas de merma cuando se activa la pestaña
+            if (tab_grids.SelectedIndex == 1) // Si está en la pestaña de Salida Merma
+            {
+                CargarSalidasMerma();
+            }
+        }
+
+        // ================================================================
+        // CARGA DE SALIDAS DE MERMA (para el grid de consulta)
+        // ================================================================
+        private void CargarSalidasMerma(DateTime? fechaDesde = null, DateTime? fechaHasta = null,
+                                        string trailer = null, string lote = null)
+        {
+            try
+            {
+                string query = @"
+            SELECT 
+                id_salida_merma,
+                TO_CHAR(fecha_salida, 'DD/MM/YYYY') AS fecha_salida,
+                lote,
+                trailer,
+                productor,
+                variedad,
+                cantidad_cajones,
+                peso_picolargo,
+                disposicion,
+                total_cajones_entrada,
+                total_merma_acumulada,
+                cajones_restantes,
+                TO_CHAR(fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro
+            FROM v_salidas_merma
+            WHERE 1=1";
+
+                if (fechaDesde.HasValue)
+                    query += $" AND fecha_salida >= '{fechaDesde.Value:yyyy-MM-dd}'";
+
+                if (fechaHasta.HasValue)
+                    query += $" AND fecha_salida <= '{fechaHasta.Value:yyyy-MM-dd}'";
+
+                if (!string.IsNullOrEmpty(trailer))
+                    query += $" AND trailer ILIKE '%{trailer.Replace("'", "''")}%'";
+
+                if (!string.IsNullOrEmpty(lote))
+                    query += $" AND lote ILIKE '%{lote.Replace("'", "''")}%'";
+
+                query += " ORDER BY fecha_salida DESC, id_salida_merma DESC";
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                // ✅ Configurar columnas primero
+                ConfigurarColumnasGridSalidasMerma();
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    gridSalidasMerma.DataSource = dt;
+
+                    // ✅ Forzar el refresco del grid
+                    gridSalidasMerma.Refresh();
+                }
+                else
+                {
+                    gridSalidasMerma.DataSource = null;
+
+                    // ✅ Agregar fila de "sin datos" usando el DataTable, no manualmente
+                    DataTable emptyDt = new DataTable();
+                    emptyDt.Columns.Add("fecha_salida", typeof(string));
+                    emptyDt.Columns.Add("lote", typeof(string));
+                    emptyDt.Columns.Add("trailer", typeof(string));
+                    emptyDt.Columns.Add("productor", typeof(string));
+                    emptyDt.Columns.Add("variedad", typeof(string));
+                    emptyDt.Columns.Add("cantidad_cajones", typeof(string));
+                    emptyDt.Columns.Add("peso_picolargo", typeof(string));
+                    emptyDt.Columns.Add("disposicion", typeof(string));
+                    emptyDt.Columns.Add("total_cajones_entrada", typeof(string));
+                    emptyDt.Columns.Add("total_merma_acumulada", typeof(string));
+                    emptyDt.Columns.Add("cajones_restantes", typeof(string));
+                    emptyDt.Columns.Add("fecha_registro", typeof(string));
+
+                    DataRow row = emptyDt.NewRow();
+                    row["fecha_salida"] = "No hay registros de merma";
+                    emptyDt.Rows.Add(row);
+
+                    gridSalidasMerma.DataSource = emptyDt;
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar salidas de merma: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ================================================================
+        // CONFIGURAR COLUMNAS DEL GRID DE SALIDAS MERMA
+        // ================================================================
+        private void ConfigurarColumnasGridSalidasMerma()
+        {
+            try
+            {
+                // ✅ Desactivar generación automática de columnas
+                gridSalidasMerma.AutoGenerateColumns = false;
+                gridSalidasMerma.Columns.Clear();
+
+                // Columna oculta (ID)
+                DataGridViewTextBoxColumn colId = new DataGridViewTextBoxColumn();
+                colId.Name = "id_salida_merma";
+                colId.HeaderText = "ID";
+                colId.DataPropertyName = "id_salida_merma";
+                colId.Visible = false;
+                gridSalidasMerma.Columns.Add(colId);
+
+                // Columnas visibles
+                var columns = new (string name, string header, int width, string property, bool numeric)[]
+                {
+                    ("fecha_salida", "Fecha Salida", 100, "fecha_salida", false),
+                    ("lote", "Lote", 100, "lote", false),
+                    ("trailer", "Tráiler", 80, "trailer", false),
+                    ("productor", "Productor", 150, "productor", false),
+                    ("variedad", "Variedad", 100, "variedad", false),
+                    ("cantidad_cajones", "Cajones Merma", 100, "cantidad_cajones", true),
+                    ("peso_picolargo", "Peso P.L.", 100, "peso_picolargo", true),
+                    ("disposicion", "Disposición", 150, "disposicion", false),
+                    ("total_cajones_entrada", "Total Entrada", 100, "total_cajones_entrada", true),
+                    ("total_merma_acumulada", "Merma Acum.", 100, "total_merma_acumulada", true),
+                    ("cajones_restantes", "Restantes", 100, "cajones_restantes", true),
+                    ("fecha_registro", "Fecha Registro", 150, "fecha_registro", false)
+                };
+
+                foreach (var col in columns)
+                {
+                    DataGridViewTextBoxColumn column = new DataGridViewTextBoxColumn();
+                    column.Name = col.name;
+                    column.HeaderText = col.header;
+                    column.DataPropertyName = col.property;
+                    column.Width = col.width;
+                    column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                    if (col.numeric)
+                    {
+                        column.DefaultCellStyle.Format = "N0";
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    }
+
+                    gridSalidasMerma.Columns.Add(column);
+                }
+
+                gridSalidasMerma.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                gridSalidasMerma.ColumnHeadersHeight = 40;
+                gridSalidasMerma.RowHeadersVisible = false;
+                gridSalidasMerma.AllowUserToAddRows = false;
+                gridSalidasMerma.AllowUserToDeleteRows = false;
+                gridSalidasMerma.ReadOnly = true;
+                gridSalidasMerma.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error configurando columnas: {ex.Message}");
+            }
+        }
+
+        // ================================================================
+        // REGISTRAR SALIDA DE MERMA
+        // ================================================================
+        private void RegistrarSalidaMerma()
+        {
+            try
+            {
+                if (idEntradaMermaSeleccionada <= 0)
+                {
+                    MetroMessageBox.Show(this, "Seleccione una entrada de materia prima primero.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                int cantidadMerma = (int)numericUpDown_merma.Value;
+                if (cantidadMerma <= 0)
+                {
+                    MetroMessageBox.Show(this, "Ingrese una cantidad válida de cajones para merma.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    numericUpDown_merma.Focus();
+                    return;
+                }
+
+                string disposicion = txt_disposicion.Text.Trim();
+                if (string.IsNullOrEmpty(disposicion))
+                {
+                    MetroMessageBox.Show(this, "Ingrese la disposición de la merma.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txt_disposicion.Focus();
+                    return;
+                }
+
+                // ✅ Validar saldo disponible usando la función de BD
+                string queryValidate = "SELECT public.validar_saldo_merma(@p_id_entrada, @p_cantidad_salida)";
+                NpgsqlParameter[] validateParams = new NpgsqlParameter[]
+                {
+                    new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada },
+                    new NpgsqlParameter("@p_cantidad_salida", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadMerma }
+                };
+
+                bool saldoValido = Convert.ToBoolean(dbHelper.ExecuteScalar(queryValidate, validateParams));
+
+                if (!saldoValido)
+                {
+                    // Obtener el saldo actual para mostrar mensaje
+                    string querySaldo = @"
+                        SELECT 
+                            entrada_cajones - COALESCE(
+                                (SELECT SUM(cantidad_cajones) 
+                                 FROM salidas_merma 
+                                 WHERE id_entrada_materia_prima = @p_id_entrada 
+                                   AND activo = true), 0
+                            ) AS disponibles
+                        FROM materia_prima_entrada 
+                        WHERE id_entrada = @p_id_entrada";
+
+                    NpgsqlParameter[] saldoParams = new NpgsqlParameter[]
+                    {
+                        new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada }
+                    };
+
+                    int disponibles = Convert.ToInt32(dbHelper.ExecuteScalar(querySaldo, saldoParams));
+
+                    MetroMessageBox.Show(this,
+                        $"No hay suficientes cajones disponibles.\n\n" +
+                        $"Cajones disponibles: {disponibles:N0}\n" +
+                        $"Cajones solicitados para merma: {cantidadMerma:N0}",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // ✅ Registrar la salida de merma
+                string queryInsert = @"
+                    INSERT INTO salidas_merma (
+                        id_entrada_materia_prima,
+                        fecha_salida,
+                        lote,
+                        trailer,
+                        peso_picolargo,
+                        cantidad_cajones,
+                        disposicion,
+                        registrado_por
+                    ) VALUES (
+                        @id_entrada,
+                        @fecha_salida,
+                        @lote,
+                        @trailer,
+                        @peso_picolargo,
+                        @cantidad,
+                        @disposicion,
+                        @registrado_por
+                    )";
+
+                NpgsqlParameter[] insertParams = new NpgsqlParameter[]
+                {
+                    new NpgsqlParameter("@id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada },
+                    new NpgsqlParameter("@fecha_salida", NpgsqlTypes.NpgsqlDbType.Date) { Value = DateTime.Now.Date },
+                    new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = loteMermaSeleccionado },
+                    new NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtTrailer.Text) ? (object)DBNull.Value : txtTrailer.Text.Trim() },
+                    new NpgsqlParameter("@peso_picolargo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPicolargoMerma > 0 ? (object)pesoPicolargoMerma : DBNull.Value },
+                    new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadMerma },
+                    new NpgsqlParameter("@disposicion", NpgsqlTypes.NpgsqlDbType.Text) { Value = disposicion },
+                    new NpgsqlParameter("@registrado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual }
+                };
+
+                int filasAfectadas = dbHelper.ExecuteNonQuery(queryInsert, insertParams);
+
+                if (filasAfectadas > 0)
+                {
+                    MetroMessageBox.Show(this, $"✅ Salida de merma registrada correctamente.\n\n" +
+                        $"Lote: {loteMermaSeleccionado}\n" +
+                        $"Cajones: {cantidadMerma:N0}\n" +
+                        $"Disposición: {disposicion}",
+                        "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    // Recargar datos
+                    CargarEntradas();
+                    LimpiarCamposMerma();
+                    CargarSalidasMerma();
+                    ActualizarGridPrincipal();
+                }
+                else
+                {
+                    MetroMessageBox.Show(this, "No se pudo registrar la salida de merma.",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al registrar merma: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ================================================================
+        // CARGAR DATOS DE LA ENTRADA EN CAMPOS DE MERMA
+        // ================================================================
+        private void CargarEntradaEnCamposMerma(DataRowView drv)
+        {
+            try
+            {
+                idEntradaMermaSeleccionada = Convert.ToInt32(drv["id_entrada"]);
+                loteMermaSeleccionado = drv["lote"].ToString();
+                txtTrailer.Text = drv["trailer"]?.ToString() ?? "";
+                pesoPicolargoMerma = drv["peso_pico_largo"] != DBNull.Value ? Convert.ToDecimal(drv["peso_pico_largo"]) : 0;
+
+                // Actualizar labels
+                lbl_lote_merma.Text = "Lote: " + loteMermaSeleccionado;
+                lbl_peso_PL.Text = "Peso Picolargo: " + pesoPicolargoMerma.ToString("0.00");
+
+                // Obtener cajones restantes
+                string queryRestantes = @"
+                    SELECT 
+                        entrada_cajones - COALESCE(
+                            (SELECT SUM(cantidad_cajones) 
+                             FROM salidas_merma 
+                             WHERE id_entrada_materia_prima = @p_id_entrada 
+                               AND activo = true), 0
+                        ) AS restantes
+                    FROM materia_prima_entrada 
+                    WHERE id_entrada = @p_id_entrada";
+
+                NpgsqlParameter[] paramsRest = new NpgsqlParameter[]
+                {
+                    new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada }
+                };
+
+                int restantes = Convert.ToInt32(dbHelper.ExecuteScalar(queryRestantes, paramsRest));
+
+                // Configurar máximo del numericUpDown
+                numericUpDown_merma.Maximum = restantes > 0 ? restantes : 0;
+                numericUpDown_merma.Value = 0;
+
+                // Mostrar restantes en tooltip o label
+                toolTip.SetToolTip(numericUpDown_merma, $"Cajones disponibles: {restantes:N0}");
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar datos de merma: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ================================================================
+        // LIMPIAR CAMPOS DE MERMA
+        // ================================================================
+        private void LimpiarCamposMerma()
+        {
+            idEntradaMermaSeleccionada = 0;
+            loteMermaSeleccionado = "";
+            pesoPicolargoMerma = 0;
+
+            lbl_lote_merma.Text = "Lote:";
+            lbl_peso_PL.Text = "Peso Picolargo:";
+            numericUpDown_merma.Value = 0;
+            numericUpDown_merma.Maximum = 0;
+            txt_disposicion.Text = "";
+            txtTrailer.Text = "";
+
+            numericUpDown_merma.Enabled = false;
+            txt_disposicion.Enabled = false;
+            btn_save_out_scrap.Enabled = false;
+        }
+
+        // ================================================================
+        // EXPORTAR SALIDAS MERMA A EXCEL
+        // ================================================================
+        private void ExportarSalidasMermaAExcel()
+        {
+            try
+            {
+                if (gridSalidasMerma.Rows.Count == 0 || gridSalidasMerma.DataSource == null)
+                {
+                    MetroMessageBox.Show(this, "No hay datos de merma para exportar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                using (SaveFileDialog saveFileDialog = new SaveFileDialog())
+                {
+                    saveFileDialog.Filter = "Archivos de Excel|*.xlsx";
+                    saveFileDialog.Title = "Exportar Salidas de Merma";
+                    saveFileDialog.FileName = $"Salidas_Merma_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                    if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                    {
+                        using (var package = new OfficeOpenXml.ExcelPackage())
+                        {
+                            var worksheet = package.Workbook.Worksheets.Add("Salidas_Merma");
+
+                            // Título
+                            worksheet.Cells["A1"].Value = "REPORTE DE SALIDAS DE MERMA";
+                            worksheet.Cells["A1:L1"].Merge = true;
+                            worksheet.Cells["A1"].Style.Font.Bold = true;
+                            worksheet.Cells["A1"].Style.Font.Size = 14;
+                            worksheet.Cells["A1"].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+
+                            // Fecha
+                            worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm}";
+                            worksheet.Cells["A2:L2"].Merge = true;
+                            worksheet.Cells["A2"].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+
+                            // Encabezados
+                            string[] headers = { "Fecha Salida", "Lote", "Tráiler", "Productor", "Variedad",
+                                                "Cajones Merma", "Peso P.L.", "Disposición", "Total Entrada",
+                                                "Merma Acum.", "Restantes", "Fecha Registro" };
+
+                            for (int i = 0; i < headers.Length; i++)
+                            {
+                                worksheet.Cells[4, i + 1].Value = headers[i];
+                                worksheet.Cells[4, i + 1].Style.Font.Bold = true;
+                                worksheet.Cells[4, i + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                                worksheet.Cells[4, i + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
+                                worksheet.Cells[4, i + 1].Style.Font.Color.SetColor(Color.White);
+                                worksheet.Cells[4, i + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                            }
+
+                            // Datos
+                            int row = 5;
+                            DataTable dt = (DataTable)gridSalidasMerma.DataSource;
+                            foreach (DataRow dr in dt.Rows)
+                            {
+                                worksheet.Cells[row, 1].Value = dr["fecha_salida"].ToString();
+                                worksheet.Cells[row, 2].Value = dr["lote"].ToString();
+                                worksheet.Cells[row, 3].Value = dr["trailer"].ToString();
+                                worksheet.Cells[row, 4].Value = dr["productor"].ToString();
+                                worksheet.Cells[row, 5].Value = dr["variedad"].ToString();
+                                worksheet.Cells[row, 6].Value = dr["cantidad_cajones"] != DBNull.Value ? Convert.ToInt32(dr["cantidad_cajones"]) : 0;
+                                worksheet.Cells[row, 7].Value = dr["peso_picolargo"] != DBNull.Value ? Convert.ToDecimal(dr["peso_picolargo"]) : 0;
+                                worksheet.Cells[row, 8].Value = dr["disposicion"].ToString();
+                                worksheet.Cells[row, 9].Value = dr["total_cajones_entrada"] != DBNull.Value ? Convert.ToInt32(dr["total_cajones_entrada"]) : 0;
+                                worksheet.Cells[row, 10].Value = dr["total_merma_acumulada"] != DBNull.Value ? Convert.ToInt32(dr["total_merma_acumulada"]) : 0;
+                                worksheet.Cells[row, 11].Value = dr["cajones_restantes"] != DBNull.Value ? Convert.ToInt32(dr["cajones_restantes"]) : 0;
+                                worksheet.Cells[row, 12].Value = dr["fecha_registro"].ToString();
+
+                                // Formato números
+                                for (int col = 6; col <= 11; col++)
+                                {
+                                    worksheet.Cells[row, col].Style.Numberformat.Format = "#,##0";
+                                    worksheet.Cells[row, col].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                                }
+
+                                row++;
+                            }
+
+                            worksheet.Cells.AutoFitColumns();
+                            package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                        }
+
+                        MetroMessageBox.Show(this, "Reporte exportado exitosamente.",
+                            "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void gridSalidasMerma_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (radio_in.Checked)
+            {
+                habilitarDeshabilitarControles(false);
+                CargarEntradaEnCampos();
+                btnCancelar.Enabled = true;
+                btnEditar.Enabled = true;
+                btnEliminar.Enabled = true;
+            }
+            if (radio_out.Checked)
+            {
+                carga_salidas();
+            }
+        }
+
+        private void btn_ver_out_scrap_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // ✅ Crear y mostrar el formulario de consulta de mermas
+                SalidasMermaForm form = new SalidasMermaForm(
+                    idUsuarioActual,
+                    nombreUsuarioActual,
+                    connectionString
+                );
+
+                // ✅ Mostrar como diálogo modal
+                form.ShowDialog();
+
+                // ✅ Al cerrar el formulario, refrescar los datos (opcional)
+                CargarEntradas();
+                ActualizarGridPrincipal();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al abrir el historial de mermas: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void tab_grids_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // ✅ Si se selecciona la pestaña de Salida Merma (índice 1)
+            if (tab_grids.SelectedIndex == 1)
+            {
+                CargarSalidasMerma();
+            }
+        }
+
+        private void btn_resumen_MP_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // ✅ Crear y mostrar el formulario de reporte resumen
+                ReporteResumenFormNuevo form = new ReporteResumenFormNuevo(
+                    idUsuarioActual,
+                    nombreUsuarioActual,
+                    connectionString
+                );
+
+                // ✅ Mostrar como diálogo modal
+                form.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al abrir el reporte resumen: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

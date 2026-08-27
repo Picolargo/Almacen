@@ -134,7 +134,6 @@ namespace Almacen
             this.txtBuscar.MaxLength = 32767;
             this.txtBuscar.Name = "txtBuscar";
             this.txtBuscar.PasswordChar = '\0';
-            this.txtBuscar.PromptText = "Buscar...";
             this.txtBuscar.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtBuscar.SelectedText = "";
             this.txtBuscar.SelectionLength = 0;
@@ -478,7 +477,6 @@ namespace Almacen
             this.txtFolioSalida.MaxLength = 32767;
             this.txtFolioSalida.Name = "txtFolioSalida";
             this.txtFolioSalida.PasswordChar = '\0';
-            this.txtFolioSalida.PromptText = "Folio";
             this.txtFolioSalida.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFolioSalida.SelectedText = "";
             this.txtFolioSalida.SelectionLength = 0;
@@ -547,7 +545,6 @@ namespace Almacen
             this.txtObservacionesSalida.MaxLength = 32767;
             this.txtObservacionesSalida.Name = "txtObservacionesSalida";
             this.txtObservacionesSalida.PasswordChar = '\0';
-            this.txtObservacionesSalida.PromptText = "Observaciones";
             this.txtObservacionesSalida.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservacionesSalida.SelectedText = "";
             this.txtObservacionesSalida.SelectionLength = 0;
@@ -741,7 +738,6 @@ namespace Almacen
             this.txtFolioEntrada.MaxLength = 32767;
             this.txtFolioEntrada.Name = "txtFolioEntrada";
             this.txtFolioEntrada.PasswordChar = '\0';
-            this.txtFolioEntrada.PromptText = "Folio";
             this.txtFolioEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFolioEntrada.SelectedText = "";
             this.txtFolioEntrada.SelectionLength = 0;
@@ -866,7 +862,6 @@ namespace Almacen
             this.txtObservacionesEntrada.MaxLength = 32767;
             this.txtObservacionesEntrada.Name = "txtObservacionesEntrada";
             this.txtObservacionesEntrada.PasswordChar = '\0';
-            this.txtObservacionesEntrada.PromptText = "Observaciones";
             this.txtObservacionesEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservacionesEntrada.SelectedText = "";
             this.txtObservacionesEntrada.SelectionLength = 0;

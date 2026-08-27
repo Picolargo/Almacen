@@ -104,7 +104,6 @@
             this.txtBuscar.MaxLength = 32767;
             this.txtBuscar.Name = "txtBuscar";
             this.txtBuscar.PasswordChar = '\0';
-            this.txtBuscar.PromptText = "Buscar...";
             this.txtBuscar.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtBuscar.SelectedText = "";
             this.txtBuscar.SelectionLength = 0;
@@ -254,7 +253,6 @@
             this.txtLogo.MaxLength = 32767;
             this.txtLogo.Name = "txtLogo";
             this.txtLogo.PasswordChar = '\0';
-            this.txtLogo.PromptText = "Ej: PICOLARGO ROJO";
             this.txtLogo.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtLogo.SelectedText = "";
             this.txtLogo.SelectionLength = 0;
@@ -320,7 +318,6 @@
             this.txtObservaciones.MaxLength = 32767;
             this.txtObservaciones.Name = "txtObservaciones";
             this.txtObservaciones.PasswordChar = '\0';
-            this.txtObservaciones.PromptText = "Observaciones adicionales...";
             this.txtObservaciones.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservaciones.SelectedText = "";
             this.txtObservaciones.SelectionLength = 0;

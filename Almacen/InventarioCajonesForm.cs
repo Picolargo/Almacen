@@ -27,7 +27,6 @@ namespace Almacen
         private ToolTip toolTip = new ToolTip();
         private int idEntradaOrigenSeleccionada = 0;
         private DataRowView entradaOrigenSeleccionada = null;
-        private bool isEditMode = false;
         private string folio_global = string.Empty;
         private string productor_global = string.Empty;
         private string logo_global = string.Empty;

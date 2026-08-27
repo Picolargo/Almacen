@@ -67,7 +67,112 @@ namespace Almacen
             ConfigurarTemaPersonalizadoAvanzado();
             CargarResumenMovimientosCajones();
         }
+        // ===== MOSTRAR TOTALES DEL REPORTE STORAGE TYPE =====
+        // ===== MOSTRAR TOTALES DEL REPORTE =====
+        private void MostrarTotalesStorageType(DataTable dt)
+        {
+            try
+            {
+                int totalCajones = 0;
 
+                foreach (DataRow row in dt.Rows)
+                {
+                    totalCajones += Convert.ToInt32(row["total_cajones"]);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al calcular totales: {ex.Message}");
+            }
+        }
+        // ===== CONFIGURAR COLUMNAS DEL GRID STORAGE TYPE =====
+        private void ConfigurarColumnasStorageType()
+        {
+            try
+            {
+                // Configurar columnas si no existen
+                if (grid_storage_type.Columns.Count == 0)
+                {
+                    grid_storage_type.Columns.Clear();
+                    grid_storage_type.Columns.Add("productor", "Productor");
+                    grid_storage_type.Columns.Add("tipo_almacenamiento", "Tipo Almacenamiento");
+                    grid_storage_type.Columns.Add("total_cajones", "Total Cajones");
+                }
+
+                grid_storage_type.Columns["productor"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                grid_storage_type.Columns["tipo_almacenamiento"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                grid_storage_type.Columns["total_cajones"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                grid_storage_type.Columns["productor"].HeaderText = "Productor";
+                grid_storage_type.Columns["tipo_almacenamiento"].HeaderText = "Tipo Almacenamiento";
+                grid_storage_type.Columns["total_cajones"].HeaderText = "Total Cajones";
+
+                grid_storage_type.Columns["total_cajones"].DefaultCellStyle.Format = "N0";
+                grid_storage_type.Columns["total_cajones"].DefaultCellStyle.Font =
+                    new Font(grid_storage_type.Font, FontStyle.Bold);
+                grid_storage_type.Columns["total_cajones"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+
+                // Color de fondo alternado
+                grid_storage_type.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(240, 248, 255);
+
+                // AutoSize
+                grid_storage_type.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+                grid_storage_type.AutoResizeColumns();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al configurar columnas: {ex.Message}");
+            }
+        }
+        // ===== MÉTODO PARA CARGAR REPORTE POR TIPO DE ALMACENAMIENTO =====
+        public void CargarResumenStorageType()
+        {
+            try
+            {
+                string query = @"
+            SELECT 
+                p.nombre AS productor,
+                COALESCE(s.tipo_almacenamiento, 'SIN ESPECIFICAR') AS tipo_almacenamiento,
+                SUM(s.cajones_llenos + s.cajones_vacios) AS total_cajones
+            FROM inventario_saldos s
+            INNER JOIN cat_productores p ON s.id_productor = p.id_productor
+            WHERE p.activo = TRUE
+              AND (s.cajones_llenos > 0 OR s.cajones_vacios > 0)
+            GROUP BY p.id_productor, p.nombre, s.tipo_almacenamiento
+            ORDER BY p.nombre, s.tipo_almacenamiento";
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    grid_storage_type.DataSource = dt;
+                    ConfigurarColumnasStorageType();
+                    MostrarTotalesStorageType(dt);
+                }
+                else
+                {
+                    // Mostrar mensaje de que no hay datos
+                    DataTable emptyDt = new DataTable();
+                    emptyDt.Columns.Add("productor", typeof(string));
+                    emptyDt.Columns.Add("tipo_almacenamiento", typeof(string));
+                    emptyDt.Columns.Add("total_cajones", typeof(int));
+
+                    DataRow emptyRow = emptyDt.NewRow();
+                    emptyRow["productor"] = "📭 Sin datos de almacenamiento";
+                    emptyRow["tipo_almacenamiento"] = "";
+                    emptyRow["total_cajones"] = 0;
+                    emptyDt.Rows.Add(emptyRow);
+
+                    grid_storage_type.DataSource = emptyDt;
+                    ConfigurarColumnasStorageType();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al cargar resumen: {ex.Message}",
+                                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
         /// <summary>
         /// Carga el resumen de movimientos de cajones (entradas/salidas por tipo) en el Grid_vacios_llenos
         /// </summary>
@@ -490,11 +595,21 @@ namespace Almacen
                 m.costo,
                 m.observaciones,
                 COALESCE(SUM(rmpd.cantidad_cajones), 0) AS entregas,
-                (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0)) AS restante,
+                COALESCE(
+                    (SELECT SUM(sm.cantidad_cajones) 
+                     FROM salidas_merma sm 
+                     WHERE sm.id_entrada_materia_prima = m.id_entrada 
+                       AND sm.activo = true), 0
+                ) AS merma_acumulada,
+                (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0) - 
+                 COALESCE(
+                    (SELECT SUM(sm.cantidad_cajones) 
+                     FROM salidas_merma sm 
+                     WHERE sm.id_entrada_materia_prima = m.id_entrada 
+                       AND sm.activo = true), 0
+                 )) AS restante,
                 TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro,
-                -- ✅ DÍAS COMO ENTERO (PARA COLORES Y CÁLCULOS)
                 (CURRENT_DATE - m.fecha_entrada) AS dias_anaquel,
-                -- ✅ DÍAS COMO TEXTO (PARA MOSTRAR)
                 (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel
             FROM materia_prima_entrada m
             LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
@@ -518,7 +633,7 @@ namespace Almacen
                 {
                     gridEntradas.DataSource = dtEntradas;
                     ConfigurarColumnasGrid();
-                    gridEntradas.Columns[0].Visible = false;
+                    gridEntradas.Columns[0].Visible = false; // Mostrar ID de entrada
                 }
                 else
                 {
@@ -531,6 +646,7 @@ namespace Almacen
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void ConfigurarColumnasGrid()
         {
             gridEntradas.Columns.Clear();
@@ -538,14 +654,13 @@ namespace Almacen
             var columns = new (string name, string header, string property, int fillWeight, bool visible)[]
             {
         // Columnas ocultas (ID)
-        ("id_entrada", "ID", "id_entrada", 0, false),
+        ("id_entrada", "ID", "id_entrada", 10, false),
         ("id_productor", "ID Productor", "id_productor", 0, false),
         ("id_variedad", "ID Variedad", "id_variedad", 0, false),
         ("id_procedencia", "ID Procedencia", "id_procedencia", 0, false),
         ("id_chofer", "ID Chofer", "id_chofer", 0, false),
-        // ✅ OCULTAR dias_anaquel (solo para cálculos)
         ("dias_anaquel", "Días", "dias_anaquel", 0, false),
-        
+
         // Columnas visibles
         ("fecha_entrada", "Fecha", "fecha_entrada", 8, true),
         ("tiempo_anaquel", "Tiempo Anaquel", "tiempo_anaquel", 8, true),
@@ -558,6 +673,7 @@ namespace Almacen
         ("entregas", "Entregas", "entregas", 5, true),
         ("restante", "Restante", "restante", 5, true),
         ("peso_neto", "Kilos", "peso_neto", 7, true),
+        ("peso_pico_largo", "Kilos(Pico Largo)", "peso_pico_largo", 7, true),
         ("tamanio", "Tamaño", "tamanio", 6, true),
         ("etiqueta", "Etiqueta", "etiqueta", 6, true),
         ("sugerencia_produccion", "Sugerencia", "sugerencia_produccion", 8, true),
@@ -589,8 +705,8 @@ namespace Almacen
                     });
                 }
             }
-            // ✅ ESTABLECER ALTURA DEL HEADER
-            gridEntradas.ColumnHeadersHeight = 45; // Altura en píxeles
+
+            gridEntradas.ColumnHeadersHeight = 45;
             gridEntradas.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
         }
         private void inventarioToolStripMenuItem1_Click(object sender, EventArgs e)
@@ -603,6 +719,7 @@ namespace Almacen
         {
             CargarInventario();
             CargarResumenCajones();
+            CargarResumenStorageType();
             gridEntradas.ClearSelection();
         }
         public void CargarInventario()
@@ -611,86 +728,81 @@ namespace Almacen
             {
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
 
-                // ============================================================ //
-                // ✅ CONSULTA CORREGIDA: Todos los estados de Almacén (excepto Embarques/Producción)
-                // ============================================================ //
                 string query = @"
-SELECT 
-    v.op as OP,
-    SUM(v.kilos) as TOTAL_KILOS,
-    COUNT(v.no_cajon) as TOTAL_CAJONES,
-    MIN(v.fecha_produccion) as MAS_ANTIGUO,
-    MAX(v.fecha_produccion) as MAS_RECIENTE,
-    -- ✅ Para depuración: lista de estados incluidos
-    STRING_AGG(DISTINCT v.estado_nombre, ', ') as ESTADOS
-FROM v_estado_actual v
-WHERE v.activo = true
-  -- ✅ FILTRO CLAVE: Solo inventarios en Almacén (excluye Embarques y Producción)
-  AND v.estado_tipo NOT IN ('embarques', 'produccion')
-  -- ✅ Opcional: También puedes filtrar por ubicación si tienes ubicaciones específicas de almacén
-  -- AND v.ubicacion LIKE '%Almacen%'
-GROUP BY v.op
-HAVING SUM(v.kilos) > 0
-ORDER BY v.op ASC";
+            SELECT 
+                c.op as OP,
+                SUM(c.kilos) as TOTAL_KILOS,
+                COUNT(c.no_cajon) as TOTAL_CAJONES,
+                MIN(c.fecha_produccion) as MAS_ANTIGUO,
+                MAX(c.fecha_produccion) as MAS_RECIENTE
+            FROM contenedores c
+            INNER JOIN estados_contenedor ec ON c.id_contenedor = ec.id_contenedor AND ec.es_actual = TRUE
+            INNER JOIN cat_estados e ON ec.id_estado = e.id_estado
+            WHERE c.activo = TRUE
+              AND e.tipo NOT IN ('embarques', 'produccion')
+            GROUP BY c.op
+            HAVING SUM(c.kilos) > 0
+            ORDER BY c.op ASC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
-                // Crear DataTable para mostrar con total
+                if (dt == null || dt.Rows.Count == 0)
+                {
+                    DataTable emptyDt = new DataTable();
+                    emptyDt.Columns.Add("OP", typeof(string));
+                    emptyDt.Columns.Add("TOTAL_KILOS", typeof(decimal));
+                    emptyDt.Columns.Add("TOTAL_CAJONES", typeof(int));
+                    emptyDt.Columns.Add("MAS_ANTIGUO", typeof(DateTime));
+                    emptyDt.Columns.Add("MAS_RECIENTE", typeof(DateTime));
+
+                    DataRow emptyRow = emptyDt.NewRow();
+                    emptyRow["OP"] = "📭 Sin inventario en almacén";
+                    emptyRow["TOTAL_KILOS"] = 0;
+                    emptyRow["TOTAL_CAJONES"] = 0;
+                    emptyRow["MAS_ANTIGUO"] = DBNull.Value;
+                    emptyRow["MAS_RECIENTE"] = DBNull.Value;
+                    emptyDt.Rows.Add(emptyRow);
+
+                    grid_Inventario.DataSource = emptyDt;
+                    ConfigurarGridResumen();
+                    return;
+                }
+
+                // Crear DataTable con total
                 DataTable dtConTotal = new DataTable();
                 dtConTotal.Columns.Add("OP", typeof(string));
                 dtConTotal.Columns.Add("TOTAL_KILOS", typeof(decimal));
                 dtConTotal.Columns.Add("TOTAL_CAJONES", typeof(int));
                 dtConTotal.Columns.Add("MAS_ANTIGUO", typeof(DateTime));
                 dtConTotal.Columns.Add("MAS_RECIENTE", typeof(DateTime));
-                dtConTotal.Columns.Add("ESTADOS", typeof(string)); // Columna opcional para depuración
 
                 decimal totalKilos = 0;
                 int totalCajones = 0;
 
-                if (dt != null && dt.Rows.Count > 0)
+                foreach (DataRow row in dt.Rows)
                 {
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        DataRow newRow = dtConTotal.NewRow();
-                        newRow["OP"] = row["OP"].ToString();
-                        newRow["TOTAL_KILOS"] = Convert.ToDecimal(row["TOTAL_KILOS"]);
-                        newRow["TOTAL_CAJONES"] = Convert.ToInt32(row["TOTAL_CAJONES"]);
-                        newRow["MAS_ANTIGUO"] = row["MAS_ANTIGUO"] != DBNull.Value ? Convert.ToDateTime(row["MAS_ANTIGUO"]) : (object)DBNull.Value;
-                        newRow["MAS_RECIENTE"] = row["MAS_RECIENTE"] != DBNull.Value ? Convert.ToDateTime(row["MAS_RECIENTE"]) : (object)DBNull.Value;
-                        newRow["ESTADOS"] = row["ESTADOS"]?.ToString() ?? "";
-                        dtConTotal.Rows.Add(newRow);
+                    DataRow newRow = dtConTotal.NewRow();
+                    newRow["OP"] = row["OP"].ToString();
+                    newRow["TOTAL_KILOS"] = Convert.ToDecimal(row["TOTAL_KILOS"]);
+                    newRow["TOTAL_CAJONES"] = Convert.ToInt32(row["TOTAL_CAJONES"]);
+                    newRow["MAS_ANTIGUO"] = row["MAS_ANTIGUO"] != DBNull.Value ? Convert.ToDateTime(row["MAS_ANTIGUO"]) : (object)DBNull.Value;
+                    newRow["MAS_RECIENTE"] = row["MAS_RECIENTE"] != DBNull.Value ? Convert.ToDateTime(row["MAS_RECIENTE"]) : (object)DBNull.Value;
+                    dtConTotal.Rows.Add(newRow);
 
-                        totalKilos += Convert.ToDecimal(row["TOTAL_KILOS"]);
-                        totalCajones += Convert.ToInt32(row["TOTAL_CAJONES"]);
-                    }
+                    totalKilos += Convert.ToDecimal(row["TOTAL_KILOS"]);
+                    totalCajones += Convert.ToInt32(row["TOTAL_CAJONES"]);
+                }
 
-                    // Agregar fila de totales
-                    DataRow totalRow = dtConTotal.NewRow();
-                    totalRow["OP"] = "📊 TOTAL GENERAL";
-                    totalRow["TOTAL_KILOS"] = totalKilos;
-                    totalRow["TOTAL_CAJONES"] = totalCajones;
-                    totalRow["MAS_ANTIGUO"] = DBNull.Value;
-                    totalRow["MAS_RECIENTE"] = DBNull.Value;
-                    totalRow["ESTADOS"] = $"Total: {dtConTotal.Rows.Count} OPs";
-                    dtConTotal.Rows.Add(totalRow);
-                }
-                else
-                {
-                    // Si no hay datos, mostrar mensaje
-                    DataRow emptyRow = dtConTotal.NewRow();
-                    emptyRow["OP"] = "📭 Sin inventario en almacén";
-                    emptyRow["TOTAL_KILOS"] = 0;
-                    emptyRow["TOTAL_CAJONES"] = 0;
-                    emptyRow["MAS_ANTIGUO"] = DBNull.Value;
-                    emptyRow["MAS_RECIENTE"] = DBNull.Value;
-                    emptyRow["ESTADOS"] = "";
-                    dtConTotal.Rows.Add(emptyRow);
-                }
+                DataRow totalRow = dtConTotal.NewRow();
+                totalRow["OP"] = "📊 TOTAL GENERAL";
+                totalRow["TOTAL_KILOS"] = totalKilos;
+                totalRow["TOTAL_CAJONES"] = totalCajones;
+                totalRow["MAS_ANTIGUO"] = DBNull.Value;
+                totalRow["MAS_RECIENTE"] = DBNull.Value;
+                dtConTotal.Rows.Add(totalRow);
 
                 grid_Inventario.DataSource = dtConTotal;
                 grid_Inventario.ClearSelection();
-
-                // Configurar el grid según tu diseño
                 ConfigurarGridResumen();
             }
             catch (Exception ex)
@@ -893,70 +1005,39 @@ ORDER BY v.op ASC";
 
                 string query = @"
             SELECT 
-                v.op as OP,
-                SUM(v.kilos) as TOTAL_KILOS,
-                COUNT(v.no_cajon) as TOTAL_CAJONES,
-                MIN(ci.fecha_produccion) as MAS_ANTIGUO,
-                MAX(ci.fecha_produccion) as MAS_RECIENTE
-            FROM v_estado_actual v
-            INNER JOIN cat_estados c ON v.estado = c.nombre
-            INNER JOIN cat_ubicaciones u ON v.ubicacion::integer = u.id_ubicacion
-            INNER JOIN contenedores con ON con.no_cajon = v.no_cajon 
-                AND con.op = v.op 
-                AND con.lote = v.lote
-                AND con.activo = TRUE
-            INNER JOIN carga_inventario ci ON ci.no_cajon = v.no_cajon 
-                AND ci.op = v.op 
-                AND ci.lote = v.lote
-                AND ci.fecha_carga = (
-                    SELECT MAX(fecha_carga) 
-                    FROM carga_inventario ci2 
-                    WHERE ci2.no_cajon = v.no_cajon 
-                        AND ci2.op = v.op 
-                        AND ci2.lote = v.lote
-                )
-            WHERE v.estado = 'Liberado'
-              -- ✅ Excluir contenedores que ya salieron a Producción o Embarques
-              AND NOT EXISTS (
-                  SELECT 1 
-                  FROM movimientos m
-                  WHERE m.id_contenedor = con.id_contenedor
-                  AND m.tipo_movimiento IN ('Produccion', 'Embarques')
-              )
-              -- ✅ Excluir contenedores asignados a requisiciones (pendientes o en proceso)
-              AND NOT EXISTS (
-                  SELECT 1 
-                  FROM requisicion_detalle rd
-                  INNER JOIN requisiciones r ON rd.id_requisicion = r.id_requisicion
-                  WHERE rd.id_contenedor = con.id_contenedor
-                  AND r.estado_requisicion IN ('Pendiente', 'En preparacion', 'Entregada')
-              )";
+                c.op as OP,
+                SUM(c.kilos) as TOTAL_KILOS,
+                COUNT(c.no_cajon) as TOTAL_CAJONES,
+                MIN(c.fecha_produccion) as MAS_ANTIGUO,
+                MAX(c.fecha_produccion) as MAS_RECIENTE
+            FROM contenedores c
+            INNER JOIN estados_contenedor ec ON c.id_contenedor = ec.id_contenedor AND ec.es_actual = TRUE
+            INNER JOIN cat_estados e ON ec.id_estado = e.id_estado
+            WHERE c.activo = TRUE
+              AND e.tipo NOT IN ('embarques', 'produccion')";
 
-                // ✅ Aplicar filtros solo si tienen valor (AHORA sobre fecha_produccion)
                 if (!string.IsNullOrWhiteSpace(opFiltro))
                 {
-                    query += $" AND v.op ILIKE '%{opFiltro}%'";
+                    query += $" AND c.op ILIKE '%{opFiltro.Replace("'", "''")}%'";
                 }
 
                 if (fechaDesde.HasValue)
                 {
-                    query += $" AND ci.fecha_produccion >= '{fechaDesde.Value:yyyy-MM-dd}'";
+                    query += $" AND c.fecha_produccion >= '{fechaDesde.Value:yyyy-MM-dd}'";
                 }
 
                 if (fechaHasta.HasValue)
                 {
-                    query += $" AND ci.fecha_produccion <= '{fechaHasta.Value:yyyy-MM-dd}'";
+                    query += $" AND c.fecha_produccion <= '{fechaHasta.Value:yyyy-MM-dd}'";
                 }
 
                 query += @"
-            GROUP BY v.op
-            HAVING SUM(v.kilos) > 0
-            ORDER BY v.op ASC";
+            GROUP BY c.op
+            HAVING SUM(c.kilos) > 0
+            ORDER BY c.op ASC";
 
-                // ✅ Obtener datos en un DataTable
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
-                // ✅ Crear un nuevo DataTable con la misma estructura para agregar la fila de total
                 DataTable dtConTotal = new DataTable();
                 dtConTotal.Columns.Add("OP", typeof(string));
                 dtConTotal.Columns.Add("TOTAL_KILOS", typeof(decimal));
@@ -983,7 +1064,6 @@ ORDER BY v.op ASC";
                         totalCajones += Convert.ToInt32(row["TOTAL_CAJONES"]);
                     }
 
-                    // Agregar fila de total
                     DataRow totalRow = dtConTotal.NewRow();
                     totalRow["OP"] = "📊 TOTAL GENERAL";
                     totalRow["TOTAL_KILOS"] = totalKilos;
@@ -991,6 +1071,16 @@ ORDER BY v.op ASC";
                     totalRow["MAS_ANTIGUO"] = DBNull.Value;
                     totalRow["MAS_RECIENTE"] = DBNull.Value;
                     dtConTotal.Rows.Add(totalRow);
+                }
+                else
+                {
+                    DataRow emptyRow = dtConTotal.NewRow();
+                    emptyRow["OP"] = "📭 Sin inventario en almacén";
+                    emptyRow["TOTAL_KILOS"] = 0;
+                    emptyRow["TOTAL_CAJONES"] = 0;
+                    emptyRow["MAS_ANTIGUO"] = DBNull.Value;
+                    emptyRow["MAS_RECIENTE"] = DBNull.Value;
+                    dtConTotal.Rows.Add(emptyRow);
                 }
 
                 grid_Inventario.DataSource = dtConTotal;
@@ -1838,10 +1928,24 @@ ORDER BY v.op ASC";
             {
                 // ✅ Determinar qué pestaña está seleccionada
                 int selectedIndex = tap_cajones.SelectedIndex;
-                string nombrePestana = tap_cajones.SelectedTab?.Text ?? "";
 
-                // ✅ Validar que haya datos en el grid correspondiente
-                if (selectedIndex == 0) // tabPage1 - Adeudos Productores
+                // ✅ Si es la pestaña de Tipo Almacenamiento
+                if (selectedIndex == 2) // Ajusta el índice según tu TabControl
+                {
+                    if (grid_storage_type.Rows.Count == 0 ||
+                        (grid_storage_type.Rows.Count == 1 &&
+                         grid_storage_type.Rows[0].Cells["Productor"].Value?.ToString()?.Contains("No hay datos") == true))
+                    {
+                        MetroMessageBox.Show(this, "No hay datos en 'Tipo Almacenamiento' para exportar.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    ExportarGridAExcel(grid_storage_type, "Tipo_Almacenamiento", "Cajones por Tipo de Almacenamiento");
+                    return;
+                }
+
+                // ✅ Si es la pestaña de Adeudos Productores
+                if (selectedIndex == 0)
                 {
                     if (Grid_resumen_cajones.Rows.Count == 0 ||
                         (Grid_resumen_cajones.Rows.Count == 1 &&
@@ -1853,7 +1957,8 @@ ORDER BY v.op ASC";
                     }
                     ExportarGridAExcel(Grid_resumen_cajones, "Adeudos_Productores", "Adeudos Productores");
                 }
-                else if (selectedIndex == 1) // tabPage2 - Cajones vacios y/o Llenos
+                // ✅ Si es la pestaña de Cajones vacios y/o Llenos
+                else if (selectedIndex == 1)
                 {
                     if (Grid_vacios_llenos.Rows.Count == 0 ||
                         (Grid_vacios_llenos.Rows.Count == 1 &&

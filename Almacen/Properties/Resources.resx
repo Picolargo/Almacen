@@ -124,6 +124,9 @@
   <data name="check_9055077" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\check_9055077.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="open-box_4240608" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\open-box_4240608.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="steering-wheel_8268708" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\steering-wheel_8268708.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -132,9 +135,6 @@
   </data>
   <data name="logopicolargo_pet" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\logopicolargo_pet.jpg;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="letter-x_16083454" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\letter-x_16083454.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="5172950_business_eye_focus_internet_security_icon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\5172950_business_eye_focus_internet_security_icon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -169,8 +169,8 @@
   <data name="shopping_9717825" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\shopping_9717825.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="funnel_603183" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\funnel_603183.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="add_9055000 (1)" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\add_9055000 (1).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="pen-to-square-solid" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\pen-to-square-solid.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -202,14 +202,17 @@
   <data name="refresh_5774720" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\refresh_5774720.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="add_9055000 (1)" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\add_9055000 (1).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="funnel_603183" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\funnel_603183.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="trash_18292359 (1)" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\trash_18292359 (1).png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="forbidden_15617696" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\forbidden_15617696.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="letter-x_16083454" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\letter-x_16083454.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="map_4550214" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\map_4550214.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
@@ -232,7 +235,7 @@
   <data name="add_9055000" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\add_90550001.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="open-box_4240608" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\open-box_4240608.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="eye_15487838" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\eye_15487838.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>
