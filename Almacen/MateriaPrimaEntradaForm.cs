@@ -826,7 +826,7 @@ namespace Almacen
                             "• Se iniciará una nueva temporada\n" +
                             "• El tráiler anterior marcará el fin de temporada\n\n" +
                             "Si responde NO:\n" +
-                            "• Se registrará normalmente (puede ser un error de captura)",
+                            "• Se registrará normalmente",
                             "⚠️ Inicio de Nueva Temporada",
                             MessageBoxButtons.YesNo,
                             MessageBoxIcon.Question);

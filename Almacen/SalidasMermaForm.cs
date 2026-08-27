@@ -14,6 +14,7 @@ namespace Almacen
         private string connectionString;
         private int idUsuarioActual;
         private string nombreUsuarioActual;
+        private DataTable dtTemporadas;
 
         public SalidasMermaForm(int idUsuario, string nombreUsuario, string connString)
         {
@@ -24,14 +25,89 @@ namespace Almacen
             this.dbHelper = new DatabaseHelper(connectionString);
 
             ConfigurarGrid();
+            CargarTemporadas();
         }
 
         private void SalidasMermaForm_Load(object sender, EventArgs e)
         {
             dtpDesde.Value = DateTime.Now.AddMonths(-1);
             dtpHasta.Value = DateTime.Now;
+            SeleccionarTemporadaActiva();
             CargarSalidasMerma();
         }
+
+        // ================================================================
+        // 📅 CARGA DE TEMPORADAS
+        // ================================================================
+
+        private void CargarTemporadas()
+        {
+            try
+            {
+                string query = @"
+                    SELECT 
+                        id_temporada,
+                        nombre,
+                        fecha_inicio,
+                        fecha_fin,
+                        activo,
+                        CASE 
+                            WHEN activo = true THEN '✅ ' || nombre || ' (Activa)'
+                            ELSE nombre
+                        END AS nombre_display
+                    FROM cat_temporadas
+                    ORDER BY fecha_inicio DESC";
+
+                dtTemporadas = dbHelper.ExecuteSelectQuery(query);
+
+                if (dtTemporadas != null && dtTemporadas.Rows.Count > 0)
+                {
+                    cbb_temporadas.DataSource = dtTemporadas;
+                    cbb_temporadas.DisplayMember = "nombre_display";
+                    cbb_temporadas.ValueMember = "id_temporada";
+                    cbb_temporadas.SelectedIndex = -1;
+                }
+                else
+                {
+                    cbb_temporadas.DataSource = null;
+                    cbb_temporadas.Items.Clear();
+                    cbb_temporadas.Items.Add("📭 Sin temporadas registradas");
+                    cbb_temporadas.SelectedIndex = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this, $"Error al cargar temporadas: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void SeleccionarTemporadaActiva()
+        {
+            try
+            {
+                if (dtTemporadas != null && dtTemporadas.Rows.Count > 0)
+                {
+                    foreach (DataRow row in dtTemporadas.Rows)
+                    {
+                        if (Convert.ToBoolean(row["activo"]))
+                        {
+                            cbb_temporadas.SelectedValue = Convert.ToInt32(row["id_temporada"]);
+                            return;
+                        }
+                    }
+                    cbb_temporadas.SelectedIndex = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al seleccionar temporada activa: {ex.Message}");
+            }
+        }
+
+        // ================================================================
+        // 📊 CONFIGURACIÓN DEL GRID
+        // ================================================================
 
         private void ConfigurarGrid()
         {
@@ -46,11 +122,69 @@ namespace Almacen
             gridSalidasMerma.ColumnHeadersHeight = 40;
         }
 
+        // ================================================================
+        // 📊 CARGA DE SALIDAS DE MERMA CON FILTRO DE TEMPORADA
+        // ================================================================
+
         private void CargarSalidasMerma(DateTime? fechaDesde = null, DateTime? fechaHasta = null,
                                         string trailer = null, string lote = null)
         {
             try
             {
+                // ✅ OBTENER LA TEMPORADA SELECCIONADA
+                DateTime fechaInicioTemporada;
+                DateTime fechaFinTemporada;
+
+                if (cbb_temporadas.SelectedValue != null && cbb_temporadas.SelectedValue is int)
+                {
+                    int idTemporada = (int)cbb_temporadas.SelectedValue;
+
+                    string queryFechas = @"
+                        SELECT fecha_inicio, fecha_fin 
+                        FROM cat_temporadas 
+                        WHERE id_temporada = @id_temporada";
+
+                    Npgsql.NpgsqlParameter[] parameters = new Npgsql.NpgsqlParameter[]
+                    {
+                        new Npgsql.NpgsqlParameter("@id_temporada", NpgsqlTypes.NpgsqlDbType.Integer)
+                            { Value = idTemporada }
+                    };
+
+                    DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas, parameters);
+
+                    if (dtFechas != null && dtFechas.Rows.Count > 0)
+                    {
+                        fechaInicioTemporada = Convert.ToDateTime(dtFechas.Rows[0]["fecha_inicio"]);
+                        fechaFinTemporada = dtFechas.Rows[0]["fecha_fin"] != DBNull.Value
+                            ? Convert.ToDateTime(dtFechas.Rows[0]["fecha_fin"])
+                            : DateTime.Today;
+                    }
+                    else
+                    {
+                        fechaInicioTemporada = DateTime.Today.AddMonths(-12);
+                        fechaFinTemporada = DateTime.Today;
+                    }
+                }
+                else
+                {
+                    // Fallback: usar la función de temporada activa
+                    string queryFechas = "SELECT * FROM public.get_fechas_temporada_activa()";
+                    DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas);
+
+                    if (dtFechas != null && dtFechas.Rows.Count > 0)
+                    {
+                        fechaInicioTemporada = Convert.ToDateTime(dtFechas.Rows[0]["fecha_inicio"]);
+                        fechaFinTemporada = dtFechas.Rows[0]["fecha_fin"] != DBNull.Value
+                            ? Convert.ToDateTime(dtFechas.Rows[0]["fecha_fin"])
+                            : DateTime.Today;
+                    }
+                    else
+                    {
+                        fechaInicioTemporada = DateTime.Today.AddMonths(-12);
+                        fechaFinTemporada = DateTime.Today;
+                    }
+                }
+
                 string query = @"
                     SELECT 
                         id_salida_merma,
@@ -67,23 +201,68 @@ namespace Almacen
                         cajones_restantes,
                         TO_CHAR(fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro
                     FROM v_salidas_merma
-                    WHERE 1=1";
+                    WHERE fecha_salida >= @fecha_inicio AND fecha_salida <= @fecha_fin";
 
+                Npgsql.NpgsqlParameter[] queryParams = new Npgsql.NpgsqlParameter[]
+                {
+                    new Npgsql.NpgsqlParameter("@fecha_inicio", NpgsqlTypes.NpgsqlDbType.Date)
+                        { Value = fechaInicioTemporada },
+                    new Npgsql.NpgsqlParameter("@fecha_fin", NpgsqlTypes.NpgsqlDbType.Date)
+                        { Value = fechaFinTemporada }
+                };
+
+                // ✅ Agregar filtros adicionales si existen
                 if (fechaDesde.HasValue)
-                    query += $" AND fecha_salida >= '{fechaDesde.Value:yyyy-MM-dd}'";
+                    query += " AND fecha_salida >= @fecha_desde";
 
                 if (fechaHasta.HasValue)
-                    query += $" AND fecha_salida <= '{fechaHasta.Value:yyyy-MM-dd}'";
+                    query += " AND fecha_salida <= @fecha_hasta";
 
                 if (!string.IsNullOrEmpty(trailer))
-                    query += $" AND trailer ILIKE '%{trailer.Replace("'", "''")}%'";
+                {
+                    query += " AND trailer ILIKE @trailer";
+                    Array.Resize(ref queryParams, queryParams.Length + 1);
+                    queryParams[queryParams.Length - 1] = new Npgsql.NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar)
+                    { Value = $"%{trailer}%" };
+                }
 
                 if (!string.IsNullOrEmpty(lote))
-                    query += $" AND lote ILIKE '%{lote.Replace("'", "''")}%'";
+                {
+                    query += " AND lote ILIKE @lote";
+                    Array.Resize(ref queryParams, queryParams.Length + 1);
+                    queryParams[queryParams.Length - 1] = new Npgsql.NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar)
+                    { Value = $"%{lote}%" };
+                }
+
+                // ✅ Agregar parámetros de fechas si existen
+                if (fechaDesde.HasValue)
+                {
+                    // Buscar el índice del parámetro @fecha_desde y asignarlo
+                    for (int i = 0; i < queryParams.Length; i++)
+                    {
+                        if (queryParams[i].ParameterName == "@fecha_desde")
+                        {
+                            queryParams[i].Value = fechaDesde.Value;
+                            break;
+                        }
+                    }
+                }
+
+                if (fechaHasta.HasValue)
+                {
+                    for (int i = 0; i < queryParams.Length; i++)
+                    {
+                        if (queryParams[i].ParameterName == "@fecha_hasta")
+                        {
+                            queryParams[i].Value = fechaHasta.Value;
+                            break;
+                        }
+                    }
+                }
 
                 query += " ORDER BY fecha_salida DESC, id_salida_merma DESC";
 
-                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+                DataTable dt = dbHelper.ExecuteSelectQuery(query, queryParams);
 
                 // ✅ Configurar columnas primero
                 ConfigurarColumnasGrid();
@@ -114,7 +293,7 @@ namespace Almacen
                     emptyDt.Columns.Add("fecha_registro", typeof(string));
 
                     DataRow row = emptyDt.NewRow();
-                    row["fecha_salida"] = "No hay registros de merma";
+                    row["fecha_salida"] = "No hay registros de merma en esta temporada";
                     emptyDt.Rows.Add(row);
 
                     gridSalidasMerma.DataSource = emptyDt;
@@ -127,6 +306,10 @@ namespace Almacen
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        // ================================================================
+        // 🔧 CONFIGURAR COLUMNAS DEL GRID
+        // ================================================================
 
         private void ConfigurarColumnasGrid()
         {
@@ -185,6 +368,10 @@ namespace Almacen
             }
         }
 
+        // ================================================================
+        // 🎯 EVENTOS DE FILTROS
+        // ================================================================
+
         private void btnFiltrar_Click(object sender, EventArgs e)
         {
             DateTime? fechaDesde = dtpDesde.Checked ? dtpDesde.Value : (DateTime?)null;
@@ -204,6 +391,10 @@ namespace Almacen
             CargarSalidasMerma();
         }
 
+        // ================================================================
+        // 📊 EXPORTAR A EXCEL
+        // ================================================================
+
         private void btnExportarExcel_Click(object sender, EventArgs e)
         {
             try
@@ -217,7 +408,7 @@ namespace Almacen
 
                 // Verificar si es el DataTable vacío
                 DataTable dt = gridSalidasMerma.DataSource as DataTable;
-                if (dt != null && dt.Rows.Count == 1 && dt.Rows[0]["fecha_salida"].ToString() == "No hay registros de merma")
+                if (dt != null && dt.Rows.Count == 1 && dt.Rows[0]["fecha_salida"].ToString().Contains("No hay registros"))
                 {
                     MetroFramework.MetroMessageBox.Show(this, "No hay datos de merma para exportar.",
                         "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -232,21 +423,31 @@ namespace Almacen
 
                     if (saveFileDialog.ShowDialog() == DialogResult.OK)
                     {
+                        // ✅ CONFIGURAR LICENCIA DE EPPlus
+                        ExcelPackage.License.SetNonCommercialPersonal("SalidasMerma");
+
                         using (var package = new OfficeOpenXml.ExcelPackage())
                         {
                             var worksheet = package.Workbook.Worksheets.Add("Salidas_Merma");
 
                             // Título
-                            worksheet.Cells["A1"].Value = "REPORTE DE SALIDAS DE MERMA";
+                            worksheet.Cells["A1"].Value = "📊 REPORTE DE SALIDAS DE MERMA";
                             worksheet.Cells["A1:L1"].Merge = true;
                             worksheet.Cells["A1"].Style.Font.Bold = true;
-                            worksheet.Cells["A1"].Style.Font.Size = 14;
+                            worksheet.Cells["A1"].Style.Font.Size = 16;
+                            worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                            worksheet.Cells["A1"].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                            worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
                             worksheet.Cells["A1"].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                            worksheet.Row(1).Height = 35;
 
-                            // Fecha
-                            worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm}";
+                            // Subtítulo con temporada
+                            string nombreTemporada = cbb_temporadas.Text;
+                            worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm} | Usuario: {nombreUsuarioActual} | Temporada: {nombreTemporada}";
                             worksheet.Cells["A2:L2"].Merge = true;
-                            worksheet.Cells["A2"].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                            worksheet.Cells["A2"].Style.Font.Size = 10;
+                            worksheet.Cells["A2"].Style.Font.Italic = true;
+                            worksheet.Row(2).Height = 20;
 
                             // Filtros aplicados
                             string filtros = "";
@@ -259,6 +460,8 @@ namespace Almacen
                             {
                                 worksheet.Cells["A3"].Value = $"Filtros aplicados:{filtros}";
                                 worksheet.Cells["A3:L3"].Merge = true;
+                                worksheet.Cells["A3"].Style.Font.Size = 9;
+                                worksheet.Cells["A3"].Style.Font.Italic = true;
                                 worksheet.Cells["A3"].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
                             }
 
@@ -271,14 +474,17 @@ namespace Almacen
 
                             for (int i = 0; i < headers.Length; i++)
                             {
-                                worksheet.Cells[startRow, i + 1].Value = headers[i];
-                                worksheet.Cells[startRow, i + 1].Style.Font.Bold = true;
-                                worksheet.Cells[startRow, i + 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                                worksheet.Cells[startRow, i + 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
-                                worksheet.Cells[startRow, i + 1].Style.Font.Color.SetColor(Color.White);
-                                worksheet.Cells[startRow, i + 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
-                                worksheet.Cells[startRow, i + 1].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
+                                var cell = worksheet.Cells[startRow, i + 1];
+                                cell.Value = headers[i];
+                                cell.Style.Font.Bold = true;
+                                cell.Style.Font.Size = 11;
+                                cell.Style.Font.Color.SetColor(Color.White);
+                                cell.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                                cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                                cell.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                                cell.Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
                             }
+                            worksheet.Row(startRow).Height = 30;
 
                             // Datos
                             int row = startRow + 1;
@@ -287,15 +493,50 @@ namespace Almacen
                             foreach (DataRow dr in dt.Rows)
                             {
                                 // Saltar fila de "sin datos"
-                                if (dr["fecha_salida"].ToString() == "No hay registros de merma")
+                                if (dr["fecha_salida"].ToString().Contains("No hay registros"))
                                     continue;
 
+                                // ✅ Columna 1: Fecha Salida (TEXTO)
                                 worksheet.Cells[row, 1].Value = dr["fecha_salida"].ToString();
-                                worksheet.Cells[row, 2].Value = dr["lote"].ToString();
-                                worksheet.Cells[row, 3].Value = dr["trailer"].ToString();
-                                worksheet.Cells[row, 4].Value = dr["productor"].ToString();
-                                worksheet.Cells[row, 5].Value = dr["variedad"].ToString();
+                                worksheet.Cells[row, 1].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
 
+                                // ✅ Columna 2: Lote (NÚMERO si es posible)
+                                string loteTexto = dr["lote"].ToString();
+                                if (int.TryParse(loteTexto, out int loteNumero))
+                                {
+                                    worksheet.Cells[row, 2].Value = loteNumero;
+                                    worksheet.Cells[row, 2].Style.Numberformat.Format = "0";
+                                }
+                                else
+                                {
+                                    worksheet.Cells[row, 2].Value = loteTexto;
+                                }
+                                worksheet.Cells[row, 2].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                                worksheet.Cells[row, 2].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
+
+                                // ✅ Columna 3: Tráiler (NÚMERO si es posible)
+                                string trailerTexto = dr["trailer"].ToString();
+                                if (int.TryParse(trailerTexto, out int trailerNumero))
+                                {
+                                    worksheet.Cells[row, 3].Value = trailerNumero;
+                                    worksheet.Cells[row, 3].Style.Numberformat.Format = "0";
+                                }
+                                else
+                                {
+                                    worksheet.Cells[row, 3].Value = trailerTexto;
+                                }
+                                worksheet.Cells[row, 3].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                                worksheet.Cells[row, 3].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
+
+                                // ✅ Columna 4: Productor (TEXTO)
+                                worksheet.Cells[row, 4].Value = dr["productor"].ToString();
+                                worksheet.Cells[row, 4].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
+
+                                // ✅ Columna 5: Variedad (TEXTO)
+                                worksheet.Cells[row, 5].Value = dr["variedad"].ToString();
+                                worksheet.Cells[row, 5].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
+
+                                // ✅ Columnas 6-11: NÚMEROS
                                 int cajonesMerma = dr["cantidad_cajones"] != DBNull.Value ? Convert.ToInt32(dr["cantidad_cajones"]) : 0;
                                 worksheet.Cells[row, 6].Value = cajonesMerma;
                                 totalCajonesMerma += cajonesMerma;
@@ -315,6 +556,7 @@ namespace Almacen
                                     worksheet.Cells[row, col].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
                                 }
 
+                                // Bordes para columnas de texto
                                 for (int col = 1; col <= 5; col++)
                                 {
                                     worksheet.Cells[row, col].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
@@ -329,14 +571,18 @@ namespace Almacen
                             if (totalCajonesMerma > 0)
                             {
                                 int totalRow = row;
-                                worksheet.Cells[totalRow, 1].Value = "TOTALES";
+                                worksheet.Cells[totalRow, 1].Value = "📊 TOTAL GENERAL";
                                 worksheet.Cells[totalRow, 1].Style.Font.Bold = true;
                                 worksheet.Cells[totalRow, 1, totalRow, 5].Merge = true;
                                 worksheet.Cells[totalRow, 1].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Right;
+                                worksheet.Cells[totalRow, 1].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                                worksheet.Cells[totalRow, 1].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 235, 156));
 
                                 worksheet.Cells[totalRow, 6].Value = totalCajonesMerma;
                                 worksheet.Cells[totalRow, 6].Style.Font.Bold = true;
                                 worksheet.Cells[totalRow, 6].Style.Numberformat.Format = "#,##0";
+                                worksheet.Cells[totalRow, 6].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                                worksheet.Cells[totalRow, 6].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 235, 156));
 
                                 for (int col = 1; col <= 12; col++)
                                 {
@@ -348,7 +594,7 @@ namespace Almacen
                             package.SaveAs(new FileInfo(saveFileDialog.FileName));
                         }
 
-                        MetroFramework.MetroMessageBox.Show(this, "Reporte exportado exitosamente.",
+                        MetroFramework.MetroMessageBox.Show(this, "✅ Reporte exportado exitosamente a Excel.",
                             "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
@@ -360,9 +606,26 @@ namespace Almacen
             }
         }
 
+        // ================================================================
+        // 🚪 CERRAR
+        // ================================================================
+
         private void btnCerrar_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void cbb_temporadas_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cbb_temporadas.SelectedValue != null && cbb_temporadas.SelectedValue is int)
+            {
+                // Limpiar filtros de fecha al cambiar de temporada
+                dtpDesde.Checked = false;
+                dtpHasta.Checked = false;
+                txtFiltroTrailer.Text = "";
+                txtFiltroLote.Text = "";
+                CargarSalidasMerma();
+            }
         }
     }
 }

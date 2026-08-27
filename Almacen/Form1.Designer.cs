@@ -42,12 +42,12 @@ namespace Almacen
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle16 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle17 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle18 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle13 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle14 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle15 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle16 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle17 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle18 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             this.metroLabel1 = new MetroFramework.Controls.MetroLabel();
             this.tab_principal = new MetroFramework.Controls.MetroTabControl();
@@ -82,6 +82,9 @@ namespace Almacen
             this.panel6 = new System.Windows.Forms.Panel();
             this.materialCard8 = new MaterialSkin.Controls.MaterialCard();
             this.Grid_vacios_llenos = new MetroFramework.Controls.MetroGrid();
+            this.tabPage3 = new System.Windows.Forms.TabPage();
+            this.materialCard9 = new MaterialSkin.Controls.MaterialCard();
+            this.grid_storage_type = new MetroFramework.Controls.MetroGrid();
             this.panel4 = new System.Windows.Forms.Panel();
             this.materialCard6 = new MaterialSkin.Controls.MaterialCard();
             this.btn_canojes_exp_excel = new MetroFramework.Controls.MetroButton();
@@ -122,9 +125,6 @@ namespace Almacen
             this.toolStripMenuItem7 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem8 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip = new MetroFramework.Components.MetroToolTip();
-            this.tabPage3 = new System.Windows.Forms.TabPage();
-            this.materialCard9 = new MaterialSkin.Controls.MaterialCard();
-            this.grid_storage_type = new MetroFramework.Controls.MetroGrid();
             this.tab_principal.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -145,6 +145,9 @@ namespace Almacen
             this.panel6.SuspendLayout();
             this.materialCard8.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.Grid_vacios_llenos)).BeginInit();
+            this.tabPage3.SuspendLayout();
+            this.materialCard9.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grid_storage_type)).BeginInit();
             this.panel4.SuspendLayout();
             this.materialCard6.SuspendLayout();
             this.panel_TOOL_MP.SuspendLayout();
@@ -155,9 +158,6 @@ namespace Almacen
             this.materialCard3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).BeginInit();
             this.menuStrip1.SuspendLayout();
-            this.tabPage3.SuspendLayout();
-            this.materialCard9.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.grid_storage_type)).BeginInit();
             this.SuspendLayout();
             // 
             // metroLabel1
@@ -180,7 +180,7 @@ namespace Almacen
             this.tab_principal.FontWeight = MetroFramework.MetroTabControlWeight.Regular;
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
-            this.tab_principal.SelectedIndex = 1;
+            this.tab_principal.SelectedIndex = 0;
             this.tab_principal.Size = new System.Drawing.Size(1240, 908);
             this.tab_principal.Style = MetroFramework.MetroColorStyle.Black;
             this.tab_principal.TabIndex = 1;
@@ -285,7 +285,7 @@ namespace Almacen
             this.dtpFechaHastaInventario.Enabled = false;
             this.dtpFechaHastaInventario.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFechaHastaInventario.Location = new System.Drawing.Point(838, 23);
-            this.dtpFechaHastaInventario.MinimumSize = new System.Drawing.Size(4, 29);
+            this.dtpFechaHastaInventario.MinimumSize = new System.Drawing.Size(0, 29);
             this.dtpFechaHastaInventario.Name = "dtpFechaHastaInventario";
             this.dtpFechaHastaInventario.Size = new System.Drawing.Size(142, 29);
             this.dtpFechaHastaInventario.TabIndex = 6;
@@ -304,7 +304,7 @@ namespace Almacen
             this.dtpFechaDesdeInventario.Enabled = false;
             this.dtpFechaDesdeInventario.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFechaDesdeInventario.Location = new System.Drawing.Point(630, 23);
-            this.dtpFechaDesdeInventario.MinimumSize = new System.Drawing.Size(4, 29);
+            this.dtpFechaDesdeInventario.MinimumSize = new System.Drawing.Size(0, 29);
             this.dtpFechaDesdeInventario.Name = "dtpFechaDesdeInventario";
             this.dtpFechaDesdeInventario.Size = new System.Drawing.Size(142, 29);
             this.dtpFechaDesdeInventario.TabIndex = 4;
@@ -347,6 +347,7 @@ namespace Almacen
             this.txtFiltroOPInventario.MaxLength = 32767;
             this.txtFiltroOPInventario.Name = "txtFiltroOPInventario";
             this.txtFiltroOPInventario.PasswordChar = '\0';
+            this.txtFiltroOPInventario.PromptText = "Ej: OP11, OP15...";
             this.txtFiltroOPInventario.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroOPInventario.SelectedText = "";
             this.txtFiltroOPInventario.SelectionLength = 0;
@@ -751,6 +752,79 @@ namespace Almacen
             this.Grid_vacios_llenos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.Grid_vacios_llenos.Size = new System.Drawing.Size(864, 268);
             this.Grid_vacios_llenos.TabIndex = 1;
+            // 
+            // tabPage3
+            // 
+            this.tabPage3.BackColor = System.Drawing.Color.White;
+            this.tabPage3.Controls.Add(this.materialCard9);
+            this.tabPage3.Location = new System.Drawing.Point(4, 22);
+            this.tabPage3.Name = "tabPage3";
+            this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage3.Size = new System.Drawing.Size(902, 306);
+            this.tabPage3.TabIndex = 2;
+            this.tabPage3.Text = "Tipo Almacenamiento";
+            // 
+            // materialCard9
+            // 
+            this.materialCard9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.materialCard9.Controls.Add(this.grid_storage_type);
+            this.materialCard9.Depth = 0;
+            this.materialCard9.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.materialCard9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.materialCard9.Location = new System.Drawing.Point(3, 3);
+            this.materialCard9.Margin = new System.Windows.Forms.Padding(14);
+            this.materialCard9.MouseState = MaterialSkin.MouseState.HOVER;
+            this.materialCard9.Name = "materialCard9";
+            this.materialCard9.Padding = new System.Windows.Forms.Padding(14);
+            this.materialCard9.Size = new System.Drawing.Size(896, 300);
+            this.materialCard9.TabIndex = 11;
+            // 
+            // grid_storage_type
+            // 
+            this.grid_storage_type.AllowUserToAddRows = false;
+            this.grid_storage_type.AllowUserToDeleteRows = false;
+            this.grid_storage_type.AllowUserToResizeRows = false;
+            this.grid_storage_type.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.grid_storage_type.BackgroundColor = System.Drawing.Color.White;
+            this.grid_storage_type.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.grid_storage_type.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.grid_storage_type.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle13.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle13.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle13.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle13.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle13.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_storage_type.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle13;
+            dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle14.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle14.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle14.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle14.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle14.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.grid_storage_type.DefaultCellStyle = dataGridViewCellStyle14;
+            this.grid_storage_type.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grid_storage_type.EnableHeadersVisualStyles = false;
+            this.grid_storage_type.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.grid_storage_type.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.grid_storage_type.Location = new System.Drawing.Point(14, 14);
+            this.grid_storage_type.Name = "grid_storage_type";
+            this.grid_storage_type.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle15.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle15.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle15.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle15.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle15.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle15.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle15.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_storage_type.RowHeadersDefaultCellStyle = dataGridViewCellStyle15;
+            this.grid_storage_type.RowHeadersVisible = false;
+            this.grid_storage_type.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.grid_storage_type.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.grid_storage_type.Size = new System.Drawing.Size(868, 272);
+            this.grid_storage_type.TabIndex = 1;
             // 
             // panel4
             // 
@@ -1227,79 +1301,6 @@ namespace Almacen
             this.toolTip.StyleManager = null;
             this.toolTip.Theme = MetroFramework.MetroThemeStyle.Light;
             // 
-            // tabPage3
-            // 
-            this.tabPage3.BackColor = System.Drawing.Color.White;
-            this.tabPage3.Controls.Add(this.materialCard9);
-            this.tabPage3.Location = new System.Drawing.Point(4, 22);
-            this.tabPage3.Name = "tabPage3";
-            this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage3.Size = new System.Drawing.Size(902, 306);
-            this.tabPage3.TabIndex = 2;
-            this.tabPage3.Text = "Tipo Almacenamiento";
-            // 
-            // materialCard9
-            // 
-            this.materialCard9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.materialCard9.Controls.Add(this.grid_storage_type);
-            this.materialCard9.Depth = 0;
-            this.materialCard9.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.materialCard9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.materialCard9.Location = new System.Drawing.Point(3, 3);
-            this.materialCard9.Margin = new System.Windows.Forms.Padding(14);
-            this.materialCard9.MouseState = MaterialSkin.MouseState.HOVER;
-            this.materialCard9.Name = "materialCard9";
-            this.materialCard9.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard9.Size = new System.Drawing.Size(896, 300);
-            this.materialCard9.TabIndex = 11;
-            // 
-            // grid_storage_type
-            // 
-            this.grid_storage_type.AllowUserToAddRows = false;
-            this.grid_storage_type.AllowUserToDeleteRows = false;
-            this.grid_storage_type.AllowUserToResizeRows = false;
-            this.grid_storage_type.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.grid_storage_type.BackgroundColor = System.Drawing.Color.White;
-            this.grid_storage_type.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.grid_storage_type.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
-            this.grid_storage_type.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle13.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle13.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle13.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle13.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle13.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.grid_storage_type.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle13;
-            dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle14.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle14.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle14.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle14.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle14.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.grid_storage_type.DefaultCellStyle = dataGridViewCellStyle14;
-            this.grid_storage_type.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.grid_storage_type.EnableHeadersVisualStyles = false;
-            this.grid_storage_type.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.grid_storage_type.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
-            this.grid_storage_type.Location = new System.Drawing.Point(14, 14);
-            this.grid_storage_type.Name = "grid_storage_type";
-            this.grid_storage_type.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle15.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle15.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle15.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle15.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle15.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle15.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle15.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.grid_storage_type.RowHeadersDefaultCellStyle = dataGridViewCellStyle15;
-            this.grid_storage_type.RowHeadersVisible = false;
-            this.grid_storage_type.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            this.grid_storage_type.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid_storage_type.Size = new System.Drawing.Size(868, 272);
-            this.grid_storage_type.TabIndex = 1;
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1339,6 +1340,9 @@ namespace Almacen
             this.panel6.ResumeLayout(false);
             this.materialCard8.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.Grid_vacios_llenos)).EndInit();
+            this.tabPage3.ResumeLayout(false);
+            this.materialCard9.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.grid_storage_type)).EndInit();
             this.panel4.ResumeLayout(false);
             this.materialCard6.ResumeLayout(false);
             this.panel_TOOL_MP.ResumeLayout(false);
@@ -1351,9 +1355,6 @@ namespace Almacen
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).EndInit();
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
-            this.tabPage3.ResumeLayout(false);
-            this.materialCard9.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.grid_storage_type)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 

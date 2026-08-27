@@ -16,6 +16,7 @@ namespace Almacen
         private int idUsuarioActual;
         private string nombreUsuarioActual;
         private DataTable dtDetalle;
+        private DataTable dtTemporadas;
 
         public ReporteResumenFormNuevo(int idUsuario, string nombreUsuario, string connString)
         {
@@ -26,60 +27,151 @@ namespace Almacen
             this.dbHelper = new DatabaseHelper(connectionString);
 
             ConfigurarGrid();
+            CargarTemporadas();
         }
 
         private void ReporteResumenFormNuevo_Load(object sender, EventArgs e)
         {
+            // ✅ Seleccionar la temporada activa por defecto
+            SeleccionarTemporadaActiva();
             CargarReporte();
         }
 
-        private void ConfigurarGrid()
+        // ================================================================
+        // 📅 CARGA DE TEMPORADAS
+        // ================================================================
+
+        private void CargarTemporadas()
         {
-            gridDetalle.AutoGenerateColumns = false;
-            gridDetalle.AllowUserToAddRows = false;
-            gridDetalle.AllowUserToDeleteRows = false;
-            gridDetalle.ReadOnly = true;
-            gridDetalle.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            gridDetalle.MultiSelect = false;
-            gridDetalle.RowHeadersVisible = false;
-            gridDetalle.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            gridDetalle.ColumnHeadersHeight = 40;
+            try
+            {
+                string query = @"
+                    SELECT 
+                        id_temporada,
+                        nombre,
+                        fecha_inicio,
+                        fecha_fin,
+                        activo,
+                        CASE 
+                            WHEN activo = true THEN '✅ ' || nombre || ' (Activa)'
+                            ELSE nombre
+                        END AS nombre_display
+                    FROM cat_temporadas
+                    ORDER BY fecha_inicio DESC";
+
+                dtTemporadas = dbHelper.ExecuteSelectQuery(query);
+
+                if (dtTemporadas != null && dtTemporadas.Rows.Count > 0)
+                {
+                    cbb_temporadas.DataSource = dtTemporadas;
+                    cbb_temporadas.DisplayMember = "nombre_display";
+                    cbb_temporadas.ValueMember = "id_temporada";
+                    cbb_temporadas.SelectedIndex = -1;
+                }
+                else
+                {
+                    cbb_temporadas.DataSource = null;
+                    cbb_temporadas.Items.Clear();
+                    cbb_temporadas.Items.Add("📭 Sin temporadas registradas");
+                    cbb_temporadas.SelectedIndex = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this, $"Error al cargar temporadas: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
+
+        private void SeleccionarTemporadaActiva()
+        {
+            try
+            {
+                if (dtTemporadas != null && dtTemporadas.Rows.Count > 0)
+                {
+                    // Buscar la temporada activa
+                    foreach (DataRow row in dtTemporadas.Rows)
+                    {
+                        if (Convert.ToBoolean(row["activo"]))
+                        {
+                            cbb_temporadas.SelectedValue = Convert.ToInt32(row["id_temporada"]);
+                            return;
+                        }
+                    }
+
+                    // Si no hay temporada activa, seleccionar la más reciente
+                    cbb_temporadas.SelectedIndex = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al seleccionar temporada activa: {ex.Message}");
+            }
+        }
+
+        // ================================================================
+        // 📊 CARGA DE REPORTE POR TEMPORADA
+        // ================================================================
 
         private void CargarReporte()
         {
             try
             {
-                // ============================================================
-                // 🔥 OBTENER FECHAS DE LA TEMPORADA ACTIVA
-                // ============================================================
-                string queryFechas = "SELECT * FROM public.get_fechas_temporada_activa()";
-                DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas);
-
+                // ✅ OBTENER LA TEMPORADA SELECCIONADA
+                int? idTemporadaSeleccionada = null;
                 DateTime fechaInicioTemporada;
                 DateTime fechaFinTemporada;
 
-                if (dtFechas != null && dtFechas.Rows.Count > 0)
+                if (cbb_temporadas.SelectedValue != null && cbb_temporadas.SelectedValue is int)
                 {
-                    fechaInicioTemporada = Convert.ToDateTime(dtFechas.Rows[0]["fecha_inicio"]);
-                    fechaFinTemporada = dtFechas.Rows[0]["fecha_fin"] != DBNull.Value
-                        ? Convert.ToDateTime(dtFechas.Rows[0]["fecha_fin"])
-                        : DateTime.Today;
+                    idTemporadaSeleccionada = (int)cbb_temporadas.SelectedValue;
+
+                    // Obtener fechas de la temporada seleccionada
+                    string queryFechas = @"
+                        SELECT fecha_inicio, fecha_fin 
+                        FROM cat_temporadas 
+                        WHERE id_temporada = @id_temporada";
+
+                    Npgsql.NpgsqlParameter[] parameters = new Npgsql.NpgsqlParameter[]
+                    {
+                        new Npgsql.NpgsqlParameter("@id_temporada", NpgsqlTypes.NpgsqlDbType.Integer)
+                            { Value = idTemporadaSeleccionada }
+                    };
+
+                    DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas, parameters);
+
+                    if (dtFechas != null && dtFechas.Rows.Count > 0)
+                    {
+                        fechaInicioTemporada = Convert.ToDateTime(dtFechas.Rows[0]["fecha_inicio"]);
+                        fechaFinTemporada = dtFechas.Rows[0]["fecha_fin"] != DBNull.Value
+                            ? Convert.ToDateTime(dtFechas.Rows[0]["fecha_fin"])
+                            : DateTime.Today;
+                    }
+                    else
+                    {
+                        // Fallback
+                        fechaInicioTemporada = DateTime.Today.AddMonths(-12);
+                        fechaFinTemporada = DateTime.Today;
+                    }
                 }
                 else
                 {
-                    string queryFallback = @"
-                        SELECT MIN(fecha_entrada) AS fecha_inicio, 
-                               COALESCE(MAX(fecha_entrada), CURRENT_DATE) AS fecha_fin
-                        FROM materia_prima_entrada";
-                    DataTable dtFallback = dbHelper.ExecuteSelectQuery(queryFallback);
+                    // Fallback: usar la función de temporada activa
+                    string queryFechas = "SELECT * FROM public.get_fechas_temporada_activa()";
+                    DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas);
 
-                    fechaInicioTemporada = dtFallback.Rows[0]["fecha_inicio"] != DBNull.Value
-                        ? Convert.ToDateTime(dtFallback.Rows[0]["fecha_inicio"])
-                        : DateTime.Today.AddMonths(-12);
-                    fechaFinTemporada = dtFallback.Rows[0]["fecha_fin"] != DBNull.Value
-                        ? Convert.ToDateTime(dtFallback.Rows[0]["fecha_fin"])
-                        : DateTime.Today;
+                    if (dtFechas != null && dtFechas.Rows.Count > 0)
+                    {
+                        fechaInicioTemporada = Convert.ToDateTime(dtFechas.Rows[0]["fecha_inicio"]);
+                        fechaFinTemporada = dtFechas.Rows[0]["fecha_fin"] != DBNull.Value
+                            ? Convert.ToDateTime(dtFechas.Rows[0]["fecha_fin"])
+                            : DateTime.Today;
+                    }
+                    else
+                    {
+                        fechaInicioTemporada = DateTime.Today.AddMonths(-12);
+                        fechaFinTemporada = DateTime.Today;
+                    }
                 }
 
                 string filtroTemporada = $@"
@@ -230,6 +322,23 @@ namespace Almacen
             }
         }
 
+        // ================================================================
+        // 🔧 CONFIGURACIÓN DEL GRID
+        // ================================================================
+
+        private void ConfigurarGrid()
+        {
+            gridDetalle.AutoGenerateColumns = false;
+            gridDetalle.AllowUserToAddRows = false;
+            gridDetalle.AllowUserToDeleteRows = false;
+            gridDetalle.ReadOnly = true;
+            gridDetalle.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridDetalle.MultiSelect = false;
+            gridDetalle.RowHeadersVisible = false;
+            gridDetalle.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            gridDetalle.ColumnHeadersHeight = 40;
+        }
+
         private void ConfigurarColumnasDetalle()
         {
             try
@@ -277,6 +386,10 @@ namespace Almacen
             }
         }
 
+        // ================================================================
+        // 📊 EXPORTAR A EXCEL
+        // ================================================================
+
         private void btnExportarExcel_Click(object sender, EventArgs e)
         {
             try
@@ -316,8 +429,9 @@ namespace Almacen
                             worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                             worksheet.Row(1).Height = 35;
 
-                            // Subtítulo
-                            worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nombreUsuarioActual}";
+                            // Subtítulo con información de la temporada
+                            string nombreTemporada = cbb_temporadas.Text;
+                            worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nombreUsuarioActual} | Temporada: {nombreTemporada}";
                             worksheet.Cells["A2:L2"].Merge = true;
                             worksheet.Cells["A2"].Style.Font.Size = 10;
                             worksheet.Cells["A2"].Style.Font.Italic = true;
@@ -347,11 +461,11 @@ namespace Almacen
                             string[] semaforos = { "PENDIENTE", "ROJO", "NARANJA", "AMARILLO" };
                             int[] valoresSemaforos = { pendiente, rojo, naranja, amarillo };
                             Color[] coloresSemaforos = {
-             Color.FromArgb(255, 255, 200),
-             Color.FromArgb(255, 200, 200),
-             Color.FromArgb(255, 220, 180),
-             Color.FromArgb(255, 255, 180)
-         };
+                                Color.FromArgb(255, 255, 200),
+                                Color.FromArgb(255, 200, 200),
+                                Color.FromArgb(255, 220, 180),
+                                Color.FromArgb(255, 255, 180)
+                            };
 
                             for (int i = 0; i < semaforos.Length; i++)
                             {
@@ -423,7 +537,7 @@ namespace Almacen
                             int startRow = rowResumen + 4;
 
                             string[] headers = { "Tiempo en Planta", "Lote", "Productor", "GRANDE", "MIXTA",
-                             "CHICA", "CANICA", "MERMA", "Semáforo", "Descripción", "Uso" };
+                                                "CHICA", "CANICA", "MERMA", "Semáforo", "Descripción", "Uso" };
 
                             // Encabezados de la tabla
                             for (int i = 0; i < headers.Length; i++)
@@ -466,17 +580,15 @@ namespace Almacen
                                 worksheet.Cells[row, 1].Value = dr["tiempo_anaquel"].ToString();
                                 worksheet.Cells[row, 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
-                                // ✅ Columna 2: Lote (NÚMERO - CORREGIDO)
+                                // ✅ Columna 2: Lote (NÚMERO)
                                 string loteTexto = dr["lote"].ToString();
                                 if (int.TryParse(loteTexto, out int loteNumero))
                                 {
-                                    // Es un número, guardar como número
                                     worksheet.Cells[row, 2].Value = loteNumero;
                                     worksheet.Cells[row, 2].Style.Numberformat.Format = "0";
                                 }
                                 else
                                 {
-                                    // No es un número, guardar como texto
                                     worksheet.Cells[row, 2].Value = loteTexto;
                                 }
                                 worksheet.Cells[row, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
@@ -594,9 +706,21 @@ namespace Almacen
             }
         }
 
+        // ================================================================
+        // 🚪 CERRAR
+        // ================================================================
+
         private void btnCerrar_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void cbb_temporadas_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cbb_temporadas.SelectedValue != null && cbb_temporadas.SelectedValue is int)
+            {
+                CargarReporte();
+            }
         }
     }
 }
