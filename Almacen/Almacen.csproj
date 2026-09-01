@@ -26,7 +26,7 @@
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
     <UpdateUrl>\\sv-picolargo-01\Archivos-Generales\Publica\1.Sistemas\10. Instalador Almacen\</UpdateUrl>
-    <ApplicationRevision>15</ApplicationRevision>
+    <ApplicationRevision>17</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -186,6 +186,12 @@
     <Compile Include="CargaInventariosform.Designer.cs">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
     </Compile>
+    <Compile Include="CatAreasForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CatAreasForm.Designer.cs">
+      <DependentUpon>CatAreasForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="CatChoferesForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -285,6 +291,12 @@
     <Compile Include="MateriaPrimaEntradaForm.Designer.cs">
       <DependentUpon>MateriaPrimaEntradaForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="OrdenesSalidaReporteForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OrdenesSalidaReporteForm.Designer.cs">
+      <DependentUpon>OrdenesSalidaReporteForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Clases\UsuarioActual.cs" />
@@ -305,6 +317,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="CargaInventariosform.resx">
       <DependentUpon>CargaInventariosform.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CatAreasForm.resx">
+      <DependentUpon>CatAreasForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="CatChoferesForm.resx">
       <DependentUpon>CatChoferesForm.cs</DependentUpon>
@@ -353,6 +368,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="MateriaPrimaEntradaForm.resx">
       <DependentUpon>MateriaPrimaEntradaForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OrdenesSalidaReporteForm.resx">
+      <DependentUpon>OrdenesSalidaReporteForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -518,6 +536,8 @@
     <Content Include="d90db7d8-90c0-4fff-8b50-0434eb18e4f1-removebg-preview.ico" />
     <Content Include="icono.ico" />
     <Content Include="iconoalmacen2.ico" />
+    <None Include="Resources\add_17719580.png" />
+    <None Include="Resources\arrow_9497027.png" />
     <None Include="Resources\eye_15487838.png" />
     <None Include="Resources\open-box_4240608.png" />
   </ItemGroup>

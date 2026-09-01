@@ -563,69 +563,47 @@ namespace Almacen
         {
             try
             {
+                // ✅ USAR LA NUEVA VISTA UNIFICADA
                 string query = @"
             SELECT 
-                m.id_entrada,
-                m.fecha_entrada,
-                m.lote,
-                m.id_productor,
-                p.nombre AS productor,
-                m.id_variedad,
-                v.nombre AS variedad,
-                m.id_procedencia,
-                m.procedencia,
-                m.id_chofer,
-                m.nombre_chofer AS chofer,
-                m.logo,
-                m.trailer,
-                m.entrada_cajones,
-                m.peso_bruto,
-                m.peso_tara,
-                m.peso_neto,
-                m.peso_promedio,
-                m.peso_tara_unidad,
-                m.peso_pico_largo,
-                m.diferencia_kg,
-                m.tamanio,
-                m.apuro,
-                m.etiqueta,
-                m.semaforo,
-                m.sugerencia_produccion,
-                m.ubicacion,
-                m.costo,
-                m.observaciones,
-                COALESCE(SUM(rmpd.cantidad_cajones), 0) AS entregas,
-                COALESCE(
-                    (SELECT SUM(sm.cantidad_cajones) 
-                     FROM salidas_merma sm 
-                     WHERE sm.id_entrada_materia_prima = m.id_entrada 
-                       AND sm.activo = true), 0
-                ) AS merma_acumulada,
-                (m.entrada_cajones - COALESCE(SUM(rmpd.cantidad_cajones), 0) - 
-                 COALESCE(
-                    (SELECT SUM(sm.cantidad_cajones) 
-                     FROM salidas_merma sm 
-                     WHERE sm.id_entrada_materia_prima = m.id_entrada 
-                       AND sm.activo = true), 0
-                 )) AS restante,
-                TO_CHAR(m.fecha_registro, 'DD/MM/YYYY HH24:MI') AS fecha_registro,
-                (CURRENT_DATE - m.fecha_entrada) AS dias_anaquel,
-                (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel
-            FROM materia_prima_entrada m
-            LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
-            LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
-            LEFT JOIN requisiciones_materia_prima_detalle rmpd 
-                ON m.id_entrada = rmpd.id_entrada_materia_prima
-            WHERE 1=1
-            GROUP BY m.id_entrada, m.fecha_entrada, m.lote, m.id_productor, p.nombre, 
-                     m.id_variedad, v.nombre, m.id_procedencia, m.procedencia, 
-                     m.id_chofer, m.nombre_chofer, m.logo, m.trailer, 
-                     m.entrada_cajones, m.peso_promedio, m.peso_tara_unidad,
-                     m.peso_bruto, m.peso_tara, m.peso_neto, m.peso_pico_largo, 
-                     m.diferencia_kg, m.tamanio, m.apuro, m.etiqueta,
-                     m.semaforo, m.sugerencia_produccion, m.ubicacion,
-                     m.costo, m.observaciones, m.fecha_registro
-            ORDER BY m.fecha_entrada DESC, m.id_entrada DESC";
+                id_entrada,
+                fecha_entrada,
+                lote,
+                id_productor,
+                productor,
+                id_variedad,
+                variedad,
+                id_procedencia,
+                procedencia,
+                id_chofer,
+                chofer,
+                logo,
+                trailer,
+                entrada_cajones,
+                peso_bruto,
+                peso_tara,
+                peso_neto,
+                peso_promedio,
+                peso_tara_unidad,
+                peso_pico_largo,
+                diferencia_kg,
+                tamanio,
+                apuro,
+                etiqueta,
+                semaforo,
+                sugerencia_produccion,
+                ubicacion,
+                costo,
+                observaciones,
+                fecha_registro_texto AS fecha_registro,
+                dias_anaquel,
+                tiempo_anaquel,
+                entregas,
+                merma_acumulada,
+                ordenes_salida,
+                restante
+            FROM v_resumen_entradas_completo
+            ORDER BY fecha_entrada DESC, id_entrada DESC";
 
                 dtEntradas = dbHelper.ExecuteSelectQuery(query);
 
@@ -633,7 +611,18 @@ namespace Almacen
                 {
                     gridEntradas.DataSource = dtEntradas;
                     ConfigurarColumnasGrid();
-                    gridEntradas.Columns[0].Visible = false; // Mostrar ID de entrada
+                    // ✅ Agregar columna para ordenes_salida si no existe
+                    if (gridEntradas.Columns["ordenes_salida"] == null)
+                    {
+                        gridEntradas.Columns.Add(new DataGridViewTextBoxColumn
+                        {
+                            Name = "ordenes_salida",
+                            HeaderText = "Órdenes",
+                            DataPropertyName = "ordenes_salida",
+                            FillWeight = 5
+                        });
+                    }
+                    gridEntradas.Columns[0].Visible = false;
                 }
                 else
                 {
@@ -721,6 +710,7 @@ namespace Almacen
             CargarResumenCajones();
             CargarResumenStorageType();
             gridEntradas.ClearSelection();
+            tab_principal.TabPages.RemoveAt(0);
         }
         public void CargarInventario()
         {
@@ -2119,6 +2109,16 @@ namespace Almacen
                 MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void toolStripMenuItem9_Click(object sender, EventArgs e)
+        {
+            var form = new CatAreasForm(
+                ID_usuario_var,
+                nom_empledo,
+                connectionString
+            );
+            form.Show();
         }
     }
 }

@@ -124,6 +124,7 @@ namespace Almacen
             this.toolStripMenuItem6 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem7 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem8 = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuItem9 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip = new MetroFramework.Components.MetroToolTip();
             this.tab_principal.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
@@ -180,7 +181,7 @@ namespace Almacen
             this.tab_principal.FontWeight = MetroFramework.MetroTabControlWeight.Regular;
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
-            this.tab_principal.SelectedIndex = 0;
+            this.tab_principal.SelectedIndex = 1;
             this.tab_principal.Size = new System.Drawing.Size(1240, 908);
             this.tab_principal.Style = MetroFramework.MetroColorStyle.Black;
             this.tab_principal.TabIndex = 1;
@@ -1241,7 +1242,8 @@ namespace Almacen
             this.toolStripMenuItem5,
             this.toolStripMenuItem6,
             this.toolStripMenuItem7,
-            this.toolStripMenuItem8});
+            this.toolStripMenuItem8,
+            this.toolStripMenuItem9});
             this.materiaPrimaToolStripMenuItem.Image = global::Almacen.Properties.Resources.wheel_barrow_15915334;
             this.materiaPrimaToolStripMenuItem.Name = "materiaPrimaToolStripMenuItem";
             this.materiaPrimaToolStripMenuItem.Size = new System.Drawing.Size(188, 20);
@@ -1294,6 +1296,14 @@ namespace Almacen
             this.toolStripMenuItem8.Size = new System.Drawing.Size(189, 22);
             this.toolStripMenuItem8.Text = "Cajones Refrigeración";
             this.toolStripMenuItem8.Click += new System.EventHandler(this.toolStripMenuItem8_Click);
+            // 
+            // toolStripMenuItem9
+            // 
+            this.toolStripMenuItem9.Image = global::Almacen.Properties.Resources.map_4550214;
+            this.toolStripMenuItem9.Name = "toolStripMenuItem9";
+            this.toolStripMenuItem9.Size = new System.Drawing.Size(189, 22);
+            this.toolStripMenuItem9.Text = "Áreas";
+            this.toolStripMenuItem9.Click += new System.EventHandler(this.toolStripMenuItem9_Click);
             // 
             // toolTip
             // 
@@ -1437,6 +1447,7 @@ namespace Almacen
         private System.Windows.Forms.TabPage tabPage3;
         private MaterialSkin.Controls.MaterialCard materialCard9;
         private MetroFramework.Controls.MetroGrid grid_storage_type;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem9;
     }
 }
 
