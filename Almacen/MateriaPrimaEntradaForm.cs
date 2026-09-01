@@ -97,7 +97,6 @@ namespace Almacen
             txtEtiqueta.ReadOnly = true;
 
             dtpFechaEntrada.Value = DateTime.Now;
-            cmbSemaforo.SelectedIndex = 0;
             cmbTamanio.SelectedIndex = -1;
             cmbSugerencia.SelectedIndex = -1;
 
@@ -431,9 +430,6 @@ namespace Almacen
 
                 // Sugerencias
                 cmbSugerencia.SelectedIndex = -1;
-
-                // Semáforo
-                cmbSemaforo.SelectedIndex = 0;
             }
             catch (Exception ex)
             {
@@ -1112,7 +1108,7 @@ namespace Almacen
                 decimal pesoPicoLargo = string.IsNullOrEmpty(txtPesoPicoLargo.Text) ? 0 : decimal.Parse(txtPesoPicoLargo.Text);
                 string tamanio = cmbTamanio.SelectedItem?.ToString();
                 int apuro = (int)nudApuro.Value;
-                string semaforo = cmbSemaforo.SelectedItem?.ToString();
+                string semaforo = "EN ESPERA DE ANALISIS";
 
                 // ✅ VALORES QUE EL USUARIO INGRESA MANUALMENTE
                 decimal pesoPromedio = string.IsNullOrEmpty(txtPromedioCajon.Text) ? 0 : decimal.Parse(txtPromedioCajon.Text);
@@ -1529,7 +1525,6 @@ namespace Almacen
 
                 cmbTamanio.SelectedItem = drv["tamanio"]?.ToString();
                 nudApuro.Value = drv["apuro"] != DBNull.Value ? Convert.ToInt32(drv["apuro"]) : 0;
-                cmbSemaforo.SelectedItem = drv["semaforo"]?.ToString() ?? "EN ESPERA DE ANALISIS";
                 txtObservaciones.Text = drv["observaciones"]?.ToString() ?? "";
                 cmbSugerencia.SelectedItem = drv["sugerencia_produccion"]?.ToString();
 
@@ -1601,7 +1596,6 @@ namespace Almacen
             cmbTamanio.SelectedIndex = -1;
             nudApuro.Value = 0;
             txtEtiqueta.Clear();
-            cmbSemaforo.SelectedIndex = 0;
             cmbChofer.SelectedIndex = -1;
             cmbChofer.Text = "";
             txtObservaciones.Clear();
@@ -1806,7 +1800,6 @@ namespace Almacen
             cmbProcedencia.Enabled = habilitar;
             cmbTamanio.Enabled = habilitar;
             nudApuro.Enabled = habilitar;
-            cmbSemaforo.Enabled = habilitar;
             cmbUbicacion.Enabled = habilitar;
             cmbSugerencia.Enabled = habilitar;
             txtObservaciones.Enabled = habilitar;

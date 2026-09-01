@@ -64,8 +64,6 @@
             this.lblSugerencia = new MetroFramework.Controls.MetroLabel();
             this.lblApuro = new MetroFramework.Controls.MetroLabel();
             this.lblTamanio = new MetroFramework.Controls.MetroLabel();
-            this.cmbSemaforo = new MetroFramework.Controls.MetroComboBox();
-            this.lblSemaforo = new MetroFramework.Controls.MetroLabel();
             this.lblUbicacion = new MetroFramework.Controls.MetroLabel();
             this.nudApuro = new System.Windows.Forms.NumericUpDown();
             this.cmbUbicacion = new MetroFramework.Controls.MetroComboBox();
@@ -451,8 +449,6 @@
             this.card_entrada.Controls.Add(this.lblSugerencia);
             this.card_entrada.Controls.Add(this.lblApuro);
             this.card_entrada.Controls.Add(this.lblTamanio);
-            this.card_entrada.Controls.Add(this.cmbSemaforo);
-            this.card_entrada.Controls.Add(this.lblSemaforo);
             this.card_entrada.Controls.Add(this.lblUbicacion);
             this.card_entrada.Controls.Add(this.nudApuro);
             this.card_entrada.Controls.Add(this.cmbUbicacion);
@@ -727,7 +723,7 @@
             // lblObservaciones
             // 
             this.lblObservaciones.AutoSize = true;
-            this.lblObservaciones.Location = new System.Drawing.Point(690, 81);
+            this.lblObservaciones.Location = new System.Drawing.Point(673, 46);
             this.lblObservaciones.Name = "lblObservaciones";
             this.lblObservaciones.Size = new System.Drawing.Size(98, 19);
             this.lblObservaciones.TabIndex = 50;
@@ -745,7 +741,7 @@
             "Polvo",
             "Hojuela",
             "No aplica"});
-            this.cmbSugerencia.Location = new System.Drawing.Point(827, 46);
+            this.cmbSugerencia.Location = new System.Drawing.Point(494, 253);
             this.cmbSugerencia.Name = "cmbSugerencia";
             this.cmbSugerencia.Size = new System.Drawing.Size(158, 29);
             this.cmbSugerencia.TabIndex = 19;
@@ -757,9 +753,9 @@
             // 
             // 
             this.txtObservaciones.CustomButton.Image = null;
-            this.txtObservaciones.CustomButton.Location = new System.Drawing.Point(100, 2);
+            this.txtObservaciones.CustomButton.Location = new System.Drawing.Point(117, 2);
             this.txtObservaciones.CustomButton.Name = "";
-            this.txtObservaciones.CustomButton.Size = new System.Drawing.Size(55, 55);
+            this.txtObservaciones.CustomButton.Size = new System.Drawing.Size(71, 71);
             this.txtObservaciones.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
             this.txtObservaciones.CustomButton.TabIndex = 1;
             this.txtObservaciones.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
@@ -767,7 +763,7 @@
             this.txtObservaciones.CustomButton.Visible = false;
             this.txtObservaciones.Enabled = false;
             this.txtObservaciones.Lines = new string[0];
-            this.txtObservaciones.Location = new System.Drawing.Point(827, 81);
+            this.txtObservaciones.Location = new System.Drawing.Point(777, 46);
             this.txtObservaciones.MaxLength = 32767;
             this.txtObservaciones.Multiline = true;
             this.txtObservaciones.Name = "txtObservaciones";
@@ -777,7 +773,7 @@
             this.txtObservaciones.SelectionLength = 0;
             this.txtObservaciones.SelectionStart = 0;
             this.txtObservaciones.ShortcutsEnabled = true;
-            this.txtObservaciones.Size = new System.Drawing.Size(158, 60);
+            this.txtObservaciones.Size = new System.Drawing.Size(191, 76);
             this.txtObservaciones.TabIndex = 20;
             this.txtObservaciones.UseSelectable = true;
             this.txtObservaciones.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
@@ -786,7 +782,7 @@
             // lblSugerencia
             // 
             this.lblSugerencia.AutoSize = true;
-            this.lblSugerencia.Location = new System.Drawing.Point(690, 46);
+            this.lblSugerencia.Location = new System.Drawing.Point(362, 253);
             this.lblSugerencia.Name = "lblSugerencia";
             this.lblSugerencia.Size = new System.Drawing.Size(120, 19);
             this.lblSugerencia.TabIndex = 35;
@@ -813,36 +809,10 @@
             this.lblTamanio.Text = "Tamaño:";
             this.lblTamanio.UseCustomBackColor = true;
             // 
-            // cmbSemaforo
-            // 
-            this.cmbSemaforo.Enabled = false;
-            this.cmbSemaforo.FormattingEnabled = true;
-            this.cmbSemaforo.ItemHeight = 23;
-            this.cmbSemaforo.Items.AddRange(new object[] {
-            "EN ESPERA DE ANALISIS",
-            "NARANJA",
-            "AMARILLO",
-            "ROJO"});
-            this.cmbSemaforo.Location = new System.Drawing.Point(494, 216);
-            this.cmbSemaforo.Name = "cmbSemaforo";
-            this.cmbSemaforo.Size = new System.Drawing.Size(158, 29);
-            this.cmbSemaforo.TabIndex = 17;
-            this.cmbSemaforo.UseSelectable = true;
-            // 
-            // lblSemaforo
-            // 
-            this.lblSemaforo.AutoSize = true;
-            this.lblSemaforo.Location = new System.Drawing.Point(362, 216);
-            this.lblSemaforo.Name = "lblSemaforo";
-            this.lblSemaforo.Size = new System.Drawing.Size(70, 19);
-            this.lblSemaforo.TabIndex = 33;
-            this.lblSemaforo.Text = "Semáforo:";
-            this.lblSemaforo.UseCustomBackColor = true;
-            // 
             // lblUbicacion
             // 
             this.lblUbicacion.AutoSize = true;
-            this.lblUbicacion.Location = new System.Drawing.Point(362, 255);
+            this.lblUbicacion.Location = new System.Drawing.Point(363, 218);
             this.lblUbicacion.Name = "lblUbicacion";
             this.lblUbicacion.Size = new System.Drawing.Size(75, 19);
             this.lblUbicacion.TabIndex = 41;
@@ -870,7 +840,7 @@
             this.cmbUbicacion.Enabled = false;
             this.cmbUbicacion.FormattingEnabled = true;
             this.cmbUbicacion.ItemHeight = 23;
-            this.cmbUbicacion.Location = new System.Drawing.Point(494, 255);
+            this.cmbUbicacion.Location = new System.Drawing.Point(494, 218);
             this.cmbUbicacion.Name = "cmbUbicacion";
             this.cmbUbicacion.Size = new System.Drawing.Size(158, 29);
             this.cmbUbicacion.TabIndex = 18;
@@ -2169,8 +2139,6 @@
         private System.Windows.Forms.NumericUpDown nudApuro;
         private MetroFramework.Controls.MetroLabel lblEtiqueta;
         private MetroFramework.Controls.MetroTextBox txtEtiqueta;
-        private MetroFramework.Controls.MetroLabel lblSemaforo;
-        private MetroFramework.Controls.MetroComboBox cmbSemaforo;
 
         // FILA 6 (Y=235)
         private MetroFramework.Controls.MetroLabel lblSugerencia;

@@ -1516,24 +1516,31 @@ namespace Almacen
                     {
                         var worksheet = package.Workbook.Worksheets.Add("Movimientos");
 
-                        // Título
+                        // ===== TÍTULO =====
                         worksheet.Cells["A1"].Value = "📦 INVENTARIO DE CAJONES - MOVIMIENTOS";
                         worksheet.Cells["A1:O1"].Merge = true;
                         worksheet.Cells["A1"].Style.Font.Size = 16;
                         worksheet.Cells["A1"].Style.Font.Bold = true;
+                        worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
-                        // Encabezados
+                        // ===== SUBTÍTULO CON FECHA =====
+                        worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                        worksheet.Cells["A2:O2"].Merge = true;
+                        worksheet.Cells["A2"].Style.Font.Size = 10;
+                        worksheet.Cells["A2"].Style.Font.Italic = true;
+
+                        // ===== ENCABEZADOS =====
                         string[] headers = {
-                            "Fecha", "Folio", "Productor", "Logo", "Tipo",
-                            "Tipo Carga", "Movimiento", "Cantidad", "Tipo Cajón",
-                            "Destino", "Procedencia", "Chofer", "Observaciones", "Registro"
-                        };
+                    "Fecha", "Folio", "Productor", "Logo", "Tipo",
+                    "Tipo Carga", "Movimiento", "Cantidad", "Tipo Cajón",
+                    "Destino", "Procedencia", "Chofer", "Observaciones", "Registro"
+                };
 
                         string[] properties = {
-                            "fecha", "folio", "productor", "logo", "tipo_almacenamiento",
-                            "tipo_carga", "movimiento_descripcion", "cantidad", "tipo_cajon",
-                            "destino", "procedencia", "chofer", "observaciones", "fecha_registro"
-                        };
+                    "fecha", "folio", "productor", "logo", "tipo_almacenamiento",
+                    "tipo_carga", "movimiento_descripcion", "cantidad", "tipo_cajon",
+                    "destino", "procedencia", "chofer", "observaciones", "fecha_registro"
+                };
 
                         int rowHeader = 3;
                         for (int i = 0; i < headers.Length; i++)
@@ -1541,12 +1548,17 @@ namespace Almacen
                             var cell = worksheet.Cells[rowHeader, i + 1];
                             cell.Value = headers[i];
                             cell.Style.Font.Bold = true;
+                            cell.Style.Font.Size = 11;
+                            cell.Style.Font.Color.SetColor(Color.White);
                             cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                            cell.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
+                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                             cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                            cell.Style.WrapText = true;
                         }
+                        worksheet.Row(rowHeader).Height = 30;
 
-                        // Datos
+                        // ===== DATOS =====
                         int rowData = rowHeader + 1;
                         DataTable dt = (DataTable)gridMovimientos.DataSource;
 
@@ -1561,12 +1573,32 @@ namespace Almacen
 
                                     if (value != null && value != DBNull.Value)
                                     {
-                                        if (value is DateTime)
+                                        // ✅ COLUMNA FECHA (índice 0)
+                                        if (i == 0 && value is DateTime)
+                                        {
                                             cell.Value = Convert.ToDateTime(value);
-                                        else if (value is int || value is decimal)
+                                            cell.Style.Numberformat.Format = "dd/MM/yyyy";  // ← FORMATO FECHA
+                                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                        }
+                                        // ✅ COLUMNA REGISTRO (índice 13) - Fecha y hora
+                                        else if (i == 13 && value is DateTime)
+                                        {
+                                            cell.Value = Convert.ToDateTime(value);
+                                            cell.Style.Numberformat.Format = "dd/MM/yyyy HH:mm";  // ← FORMATO FECHA Y HORA
+                                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                        }
+                                        // ✅ COLUMNA CANTIDAD (índice 7) - Número
+                                        else if (i == 7 && (value is int || value is decimal))
+                                        {
                                             cell.Value = value;
+                                            cell.Style.Numberformat.Format = "#,##0";
+                                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                        }
+                                        // ✅ OTRAS COLUMNAS
                                         else
+                                        {
                                             cell.Value = value.ToString();
+                                        }
                                     }
                                     cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
                                 }
@@ -1574,7 +1606,12 @@ namespace Almacen
                             }
                         }
 
+                        // ===== AJUSTAR COLUMNAS =====
                         worksheet.Cells.AutoFitColumns();
+
+                        // ===== CONGELAR PANEL (opcional) =====
+                        worksheet.View.FreezePanes(rowHeader + 1, 1);
+
                         package.SaveAs(new FileInfo(saveFileDialog.FileName));
                     }
 

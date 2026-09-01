@@ -178,7 +178,6 @@
             this.txtFiltroTrailer.MaxLength = 32767;
             this.txtFiltroTrailer.Name = "txtFiltroTrailer";
             this.txtFiltroTrailer.PasswordChar = '\0';
-            this.txtFiltroTrailer.PromptText = "Buscar por tráiler...";
             this.txtFiltroTrailer.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFiltroTrailer.SelectedText = "";
             this.txtFiltroTrailer.SelectionLength = 0;

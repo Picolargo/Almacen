@@ -110,7 +110,7 @@ namespace Almacen
         }
 
         // ================================================================
-        // 📊 CARGA DE REPORTE POR TEMPORADA
+        // 📊 CARGA DE REPORTE POR TEMPORADA (ACTUALIZADO CON ÓRDENES DE SALIDA)
         // ================================================================
 
         private void CargarReporte()
@@ -126,16 +126,15 @@ namespace Almacen
                 {
                     idTemporadaSeleccionada = (int)cbb_temporadas.SelectedValue;
 
-                    // Obtener fechas de la temporada seleccionada
                     string queryFechas = @"
-                        SELECT fecha_inicio, fecha_fin 
-                        FROM cat_temporadas 
-                        WHERE id_temporada = @id_temporada";
+                SELECT fecha_inicio, fecha_fin 
+                FROM cat_temporadas 
+                WHERE id_temporada = @id_temporada";
 
                     Npgsql.NpgsqlParameter[] parameters = new Npgsql.NpgsqlParameter[]
                     {
-                        new Npgsql.NpgsqlParameter("@id_temporada", NpgsqlTypes.NpgsqlDbType.Integer)
-                            { Value = idTemporadaSeleccionada }
+                new Npgsql.NpgsqlParameter("@id_temporada", NpgsqlTypes.NpgsqlDbType.Integer)
+                    { Value = idTemporadaSeleccionada }
                     };
 
                     DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas, parameters);
@@ -149,14 +148,12 @@ namespace Almacen
                     }
                     else
                     {
-                        // Fallback
                         fechaInicioTemporada = DateTime.Today.AddMonths(-12);
                         fechaFinTemporada = DateTime.Today;
                     }
                 }
                 else
                 {
-                    // Fallback: usar la función de temporada activa
                     string queryFechas = "SELECT * FROM public.get_fechas_temporada_activa()";
                     DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas);
 
@@ -175,20 +172,20 @@ namespace Almacen
                 }
 
                 string filtroTemporada = $@"
-                    AND m.fecha_entrada >= '{fechaInicioTemporada:yyyy-MM-dd}' 
-                    AND m.fecha_entrada <= '{fechaFinTemporada:yyyy-MM-dd}'";
+            AND m.fecha_entrada >= '{fechaInicioTemporada:yyyy-MM-dd}' 
+            AND m.fecha_entrada <= '{fechaFinTemporada:yyyy-MM-dd}'";
 
                 // ============================================================
-                // SEMÁFOROS
+                // SEMÁFOROS (sin cambios)
                 // ============================================================
                 string querySemaforos = $@"
-                    SELECT 
-                        COALESCE(SUM(CASE WHEN semaforo = 'EN ESPERA DE ANALISIS' THEN entrada_cajones ELSE 0 END), 0) AS pendiente,
-                        COALESCE(SUM(CASE WHEN semaforo = 'ROJO' THEN entrada_cajones ELSE 0 END), 0) AS rojo,
-                        COALESCE(SUM(CASE WHEN semaforo = 'NARANJA' THEN entrada_cajones ELSE 0 END), 0) AS naranja,
-                        COALESCE(SUM(CASE WHEN semaforo = 'AMARILLO' THEN entrada_cajones ELSE 0 END), 0) AS amarillo
-                    FROM materia_prima_entrada m
-                    WHERE 1=1 {filtroTemporada}";
+            SELECT 
+                COALESCE(SUM(CASE WHEN semaforo = 'EN ESPERA DE ANALISIS' THEN entrada_cajones ELSE 0 END), 0) AS pendiente,
+                COALESCE(SUM(CASE WHEN semaforo = 'ROJO' THEN entrada_cajones ELSE 0 END), 0) AS rojo,
+                COALESCE(SUM(CASE WHEN semaforo = 'NARANJA' THEN entrada_cajones ELSE 0 END), 0) AS naranja,
+                COALESCE(SUM(CASE WHEN semaforo = 'AMARILLO' THEN entrada_cajones ELSE 0 END), 0) AS amarillo
+            FROM materia_prima_entrada m
+            WHERE 1=1 {filtroTemporada}";
 
                 DataTable dtSemaforos = dbHelper.ExecuteSelectQuery(querySemaforos);
 
@@ -201,16 +198,16 @@ namespace Almacen
                 }
 
                 // ============================================================
-                // TAMAÑOS
+                // TAMAÑOS (sin cambios)
                 // ============================================================
                 string queryTamanios = $@"
-                    SELECT 
-                        COALESCE(SUM(CASE WHEN tamanio = 'GRANDE' THEN entrada_cajones ELSE 0 END), 0) AS grande,
-                        COALESCE(SUM(CASE WHEN tamanio = 'MIXTA' THEN entrada_cajones ELSE 0 END), 0) AS mixta,
-                        COALESCE(SUM(CASE WHEN tamanio = 'CHICA' THEN entrada_cajones ELSE 0 END), 0) AS chica,
-                        COALESCE(SUM(CASE WHEN tamanio = 'CANICA' THEN entrada_cajones ELSE 0 END), 0) AS canica
-                    FROM materia_prima_entrada m
-                    WHERE 1=1 {filtroTemporada}";
+            SELECT 
+                COALESCE(SUM(CASE WHEN tamanio = 'GRANDE' THEN entrada_cajones ELSE 0 END), 0) AS grande,
+                COALESCE(SUM(CASE WHEN tamanio = 'MIXTA' THEN entrada_cajones ELSE 0 END), 0) AS mixta,
+                COALESCE(SUM(CASE WHEN tamanio = 'CHICA' THEN entrada_cajones ELSE 0 END), 0) AS chica,
+                COALESCE(SUM(CASE WHEN tamanio = 'CANICA' THEN entrada_cajones ELSE 0 END), 0) AS canica
+            FROM materia_prima_entrada m
+            WHERE 1=1 {filtroTemporada}";
 
                 DataTable dtTamanios = dbHelper.ExecuteSelectQuery(queryTamanios);
 
@@ -223,14 +220,14 @@ namespace Almacen
                 }
 
                 // ============================================================
-                // MERMA
+                // MERMA (sin cambios)
                 // ============================================================
                 string queryMerma = $@"
-                    SELECT COALESCE(SUM(sm.cantidad_cajones), 0) AS total_merma
-                    FROM salidas_merma sm
-                    INNER JOIN materia_prima_entrada m ON sm.id_entrada_materia_prima = m.id_entrada
-                    WHERE 1=1 {filtroTemporada}
-                      AND sm.activo = true";
+            SELECT COALESCE(SUM(sm.cantidad_cajones), 0) AS total_merma
+            FROM salidas_merma sm
+            INNER JOIN materia_prima_entrada m ON sm.id_entrada_materia_prima = m.id_entrada
+            WHERE 1=1 {filtroTemporada}
+              AND sm.activo = true";
 
                 DataTable dtMerma = dbHelper.ExecuteSelectQuery(queryMerma);
 
@@ -240,7 +237,7 @@ namespace Almacen
                 }
 
                 // ============================================================
-                // TOTAL
+                // TOTAL (sin cambios)
                 // ============================================================
                 int total = 0;
                 if (dtTamanios != null && dtTamanios.Rows.Count > 0)
@@ -258,49 +255,65 @@ namespace Almacen
                 lblValorTotal.Text = total.ToString("N0");
 
                 // ============================================================
-                // TABLA DETALLADA
+                // ✅ TABLA DETALLADA (ACTUALIZADA CON ÓRDENES DE SALIDA)
                 // ============================================================
                 string queryDetalle = $@"
-                    SELECT 
-                        (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel,
-                        m.lote,
-                        p.nombre AS productor,
-                        m.fecha_entrada,
-                        COALESCE(SUM(CASE WHEN m.tamanio = 'GRANDE' THEN m.entrada_cajones ELSE 0 END), 0) AS grande,
-                        COALESCE(SUM(CASE WHEN m.tamanio = 'MIXTA' THEN m.entrada_cajones ELSE 0 END), 0) AS mixta,
-                        COALESCE(SUM(CASE WHEN m.tamanio = 'CHICA' THEN m.entrada_cajones ELSE 0 END), 0) AS chica,
-                        COALESCE(SUM(CASE WHEN m.tamanio = 'CANICA' THEN m.entrada_cajones ELSE 0 END), 0) AS canica,
-                        COALESCE(
-                            (SELECT SUM(sm.cantidad_cajones) 
-                             FROM salidas_merma sm 
-                             WHERE sm.id_entrada_materia_prima = m.id_entrada 
-                               AND sm.activo = true), 0
-                        ) AS merma,
-                        m.semaforo,
-                        m.observaciones AS descripcion,
-                        m.sugerencia_produccion AS uso
-                    FROM materia_prima_entrada m
-                    LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
-                    WHERE 1=1 {filtroTemporada}
-                    GROUP BY m.id_entrada, m.fecha_entrada, m.lote, p.nombre, m.semaforo, m.observaciones, m.sugerencia_produccion
-                    HAVING 
-                        (m.entrada_cajones - COALESCE(
-                            (SELECT SUM(rmpd.cantidad_cajones) 
-                             FROM requisiciones_materia_prima_detalle rmpd 
-                             WHERE rmpd.id_entrada_materia_prima = m.id_entrada), 0
-                        ) - COALESCE(
-                            (SELECT SUM(sm.cantidad_cajones) 
-                             FROM salidas_merma sm 
-                             WHERE sm.id_entrada_materia_prima = m.id_entrada 
-                               AND sm.activo = true), 0
-                        )) > 0
-                        OR COALESCE(
-                            (SELECT SUM(sm.cantidad_cajones) 
-                             FROM salidas_merma sm 
-                             WHERE sm.id_entrada_materia_prima = m.id_entrada 
-                               AND sm.activo = true), 0
-                        ) > 0
-                    ORDER BY m.fecha_entrada DESC";
+            SELECT 
+                (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel,
+                m.lote,
+                p.nombre AS productor,
+                m.fecha_entrada,
+                COALESCE(SUM(CASE WHEN m.tamanio = 'GRANDE' THEN m.entrada_cajones ELSE 0 END), 0) AS grande,
+                COALESCE(SUM(CASE WHEN m.tamanio = 'MIXTA' THEN m.entrada_cajones ELSE 0 END), 0) AS mixta,
+                COALESCE(SUM(CASE WHEN m.tamanio = 'CHICA' THEN m.entrada_cajones ELSE 0 END), 0) AS chica,
+                COALESCE(SUM(CASE WHEN m.tamanio = 'CANICA' THEN m.entrada_cajones ELSE 0 END), 0) AS canica,
+                COALESCE(
+                    (SELECT SUM(sm.cantidad_cajones) 
+                     FROM salidas_merma sm 
+                     WHERE sm.id_entrada_materia_prima = m.id_entrada 
+                       AND sm.activo = true), 0
+                ) AS merma,
+                -- ✅ NUEVO: Órdenes de salida
+                COALESCE(
+                    (SELECT SUM(osd.cantidad_cajones) 
+                     FROM ordenes_salida_detalle osd 
+                     WHERE osd.id_entrada_materia_prima = m.id_entrada), 0
+                ) AS ordenes_salida,
+                m.semaforo,
+                m.observaciones AS descripcion,
+                m.sugerencia_produccion AS uso
+            FROM materia_prima_entrada m
+            LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+            WHERE 1=1 {filtroTemporada}
+            GROUP BY m.id_entrada, m.fecha_entrada, m.lote, p.nombre, m.semaforo, m.observaciones, m.sugerencia_produccion
+            HAVING 
+                -- ✅ Restante considerando todas las salidas (requisiciones, merma, órdenes de salida)
+                (m.entrada_cajones - 
+                    COALESCE(
+                        (SELECT SUM(rmpd.cantidad_cajones) 
+                         FROM requisiciones_materia_prima_detalle rmpd 
+                         WHERE rmpd.id_entrada_materia_prima = m.id_entrada), 0
+                    ) - 
+                    COALESCE(
+                        (SELECT SUM(sm.cantidad_cajones) 
+                         FROM salidas_merma sm 
+                         WHERE sm.id_entrada_materia_prima = m.id_entrada 
+                           AND sm.activo = true), 0
+                    ) - 
+                    COALESCE(
+                        (SELECT SUM(osd.cantidad_cajones) 
+                         FROM ordenes_salida_detalle osd 
+                         WHERE osd.id_entrada_materia_prima = m.id_entrada), 0
+                    )
+                ) > 0
+                -- ✅ O que tenga merma acumulada (para mostrar entradas que ya se terminaron pero tuvieron merma)
+                OR COALESCE(
+                    (SELECT SUM(sm.cantidad_cajones) 
+                     FROM salidas_merma sm 
+                     WHERE sm.id_entrada_materia_prima = m.id_entrada 
+                       AND sm.activo = true), 0
+                ) > 0
+            ORDER BY m.fecha_entrada DESC";
 
                 dtDetalle = dbHelper.ExecuteSelectQuery(queryDetalle);
 
@@ -308,6 +321,19 @@ namespace Almacen
                 {
                     gridDetalle.DataSource = dtDetalle;
                     ConfigurarColumnasDetalle();
+
+                    // ✅ Agregar columna "Órdenes" si no existe
+                    //if (gridDetalle.Columns["ordenes_salida"] == null)
+                    //{
+                    //    gridDetalle.Columns.Add(new DataGridViewTextBoxColumn
+                    //    {
+                    //        Name = "ordenes_salida",
+                    //        HeaderText = "Órdenes",
+                    //        DataPropertyName = "ordenes_salida",
+                    //        FillWeight = 5,
+                    //        DefaultCellStyle = new DataGridViewCellStyle { Format = "N0" }
+                    //    });
+                    //}
                 }
                 else
                 {

@@ -48,6 +48,12 @@ namespace Almacen
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle16 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle17 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle18 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle19 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle20 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle21 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle22 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle23 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle24 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             this.metroLabel1 = new MetroFramework.Controls.MetroLabel();
             this.tab_principal = new MetroFramework.Controls.MetroTabControl();
@@ -110,6 +116,39 @@ namespace Almacen
             this.panelGridMP = new System.Windows.Forms.Panel();
             this.materialCard3 = new MaterialSkin.Controls.MaterialCard();
             this.gridEntradas = new MetroFramework.Controls.MetroGrid();
+            this.metroTabPage3 = new MetroFramework.Controls.MetroTabPage();
+            this.splitContainerCalidad = new System.Windows.Forms.SplitContainer();
+            this.panelGridCalidad = new System.Windows.Forms.Panel();
+            this.gridCalidad = new MetroFramework.Controls.MetroGrid();
+            this.panelFiltrosCalidad = new System.Windows.Forms.Panel();
+            this.btnExportarExcelCalidad = new MetroFramework.Controls.MetroButton();
+            this.btnRefrescarCalidad = new MetroFramework.Controls.MetroButton();
+            this.btnLimpiarFiltrosCalidad = new MetroFramework.Controls.MetroButton();
+            this.cmbFiltroSemaforoCalidad = new MetroFramework.Controls.MetroComboBox();
+            this.checkFiltrarSemaforoCalidad = new MetroFramework.Controls.MetroCheckBox();
+            this.txtFiltroLoteCalidad = new MetroFramework.Controls.MetroTextBox();
+            this.checkFiltrarLoteCalidad = new MetroFramework.Controls.MetroCheckBox();
+            this.lblTotalCalidad = new MetroFramework.Controls.MetroLabel();
+            this.panelDerechoCalidad = new System.Windows.Forms.Panel();
+            this.groupPesticidasCalidad = new System.Windows.Forms.GroupBox();
+            this.btnGuardarPesticidaCalidad = new MetroFramework.Controls.MetroButton();
+            this.btnEliminarPesticidaCalidad = new MetroFramework.Controls.MetroButton();
+            this.btnAgregarPesticidaCalidad = new MetroFramework.Controls.MetroButton();
+            this.gridPesticidasCalidad = new MetroFramework.Controls.MetroGrid();
+            this.groupDetalleCalidad = new System.Windows.Forms.GroupBox();
+            this.btnGuardarCalidad = new MetroFramework.Controls.MetroButton();
+            this.txtObservacionesCalidad = new MetroFramework.Controls.MetroTextBox();
+            this.lblObservacionesCalidad = new MetroFramework.Controls.MetroLabel();
+            this.txtResultadoCalidad = new MetroFramework.Controls.MetroTextBox();
+            this.lblResultadoCalidad = new MetroFramework.Controls.MetroLabel();
+            this.txtSECalidad = new MetroFramework.Controls.MetroTextBox();
+            this.lblSECalidad = new MetroFramework.Controls.MetroLabel();
+            this.dtpFechaEnvioCalidad = new MetroFramework.Controls.MetroDateTime();
+            this.lblFechaEnvioCalidad = new MetroFramework.Controls.MetroLabel();
+            this.cmbDestinoCalidad = new MetroFramework.Controls.MetroComboBox();
+            this.lblDestinoCalidad = new MetroFramework.Controls.MetroLabel();
+            this.cmbSemaforoCalidad = new MetroFramework.Controls.MetroComboBox();
+            this.lblSemaforoCalidad = new MetroFramework.Controls.MetroLabel();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.inventarioToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.inventarioToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
@@ -158,6 +197,18 @@ namespace Almacen
             this.panelGridMP.SuspendLayout();
             this.materialCard3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).BeginInit();
+            this.metroTabPage3.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.splitContainerCalidad)).BeginInit();
+            this.splitContainerCalidad.Panel1.SuspendLayout();
+            this.splitContainerCalidad.Panel2.SuspendLayout();
+            this.splitContainerCalidad.SuspendLayout();
+            this.panelGridCalidad.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.gridCalidad)).BeginInit();
+            this.panelFiltrosCalidad.SuspendLayout();
+            this.panelDerechoCalidad.SuspendLayout();
+            this.groupPesticidasCalidad.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.gridPesticidasCalidad)).BeginInit();
+            this.groupDetalleCalidad.SuspendLayout();
             this.menuStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -177,11 +228,12 @@ namespace Almacen
             // 
             this.tab_principal.Controls.Add(this.metroTabPage1);
             this.tab_principal.Controls.Add(this.metroTabPage2);
+            this.tab_principal.Controls.Add(this.metroTabPage3);
             this.tab_principal.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tab_principal.FontWeight = MetroFramework.MetroTabControlWeight.Regular;
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
-            this.tab_principal.SelectedIndex = 1;
+            this.tab_principal.SelectedIndex = 2;
             this.tab_principal.Size = new System.Drawing.Size(1240, 908);
             this.tab_principal.Style = MetroFramework.MetroColorStyle.Black;
             this.tab_principal.TabIndex = 1;
@@ -286,7 +338,7 @@ namespace Almacen
             this.dtpFechaHastaInventario.Enabled = false;
             this.dtpFechaHastaInventario.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFechaHastaInventario.Location = new System.Drawing.Point(838, 23);
-            this.dtpFechaHastaInventario.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaHastaInventario.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaHastaInventario.Name = "dtpFechaHastaInventario";
             this.dtpFechaHastaInventario.Size = new System.Drawing.Size(142, 29);
             this.dtpFechaHastaInventario.TabIndex = 6;
@@ -305,7 +357,7 @@ namespace Almacen
             this.dtpFechaDesdeInventario.Enabled = false;
             this.dtpFechaDesdeInventario.Format = System.Windows.Forms.DateTimePickerFormat.Short;
             this.dtpFechaDesdeInventario.Location = new System.Drawing.Point(630, 23);
-            this.dtpFechaDesdeInventario.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaDesdeInventario.MinimumSize = new System.Drawing.Size(4, 29);
             this.dtpFechaDesdeInventario.Name = "dtpFechaDesdeInventario";
             this.dtpFechaDesdeInventario.Size = new System.Drawing.Size(142, 29);
             this.dtpFechaDesdeInventario.TabIndex = 4;
@@ -566,7 +618,7 @@ namespace Almacen
             this.materialTabSelector1.BaseTabControl = this.tap_cajones;
             this.materialTabSelector1.CharacterCasing = MaterialSkin.Controls.MaterialTabSelector.CustomCharacterCasing.Normal;
             this.materialTabSelector1.Depth = 0;
-            this.materialTabSelector1.Font = new System.Drawing.Font("Roboto", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.materialTabSelector1.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.materialTabSelector1.Location = new System.Drawing.Point(33, 832);
             this.materialTabSelector1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialTabSelector1.Name = "materialTabSelector1";
@@ -988,7 +1040,7 @@ namespace Almacen
             // 
             this.dt_final_MP.Enabled = false;
             this.dt_final_MP.Location = new System.Drawing.Point(661, 76);
-            this.dt_final_MP.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dt_final_MP.MinimumSize = new System.Drawing.Size(4, 29);
             this.dt_final_MP.Name = "dt_final_MP";
             this.dt_final_MP.Size = new System.Drawing.Size(200, 29);
             this.dt_final_MP.TabIndex = 13;
@@ -1007,7 +1059,7 @@ namespace Almacen
             // 
             this.dt_inicio_MP.Enabled = false;
             this.dt_inicio_MP.Location = new System.Drawing.Point(661, 41);
-            this.dt_inicio_MP.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dt_inicio_MP.MinimumSize = new System.Drawing.Size(4, 29);
             this.dt_inicio_MP.Name = "dt_inicio_MP";
             this.dt_inicio_MP.Size = new System.Drawing.Size(200, 29);
             this.dt_inicio_MP.TabIndex = 11;
@@ -1166,6 +1218,558 @@ namespace Almacen
             this.gridEntradas.TabIndex = 1;
             this.gridEntradas.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.gridEntradas_CellFormatting);
             this.gridEntradas.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.gridEntradas_CellPainting);
+            // 
+            // metroTabPage3
+            // 
+            this.metroTabPage3.AutoScroll = true;
+            this.metroTabPage3.Controls.Add(this.splitContainerCalidad);
+            this.metroTabPage3.HorizontalScrollbar = true;
+            this.metroTabPage3.HorizontalScrollbarBarColor = false;
+            this.metroTabPage3.HorizontalScrollbarHighlightOnWheel = false;
+            this.metroTabPage3.HorizontalScrollbarSize = 10;
+            this.metroTabPage3.Location = new System.Drawing.Point(4, 38);
+            this.metroTabPage3.Name = "metroTabPage3";
+            this.metroTabPage3.Size = new System.Drawing.Size(1232, 866);
+            this.metroTabPage3.TabIndex = 2;
+            this.metroTabPage3.Text = "Calidad";
+            this.metroTabPage3.VerticalScrollbar = true;
+            this.metroTabPage3.VerticalScrollbarBarColor = true;
+            this.metroTabPage3.VerticalScrollbarHighlightOnWheel = false;
+            this.metroTabPage3.VerticalScrollbarSize = 10;
+            // 
+            // splitContainerCalidad
+            // 
+            this.splitContainerCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.splitContainerCalidad.Location = new System.Drawing.Point(0, 0);
+            this.splitContainerCalidad.Name = "splitContainerCalidad";
+            // 
+            // splitContainerCalidad.Panel1
+            // 
+            this.splitContainerCalidad.Panel1.Controls.Add(this.panelGridCalidad);
+            // 
+            // splitContainerCalidad.Panel2
+            // 
+            this.splitContainerCalidad.Panel2.Controls.Add(this.panelDerechoCalidad);
+            this.splitContainerCalidad.Size = new System.Drawing.Size(1232, 866);
+            this.splitContainerCalidad.SplitterDistance = 600;
+            this.splitContainerCalidad.TabIndex = 0;
+            // 
+            // panelGridCalidad
+            // 
+            this.panelGridCalidad.Controls.Add(this.gridCalidad);
+            this.panelGridCalidad.Controls.Add(this.panelFiltrosCalidad);
+            this.panelGridCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelGridCalidad.Location = new System.Drawing.Point(0, 0);
+            this.panelGridCalidad.Name = "panelGridCalidad";
+            this.panelGridCalidad.Size = new System.Drawing.Size(600, 866);
+            this.panelGridCalidad.TabIndex = 0;
+            // 
+            // gridCalidad
+            // 
+            this.gridCalidad.AllowUserToAddRows = false;
+            this.gridCalidad.AllowUserToDeleteRows = false;
+            this.gridCalidad.AllowUserToResizeRows = false;
+            this.gridCalidad.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.gridCalidad.BackgroundColor = System.Drawing.Color.White;
+            this.gridCalidad.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.gridCalidad.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.gridCalidad.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle19.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle19.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle19.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle19.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle19.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle19.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle19.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridCalidad.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle19;
+            this.gridCalidad.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewCellStyle20.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle20.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle20.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle20.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle20.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle20.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle20.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridCalidad.DefaultCellStyle = dataGridViewCellStyle20;
+            this.gridCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.gridCalidad.EnableHeadersVisualStyles = false;
+            this.gridCalidad.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.gridCalidad.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.gridCalidad.Location = new System.Drawing.Point(0, 114);
+            this.gridCalidad.Name = "gridCalidad";
+            this.gridCalidad.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle21.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle21.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle21.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle21.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle21.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle21.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle21.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridCalidad.RowHeadersDefaultCellStyle = dataGridViewCellStyle21;
+            this.gridCalidad.RowHeadersVisible = false;
+            this.gridCalidad.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.gridCalidad.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.gridCalidad.Size = new System.Drawing.Size(600, 752);
+            this.gridCalidad.TabIndex = 0;
+            this.gridCalidad.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridCalidad_CellClick);
+            this.gridCalidad.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.GridCalidad_CellFormatting);
+            // 
+            // panelFiltrosCalidad
+            // 
+            this.panelFiltrosCalidad.Controls.Add(this.btnExportarExcelCalidad);
+            this.panelFiltrosCalidad.Controls.Add(this.btnRefrescarCalidad);
+            this.panelFiltrosCalidad.Controls.Add(this.btnLimpiarFiltrosCalidad);
+            this.panelFiltrosCalidad.Controls.Add(this.cmbFiltroSemaforoCalidad);
+            this.panelFiltrosCalidad.Controls.Add(this.checkFiltrarSemaforoCalidad);
+            this.panelFiltrosCalidad.Controls.Add(this.txtFiltroLoteCalidad);
+            this.panelFiltrosCalidad.Controls.Add(this.checkFiltrarLoteCalidad);
+            this.panelFiltrosCalidad.Controls.Add(this.lblTotalCalidad);
+            this.panelFiltrosCalidad.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panelFiltrosCalidad.Location = new System.Drawing.Point(0, 0);
+            this.panelFiltrosCalidad.Name = "panelFiltrosCalidad";
+            this.panelFiltrosCalidad.Padding = new System.Windows.Forms.Padding(5);
+            this.panelFiltrosCalidad.Size = new System.Drawing.Size(600, 114);
+            this.panelFiltrosCalidad.TabIndex = 1;
+            // 
+            // btnExportarExcelCalidad
+            // 
+            this.btnExportarExcelCalidad.Location = new System.Drawing.Point(494, 43);
+            this.btnExportarExcelCalidad.Name = "btnExportarExcelCalidad";
+            this.btnExportarExcelCalidad.Size = new System.Drawing.Size(90, 25);
+            this.btnExportarExcelCalidad.TabIndex = 7;
+            this.btnExportarExcelCalidad.Text = "📊 Excel";
+            this.btnExportarExcelCalidad.UseSelectable = true;
+            this.btnExportarExcelCalidad.Click += new System.EventHandler(this.BtnExportarExcelCalidad_Click);
+            // 
+            // btnRefrescarCalidad
+            // 
+            this.btnRefrescarCalidad.Location = new System.Drawing.Point(404, 43);
+            this.btnRefrescarCalidad.Name = "btnRefrescarCalidad";
+            this.btnRefrescarCalidad.Size = new System.Drawing.Size(80, 25);
+            this.btnRefrescarCalidad.TabIndex = 6;
+            this.btnRefrescarCalidad.Text = "🔄 Refrescar";
+            this.btnRefrescarCalidad.UseSelectable = true;
+            this.btnRefrescarCalidad.Click += new System.EventHandler(this.BtnRefrescarCalidad_Click);
+            // 
+            // btnLimpiarFiltrosCalidad
+            // 
+            this.btnLimpiarFiltrosCalidad.Location = new System.Drawing.Point(314, 43);
+            this.btnLimpiarFiltrosCalidad.Name = "btnLimpiarFiltrosCalidad";
+            this.btnLimpiarFiltrosCalidad.Size = new System.Drawing.Size(80, 25);
+            this.btnLimpiarFiltrosCalidad.TabIndex = 5;
+            this.btnLimpiarFiltrosCalidad.Text = "🧹 Limpiar";
+            this.btnLimpiarFiltrosCalidad.UseSelectable = true;
+            this.btnLimpiarFiltrosCalidad.Click += new System.EventHandler(this.BtnLimpiarFiltrosCalidad_Click);
+            // 
+            // cmbFiltroSemaforoCalidad
+            // 
+            this.cmbFiltroSemaforoCalidad.Enabled = false;
+            this.cmbFiltroSemaforoCalidad.FormattingEnabled = true;
+            this.cmbFiltroSemaforoCalidad.ItemHeight = 23;
+            this.cmbFiltroSemaforoCalidad.Items.AddRange(new object[] {
+            "VERDE",
+            "AMARILLO",
+            "NARANJA",
+            "ROJO",
+            "EN ESPERA DE ANALISIS"});
+            this.cmbFiltroSemaforoCalidad.Location = new System.Drawing.Point(158, 43);
+            this.cmbFiltroSemaforoCalidad.Name = "cmbFiltroSemaforoCalidad";
+            this.cmbFiltroSemaforoCalidad.Size = new System.Drawing.Size(150, 29);
+            this.cmbFiltroSemaforoCalidad.TabIndex = 4;
+            this.cmbFiltroSemaforoCalidad.UseSelectable = true;
+            this.cmbFiltroSemaforoCalidad.SelectedIndexChanged += new System.EventHandler(this.CmbFiltroSemaforoCalidad_SelectedIndexChanged);
+            // 
+            // checkFiltrarSemaforoCalidad
+            // 
+            this.checkFiltrarSemaforoCalidad.AutoSize = true;
+            this.checkFiltrarSemaforoCalidad.Location = new System.Drawing.Point(158, 16);
+            this.checkFiltrarSemaforoCalidad.Name = "checkFiltrarSemaforoCalidad";
+            this.checkFiltrarSemaforoCalidad.Size = new System.Drawing.Size(128, 15);
+            this.checkFiltrarSemaforoCalidad.TabIndex = 3;
+            this.checkFiltrarSemaforoCalidad.Text = "Filtrar por Semáforo";
+            this.checkFiltrarSemaforoCalidad.UseSelectable = true;
+            this.checkFiltrarSemaforoCalidad.CheckedChanged += new System.EventHandler(this.CheckFiltrarSemaforoCalidad_CheckedChanged);
+            // 
+            // txtFiltroLoteCalidad
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroLoteCalidad.CustomButton.Image = null;
+            this.txtFiltroLoteCalidad.CustomButton.Location = new System.Drawing.Point(102, 2);
+            this.txtFiltroLoteCalidad.CustomButton.Name = "";
+            this.txtFiltroLoteCalidad.CustomButton.Size = new System.Drawing.Size(15, 15);
+            this.txtFiltroLoteCalidad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroLoteCalidad.CustomButton.TabIndex = 1;
+            this.txtFiltroLoteCalidad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroLoteCalidad.CustomButton.UseSelectable = true;
+            this.txtFiltroLoteCalidad.CustomButton.Visible = false;
+            this.txtFiltroLoteCalidad.Enabled = false;
+            this.txtFiltroLoteCalidad.Lines = new string[0];
+            this.txtFiltroLoteCalidad.Location = new System.Drawing.Point(18, 43);
+            this.txtFiltroLoteCalidad.MaxLength = 32767;
+            this.txtFiltroLoteCalidad.Name = "txtFiltroLoteCalidad";
+            this.txtFiltroLoteCalidad.PasswordChar = '\0';
+            this.txtFiltroLoteCalidad.PromptText = "Buscar lote...";
+            this.txtFiltroLoteCalidad.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroLoteCalidad.SelectedText = "";
+            this.txtFiltroLoteCalidad.SelectionLength = 0;
+            this.txtFiltroLoteCalidad.SelectionStart = 0;
+            this.txtFiltroLoteCalidad.ShortcutsEnabled = true;
+            this.txtFiltroLoteCalidad.Size = new System.Drawing.Size(120, 20);
+            this.txtFiltroLoteCalidad.TabIndex = 2;
+            this.txtFiltroLoteCalidad.UseSelectable = true;
+            this.txtFiltroLoteCalidad.WaterMark = "Buscar lote...";
+            this.txtFiltroLoteCalidad.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroLoteCalidad.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroLoteCalidad.TextChanged += new System.EventHandler(this.TxtFiltroLoteCalidad_TextChanged);
+            // 
+            // checkFiltrarLoteCalidad
+            // 
+            this.checkFiltrarLoteCalidad.AutoSize = true;
+            this.checkFiltrarLoteCalidad.Location = new System.Drawing.Point(18, 16);
+            this.checkFiltrarLoteCalidad.Name = "checkFiltrarLoteCalidad";
+            this.checkFiltrarLoteCalidad.Size = new System.Drawing.Size(100, 15);
+            this.checkFiltrarLoteCalidad.TabIndex = 1;
+            this.checkFiltrarLoteCalidad.Text = "Filtrar por Lote";
+            this.checkFiltrarLoteCalidad.UseSelectable = true;
+            this.checkFiltrarLoteCalidad.CheckedChanged += new System.EventHandler(this.CheckFiltrarLoteCalidad_CheckedChanged);
+            // 
+            // lblTotalCalidad
+            // 
+            this.lblTotalCalidad.AutoSize = true;
+            this.lblTotalCalidad.Location = new System.Drawing.Point(18, 81);
+            this.lblTotalCalidad.Name = "lblTotalCalidad";
+            this.lblTotalCalidad.Size = new System.Drawing.Size(104, 19);
+            this.lblTotalCalidad.TabIndex = 0;
+            this.lblTotalCalidad.Text = "Total: 0 registros";
+            // 
+            // panelDerechoCalidad
+            // 
+            this.panelDerechoCalidad.Controls.Add(this.groupPesticidasCalidad);
+            this.panelDerechoCalidad.Controls.Add(this.groupDetalleCalidad);
+            this.panelDerechoCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelDerechoCalidad.Location = new System.Drawing.Point(0, 0);
+            this.panelDerechoCalidad.Name = "panelDerechoCalidad";
+            this.panelDerechoCalidad.Padding = new System.Windows.Forms.Padding(5);
+            this.panelDerechoCalidad.Size = new System.Drawing.Size(628, 866);
+            this.panelDerechoCalidad.TabIndex = 0;
+            // 
+            // groupPesticidasCalidad
+            // 
+            this.groupPesticidasCalidad.Controls.Add(this.btnGuardarPesticidaCalidad);
+            this.groupPesticidasCalidad.Controls.Add(this.btnEliminarPesticidaCalidad);
+            this.groupPesticidasCalidad.Controls.Add(this.btnAgregarPesticidaCalidad);
+            this.groupPesticidasCalidad.Controls.Add(this.gridPesticidasCalidad);
+            this.groupPesticidasCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.groupPesticidasCalidad.Location = new System.Drawing.Point(5, 320);
+            this.groupPesticidasCalidad.Name = "groupPesticidasCalidad";
+            this.groupPesticidasCalidad.Size = new System.Drawing.Size(618, 541);
+            this.groupPesticidasCalidad.TabIndex = 1;
+            this.groupPesticidasCalidad.TabStop = false;
+            this.groupPesticidasCalidad.Text = "🧪 Pesticidas";
+            // 
+            // btnGuardarPesticidaCalidad
+            // 
+            this.btnGuardarPesticidaCalidad.Enabled = false;
+            this.btnGuardarPesticidaCalidad.Location = new System.Drawing.Point(140, 495);
+            this.btnGuardarPesticidaCalidad.Name = "btnGuardarPesticidaCalidad";
+            this.btnGuardarPesticidaCalidad.Size = new System.Drawing.Size(120, 30);
+            this.btnGuardarPesticidaCalidad.TabIndex = 3;
+            this.btnGuardarPesticidaCalidad.Text = "💾 Guardar Edición";
+            this.btnGuardarPesticidaCalidad.UseSelectable = true;
+            this.btnGuardarPesticidaCalidad.Click += new System.EventHandler(this.BtnGuardarPesticidaCalidad_Click);
+            // 
+            // btnEliminarPesticidaCalidad
+            // 
+            this.btnEliminarPesticidaCalidad.Enabled = false;
+            this.btnEliminarPesticidaCalidad.Location = new System.Drawing.Point(270, 495);
+            this.btnEliminarPesticidaCalidad.Name = "btnEliminarPesticidaCalidad";
+            this.btnEliminarPesticidaCalidad.Size = new System.Drawing.Size(120, 30);
+            this.btnEliminarPesticidaCalidad.TabIndex = 2;
+            this.btnEliminarPesticidaCalidad.Text = "🗑️ Eliminar";
+            this.btnEliminarPesticidaCalidad.UseSelectable = true;
+            this.btnEliminarPesticidaCalidad.Click += new System.EventHandler(this.BtnEliminarPesticidaCalidad_Click);
+            // 
+            // btnAgregarPesticidaCalidad
+            // 
+            this.btnAgregarPesticidaCalidad.Enabled = false;
+            this.btnAgregarPesticidaCalidad.Location = new System.Drawing.Point(10, 495);
+            this.btnAgregarPesticidaCalidad.Name = "btnAgregarPesticidaCalidad";
+            this.btnAgregarPesticidaCalidad.Size = new System.Drawing.Size(120, 30);
+            this.btnAgregarPesticidaCalidad.TabIndex = 1;
+            this.btnAgregarPesticidaCalidad.Text = "➕ Agregar";
+            this.btnAgregarPesticidaCalidad.UseSelectable = true;
+            this.btnAgregarPesticidaCalidad.Click += new System.EventHandler(this.BtnAgregarPesticidaCalidad_Click);
+            // 
+            // gridPesticidasCalidad
+            // 
+            this.gridPesticidasCalidad.AllowUserToAddRows = false;
+            this.gridPesticidasCalidad.AllowUserToDeleteRows = false;
+            this.gridPesticidasCalidad.AllowUserToResizeRows = false;
+            this.gridPesticidasCalidad.BackgroundColor = System.Drawing.Color.White;
+            this.gridPesticidasCalidad.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.gridPesticidasCalidad.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.gridPesticidasCalidad.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle22.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle22.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle22.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle22.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle22.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle22.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle22.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridPesticidasCalidad.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle22;
+            this.gridPesticidasCalidad.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewCellStyle23.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle23.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle23.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle23.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle23.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle23.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle23.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridPesticidasCalidad.DefaultCellStyle = dataGridViewCellStyle23;
+            this.gridPesticidasCalidad.Dock = System.Windows.Forms.DockStyle.Top;
+            this.gridPesticidasCalidad.EnableHeadersVisualStyles = false;
+            this.gridPesticidasCalidad.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.gridPesticidasCalidad.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.gridPesticidasCalidad.Location = new System.Drawing.Point(3, 16);
+            this.gridPesticidasCalidad.Name = "gridPesticidasCalidad";
+            this.gridPesticidasCalidad.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle24.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle24.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle24.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle24.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle24.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle24.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle24.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridPesticidasCalidad.RowHeadersDefaultCellStyle = dataGridViewCellStyle24;
+            this.gridPesticidasCalidad.RowHeadersVisible = false;
+            this.gridPesticidasCalidad.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.gridPesticidasCalidad.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.gridPesticidasCalidad.Size = new System.Drawing.Size(612, 472);
+            this.gridPesticidasCalidad.TabIndex = 0;
+            // 
+            // groupDetalleCalidad
+            // 
+            this.groupDetalleCalidad.Controls.Add(this.btnGuardarCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.txtObservacionesCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.lblObservacionesCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.txtResultadoCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.lblResultadoCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.txtSECalidad);
+            this.groupDetalleCalidad.Controls.Add(this.lblSECalidad);
+            this.groupDetalleCalidad.Controls.Add(this.dtpFechaEnvioCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.lblFechaEnvioCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.cmbDestinoCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.lblDestinoCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.cmbSemaforoCalidad);
+            this.groupDetalleCalidad.Controls.Add(this.lblSemaforoCalidad);
+            this.groupDetalleCalidad.Dock = System.Windows.Forms.DockStyle.Top;
+            this.groupDetalleCalidad.Location = new System.Drawing.Point(5, 5);
+            this.groupDetalleCalidad.Name = "groupDetalleCalidad";
+            this.groupDetalleCalidad.Size = new System.Drawing.Size(618, 315);
+            this.groupDetalleCalidad.TabIndex = 0;
+            this.groupDetalleCalidad.TabStop = false;
+            this.groupDetalleCalidad.Text = "📋 Detalle del Lote";
+            // 
+            // btnGuardarCalidad
+            // 
+            this.btnGuardarCalidad.Enabled = false;
+            this.btnGuardarCalidad.Location = new System.Drawing.Point(490, 270);
+            this.btnGuardarCalidad.Name = "btnGuardarCalidad";
+            this.btnGuardarCalidad.Size = new System.Drawing.Size(110, 35);
+            this.btnGuardarCalidad.TabIndex = 12;
+            this.btnGuardarCalidad.Text = "💾 Guardar";
+            this.btnGuardarCalidad.UseSelectable = true;
+            this.btnGuardarCalidad.Click += new System.EventHandler(this.BtnGuardarCalidad_Click);
+            // 
+            // txtObservacionesCalidad
+            // 
+            // 
+            // 
+            // 
+            this.txtObservacionesCalidad.CustomButton.Image = null;
+            this.txtObservacionesCalidad.CustomButton.Location = new System.Drawing.Point(512, 2);
+            this.txtObservacionesCalidad.CustomButton.Name = "";
+            this.txtObservacionesCalidad.CustomButton.Size = new System.Drawing.Size(75, 75);
+            this.txtObservacionesCalidad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtObservacionesCalidad.CustomButton.TabIndex = 1;
+            this.txtObservacionesCalidad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtObservacionesCalidad.CustomButton.UseSelectable = true;
+            this.txtObservacionesCalidad.CustomButton.Visible = false;
+            this.txtObservacionesCalidad.Enabled = false;
+            this.txtObservacionesCalidad.Lines = new string[0];
+            this.txtObservacionesCalidad.Location = new System.Drawing.Point(10, 178);
+            this.txtObservacionesCalidad.MaxLength = 32767;
+            this.txtObservacionesCalidad.Multiline = true;
+            this.txtObservacionesCalidad.Name = "txtObservacionesCalidad";
+            this.txtObservacionesCalidad.PasswordChar = '\0';
+            this.txtObservacionesCalidad.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtObservacionesCalidad.SelectedText = "";
+            this.txtObservacionesCalidad.SelectionLength = 0;
+            this.txtObservacionesCalidad.SelectionStart = 0;
+            this.txtObservacionesCalidad.ShortcutsEnabled = true;
+            this.txtObservacionesCalidad.Size = new System.Drawing.Size(590, 80);
+            this.txtObservacionesCalidad.TabIndex = 11;
+            this.txtObservacionesCalidad.UseSelectable = true;
+            this.txtObservacionesCalidad.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtObservacionesCalidad.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblObservacionesCalidad
+            // 
+            this.lblObservacionesCalidad.AutoSize = true;
+            this.lblObservacionesCalidad.Location = new System.Drawing.Point(10, 155);
+            this.lblObservacionesCalidad.Name = "lblObservacionesCalidad";
+            this.lblObservacionesCalidad.Size = new System.Drawing.Size(98, 19);
+            this.lblObservacionesCalidad.TabIndex = 10;
+            this.lblObservacionesCalidad.Text = "Observaciones:";
+            // 
+            // txtResultadoCalidad
+            // 
+            // 
+            // 
+            // 
+            this.txtResultadoCalidad.CustomButton.Image = null;
+            this.txtResultadoCalidad.CustomButton.Location = new System.Drawing.Point(348, 1);
+            this.txtResultadoCalidad.CustomButton.Name = "";
+            this.txtResultadoCalidad.CustomButton.Size = new System.Drawing.Size(21, 21);
+            this.txtResultadoCalidad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtResultadoCalidad.CustomButton.TabIndex = 1;
+            this.txtResultadoCalidad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtResultadoCalidad.CustomButton.UseSelectable = true;
+            this.txtResultadoCalidad.CustomButton.Visible = false;
+            this.txtResultadoCalidad.Enabled = false;
+            this.txtResultadoCalidad.Lines = new string[0];
+            this.txtResultadoCalidad.Location = new System.Drawing.Point(230, 113);
+            this.txtResultadoCalidad.MaxLength = 32767;
+            this.txtResultadoCalidad.Name = "txtResultadoCalidad";
+            this.txtResultadoCalidad.PasswordChar = '\0';
+            this.txtResultadoCalidad.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtResultadoCalidad.SelectedText = "";
+            this.txtResultadoCalidad.SelectionLength = 0;
+            this.txtResultadoCalidad.SelectionStart = 0;
+            this.txtResultadoCalidad.ShortcutsEnabled = true;
+            this.txtResultadoCalidad.Size = new System.Drawing.Size(370, 23);
+            this.txtResultadoCalidad.TabIndex = 9;
+            this.txtResultadoCalidad.UseSelectable = true;
+            this.txtResultadoCalidad.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtResultadoCalidad.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblResultadoCalidad
+            // 
+            this.lblResultadoCalidad.AutoSize = true;
+            this.lblResultadoCalidad.Location = new System.Drawing.Point(230, 90);
+            this.lblResultadoCalidad.Name = "lblResultadoCalidad";
+            this.lblResultadoCalidad.Size = new System.Drawing.Size(69, 19);
+            this.lblResultadoCalidad.TabIndex = 8;
+            this.lblResultadoCalidad.Text = "Resultado:";
+            // 
+            // txtSECalidad
+            // 
+            // 
+            // 
+            // 
+            this.txtSECalidad.CustomButton.Image = null;
+            this.txtSECalidad.CustomButton.Location = new System.Drawing.Point(178, 1);
+            this.txtSECalidad.CustomButton.Name = "";
+            this.txtSECalidad.CustomButton.Size = new System.Drawing.Size(21, 21);
+            this.txtSECalidad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtSECalidad.CustomButton.TabIndex = 1;
+            this.txtSECalidad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtSECalidad.CustomButton.UseSelectable = true;
+            this.txtSECalidad.CustomButton.Visible = false;
+            this.txtSECalidad.Enabled = false;
+            this.txtSECalidad.Lines = new string[0];
+            this.txtSECalidad.Location = new System.Drawing.Point(10, 113);
+            this.txtSECalidad.MaxLength = 32767;
+            this.txtSECalidad.Name = "txtSECalidad";
+            this.txtSECalidad.PasswordChar = '\0';
+            this.txtSECalidad.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtSECalidad.SelectedText = "";
+            this.txtSECalidad.SelectionLength = 0;
+            this.txtSECalidad.SelectionStart = 0;
+            this.txtSECalidad.ShortcutsEnabled = true;
+            this.txtSECalidad.Size = new System.Drawing.Size(200, 23);
+            this.txtSECalidad.TabIndex = 7;
+            this.txtSECalidad.UseSelectable = true;
+            this.txtSECalidad.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtSECalidad.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            // 
+            // lblSECalidad
+            // 
+            this.lblSECalidad.AutoSize = true;
+            this.lblSECalidad.Location = new System.Drawing.Point(10, 90);
+            this.lblSECalidad.Name = "lblSECalidad";
+            this.lblSECalidad.Size = new System.Drawing.Size(26, 19);
+            this.lblSECalidad.TabIndex = 6;
+            this.lblSECalidad.Text = "SE:";
+            // 
+            // dtpFechaEnvioCalidad
+            // 
+            this.dtpFechaEnvioCalidad.Enabled = false;
+            this.dtpFechaEnvioCalidad.Location = new System.Drawing.Point(390, 48);
+            this.dtpFechaEnvioCalidad.MinimumSize = new System.Drawing.Size(0, 29);
+            this.dtpFechaEnvioCalidad.Name = "dtpFechaEnvioCalidad";
+            this.dtpFechaEnvioCalidad.Size = new System.Drawing.Size(200, 29);
+            this.dtpFechaEnvioCalidad.TabIndex = 5;
+            // 
+            // lblFechaEnvioCalidad
+            // 
+            this.lblFechaEnvioCalidad.AutoSize = true;
+            this.lblFechaEnvioCalidad.Location = new System.Drawing.Point(390, 25);
+            this.lblFechaEnvioCalidad.Name = "lblFechaEnvioCalidad";
+            this.lblFechaEnvioCalidad.Size = new System.Drawing.Size(132, 19);
+            this.lblFechaEnvioCalidad.TabIndex = 4;
+            this.lblFechaEnvioCalidad.Text = "Fecha Envío Muestra:";
+            // 
+            // cmbDestinoCalidad
+            // 
+            this.cmbDestinoCalidad.Enabled = false;
+            this.cmbDestinoCalidad.FormattingEnabled = true;
+            this.cmbDestinoCalidad.ItemHeight = 23;
+            this.cmbDestinoCalidad.Items.AddRange(new object[] {
+            "NACIONAL",
+            "EXPORTACIÓN"});
+            this.cmbDestinoCalidad.Location = new System.Drawing.Point(210, 48);
+            this.cmbDestinoCalidad.Name = "cmbDestinoCalidad";
+            this.cmbDestinoCalidad.Size = new System.Drawing.Size(160, 29);
+            this.cmbDestinoCalidad.TabIndex = 3;
+            this.cmbDestinoCalidad.UseSelectable = true;
+            // 
+            // lblDestinoCalidad
+            // 
+            this.lblDestinoCalidad.AutoSize = true;
+            this.lblDestinoCalidad.Location = new System.Drawing.Point(210, 25);
+            this.lblDestinoCalidad.Name = "lblDestinoCalidad";
+            this.lblDestinoCalidad.Size = new System.Drawing.Size(55, 19);
+            this.lblDestinoCalidad.TabIndex = 2;
+            this.lblDestinoCalidad.Text = "Destino:";
+            // 
+            // cmbSemaforoCalidad
+            // 
+            this.cmbSemaforoCalidad.Enabled = false;
+            this.cmbSemaforoCalidad.FormattingEnabled = true;
+            this.cmbSemaforoCalidad.ItemHeight = 23;
+            this.cmbSemaforoCalidad.Items.AddRange(new object[] {
+            "EN ESPERA DE ANALISIS",
+            "VERDE",
+            "AMARILLO",
+            "NARANJA",
+            "ROJO"});
+            this.cmbSemaforoCalidad.Location = new System.Drawing.Point(10, 48);
+            this.cmbSemaforoCalidad.Name = "cmbSemaforoCalidad";
+            this.cmbSemaforoCalidad.Size = new System.Drawing.Size(180, 29);
+            this.cmbSemaforoCalidad.TabIndex = 1;
+            this.cmbSemaforoCalidad.UseSelectable = true;
+            // 
+            // lblSemaforoCalidad
+            // 
+            this.lblSemaforoCalidad.AutoSize = true;
+            this.lblSemaforoCalidad.Location = new System.Drawing.Point(10, 25);
+            this.lblSemaforoCalidad.Name = "lblSemaforoCalidad";
+            this.lblSemaforoCalidad.Size = new System.Drawing.Size(70, 19);
+            this.lblSemaforoCalidad.TabIndex = 0;
+            this.lblSemaforoCalidad.Text = "Semáforo:";
             // 
             // menuStrip1
             // 
@@ -1363,6 +1967,20 @@ namespace Almacen
             this.panelGridMP.ResumeLayout(false);
             this.materialCard3.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).EndInit();
+            this.metroTabPage3.ResumeLayout(false);
+            this.splitContainerCalidad.Panel1.ResumeLayout(false);
+            this.splitContainerCalidad.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.splitContainerCalidad)).EndInit();
+            this.splitContainerCalidad.ResumeLayout(false);
+            this.panelGridCalidad.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.gridCalidad)).EndInit();
+            this.panelFiltrosCalidad.ResumeLayout(false);
+            this.panelFiltrosCalidad.PerformLayout();
+            this.panelDerechoCalidad.ResumeLayout(false);
+            this.groupPesticidasCalidad.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.gridPesticidasCalidad)).EndInit();
+            this.groupDetalleCalidad.ResumeLayout(false);
+            this.groupDetalleCalidad.PerformLayout();
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.ResumeLayout(false);
@@ -1371,6 +1989,8 @@ namespace Almacen
         }
 
         #endregion
+
+        // Controles existentes
         private MetroFramework.Controls.MetroLabel metroLabel1;
         private MetroFramework.Controls.MetroTabControl tab_principal;
         private MetroFramework.Controls.MetroTabPage metroTabPage1;
@@ -1448,6 +2068,40 @@ namespace Almacen
         private MaterialSkin.Controls.MaterialCard materialCard9;
         private MetroFramework.Controls.MetroGrid grid_storage_type;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItem9;
+
+        // Controles de Calidad
+        private MetroFramework.Controls.MetroTabPage metroTabPage3;
+        private System.Windows.Forms.SplitContainer splitContainerCalidad;
+        private System.Windows.Forms.Panel panelGridCalidad;
+        private MetroFramework.Controls.MetroGrid gridCalidad;
+        private System.Windows.Forms.Panel panelFiltrosCalidad;
+        private MetroFramework.Controls.MetroButton btnExportarExcelCalidad;
+        private MetroFramework.Controls.MetroButton btnRefrescarCalidad;
+        private MetroFramework.Controls.MetroButton btnLimpiarFiltrosCalidad;
+        private MetroFramework.Controls.MetroComboBox cmbFiltroSemaforoCalidad;
+        private MetroFramework.Controls.MetroCheckBox checkFiltrarSemaforoCalidad;
+        private MetroFramework.Controls.MetroTextBox txtFiltroLoteCalidad;
+        private MetroFramework.Controls.MetroCheckBox checkFiltrarLoteCalidad;
+        private MetroFramework.Controls.MetroLabel lblTotalCalidad;
+        private System.Windows.Forms.Panel panelDerechoCalidad;
+        private System.Windows.Forms.GroupBox groupPesticidasCalidad;
+        private MetroFramework.Controls.MetroButton btnGuardarPesticidaCalidad;
+        private MetroFramework.Controls.MetroButton btnEliminarPesticidaCalidad;
+        private MetroFramework.Controls.MetroButton btnAgregarPesticidaCalidad;
+        private MetroFramework.Controls.MetroGrid gridPesticidasCalidad;
+        private System.Windows.Forms.GroupBox groupDetalleCalidad;
+        private MetroFramework.Controls.MetroButton btnGuardarCalidad;
+        private MetroFramework.Controls.MetroTextBox txtObservacionesCalidad;
+        private MetroFramework.Controls.MetroLabel lblObservacionesCalidad;
+        private MetroFramework.Controls.MetroTextBox txtResultadoCalidad;
+        private MetroFramework.Controls.MetroLabel lblResultadoCalidad;
+        private MetroFramework.Controls.MetroTextBox txtSECalidad;
+        private MetroFramework.Controls.MetroLabel lblSECalidad;
+        private MetroFramework.Controls.MetroDateTime dtpFechaEnvioCalidad;
+        private MetroFramework.Controls.MetroLabel lblFechaEnvioCalidad;
+        private MetroFramework.Controls.MetroComboBox cmbDestinoCalidad;
+        private MetroFramework.Controls.MetroLabel lblDestinoCalidad;
+        private MetroFramework.Controls.MetroComboBox cmbSemaforoCalidad;
+        private MetroFramework.Controls.MetroLabel lblSemaforoCalidad;
     }
 }
-
