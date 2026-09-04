@@ -26,7 +26,7 @@
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
     <UpdateUrl>\\sv-picolargo-01\Archivos-Generales\Publica\1.Sistemas\10. Instalador Almacen\</UpdateUrl>
-    <ApplicationRevision>18</ApplicationRevision>
+    <ApplicationRevision>33</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -250,6 +250,7 @@
       <DependentUpon>CatVariedadesForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Clases\DatabaseHelper.cs" />
+    <Compile Include="Clases\EmailService.cs" />
     <Compile Include="Clases\FormScaler.cs" />
     <Compile Include="Clases\LabelAnimator.cs" />
     <Compile Include="Coneccion_Server.cs">
@@ -275,6 +276,12 @@
     </Compile>
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmConfiguracionEmail.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmConfiguracionEmail.Designer.cs">
+      <DependentUpon>FrmConfiguracionEmail.cs</DependentUpon>
     </Compile>
     <Compile Include="InventarioCajonesForm.cs">
       <SubType>Form</SubType>
@@ -314,6 +321,12 @@
     </Compile>
     <Compile Include="SalidasMermaForm.Designer.cs">
       <DependentUpon>SalidasMermaForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ServicioInventarioAutomatico.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ServicioInventarioAutomatico.Designer.cs">
+      <DependentUpon>ServicioInventarioAutomatico.cs</DependentUpon>
     </Compile>
     <EmbeddedResource Include="CajonesVaciosPicolargoForm.resx">
       <DependentUpon>CajonesVaciosPicolargoForm.cs</DependentUpon>

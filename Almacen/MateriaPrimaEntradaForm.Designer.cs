@@ -402,7 +402,7 @@
             this.metroTabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.metroTabControl1.Location = new System.Drawing.Point(10, 10);
             this.metroTabControl1.Name = "metroTabControl1";
-            this.metroTabControl1.SelectedIndex = 0;
+            this.metroTabControl1.SelectedIndex = 1;
             this.metroTabControl1.Size = new System.Drawing.Size(1474, 379);
             this.metroTabControl1.TabIndex = 65;
             this.metroTabControl1.UseSelectable = true;
@@ -410,8 +410,10 @@
             // 
             // metroTabPage4
             // 
+            this.metroTabPage4.AutoScroll = true;
             this.metroTabPage4.Controls.Add(this.card_entrada);
             this.metroTabPage4.Controls.Add(this.materialCard1);
+            this.metroTabPage4.HorizontalScrollbar = true;
             this.metroTabPage4.HorizontalScrollbarBarColor = true;
             this.metroTabPage4.HorizontalScrollbarHighlightOnWheel = false;
             this.metroTabPage4.HorizontalScrollbarSize = 10;
@@ -420,6 +422,7 @@
             this.metroTabPage4.Size = new System.Drawing.Size(1466, 337);
             this.metroTabPage4.TabIndex = 0;
             this.metroTabPage4.Text = "Entradas";
+            this.metroTabPage4.VerticalScrollbar = true;
             this.metroTabPage4.VerticalScrollbarBarColor = true;
             this.metroTabPage4.VerticalScrollbarHighlightOnWheel = false;
             this.metroTabPage4.VerticalScrollbarSize = 10;
@@ -1356,6 +1359,7 @@
             // 
             // metroTabPage5
             // 
+            this.metroTabPage5.AutoScroll = true;
             this.metroTabPage5.Controls.Add(this.lblTotalPesoOS);
             this.metroTabPage5.Controls.Add(this.btn_reportes_salidas);
             this.metroTabPage5.Controls.Add(this.lblTituloOrdenSalida);
@@ -1389,6 +1393,7 @@
             this.metroTabPage5.Controls.Add(this.btnCerrarOS);
             this.metroTabPage5.Controls.Add(this.gridDetalleOrden);
             this.metroTabPage5.Controls.Add(this.card_merma);
+            this.metroTabPage5.HorizontalScrollbar = true;
             this.metroTabPage5.HorizontalScrollbarBarColor = true;
             this.metroTabPage5.HorizontalScrollbarHighlightOnWheel = false;
             this.metroTabPage5.HorizontalScrollbarSize = 10;
@@ -1397,6 +1402,7 @@
             this.metroTabPage5.Size = new System.Drawing.Size(1466, 337);
             this.metroTabPage5.TabIndex = 1;
             this.metroTabPage5.Text = "Salidas";
+            this.metroTabPage5.VerticalScrollbar = true;
             this.metroTabPage5.VerticalScrollbarBarColor = true;
             this.metroTabPage5.VerticalScrollbarHighlightOnWheel = false;
             this.metroTabPage5.VerticalScrollbarSize = 10;

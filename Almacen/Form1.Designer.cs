@@ -129,7 +129,6 @@ namespace Almacen
             this.txtFiltroLoteCalidad = new MetroFramework.Controls.MetroTextBox();
             this.checkFiltrarLoteCalidad = new MetroFramework.Controls.MetroCheckBox();
             this.lblTotalCalidad = new MetroFramework.Controls.MetroLabel();
-            this.panelDerechoCalidad = new System.Windows.Forms.Panel();
             this.groupPesticidasCalidad = new System.Windows.Forms.GroupBox();
             this.btnGuardarPesticidaCalidad = new MetroFramework.Controls.MetroButton();
             this.btnEliminarPesticidaCalidad = new MetroFramework.Controls.MetroButton();
@@ -205,7 +204,6 @@ namespace Almacen
             this.panelGridCalidad.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridCalidad)).BeginInit();
             this.panelFiltrosCalidad.SuspendLayout();
-            this.panelDerechoCalidad.SuspendLayout();
             this.groupPesticidasCalidad.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridPesticidasCalidad)).BeginInit();
             this.groupDetalleCalidad.SuspendLayout();
@@ -234,7 +232,7 @@ namespace Almacen
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
             this.tab_principal.SelectedIndex = 2;
-            this.tab_principal.Size = new System.Drawing.Size(1240, 908);
+            this.tab_principal.Size = new System.Drawing.Size(1300, 774);
             this.tab_principal.Style = MetroFramework.MetroColorStyle.Black;
             this.tab_principal.TabIndex = 1;
             this.tab_principal.UseSelectable = true;
@@ -1229,7 +1227,7 @@ namespace Almacen
             this.metroTabPage3.HorizontalScrollbarSize = 10;
             this.metroTabPage3.Location = new System.Drawing.Point(4, 38);
             this.metroTabPage3.Name = "metroTabPage3";
-            this.metroTabPage3.Size = new System.Drawing.Size(1232, 866);
+            this.metroTabPage3.Size = new System.Drawing.Size(1292, 732);
             this.metroTabPage3.TabIndex = 2;
             this.metroTabPage3.Text = "Calidad";
             this.metroTabPage3.VerticalScrollbar = true;
@@ -1249,19 +1247,22 @@ namespace Almacen
             // 
             // splitContainerCalidad.Panel2
             // 
-            this.splitContainerCalidad.Panel2.Controls.Add(this.panelDerechoCalidad);
-            this.splitContainerCalidad.Size = new System.Drawing.Size(1232, 866);
-            this.splitContainerCalidad.SplitterDistance = 600;
+            this.splitContainerCalidad.Panel2.AutoScroll = true;
+            this.splitContainerCalidad.Panel2.Controls.Add(this.groupDetalleCalidad);
+            this.splitContainerCalidad.Panel2.Controls.Add(this.groupPesticidasCalidad);
+            this.splitContainerCalidad.Size = new System.Drawing.Size(1292, 732);
+            this.splitContainerCalidad.SplitterDistance = 648;
             this.splitContainerCalidad.TabIndex = 0;
             // 
             // panelGridCalidad
             // 
+            this.panelGridCalidad.AutoScroll = true;
             this.panelGridCalidad.Controls.Add(this.gridCalidad);
             this.panelGridCalidad.Controls.Add(this.panelFiltrosCalidad);
             this.panelGridCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelGridCalidad.Location = new System.Drawing.Point(0, 0);
             this.panelGridCalidad.Name = "panelGridCalidad";
-            this.panelGridCalidad.Size = new System.Drawing.Size(600, 866);
+            this.panelGridCalidad.Size = new System.Drawing.Size(648, 732);
             this.panelGridCalidad.TabIndex = 0;
             // 
             // gridCalidad
@@ -1309,7 +1310,7 @@ namespace Almacen
             this.gridCalidad.RowHeadersVisible = false;
             this.gridCalidad.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridCalidad.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridCalidad.Size = new System.Drawing.Size(600, 752);
+            this.gridCalidad.Size = new System.Drawing.Size(648, 618);
             this.gridCalidad.TabIndex = 0;
             this.gridCalidad.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridCalidad_CellClick);
             this.gridCalidad.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.GridCalidad_CellFormatting);
@@ -1328,7 +1329,7 @@ namespace Almacen
             this.panelFiltrosCalidad.Location = new System.Drawing.Point(0, 0);
             this.panelFiltrosCalidad.Name = "panelFiltrosCalidad";
             this.panelFiltrosCalidad.Padding = new System.Windows.Forms.Padding(5);
-            this.panelFiltrosCalidad.Size = new System.Drawing.Size(600, 114);
+            this.panelFiltrosCalidad.Size = new System.Drawing.Size(648, 114);
             this.panelFiltrosCalidad.TabIndex = 1;
             // 
             // btnExportarExcelCalidad
@@ -1444,27 +1445,16 @@ namespace Almacen
             this.lblTotalCalidad.TabIndex = 0;
             this.lblTotalCalidad.Text = "Total: 0 registros";
             // 
-            // panelDerechoCalidad
-            // 
-            this.panelDerechoCalidad.Controls.Add(this.groupPesticidasCalidad);
-            this.panelDerechoCalidad.Controls.Add(this.groupDetalleCalidad);
-            this.panelDerechoCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelDerechoCalidad.Location = new System.Drawing.Point(0, 0);
-            this.panelDerechoCalidad.Name = "panelDerechoCalidad";
-            this.panelDerechoCalidad.Padding = new System.Windows.Forms.Padding(5);
-            this.panelDerechoCalidad.Size = new System.Drawing.Size(628, 866);
-            this.panelDerechoCalidad.TabIndex = 0;
-            // 
             // groupPesticidasCalidad
             // 
             this.groupPesticidasCalidad.Controls.Add(this.btnGuardarPesticidaCalidad);
             this.groupPesticidasCalidad.Controls.Add(this.btnEliminarPesticidaCalidad);
             this.groupPesticidasCalidad.Controls.Add(this.btnAgregarPesticidaCalidad);
             this.groupPesticidasCalidad.Controls.Add(this.gridPesticidasCalidad);
-            this.groupPesticidasCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupPesticidasCalidad.Location = new System.Drawing.Point(5, 320);
+            this.groupPesticidasCalidad.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.groupPesticidasCalidad.Location = new System.Drawing.Point(0, 321);
             this.groupPesticidasCalidad.Name = "groupPesticidasCalidad";
-            this.groupPesticidasCalidad.Size = new System.Drawing.Size(618, 541);
+            this.groupPesticidasCalidad.Size = new System.Drawing.Size(640, 411);
             this.groupPesticidasCalidad.TabIndex = 1;
             this.groupPesticidasCalidad.TabStop = false;
             this.groupPesticidasCalidad.Text = "🧪 Pesticidas";
@@ -1472,7 +1462,7 @@ namespace Almacen
             // btnGuardarPesticidaCalidad
             // 
             this.btnGuardarPesticidaCalidad.Enabled = false;
-            this.btnGuardarPesticidaCalidad.Location = new System.Drawing.Point(140, 495);
+            this.btnGuardarPesticidaCalidad.Location = new System.Drawing.Point(133, 367);
             this.btnGuardarPesticidaCalidad.Name = "btnGuardarPesticidaCalidad";
             this.btnGuardarPesticidaCalidad.Size = new System.Drawing.Size(120, 30);
             this.btnGuardarPesticidaCalidad.TabIndex = 3;
@@ -1483,7 +1473,7 @@ namespace Almacen
             // btnEliminarPesticidaCalidad
             // 
             this.btnEliminarPesticidaCalidad.Enabled = false;
-            this.btnEliminarPesticidaCalidad.Location = new System.Drawing.Point(270, 495);
+            this.btnEliminarPesticidaCalidad.Location = new System.Drawing.Point(263, 367);
             this.btnEliminarPesticidaCalidad.Name = "btnEliminarPesticidaCalidad";
             this.btnEliminarPesticidaCalidad.Size = new System.Drawing.Size(120, 30);
             this.btnEliminarPesticidaCalidad.TabIndex = 2;
@@ -1494,7 +1484,7 @@ namespace Almacen
             // btnAgregarPesticidaCalidad
             // 
             this.btnAgregarPesticidaCalidad.Enabled = false;
-            this.btnAgregarPesticidaCalidad.Location = new System.Drawing.Point(10, 495);
+            this.btnAgregarPesticidaCalidad.Location = new System.Drawing.Point(3, 367);
             this.btnAgregarPesticidaCalidad.Name = "btnAgregarPesticidaCalidad";
             this.btnAgregarPesticidaCalidad.Size = new System.Drawing.Size(120, 30);
             this.btnAgregarPesticidaCalidad.TabIndex = 1;
@@ -1546,7 +1536,7 @@ namespace Almacen
             this.gridPesticidasCalidad.RowHeadersVisible = false;
             this.gridPesticidasCalidad.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridPesticidasCalidad.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridPesticidasCalidad.Size = new System.Drawing.Size(612, 472);
+            this.gridPesticidasCalidad.Size = new System.Drawing.Size(634, 345);
             this.gridPesticidasCalidad.TabIndex = 0;
             // 
             // groupDetalleCalidad
@@ -1565,9 +1555,9 @@ namespace Almacen
             this.groupDetalleCalidad.Controls.Add(this.cmbSemaforoCalidad);
             this.groupDetalleCalidad.Controls.Add(this.lblSemaforoCalidad);
             this.groupDetalleCalidad.Dock = System.Windows.Forms.DockStyle.Top;
-            this.groupDetalleCalidad.Location = new System.Drawing.Point(5, 5);
+            this.groupDetalleCalidad.Location = new System.Drawing.Point(0, 0);
             this.groupDetalleCalidad.Name = "groupDetalleCalidad";
-            this.groupDetalleCalidad.Size = new System.Drawing.Size(618, 315);
+            this.groupDetalleCalidad.Size = new System.Drawing.Size(640, 315);
             this.groupDetalleCalidad.TabIndex = 0;
             this.groupDetalleCalidad.TabStop = false;
             this.groupDetalleCalidad.Text = "📋 Detalle del Lote";
@@ -1780,7 +1770,7 @@ namespace Almacen
             this.menuStrip1.Location = new System.Drawing.Point(20, 60);
             this.menuStrip1.Name = "menuStrip1";
             this.menuStrip1.RenderMode = System.Windows.Forms.ToolStripRenderMode.System;
-            this.menuStrip1.Size = new System.Drawing.Size(1240, 24);
+            this.menuStrip1.Size = new System.Drawing.Size(1300, 24);
             this.menuStrip1.TabIndex = 2;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -1919,7 +1909,8 @@ namespace Almacen
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1280, 1012);
+            this.AutoScroll = true;
+            this.ClientSize = new System.Drawing.Size(1340, 878);
             this.Controls.Add(this.tab_principal);
             this.Controls.Add(this.menuStrip1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
@@ -1976,7 +1967,6 @@ namespace Almacen
             ((System.ComponentModel.ISupportInitialize)(this.gridCalidad)).EndInit();
             this.panelFiltrosCalidad.ResumeLayout(false);
             this.panelFiltrosCalidad.PerformLayout();
-            this.panelDerechoCalidad.ResumeLayout(false);
             this.groupPesticidasCalidad.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gridPesticidasCalidad)).EndInit();
             this.groupDetalleCalidad.ResumeLayout(false);
@@ -2083,7 +2073,6 @@ namespace Almacen
         private MetroFramework.Controls.MetroTextBox txtFiltroLoteCalidad;
         private MetroFramework.Controls.MetroCheckBox checkFiltrarLoteCalidad;
         private MetroFramework.Controls.MetroLabel lblTotalCalidad;
-        private System.Windows.Forms.Panel panelDerechoCalidad;
         private System.Windows.Forms.GroupBox groupPesticidasCalidad;
         private MetroFramework.Controls.MetroButton btnGuardarPesticidaCalidad;
         private MetroFramework.Controls.MetroButton btnEliminarPesticidaCalidad;

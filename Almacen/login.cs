@@ -24,6 +24,7 @@ namespace Almacen
         public string Nivel { get; private set; }
         public string ConnectionString { get; private set; }
         public string ConnectionEmpleadoString { get; private set; }
+
         // Variables para la animación de imágenes
         private Image image1;
         private Image image2;
@@ -33,6 +34,7 @@ namespace Almacen
         private const float TransitionSpeed = 0.1f;
         private bool isHovering = false;
         private bool showingImage3 = false;
+
         //variable para la conexión a la base de datos
         string connectionString = string.Empty;
         string connectionEmpleadoString = string.Empty;
@@ -73,7 +75,7 @@ namespace Almacen
                 clickedSize: 8.75f);
 
             // Asegúrate de cargar tus imágenes desde los recursos
-            image1 = Almacen.Properties.Resources._5172968_disable_eye_hidden_hide_internet_icon; // Reemplaza con tus imágenes reales
+            image1 = Almacen.Properties.Resources._5172968_disable_eye_hidden_hide_internet_icon;
             image2 = Almacen.Properties.Resources._5173015_eye_focus_internet_scan_security_icon;
             image3 = Almacen.Properties.Resources._5172950_business_eye_focus_internet_security_icon;
 
@@ -86,6 +88,7 @@ namespace Almacen
                 }
             };
         }
+
         private void MigrarConfiguracion()
         {
             if (!Properties.Settings.Default.ConfiguracionMigrada)
@@ -112,6 +115,7 @@ namespace Almacen
                 }
             }
         }
+
         private void InitializeAnimation()
         {
             animationTimer = new Timer
@@ -282,7 +286,7 @@ namespace Almacen
                         // ✅ ESTABLECER RESULTADO EXITOSO Y CERRAR LOGIN
                         // ================================================================
                         this.DialogResult = DialogResult.OK;
-                        this.Close();  // ← ¡CIERRA EL LOGIN! NO USES Hide()
+                        this.Close();
                     }
                 }
                 else
@@ -315,11 +319,11 @@ namespace Almacen
             transitionProgress = 0f;
 
             // Forzar una actualización inmediata
-            if (showingImage3 ||!(mostrarPassword))
+            if (showingImage3 || !(mostrarPassword))
             {
                 pictureBox4.Image = image3;
                 // Mostrar contraseña
-                txt_password.PasswordChar = '\0'; // Esto quita el carácter de ocultamiento
+                txt_password.PasswordChar = '\0';
                 mostrarPassword = true;
             }
             else
@@ -333,13 +337,14 @@ namespace Almacen
 
         private void lbl_limpiar_Click(object sender, EventArgs e)
         {
-            limpiarCampos(); // Llama al método para limpiar los campos de texto
+            limpiarCampos();
         }
+
         private void limpiarCampos()
         {
             txt_user_name.Clear();
             txt_password.Clear();
-            txt_user_name.Focus(); // Enfoca el campo de usuario
+            txt_user_name.Focus();
         }
 
         private void lbl_salir_Click(object sender, EventArgs e)
@@ -354,7 +359,7 @@ namespace Almacen
             if (e.KeyCode == Keys.Enter)
             {
                 btn_iniciar_Click(btn_iniciar, EventArgs.Empty);
-                e.SuppressKeyPress = true; // evita el beep
+                e.SuppressKeyPress = true;
             }
         }
 
@@ -366,18 +371,18 @@ namespace Almacen
             Almacen.Properties.Settings.Default.Save();
         }
 
+        // ================================================================
+        // ✅ EVENTO SHOWN - SOLO PARA CLIENTES
+        // ================================================================
         private void login_Shown(object sender, EventArgs e)
         {
-            //cambiar_servidor();
             MigrarConfiguracion();
             string var_servidor = Almacen.Properties.Settings.Default.Servidor;
             string var_password = Almacen.Properties.Settings.Default.Contrasena;
             string var_usuario = Almacen.Properties.Settings.Default.Usuario;
-            //MessageBox.Show(Almacen.Properties.Settings.Default.Servidor);
 
             if (!string.IsNullOrEmpty(var_servidor) && !string.IsNullOrEmpty(var_password) && !string.IsNullOrEmpty(var_usuario))
             {
-                // ✅ CORREGIDO: Database=Almacen (NO Reporteo)
                 connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Almacen";
                 connectionEmpleadoString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Empleados";
 
@@ -422,7 +427,6 @@ namespace Almacen
             {
                 // ✅ Si la conexión fue exitosa, mostrar el login
                 this.Visible = true;
-                
 
                 // Recargar la configuración
                 string var_servidor = Almacen.Properties.Settings.Default.Servidor;

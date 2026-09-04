@@ -1506,18 +1506,17 @@ namespace Almacen
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "Libro de Excel|*.xlsx";
                 saveFileDialog.Title = "Exportar Inventario de Cajones";
-                saveFileDialog.FileName = $"InventarioCajones_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+                saveFileDialog.FileName = $"Inventario_Refrigeracion_Rentada_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
 
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    ExcelPackage.License.SetNonCommercialPersonal("InventarioCajones");
+                    ExcelPackage.License.SetNonCommercialPersonal("Inventario_Refrigeracion_Rentada");
 
                     using (var package = new ExcelPackage())
                     {
-                        var worksheet = package.Workbook.Worksheets.Add("Movimientos");
-
+                        var worksheet = package.Workbook.Worksheets.Add("INVENTARIO");
                         // ===== TÍTULO =====
-                        worksheet.Cells["A1"].Value = "📦 INVENTARIO DE CAJONES - MOVIMIENTOS";
+                        worksheet.Cells["A1"].Value = "📦 INVENTARIO DE CAJONES DE REFRIGERACIÓN RENTADA";
                         worksheet.Cells["A1:O1"].Merge = true;
                         worksheet.Cells["A1"].Style.Font.Size = 16;
                         worksheet.Cells["A1"].Style.Font.Bold = true;

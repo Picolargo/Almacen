@@ -1,0 +1,513 @@
+﻿using System;
+using System.Data;
+using System.Drawing;
+using System.IO;
+using System.Text.Json;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+namespace Almacen
+{
+    public partial class ServicioInventarioAutomatico : Form
+    {
+        private NotifyIcon trayIcon;
+        private ContextMenuStrip trayMenu;
+        private Timer checkTimer;
+        private string logPath = Path.Combine(Application.StartupPath, "log_inventario_automatico.txt");
+        private string estadoPath = Path.Combine(Application.StartupPath, "estado_inventario.json");
+        private InventarioEstado estado;
+        private DatabaseHelper dbHelper;
+        private EmailService emailService;
+
+        private ToolStripMenuItem inicioAutomaticoMenuItem;
+
+        public ServicioInventarioAutomatico(string connectionString)
+        {
+            InitializeComponent();
+            this.WindowState = FormWindowState.Minimized;
+            this.ShowInTaskbar = false;
+            this.Load += ServicioInventarioAutomatico_Load;
+
+            dbHelper = new DatabaseHelper(connectionString);
+            emailService = new EmailService();
+        }
+
+        private void ServicioInventarioAutomatico_Load(object sender, EventArgs e)
+        {
+            CrearTrayIcon();
+            CargarEstado();
+            ConfigurarTimer();
+            ConfigurarInicioAutomatico();
+
+            if (!emailService.EstaConfigurado())
+            {
+                trayIcon.ShowBalloonTip(5000, "Configuración pendiente",
+                    "⚠️ La configuración de correo no está completa.\n" +
+                    "Haga clic derecho en el ícono y seleccione 'Configurar Email'.",
+                    ToolTipIcon.Warning);
+            }
+            else
+            {
+                trayIcon.ShowBalloonTip(2000, "Servicio Automático - Inventario",
+                    "Monitoreo de envío de inventario iniciado (6 PM)",
+                    ToolTipIcon.Info);
+            }
+        }
+
+        private void CrearTrayIcon()
+        {
+            try
+            {
+                Icon appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+
+                trayIcon = new NotifyIcon
+                {
+                    Icon = appIcon,
+                    Text = "Almacen - Envío Automático de Inventario (6 PM)",
+                    Visible = true
+                };
+
+                trayMenu = new ContextMenuStrip();
+                trayMenu.Items.Add("Ejecutar envío ahora", null, (s, ev) => EjecutarEnvio("manual"));
+                trayMenu.Items.Add("Ver log de ejecuciones", null, (s, ev) => VerLog());
+                trayMenu.Items.Add("Reiniciar estado", null, (s, ev) => ReiniciarEstado());
+                trayMenu.Items.Add("Configurar Email", null, (s, ev) => AbrirConfiguracionEmail());
+                trayMenu.Items.Add("-");
+
+                inicioAutomaticoMenuItem = new ToolStripMenuItem();
+                ActualizarTextoInicioAutomatico();
+                inicioAutomaticoMenuItem.Click += (s, ev) => ToggleInicioAutomatico();
+                trayMenu.Items.Add(inicioAutomaticoMenuItem);
+
+                trayMenu.Items.Add("-");
+                trayMenu.Items.Add("Salir", null, (s, ev) => Salir());
+
+                trayIcon.ContextMenuStrip = trayMenu;
+                trayIcon.DoubleClick += (s, ev) => VerLog();
+            }
+            catch
+            {
+                trayIcon = new NotifyIcon
+                {
+                    Icon = SystemIcons.Application,
+                    Text = "Almacen - Envío Automático de Inventario (6 PM)",
+                    Visible = true
+                };
+            }
+        }
+
+        // ================================================================
+        // ✅ INICIO AUTOMÁTICO CON WINDOWS
+        // ================================================================
+
+        private void ActualizarTextoInicioAutomatico()
+        {
+            bool estaHabilitado = VerificarInicioAutomatico();
+            if (estaHabilitado)
+            {
+                inicioAutomaticoMenuItem.Text = "✓ Deshabilitar inicio automático";
+                inicioAutomaticoMenuItem.ForeColor = Color.Green;
+            }
+            else
+            {
+                inicioAutomaticoMenuItem.Text = "Habilitar inicio automático";
+                inicioAutomaticoMenuItem.ForeColor = Color.Black;
+            }
+        }
+
+        private bool VerificarInicioAutomatico()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", false))
+                {
+                    if (key != null)
+                    {
+                        string valor = key.GetValue("AlmacenAutomatico") as string;
+                        return !string.IsNullOrEmpty(valor);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                File.AppendAllText(logPath, $"[ERROR] Verificando inicio automático: {ex.Message}{Environment.NewLine}");
+            }
+            return false;
+        }
+
+        private void ToggleInicioAutomatico()
+        {
+            try
+            {
+                bool estaHabilitado = VerificarInicioAutomatico();
+
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
+                {
+                    if (key != null)
+                    {
+                        if (estaHabilitado)
+                        {
+                            key.DeleteValue("AlmacenAutomatico", false);
+                            string mensaje = "Inicio automático deshabilitado. El programa no se iniciará con Windows.";
+                            trayIcon.ShowBalloonTip(2000, "Configuración cambiada", mensaje, ToolTipIcon.Info);
+                            File.AppendAllText(logPath, $"[INFO] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Inicio automático deshabilitado{Environment.NewLine}");
+                        }
+                        else
+                        {
+                            string appPath = Application.ExecutablePath;
+                            key.SetValue("AlmacenAutomatico", appPath);
+                            string mensaje = "Inicio automático habilitado. El programa se iniciará con Windows.";
+                            trayIcon.ShowBalloonTip(2000, "Configuración cambiada", mensaje, ToolTipIcon.Info);
+                            File.AppendAllText(logPath, $"[INFO] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Inicio automático habilitado{Environment.NewLine}");
+                        }
+
+                        ActualizarTextoInicioAutomatico();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al cambiar inicio automático: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                File.AppendAllText(logPath, $"[ERROR] Cambiando inicio automático: {ex.Message}{Environment.NewLine}");
+            }
+        }
+
+        private void ConfigurarInicioAutomatico()
+        {
+            bool estaHabilitado = VerificarInicioAutomatico();
+            if (estaHabilitado)
+            {
+                try
+                {
+                    using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
+                    {
+                        if (key != null)
+                        {
+                            string appPath = Application.ExecutablePath;
+                            string existingValue = key.GetValue("AlmacenAutomatico") as string;
+                            if (string.IsNullOrEmpty(existingValue))
+                            {
+                                key.SetValue("AlmacenAutomatico", appPath);
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    File.AppendAllText(logPath, $"[ERROR] Configurando inicio automático: {ex.Message}{Environment.NewLine}");
+                }
+            }
+        }
+
+        // ================================================================
+        // ✅ TIMER Y REVISIÓN DE HORA
+        // ================================================================
+
+        private void ConfigurarTimer()
+        {
+            checkTimer = new Timer();
+            checkTimer.Interval = 60000; // Revisar cada minuto
+            checkTimer.Tick += (s, ev) => RevisarYEjecutar();
+            checkTimer.Start();
+
+            RevisarYEjecutar();
+        }
+
+        private void RevisarYEjecutar()
+        {
+            try
+            {
+                DateTime ahora = DateTime.Now;
+                string fechaHoy = ahora.ToString("yyyy-MM-dd");
+
+                if (estado.EnviadoHoy && estado.FechaEnvio == fechaHoy)
+                    return;
+
+                // ✅ ENVIAR A LAS 6 PM (tolerancia 5 minutos)
+                bool esHorario = ahora.Hour == 18 && ahora.Minute <= 5;
+
+                if (esHorario)
+                {
+                    EjecutarEnvio("automático");
+                }
+            }
+            catch (Exception ex)
+            {
+                File.AppendAllText(logPath, $"[EXCEPCION] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - {ex.Message}{Environment.NewLine}");
+            }
+        }
+
+        // ================================================================
+        // ✅ EJECUTAR ENVÍO (COMPLETO)
+        // ================================================================
+
+        private void EjecutarEnvio(string origen)
+        {
+            try
+            {
+                if (!emailService.EstaConfigurado())
+                {
+                    string mensaje = $"[ADVERTENCIA] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Configuración de email incompleta.";
+                    File.AppendAllText(logPath, mensaje + Environment.NewLine);
+
+                    string fechaHoy = DateTime.Now.ToString("yyyy-MM-dd");
+                    if (!estado.NotificacionMostradaHoy || estado.FechaNotificacion != fechaHoy)
+                    {
+                        trayIcon.ShowBalloonTip(5000, "Configuración pendiente",
+                            "⚠️ La configuración de correo no está completa.\n" +
+                            "Haga clic derecho en el ícono y seleccione 'Configurar Email'.",
+                            ToolTipIcon.Warning);
+                        estado.NotificacionMostradaHoy = true;
+                        estado.FechaNotificacion = fechaHoy;
+                        GuardarEstado();
+                    }
+                    return;
+                }
+
+                string queryCajones = @"
+            SELECT 
+                fecha,
+                folio,
+                productor,
+                logo,
+                tipo_almacenamiento,
+                tipo_carga,
+                movimiento_descripcion,
+                cantidad,
+                tipo_cajon,
+                destino,
+                procedencia,
+                chofer,
+                observaciones,
+                fecha_registro
+            FROM v_movimientos_cajones
+            ORDER BY fecha DESC, id_inventario DESC";
+
+                DataTable dtCajones = dbHelper.ExecuteSelectQuery(queryCajones);
+
+                if (dtCajones == null)
+                {
+                    File.AppendAllText(logPath, $"[ERROR] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - dtCajones es NULL{Environment.NewLine}");
+                    return;
+                }
+
+                File.AppendAllText(logPath, $"[OK] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - dtCajones tiene {dtCajones.Rows.Count} filas{Environment.NewLine}");
+
+                string queryDisponibles = @"
+            SELECT 
+                p.nombre AS productor,
+                m.lote,
+                m.restante,
+                m.semaforo,
+                m.sugerencia_produccion,
+                m.fecha_entrada
+            FROM v_resumen_entradas_completo m
+            INNER JOIN cat_productores p ON m.id_productor = p.id_productor
+            WHERE m.restante > 0
+              AND p.nombre IS NOT NULL
+              AND p.nombre != ''
+            ORDER BY p.nombre, m.fecha_entrada DESC, m.id_entrada DESC";
+
+                DataTable dtDisponibles = dbHelper.ExecuteSelectQuery(queryDisponibles);
+
+                if (dtDisponibles == null)
+                {
+                    File.AppendAllText(logPath, $"[ERROR] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - dtDisponibles es NULL{Environment.NewLine}");
+                    return;
+                }
+
+                File.AppendAllText(logPath, $"[OK] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - dtDisponibles tiene {dtDisponibles.Rows.Count} filas{Environment.NewLine}");
+
+                bool hayCajones = dtCajones.Rows.Count > 0;
+                bool hayDisponibles = dtDisponibles.Rows.Count > 0;
+
+                File.AppendAllText(logPath, $"[INFO] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - hayCajones={hayCajones}, hayDisponibles={hayDisponibles}{Environment.NewLine}");
+
+                if (!hayCajones && !hayDisponibles)
+                {
+                    File.AppendAllText(logPath, $"[INFO] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - No hay datos para enviar{Environment.NewLine}");
+                    trayIcon.ShowBalloonTip(3000, "Sin datos",
+                        "No hay datos para enviar en el reporte.",
+                        ToolTipIcon.Info);
+                    return;
+                }
+
+                File.AppendAllText(logPath, $"[INFO] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Llamando a EnviarExcelPorCorreo{Environment.NewLine}");
+
+                bool resultado = emailService.EnviarExcelPorCorreo(
+                    dtCajones,
+                    dtDisponibles,
+                    DateTime.Now
+                );
+
+                File.AppendAllText(logPath, $"[INFO] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Resultado del envío: {resultado}{Environment.NewLine}");
+
+                if (resultado)
+                {
+                    DateTime ahora = DateTime.Now;
+                    string mensaje = $"[OK] Envío ejecutado el {ahora:yyyy-MM-dd HH:mm:ss} (origen: {origen}) - {dtCajones.Rows.Count} movimientos, {dtDisponibles.Rows.Count} disponibles";
+                    File.AppendAllText(logPath, mensaje + Environment.NewLine);
+
+                    estado.EnviadoHoy = true;
+                    estado.FechaEnvio = ahora.ToString("yyyy-MM-dd");
+                    estado.UltimaEjecucion = ahora;
+                    GuardarEstado();
+
+                    trayIcon.ShowBalloonTip(3000, "Reporte enviado",
+                        $"✅ Reporte de inventario enviado correctamente a las {ahora:HH:mm:ss}\n" +
+                        $"📦 {dtCajones.Rows.Count} movimientos\n" +
+                        $"📋 {dtDisponibles.Rows.Count} disponibles",
+                        ToolTipIcon.Info);
+                }
+                else
+                {
+                    string mensajeError = $"[ERROR] Falló el envío el {DateTime.Now:yyyy-MM-dd HH:mm:ss} (origen: {origen})";
+                    File.AppendAllText(logPath, mensajeError + Environment.NewLine);
+
+                    string emailLogPath = Path.Combine(Application.StartupPath, "log_email_error.txt");
+                    if (File.Exists(emailLogPath))
+                    {
+                        File.AppendAllText(logPath, $"[INFO] Revisar {emailLogPath} para más detalles{Environment.NewLine}");
+                        string[] lines = File.ReadAllLines(emailLogPath);
+                        int count = Math.Min(lines.Length, 10);
+                        for (int i = lines.Length - count; i < lines.Length; i++)
+                        {
+                            File.AppendAllText(logPath, $"[EMAIL-LOG] {lines[i]}{Environment.NewLine}");
+                        }
+                    }
+
+                    trayIcon.ShowBalloonTip(3000, "Error de envío",
+                        "❌ No se pudo enviar el reporte.\nRevise el archivo log_email_error.txt",
+                        ToolTipIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                File.AppendAllText(logPath, $"[EXCEPCION] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - {ex.Message}{Environment.NewLine}");
+                File.AppendAllText(logPath, $"[EXCEPCION] StackTrace: {ex.StackTrace}{Environment.NewLine}");
+                trayIcon.ShowBalloonTip(3000, "Error inesperado",
+                    $"❌ Error: {ex.Message}",
+                    ToolTipIcon.Error);
+            }
+        }
+
+        // ================================================================
+        // ✅ ESTADO
+        // ================================================================
+
+        private void CargarEstado()
+        {
+            if (File.Exists(estadoPath))
+            {
+                try
+                {
+                    string json = File.ReadAllText(estadoPath);
+                    estado = JsonSerializer.Deserialize<InventarioEstado>(json) ?? new InventarioEstado();
+                }
+                catch
+                {
+                    estado = new InventarioEstado();
+                }
+            }
+            else
+            {
+                estado = new InventarioEstado();
+            }
+        }
+
+        private void GuardarEstado()
+        {
+            try
+            {
+                string json = JsonSerializer.Serialize(estado);
+                File.WriteAllText(estadoPath, json);
+            }
+            catch (Exception ex)
+            {
+                File.AppendAllText(logPath, $"[ERROR] No se pudo guardar estado: {ex.Message}{Environment.NewLine}");
+            }
+        }
+
+        private void ReiniciarEstado()
+        {
+            var resultado = MessageBox.Show("¿Reiniciar estado de envío? Esto permitirá enviar el reporte nuevamente hoy.",
+                "Reiniciar Estado", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+            if (resultado == DialogResult.Yes)
+            {
+                estado.EnviadoHoy = false;
+                estado.FechaEnvio = "";
+                estado.UltimaEjecucion = null;
+                estado.NotificacionMostradaHoy = false;
+                estado.FechaNotificacion = "";
+                GuardarEstado();
+                trayIcon.ShowBalloonTip(2000, "Estado reiniciado",
+                    "El estado de envío ha sido reiniciado.",
+                    ToolTipIcon.Info);
+            }
+        }
+
+        // ================================================================
+        // ✅ MÉTODOS AUXILIARES
+        // ================================================================
+
+        private void VerLog()
+        {
+            if (File.Exists(logPath))
+                System.Diagnostics.Process.Start("notepad.exe", logPath);
+            else
+                MessageBox.Show("Aún no hay registros de ejecución.", "Log",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void AbrirConfiguracionEmail()
+        {
+            FrmConfiguracionEmail frm = new FrmConfiguracionEmail();
+            frm.ShowDialog();
+
+            emailService = new EmailService();
+
+            if (emailService.EstaConfigurado())
+            {
+                trayIcon.ShowBalloonTip(2000, "Configuración completada",
+                    "✅ La configuración de correo ha sido guardada correctamente.",
+                    ToolTipIcon.Info);
+            }
+        }
+
+        private void Salir()
+        {
+            trayIcon.Visible = false;
+            Application.Exit();
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            this.Hide();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                this.Hide();
+            }
+            else
+            {
+                base.OnFormClosing(e);
+            }
+        }
+    }
+
+    public class InventarioEstado
+    {
+        public bool EnviadoHoy { get; set; }
+        public string FechaEnvio { get; set; } = "";
+        public DateTime? UltimaEjecucion { get; set; }
+        public bool NotificacionMostradaHoy { get; set; }
+        public string FechaNotificacion { get; set; } = "";
+    }
+}

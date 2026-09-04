@@ -63,7 +63,7 @@ namespace Almacen
             dbHelper = new DatabaseHelper(connectionString);
 
             
-            if(nivel_var == "Administrador" || nivel_var == "Super Administrador")
+            if(nivel_var == "Administrador" || nivel_var == "Super Administrador" || nivel_var == "MP")
             {
                 ConfigurarEstilos_MP();
                 CargarEntradas_MP();
@@ -649,7 +649,7 @@ namespace Almacen
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            if(nivel_var == "Administrador" || nivel_var == "Super Administrador")
+            if(nivel_var == "Administrador" || nivel_var == "Super Administrador" || nivel_var == "MP")
             {
                 CargarInventario();
                 CargarResumenCajones();
@@ -1383,16 +1383,16 @@ namespace Almacen
             {
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "Libro de Excel|*.xlsx";
-                saveFileDialog.Title = "Exportar Cajones Disponibles";
+                saveFileDialog.Title = "Exportar Inventario de Materia Prima Industrial";
                 saveFileDialog.FileName = $"CajonesDisponibles_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
 
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    ExcelPackage.License.SetNonCommercialPersonal("CajonesDisponibles");
+                    ExcelPackage.License.SetNonCommercialPersonal("InventarioIndtustrial");
 
                     using (var package = new ExcelPackage())
                     {
-                        var worksheet = package.Workbook.Worksheets.Add("Cajones Disponibles");
+                        var worksheet = package.Workbook.Worksheets.Add("Inventario de Materia Prima Industrial");
 
                         worksheet.Cells["A1"].Value = "📦 CAJONES DISPONIBLES POR PRODUCTOR";
                         worksheet.Cells["A1:F1"].Merge = true;
@@ -1556,7 +1556,7 @@ namespace Almacen
                         package.SaveAs(new FileInfo(saveFileDialog.FileName));
                     }
 
-                    MetroMessageBox.Show(this, "✅ Cajones disponibles exportados correctamente a Excel.", "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MetroMessageBox.Show(this, "✅ Inventario exportado correctamente a Excel.", "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex)
