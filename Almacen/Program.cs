@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Almacen.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -16,6 +17,8 @@ namespace Almacen
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            // ✅ CARGAR CONFIGURACIÓN DE CORREO AL INICIAR
+            ConfiguracionEmail.Cargar();
 
             try
             {

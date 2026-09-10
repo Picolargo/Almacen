@@ -1,9 +1,11 @@
-﻿using System;
+﻿using Almacen.Helpers;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
+using System;
 using System.Data;
 using System.IO;
 using System.Net.Mail;
 using System.Windows.Forms;
-using OfficeOpenXml;
 
 namespace Almacen
 {
@@ -24,12 +26,13 @@ namespace Almacen
 
         private void CargarConfiguracion()
         {
-            servidor_smtp = Properties.Settings.Default.ServerSMTP;
-            puerto_smtp = Properties.Settings.Default.PuertoSMTP;
-            remitente_email = Properties.Settings.Default.RemitenteEMail;
-            password_email = Properties.Settings.Default.PasswordEmail;
-            destinatarios_email = Properties.Settings.Default.DestinatariosEmail;
-            ssl_check = Properties.Settings.Default.SSLCheck;
+            // ✅ CARGAR DESDE ConfiguracionEmail (archivo fijo en ProgramData)
+            servidor_smtp = ConfiguracionEmail.ServerSMTP;
+            puerto_smtp = ConfiguracionEmail.PuertoSMTP;
+            remitente_email = ConfiguracionEmail.RemitenteEmail;
+            password_email = ConfiguracionEmail.PasswordEmail;
+            destinatarios_email = ConfiguracionEmail.DestinatariosEmail;
+            ssl_check = ConfiguracionEmail.SSLCheck;
 
             LogMessage($"[CONFIG] Servidor: {servidor_smtp}, Puerto: {puerto_smtp}, SSL: {ssl_check}");
         }
@@ -118,9 +121,9 @@ namespace Almacen
 
                 if (hayDisponibles)
                 {
-                    LogMessage("[INFO] Generando Excel de Cajones Disponibles...");
+                    LogMessage("[INFO] Generando Excel de Inventario Industrial (formato completo)...");
                     excelDisponibles = GenerarExcelDisponiblesEnMemoria(dtDisponiblesFiltrado, fecha);
-                    LogMessage($"[OK] Excel de Disponibles generado: {(excelDisponibles?.Length ?? 0) / 1024} KB");
+                    LogMessage($"[OK] Excel de Inventario Industrial generado: {(excelDisponibles?.Length ?? 0) / 1024} KB");
                 }
 
                 // ================================================================
@@ -147,7 +150,7 @@ namespace Almacen
     <p><b>📊 Reportes adjuntos:</b></p>
     <ul>
         <li>📦 <b>Inventario de Cajones de Refrigeración Rentada</b> - {(hayCajones ? dtInventarioCajones.Rows.Count : 0)} movimientos</li>
-        <li>📋 <b>Cajones Disponibles por Productor</b> - {(hayDisponibles ? (dtDisponiblesFiltrado?.Rows.Count ?? 0) : 0)} registros</li>
+        <li>📋 <b>Inventario de Cajones Industrial Disponibles por Productor</b> - {(hayDisponibles ? (dtDisponiblesFiltrado?.Rows.Count ?? 0) : 0)} registros</li>
     </ul>
     <hr>
     <p style='color: #888; font-size: 12px;'>
@@ -175,7 +178,7 @@ namespace Almacen
                 {
                     LogMessage($"[INFO] Adjuntando Excel Disponibles: {excelDisponibles.Length / 1024} KB");
                     msDisponibles = new MemoryStream(excelDisponibles);
-                    Attachment attachment2 = new Attachment(msDisponibles, $"Cajones_Disponibles_{fecha:yyyyMMdd_HHmmss}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                    Attachment attachment2 = new Attachment(msDisponibles, $"Inventario_Industrial_{fecha:yyyyMMdd_HHmmss}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                     correo.Attachments.Add(attachment2);
                 }
 
@@ -368,168 +371,299 @@ namespace Almacen
         }
 
         // ================================================================
-        // ✅ GENERAR EXCEL DE CAJONES DISPONIBLES
+        // ✅ GENERAR EXCEL DE CAJONES INDUSTRIAL DISPONIBLES
         // ================================================================
 
+        // ================================================================
+        // ✅ GENERAR EXCEL DE INVENTARIO INDUSTRIAL (MISMO FORMATO DEL BOTÓN)
+        // ================================================================
         private byte[] GenerarExcelDisponiblesEnMemoria(DataTable dt, DateTime fecha)
         {
             ExcelPackage.License.SetNonCommercialPersonal("AlmacenInventario");
 
             using (var package = new ExcelPackage())
             {
-                var worksheet = package.Workbook.Worksheets.Add("Cajones Disponibles");
+                var worksheet = package.Workbook.Worksheets.Add("RESUMEN");
 
-                worksheet.Cells["A1"].Value = $"📦 CAJONES DISPONIBLES POR PRODUCTOR";
-                worksheet.Cells["A1:F1"].Merge = true;
-                worksheet.Cells["A1"].Style.Font.Size = 16;
+                // ============================================================
+                // 📌 TÍTULO PRINCIPAL
+                // ============================================================
+                worksheet.Cells["A1"].Value = "📦 INVENTARIO DE CAJONES INDUSTRIAL";
+                worksheet.Cells["A1:P1"].Merge = true;
+                worksheet.Cells["A1"].Style.Font.Size = 18;
                 worksheet.Cells["A1"].Style.Font.Bold = true;
                 worksheet.Cells["A1"].Style.Font.Color.SetColor(System.Drawing.Color.White);
-                worksheet.Cells["A1"].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
                 worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 83, 141));
-                worksheet.Cells["A1"].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 worksheet.Row(1).Height = 35;
 
-                worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
-                worksheet.Cells["A2:F2"].Merge = true;
+                worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: Sistema Automático | Temporada {fecha.Year}";
+                worksheet.Cells["A2:P2"].Merge = true;
                 worksheet.Cells["A2"].Style.Font.Size = 10;
                 worksheet.Cells["A2"].Style.Font.Italic = true;
                 worksheet.Row(2).Height = 20;
 
-                int rowHeader = 4;
-                string[] headers = { "Productor", "Lote", "Cajones Disponibles", "Semáforo", "Recomendación de Uso", "Fecha Entrada" };
-                string[] columnNames = { "productor", "lote", "restante", "semaforo", "sugerencia_produccion", "fecha_entrada" };
+                // ============================================================
+                // 📊 CALCULAR TOTALES DESDE EL DETALLE
+                // ============================================================
+                int totalPendiente = 0, totalRojo = 0, totalAmarillo = 0, totalVerde = 0, totalSinAnalisis = 0;
+                int totalGrande = 0, totalMixta = 0, totalChica = 0, totalCanica = 0;
+                int totalMerma = 0;
+                int totalGeneral = 0;
 
-                for (int i = 0; i < headers.Length; i++)
+                foreach (DataRow dr in dt.Rows)
                 {
-                    var cell = worksheet.Cells[rowHeader, i + 1];
-                    cell.Value = headers[i];
-                    cell.Style.Font.Bold = true;
-                    cell.Style.Font.Size = 10;
-                    cell.Style.Font.Color.SetColor(System.Drawing.Color.White);
-                    cell.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 102, 178));
-                    cell.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
-                    cell.Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
-                }
-                worksheet.Row(rowHeader).Height = 30;
+                    string tipo = dr["tipo"].ToString();
 
-                int rowData = rowHeader + 1;
-                int totalRestante = 0;
-
-                if (dt != null && dt.Columns.Count > 0)
-                {
-                    foreach (DataRow row in dt.Rows)
+                    if (tipo == "ENTRADA")
                     {
-                        string productor = row["productor"]?.ToString() ?? "";
-                        if (productor.Contains("📭 Sin cajones disponibles") || string.IsNullOrEmpty(productor))
-                            continue;
+                        string semaforo = dr["semaforo"]?.ToString()?.ToUpper() ?? "";
+                        int grandeVal = dr["grande"] != DBNull.Value ? Convert.ToInt32(dr["grande"]) : 0;
+                        int mixtaVal = dr["mixta"] != DBNull.Value ? Convert.ToInt32(dr["mixta"]) : 0;
+                        int chicaVal = dr["chica"] != DBNull.Value ? Convert.ToInt32(dr["chica"]) : 0;
+                        int canicaVal = dr["canica"] != DBNull.Value ? Convert.ToInt32(dr["canica"]) : 0;
+                        int mermaVal = dr["merma"] != DBNull.Value ? Convert.ToInt32(dr["merma"]) : 0;
 
-                        for (int i = 0; i < columnNames.Length; i++)
-                        {
-                            var cell = worksheet.Cells[rowData, i + 1];
-                            object value = row[columnNames[i]];
+                        // Semáforos (usando los cajones restantes sumados)
+                        int cajones = grandeVal + mixtaVal + chicaVal + canicaVal;
 
-                            if (columnNames[i] == "fecha_entrada")
-                            {
-                                if (value != DBNull.Value && value != null)
-                                {
-                                    if (DateTime.TryParse(value.ToString(), out DateTime fechaRow))
-                                    {
-                                        cell.Value = fechaRow;
-                                        cell.Style.Numberformat.Format = "dd/MM/yyyy";
-                                    }
-                                    else
-                                    {
-                                        cell.Value = value.ToString();
-                                    }
-                                }
-                                cell.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
-                            }
-                            else if (columnNames[i] == "restante")
-                            {
-                                if (value != DBNull.Value && value != null)
-                                {
-                                    int cajones = Convert.ToInt32(value);
-                                    cell.Value = cajones;
-                                    cell.Style.Numberformat.Format = "#,##0";
-                                    cell.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
-                                    cell.Style.Font.Bold = true;
-                                    totalRestante += cajones;
-                                }
-                            }
-                            else if (columnNames[i] == "semaforo")
-                            {
-                                string semaforo = value?.ToString()?.ToUpper() ?? "";
-                                cell.Value = value?.ToString() ?? "";
-                                cell.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+                        if (semaforo.Contains("ROJO")) totalRojo += cajones;
+                        else if (semaforo.Contains("AMARILLO")) totalAmarillo += cajones;
+                        else if (semaforo.Contains("VERDE")) totalVerde += cajones;
+                        else if (semaforo.Contains("SIN ANÁLISIS") || semaforo.Contains("SIN ANALISIS")) totalSinAnalisis += cajones;
+                        else totalPendiente += cajones;
 
-                                if (semaforo.Contains("ROJO"))
-                                {
-                                    cell.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(255, 200, 200));
-                                    cell.Style.Font.Color.SetColor(System.Drawing.Color.DarkRed);
-                                    cell.Style.Font.Bold = true;
-                                }
-                                else if (semaforo.Contains("NARANJA"))
-                                {
-                                    cell.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(255, 230, 200));
-                                    cell.Style.Font.Color.SetColor(System.Drawing.Color.FromArgb(200, 100, 0));
-                                    cell.Style.Font.Bold = true;
-                                }
-                                else if (semaforo.Contains("AMARILLO"))
-                                {
-                                    cell.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(255, 255, 200));
-                                    cell.Style.Font.Color.SetColor(System.Drawing.Color.FromArgb(184, 134, 11));
-                                }
-                                else if (semaforo.Contains("EN ESPERA") || semaforo.Contains("ESPERA"))
-                                {
-                                    cell.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(200, 200, 255));
-                                    cell.Style.Font.Color.SetColor(System.Drawing.Color.DarkBlue);
-                                    cell.Style.Font.Italic = true;
-                                }
-                                else
-                                {
-                                    cell.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(200, 255, 200));
-                                    cell.Style.Font.Color.SetColor(System.Drawing.Color.DarkGreen);
-                                    cell.Style.Font.Bold = true;
-                                }
-                            }
-                            else
-                            {
-                                cell.Value = value?.ToString() ?? "";
-                                cell.Style.HorizontalAlignment = (i == 2) ? OfficeOpenXml.Style.ExcelHorizontalAlignment.Center : OfficeOpenXml.Style.ExcelHorizontalAlignment.Left;
-                            }
-
-                            cell.Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
-                        }
-                        rowData++;
+                        totalGrande += grandeVal;
+                        totalMixta += mixtaVal;
+                        totalChica += chicaVal;
+                        totalCanica += canicaVal;
+                        totalMerma += mermaVal;
+                    }
+                    else if (tipo == "MERMA")
+                    {
+                        int mermaVal = dr["merma"] != DBNull.Value ? Convert.ToInt32(dr["merma"]) : 0;
+                        totalMerma += mermaVal;
                     }
                 }
 
-                int rowFooter = rowData + 2;
-                if (totalRestante > 0)
-                {
-                    worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN GENERAL";
-                    worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
-                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
-                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 14;
-                    worksheet.Cells[$"A{rowFooter}"].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
-                    worksheet.Cells[$"A{rowFooter}"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(255, 235, 156));
+                totalGeneral = totalGrande + totalMixta + totalChica + totalCanica + totalMerma;
 
-                    rowFooter++;
-                    worksheet.Cells[$"A{rowFooter}"].Value = $"Total cajones disponibles: {totalRestante:N0}";
-                    worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
-                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
-                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 12;
-                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Color.SetColor(System.Drawing.Color.DarkGreen);
+                // ============================================================
+                // 📊 SEMÁFOROS
+                // ============================================================
+                int rowResumen = 4;
+
+                string[] semaforos = { "PENDIENTE", "ROJO", "AMARILLO", "VERDE", "SIN ANÁLISIS" };
+                int[] valoresSemaforos = { totalPendiente, totalRojo, totalAmarillo, totalVerde, totalSinAnalisis };
+                System.Drawing.Color[] coloresSemaforos = {
+            System.Drawing.Color.FromArgb(255, 255, 200),
+            System.Drawing.Color.FromArgb(255, 200, 200),
+            System.Drawing.Color.FromArgb(255, 255, 180),
+            System.Drawing.Color.FromArgb(200, 255, 200),
+            System.Drawing.Color.FromArgb(220, 220, 220)
+        };
+
+                for (int i = 0; i < semaforos.Length; i++)
+                {
+                    int col = i + 1;
+                    worksheet.Cells[rowResumen, col].Value = semaforos[i];
+                    worksheet.Cells[rowResumen, col].Style.Font.Bold = true;
+                    worksheet.Cells[rowResumen, col].Style.Font.Size = 10;
+                    worksheet.Cells[rowResumen, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells[rowResumen, col].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 174, 219));
+                    worksheet.Cells[rowResumen, col].Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    worksheet.Cells[rowResumen, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[rowResumen, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    worksheet.Cells[rowResumen + 1, col].Value = valoresSemaforos[i];
+                    worksheet.Cells[rowResumen + 1, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells[rowResumen + 1, col].Style.Fill.BackgroundColor.SetColor(coloresSemaforos[i]);
+                    worksheet.Cells[rowResumen + 1, col].Style.Font.Bold = true;
+                    worksheet.Cells[rowResumen + 1, col].Style.Font.Size = 12;
+                    worksheet.Cells[rowResumen + 1, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[rowResumen + 1, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                    worksheet.Cells[rowResumen + 1, col].Style.Numberformat.Format = "#,##0";
+                }
+
+                // ============================================================
+                // 📊 TAMAÑOS
+                // ============================================================
+                string[] tamanios = { "GRANDE", "MIXTA", "CHICA", "CANICA", "MERMA", "TOTAL" };
+                int[] valoresTamanios = { totalGrande, totalMixta, totalChica, totalCanica, totalMerma, totalGeneral };
+
+                for (int i = 0; i < tamanios.Length; i++)
+                {
+                    int col = i + 6;
+                    worksheet.Cells[rowResumen, col].Value = tamanios[i];
+                    worksheet.Cells[rowResumen, col].Style.Font.Bold = true;
+                    worksheet.Cells[rowResumen, col].Style.Font.Size = 10;
+                    worksheet.Cells[rowResumen, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells[rowResumen, col].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 174, 219));
+                    worksheet.Cells[rowResumen, col].Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    worksheet.Cells[rowResumen, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[rowResumen, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    worksheet.Cells[rowResumen + 1, col].Value = valoresTamanios[i];
+                    worksheet.Cells[rowResumen + 1, col].Style.Font.Bold = true;
+                    worksheet.Cells[rowResumen + 1, col].Style.Font.Size = 12;
+
+                    if (tamanios[i] == "MERMA")
+                        worksheet.Cells[rowResumen + 1, col].Style.Font.Color.SetColor(System.Drawing.Color.DarkRed);
+                    else if (tamanios[i] == "TOTAL")
+                        worksheet.Cells[rowResumen + 1, col].Style.Font.Color.SetColor(System.Drawing.Color.DarkBlue);
+
+                    worksheet.Cells[rowResumen + 1, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[rowResumen + 1, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                    worksheet.Cells[rowResumen + 1, col].Style.Numberformat.Format = "#,##0";
+                }
+
+                // ============================================================
+                // 📋 TABLA DETALLADA
+                // ============================================================
+                int startRow = rowResumen + 4;
+
+                string[] headers = { "Tipo", "Tiempo en Planta", "Lote", "Fecha Movimiento", "Productor",
+            "Logo", "Entrada Inicial",
+            "GRANDE", "MIXTA", "CHICA", "CANICA", "MERMA",
+            "Semáforo", "Descripción", "Uso", "Costo" };
+
+                for (int i = 0; i < headers.Length; i++)
+                {
+                    int col = i + 1;
+                    worksheet.Cells[startRow, col].Value = headers[i];
+                    worksheet.Cells[startRow, col].Style.Font.Bold = true;
+                    worksheet.Cells[startRow, col].Style.Font.Size = 11;
+                    worksheet.Cells[startRow, col].Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    worksheet.Cells[startRow, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells[startRow, col].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 102, 178));
+                    worksheet.Cells[startRow, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[startRow, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                }
+                worksheet.Row(startRow).Height = 30;
+
+                int row = startRow + 1;
+
+                foreach (DataRow dr in dt.Rows)
+                {
+                    string tipo = dr["tipo"].ToString();
+                    int entradaInicialVal = 0;
+                    int grandeVal = 0, mixtaVal = 0, chicaVal = 0, canicaVal = 0, mermaValRow = 0;
+                    decimal costoVal = 0;
+
+                    if (tipo == "ENTRADA")
+                    {
+                        entradaInicialVal = dr["entrada_inicial"] != DBNull.Value ? Convert.ToInt32(dr["entrada_inicial"]) : 0;
+                        grandeVal = dr["grande"] != DBNull.Value ? Convert.ToInt32(dr["grande"]) : 0;
+                        mixtaVal = dr["mixta"] != DBNull.Value ? Convert.ToInt32(dr["mixta"]) : 0;
+                        chicaVal = dr["chica"] != DBNull.Value ? Convert.ToInt32(dr["chica"]) : 0;
+                        canicaVal = dr["canica"] != DBNull.Value ? Convert.ToInt32(dr["canica"]) : 0;
+                        mermaValRow = dr["merma"] != DBNull.Value ? Convert.ToInt32(dr["merma"]) : 0;
+                        costoVal = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
+                    }
+                    else if (tipo == "SALIDA")
+                    {
+                        costoVal = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
+                    }
+                    else if (tipo == "MERMA")
+                    {
+                        mermaValRow = dr["merma"] != DBNull.Value ? Convert.ToInt32(dr["merma"]) : 0;
+                        costoVal = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
+                    }
+
+                    // Columna 1: Tipo
+                    worksheet.Cells[row, 1].Value = tipo;
+                    worksheet.Cells[row, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[row, 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 2: Tiempo en Planta
+                    worksheet.Cells[row, 2].Value = dr["tiempo_anaquel"]?.ToString() ?? "";
+                    worksheet.Cells[row, 2].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 3: Lote
+                    string loteTexto = dr["lote"]?.ToString() ?? "";
+                    if (int.TryParse(loteTexto, out int loteNumero))
+                    {
+                        worksheet.Cells[row, 3].Value = loteNumero;
+                        worksheet.Cells[row, 3].Style.Numberformat.Format = "0";
+                    }
+                    else
+                    {
+                        worksheet.Cells[row, 3].Value = loteTexto;
+                    }
+                    worksheet.Cells[row, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[row, 3].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 4: Fecha Movimiento
+                    if (DateTime.TryParse(dr["fecha_movimiento"]?.ToString(), out DateTime fechaMovimiento))
+                    {
+                        worksheet.Cells[row, 4].Value = fechaMovimiento;
+                        worksheet.Cells[row, 4].Style.Numberformat.Format = "dd/MM/yyyy";
+                        worksheet.Cells[row, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    }
+                    else
+                    {
+                        worksheet.Cells[row, 4].Value = dr["fecha_movimiento"]?.ToString() ?? "";
+                    }
+                    worksheet.Cells[row, 4].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 5: Productor
+                    worksheet.Cells[row, 5].Value = dr["productor"]?.ToString() ?? "";
+                    worksheet.Cells[row, 5].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 6: Logo
+                    worksheet.Cells[row, 6].Value = dr["logo"] != DBNull.Value ? dr["logo"].ToString() : "";
+                    worksheet.Cells[row, 6].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[row, 6].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 7: Entrada Inicial
+                    worksheet.Cells[row, 7].Value = entradaInicialVal;
+                    worksheet.Cells[row, 7].Style.Numberformat.Format = "#,##0";
+                    worksheet.Cells[row, 7].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[row, 7].Style.Font.Bold = true;
+                    worksheet.Cells[row, 7].Style.Font.Color.SetColor(System.Drawing.Color.DarkBlue);
+                    worksheet.Cells[row, 7].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columnas 8-12
+                    int[] valores = { grandeVal, mixtaVal, chicaVal, canicaVal, mermaValRow };
+                    for (int col = 8; col <= 12; col++)
+                    {
+                        int idx = col - 8;
+                        worksheet.Cells[row, col].Value = valores[idx];
+                        worksheet.Cells[row, col].Style.Numberformat.Format = "#,##0";
+                        worksheet.Cells[row, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells[row, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        if (col == 12 && valores[idx] > 0)
+                        {
+                            worksheet.Cells[row, col].Style.Font.Color.SetColor(System.Drawing.Color.DarkRed);
+                            worksheet.Cells[row, col].Style.Font.Bold = true;
+                        }
+                    }
+
+                    // Columna 13: Semáforo
+                    worksheet.Cells[row, 13].Value = dr["semaforo"]?.ToString() ?? "";
+                    worksheet.Cells[row, 13].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[row, 13].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 14: Descripción
+                    worksheet.Cells[row, 14].Value = dr["descripcion"] != DBNull.Value ? dr["descripcion"].ToString() : "";
+                    worksheet.Cells[row, 14].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 15: Uso
+                    worksheet.Cells[row, 15].Value = dr["uso"] != DBNull.Value ? dr["uso"].ToString() : "";
+                    worksheet.Cells[row, 15].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Columna 16: Costo
+                    worksheet.Cells[row, 16].Value = costoVal;
+                    worksheet.Cells[row, 16].Style.Numberformat.Format = "$#,##0.00";
+                    worksheet.Cells[row, 16].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                    worksheet.Cells[row, 16].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    row++;
                 }
 
                 worksheet.Cells.AutoFitColumns();
-                worksheet.View.FreezePanes(rowHeader + 1, 1);
 
                 return package.GetAsByteArray();
             }

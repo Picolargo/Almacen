@@ -377,6 +377,7 @@ namespace Almacen
         private void login_Shown(object sender, EventArgs e)
         {
             MigrarConfiguracion();
+            //cambiar_servidor();
             string var_servidor = Almacen.Properties.Settings.Default.Servidor;
             string var_password = Almacen.Properties.Settings.Default.Contrasena;
             string var_usuario = Almacen.Properties.Settings.Default.Usuario;

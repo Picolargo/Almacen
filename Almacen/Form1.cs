@@ -62,15 +62,15 @@ namespace Almacen
             conexionstring_emp = conexionstring_empleados;
             dbHelper = new DatabaseHelper(connectionString);
 
-            
-            if(nivel_var == "Administrador" || nivel_var == "Super Administrador" || nivel_var == "MP")
+
+            if (nivel_var == "Administrador" || nivel_var == "Super Administrador" || nivel_var == "MP")
             {
                 ConfigurarEstilos_MP();
                 CargarEntradas_MP();
                 ConfigurarTemaPersonalizadoAvanzado();
                 CargarResumenMovimientosCajones();
             }
-            else if(nivel_var == "Calidad") 
+            else if (nivel_var == "Calidad")
             {
                 // ✅ Configurar Calidad
                 ConfigurarGridCalidad();
@@ -78,7 +78,7 @@ namespace Almacen
                 menuStrip1.Visible = false;
             }
 
-            
+
         }
 
         #region ===== MÉTODOS EXISTENTES =====
@@ -649,7 +649,7 @@ namespace Almacen
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            if(nivel_var == "Administrador" || nivel_var == "Super Administrador" || nivel_var == "MP")
+            if (nivel_var == "Administrador" || nivel_var == "Super Administrador" || nivel_var == "MP")
             {
                 CargarInventario();
                 CargarResumenCajones();
@@ -657,7 +657,7 @@ namespace Almacen
                 gridEntradas.ClearSelection();
                 tab_principal.TabPages.RemoveAt(2);
             }
-            else if(nivel_var == "Calidad")
+            else if (nivel_var == "Calidad")
             {
                 tab_principal.TabPages.RemoveAt(1);
                 menuStrip1.Visible = false;
@@ -1485,6 +1485,7 @@ namespace Almacen
                                     cell.Value = value?.ToString() ?? "";
                                     cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
+                                    // ✅ MODIFICADO: ELIMINADO NARANJA, AGREGADO SIN ANÁLISIS
                                     if (semaforo.Contains("ROJO"))
                                     {
                                         cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -1492,13 +1493,15 @@ namespace Almacen
                                         cell.Style.Font.Color.SetColor(Color.DarkRed);
                                         cell.Style.Font.Bold = true;
                                     }
-                                    else if (semaforo.Contains("NARANJA"))
+                                    else if (semaforo.Contains("SIN ANÁLISIS"))
                                     {
                                         cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 230, 200));
-                                        cell.Style.Font.Color.SetColor(Color.FromArgb(200, 100, 0));
-                                        cell.Style.Font.Bold = true;
+                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(220, 220, 220));
+                                        cell.Style.Font.Color.SetColor(Color.Gray);
+                                        cell.Style.Font.Italic = true;
                                     }
+                                    // ❌ ELIMINADO: BLOQUE NARANJA
+                                    // else if (semaforo.Contains("NARANJA")) { ... }
                                     else if (semaforo.Contains("AMARILLO"))
                                     {
                                         cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -1512,7 +1515,7 @@ namespace Almacen
                                         cell.Style.Font.Color.SetColor(Color.DarkBlue);
                                         cell.Style.Font.Italic = true;
                                     }
-                                    else
+                                    else // Verde
                                     {
                                         cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
                                         cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(200, 255, 200));
@@ -1580,23 +1583,20 @@ namespace Almacen
                         e.CellStyle.BackColor = Color.FromArgb(255, 200, 200);
                         e.CellStyle.ForeColor = Color.DarkRed;
                         e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
-                        e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                         e.Value = "🔴 " + e.Value.ToString();
                     }
-                    else if (semaforo.Contains("NARANJA"))
+                    else if (semaforo.Contains("SIN ANÁLISIS"))
                     {
-                        e.CellStyle.BackColor = Color.FromArgb(255, 230, 200);
-                        e.CellStyle.ForeColor = Color.FromArgb(200, 100, 0);
-                        e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
-                        e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                        e.Value = "🟠 " + e.Value.ToString();
+                        e.CellStyle.BackColor = Color.FromArgb(220, 220, 220);  // Gris
+                        e.CellStyle.ForeColor = Color.Gray;
+                        e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Italic);
+                        e.Value = "⚪ " + e.Value.ToString();
                     }
                     else if (semaforo.Contains("AMARILLO"))
                     {
                         e.CellStyle.BackColor = Color.FromArgb(255, 255, 200);
                         e.CellStyle.ForeColor = Color.FromArgb(184, 134, 11);
                         e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Regular);
-                        e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                         e.Value = "🟡 " + e.Value.ToString();
                     }
                     else if (semaforo.Contains("EN ESPERA") || semaforo.Contains("ESPERA"))
@@ -1604,7 +1604,6 @@ namespace Almacen
                         e.CellStyle.BackColor = Color.FromArgb(200, 200, 255);
                         e.CellStyle.ForeColor = Color.DarkBlue;
                         e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Italic);
-                        e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                         e.Value = "⏳ " + e.Value.ToString();
                     }
                     else
@@ -1612,9 +1611,9 @@ namespace Almacen
                         e.CellStyle.BackColor = Color.FromArgb(200, 255, 200);
                         e.CellStyle.ForeColor = Color.DarkGreen;
                         e.CellStyle.Font = new Font(gridEntradas.Font, FontStyle.Bold);
-                        e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                         e.Value = "🟢 " + e.Value.ToString();
                     }
+                    e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 }
             }
         }
@@ -2131,6 +2130,7 @@ namespace Almacen
             if (row.Cells["id_entrada"].Value == null) return;
 
             currentIdEntradaCalidad = Convert.ToInt32(row.Cells["id_entrada"].Value);
+
             // ✅ Verificar si la columna id_calidad existe antes de acceder
             if (gridCalidad.Columns.Contains("id_calidad"))
             {
@@ -2141,6 +2141,7 @@ namespace Almacen
             {
                 currentIdCalidad = -1;
             }
+
             CargarDatosEnControlesCalidad(row);
         }
 
@@ -2159,6 +2160,26 @@ namespace Almacen
             else
             {
                 dtpFechaEnvioCalidad.Value = DateTime.Now;
+            }
+
+            // ============================================================
+            // ✅ CARGAR FECHA DE LLEGADA
+            // ============================================================
+            if (gridCalidad.Columns.Contains("fecha_llegada") &&
+                row.Cells["fecha_llegada"].Value != DBNull.Value &&
+                row.Cells["fecha_llegada"].Value != null)
+            {
+                DateTime fechaLlegada = Convert.ToDateTime(row.Cells["fecha_llegada"].Value);
+                dtpFechaLlegadaCalidad.Value = fechaLlegada;
+                chk_llegada_muestra.Checked = true;
+                dtpFechaLlegadaCalidad.Enabled = true;
+            }
+            else
+            {
+                // Si no hay fecha, desmarcar el checkbox
+                chk_llegada_muestra.Checked = false;
+                dtpFechaLlegadaCalidad.Enabled = false;
+                dtpFechaLlegadaCalidad.Value = DateTime.Now; // Valor por defecto
             }
 
             txtSECalidad.Text = row.Cells["se"].Value?.ToString() ?? "";
@@ -2219,12 +2240,14 @@ namespace Almacen
                         e.CellStyle.Font = new Font(gridCalidad.Font, FontStyle.Bold);
                         e.Value = "🔴 " + e.Value.ToString();
                     }
-                    else if (semaforo.Contains("NARANJA"))
+
+                    // ✅ BLOQUE SIN ANÁLISIS
+                    else if (semaforo.Contains("SIN ANÁLISIS"))
                     {
-                        e.CellStyle.BackColor = Color.FromArgb(255, 230, 200);
-                        e.CellStyle.ForeColor = Color.FromArgb(200, 100, 0);
-                        e.CellStyle.Font = new Font(gridCalidad.Font, FontStyle.Bold);
-                        e.Value = "🟠 " + e.Value.ToString();
+                        e.CellStyle.BackColor = Color.FromArgb(200, 200, 200);  // Gris claro
+                        e.CellStyle.ForeColor = Color.Gray;
+                        e.CellStyle.Font = new Font(gridCalidad.Font, FontStyle.Italic);
+                        e.Value = "⚪ " + e.Value.ToString();
                     }
                     else if (semaforo.Contains("AMARILLO"))
                     {
@@ -2239,7 +2262,7 @@ namespace Almacen
                         e.CellStyle.Font = new Font(gridCalidad.Font, FontStyle.Italic);
                         e.Value = "⏳ " + e.Value.ToString();
                     }
-                    else
+                    else // Verde
                     {
                         e.CellStyle.BackColor = Color.FromArgb(200, 255, 200);
                         e.CellStyle.ForeColor = Color.DarkGreen;
@@ -2338,99 +2361,189 @@ namespace Almacen
                     return;
                 }
 
-                if (currentIdCalidad > 0)
+                // ✅ VALIDAR QUE EL USUARIO SEA VÁLIDO
+                if (ID_usuario_var <= 0)
                 {
-                    string query = @"
-                        UPDATE calidad_registros
-                        SET 
-                            destino = @destino,
-                            fecha_envio_muestra = @fechaEnvio,
-                            se = @se,
-                            resultado = @resultado,
-                            observaciones = @observaciones,
-                            semaforo = @semaforo,
-                            updated_by = @usuario,
-                            updated_at = NOW()
-                        WHERE id_calidad = @idCalidad";
+                    MetroMessageBox.Show(this, "⚠️ Usuario no válido. No se puede guardar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
-                    var parameters = new NpgsqlParameter[]
+                // ============================================================
+                // ✅ VALIDAR FECHA DE LLEGADA (OPCIONAL)
+                // ============================================================
+                DateTime? fechaLlegada = null;
+
+                if (chk_llegada_muestra.Checked)
+                {
+                    fechaLlegada = dtpFechaLlegadaCalidad.Value.Date;
+                }
+                // Si no está checked, fechaLlegada queda NULL
+
+                bool isUpdate = currentIdCalidad > 0;
+                string mensajeExito = isUpdate ? "✅ Datos actualizados correctamente." : "✅ Datos guardados correctamente.";
+
+                // ============================================================
+                // CONSTRUIR QUERIES Y PARÁMETROS
+                // ============================================================
+
+                string queryCalidad;
+                NpgsqlParameter[] paramsCalidad;
+
+                if (isUpdate)
+                {
+                    queryCalidad = @"
+                UPDATE calidad_registros
+                SET 
+                    destino = @destino,
+                    fecha_envio_muestra = @fechaEnvio,
+                    fecha_llegada = @fechaLlegada,
+                    se = @se,
+                    resultado = @resultado,
+                    observaciones = @observaciones,
+                    semaforo = @semaforo,
+                    updated_by = @usuario,
+                    updated_at = NOW()
+                WHERE id_calidad = @idCalidad
+                RETURNING id_calidad";
+
+                    paramsCalidad = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@idCalidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdCalidad },
-                        new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text },
-                        new NpgsqlParameter("@fechaEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date },
-                        new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtSECalidad.Text) ? DBNull.Value : (object)txtSECalidad.Text },
-                        new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? DBNull.Value : (object)txtResultadoCalidad.Text },
-                        new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? DBNull.Value : (object)txtObservacionesCalidad.Text },
-                        new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
-                        new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var }
+                new NpgsqlParameter("@idCalidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdCalidad },
+                new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text },
+                new NpgsqlParameter("@fechaEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date },
+                new NpgsqlParameter("@fechaLlegada", NpgsqlTypes.NpgsqlDbType.Date)
+                {
+                    Value = fechaLlegada.HasValue ? (object)fechaLlegada.Value : DBNull.Value
+                },
+                new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtSECalidad.Text) ? DBNull.Value : (object)txtSECalidad.Text },
+                new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? DBNull.Value : (object)txtResultadoCalidad.Text },
+                new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? DBNull.Value : (object)txtObservacionesCalidad.Text },
+                new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
+                new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var }
                     };
-
-                    int result = dbHelper.ExecuteNonQuery(query, parameters);
-
-                    if (result > 0)
-                    {
-                        MetroMessageBox.Show(this, "✅ Datos actualizados correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                    else
-                    {
-                        MetroMessageBox.Show(this, "❌ No se pudieron actualizar los datos.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
                 }
                 else
                 {
-                    string query = @"
-                        INSERT INTO calidad_registros (
-                            id_entrada,
-                            destino,
-                            fecha_envio_muestra,
-                            se,
-                            resultado,
-                            observaciones,
-                            semaforo,
-                            created_by,
-                            updated_by
-                        ) VALUES (
-                            @idEntrada,
-                            @destino,
-                            @fechaEnvio,
-                            @se,
-                            @resultado,
-                            @observaciones,
-                            @semaforo,
-                            @usuario,
-                            @usuario
-                        ) RETURNING id_calidad";
+                    queryCalidad = @"
+                INSERT INTO calidad_registros (
+                    id_entrada,
+                    destino,
+                    fecha_envio_muestra,
+                    fecha_llegada,
+                    se,
+                    resultado,
+                    observaciones,
+                    semaforo,
+                    created_by,
+                    updated_by
+                ) VALUES (
+                    @idEntrada,
+                    @destino,
+                    @fechaEnvio,
+                    @fechaLlegada,
+                    @se,
+                    @resultado,
+                    @observaciones,
+                    @semaforo,
+                    @usuario,
+                    @usuario
+                ) RETURNING id_calidad";
 
-                    var parameters = new NpgsqlParameter[]
+                    paramsCalidad = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@idEntrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdEntradaCalidad },
-                        new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text },
-                        new NpgsqlParameter("@fechaEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date },
-                        new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtSECalidad.Text) ? DBNull.Value : (object)txtSECalidad.Text },
-                        new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? DBNull.Value : (object)txtResultadoCalidad.Text },
-                        new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? DBNull.Value : (object)txtObservacionesCalidad.Text },
-                        new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
-                        new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var }
+                new NpgsqlParameter("@idEntrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdEntradaCalidad },
+                new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text },
+                new NpgsqlParameter("@fechaEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date },
+                new NpgsqlParameter("@fechaLlegada", NpgsqlTypes.NpgsqlDbType.Date)
+                {
+                    Value = fechaLlegada.HasValue ? (object)fechaLlegada.Value : DBNull.Value
+                },
+                new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtSECalidad.Text) ? DBNull.Value : (object)txtSECalidad.Text },
+                new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? DBNull.Value : (object)txtResultadoCalidad.Text },
+                new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? DBNull.Value : (object)txtObservacionesCalidad.Text },
+                new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
+                new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var }
                     };
-
-                    object resultObj = dbHelper.ExecuteScalar(query, parameters);
-
-                    if (resultObj != null)
-                    {
-                        currentIdCalidad = Convert.ToInt32(resultObj);
-                        MetroMessageBox.Show(this, "✅ Datos guardados correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        btnGuardarPesticidaCalidad.Enabled = true;
-                        btnEliminarPesticidaCalidad.Enabled = true;
-                    }
-                    else
-                    {
-                        MetroMessageBox.Show(this, "❌ No se pudieron guardar los datos.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
                 }
 
-                CargarDatosCalidad();
-                SeleccionarFilaCalidadPorId(currentIdEntradaCalidad);
-                CargarEntradas_MP();
+                // ✅ Query 2: Sincronizar semáforo en materia_prima_entrada
+                string queryEntrada = @"
+            UPDATE materia_prima_entrada
+            SET semaforo = @semaforo,
+                editado_por = @usuario,
+                fecha_edicion = NOW()
+            WHERE id_entrada = @idEntrada";
+
+                NpgsqlParameter[] paramsEntrada = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
+            new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var },
+            new NpgsqlParameter("@idEntrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdEntradaCalidad }
+                };
+
+                // ============================================================
+                // EJECUTAR EN TRANSACCIÓN
+                // ============================================================
+
+                using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+                {
+                    connection.Open();
+                    using (NpgsqlTransaction transaction = connection.BeginTransaction())
+                    {
+                        try
+                        {
+                            // 1. INSERT/UPDATE en calidad_registros
+                            int newIdCalidad = -1;
+                            using (NpgsqlCommand cmd = new NpgsqlCommand(queryCalidad, connection, transaction))
+                            {
+                                cmd.Parameters.AddRange(paramsCalidad);
+                                object result = cmd.ExecuteScalar();
+                                if (result != null)
+                                {
+                                    newIdCalidad = Convert.ToInt32(result);
+                                    if (!isUpdate)
+                                    {
+                                        currentIdCalidad = newIdCalidad;
+                                    }
+                                }
+                            }
+
+                            // 2. UPDATE en materia_prima_entrada (sincronizar semáforo)
+                            using (NpgsqlCommand cmd = new NpgsqlCommand(queryEntrada, connection, transaction))
+                            {
+                                cmd.Parameters.AddRange(paramsEntrada);
+                                int rowsAffected = cmd.ExecuteNonQuery();
+
+                                if (rowsAffected == 0)
+                                {
+                                    throw new Exception("No se pudo actualizar el semáforo en materia_prima_entrada. Verifique que el ID de entrada exista.");
+                                }
+                            }
+
+                            // 3. CONFIRMAR TRANSACCIÓN
+                            transaction.Commit();
+
+                            // ============================================================
+                            // 4. MENSAJE DE ÉXITO
+                            // ============================================================
+                            MetroMessageBox.Show(this, mensajeExito, "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                            // 5. HABILITAR BOTONES
+                            btnGuardarPesticidaCalidad.Enabled = true;
+                            btnEliminarPesticidaCalidad.Enabled = true;
+
+                            // 6. RECARGAR DATOS
+                            CargarDatosCalidad();
+                            SeleccionarFilaCalidadPorId(currentIdEntradaCalidad);
+                            CargarEntradas_MP();
+                        }
+                        catch (Exception ex)
+                        {
+                            transaction.Rollback();
+                            MetroMessageBox.Show(this, $"❌ Error al guardar: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -2659,14 +2772,12 @@ namespace Almacen
                             cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
                             cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                             cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
-                            cell.Style.WrapText = true;
                         }
                         worksheet.Row(rowHeader).Height = 35;
 
                         // ===== DATOS - USAR LA VISTA =====
                         int rowData = rowHeader + 1;
 
-                        // ✅ CARGAR DATOS DESDE LA VISTA v_calidad_reporte_excel
                         string query = @"
                     SELECT 
                         id_entrada,
@@ -2692,7 +2803,6 @@ namespace Almacen
                             return;
                         }
 
-                        // ✅ VERIFICAR QUE LA COLUMNA PESTICIDAS EXISTA
                         if (!dt.Columns.Contains("pesticidas"))
                         {
                             dt.Columns.Add("pesticidas", typeof(string));
@@ -2716,7 +2826,6 @@ namespace Almacen
                             string resultado = row["resultado"]?.ToString() ?? "";
                             string observaciones = row["observaciones"]?.ToString() ?? "";
 
-                            // ===== OBTENER PESTICIDAS DEL JSON =====
                             string pesticidasJson = row["pesticidas"]?.ToString() ?? "[]";
                             List<PesticidaJsonCalidad> pesticidas = null;
 
@@ -2736,6 +2845,12 @@ namespace Almacen
                                 {
                                     int rowPesticida = rowData + p;
 
+                                    // Aplicar bordes a TODAS las celdas de esta fila
+                                    for (int col = 1; col <= 15; col++)
+                                    {
+                                        worksheet.Cells[rowPesticida, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                                    }
+
                                     // Columna 1: Fecha
                                     worksheet.Cells[rowPesticida, 1].Value = fechaEntrada;
                                     worksheet.Cells[rowPesticida, 1].Style.Numberformat.Format = "dd/MM/yyyy";
@@ -2747,14 +2862,22 @@ namespace Almacen
                                     worksheet.Cells[rowPesticida, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                     // Columna 3: Lote
-                                    worksheet.Cells[rowPesticida, 3].Value = lote;
+                                    if (int.TryParse(lote, out int loteNumero))
+                                    {
+                                        worksheet.Cells[rowPesticida, 3].Value = loteNumero;
+                                        worksheet.Cells[rowPesticida, 3].Style.Numberformat.Format = "0";
+                                    }
+                                    else
+                                    {
+                                        worksheet.Cells[rowPesticida, 3].Value = lote;
+                                    }
                                     worksheet.Cells[rowPesticida, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                     // Columna 4: Productor
                                     worksheet.Cells[rowPesticida, 4].Value = productor;
                                     worksheet.Cells[rowPesticida, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
 
-                                    // Columna 5: Semáforo
+                                    // Columna 5: Semáforo - ✅ MODIFICADO
                                     var cellSemaforo = worksheet.Cells[rowPesticida, 5];
                                     cellSemaforo.Value = semaforo;
                                     cellSemaforo.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
@@ -2766,12 +2889,16 @@ namespace Almacen
                                         cellSemaforo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 200, 200));
                                         cellSemaforo.Style.Font.Color.SetColor(Color.DarkRed);
                                     }
-                                    else if (semaforo.ToUpper().Contains("NARANJA"))
+                                    // ✅ NUEVO: SIN ANÁLISIS (Color Gris)
+                                    else if (semaforo.ToUpper().Contains("SIN ANÁLISIS"))
                                     {
                                         cellSemaforo.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                                        cellSemaforo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 230, 200));
-                                        cellSemaforo.Style.Font.Color.SetColor(Color.FromArgb(200, 100, 0));
+                                        cellSemaforo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(220, 220, 220));
+                                        cellSemaforo.Style.Font.Color.SetColor(Color.Gray);
+                                        cellSemaforo.Style.Font.Italic = true;
                                     }
+                                    // ❌ ELIMINADO: BLOQUE NARANJA
+                                    // else if (semaforo.ToUpper().Contains("NARANJA")) { ... }
                                     else if (semaforo.ToUpper().Contains("AMARILLO"))
                                     {
                                         cellSemaforo.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -2839,12 +2966,6 @@ namespace Almacen
                                     // Columna 15: Tipo de pesticida
                                     worksheet.Cells[rowPesticida, 15].Value = pesticidas[p].tipo_pesticida ?? "";
                                     worksheet.Cells[rowPesticida, 15].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-
-                                    // Bordes
-                                    for (int c = 1; c <= 15; c++)
-                                    {
-                                        worksheet.Cells[rowPesticida, c].Style.Border.BorderAround(ExcelBorderStyle.Thin);
-                                    }
                                 }
 
                                 rowData += pesticidas.Count;
@@ -2852,26 +2973,42 @@ namespace Almacen
                             else
                             {
                                 // ✅ SIN PESTICIDAS: una sola fila con campos vacíos
+                                int rowSinPesticidas = rowData;
+
+                                // Aplicar bordes a TODAS las celdas de esta fila
+                                for (int col = 1; col <= 15; col++)
+                                {
+                                    worksheet.Cells[rowSinPesticidas, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                                }
+
                                 // Columna 1: Fecha
-                                worksheet.Cells[rowData, 1].Value = fechaEntrada;
-                                worksheet.Cells[rowData, 1].Style.Numberformat.Format = "dd/MM/yyyy";
-                                worksheet.Cells[rowData, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                worksheet.Cells[rowSinPesticidas, 1].Value = fechaEntrada;
+                                worksheet.Cells[rowSinPesticidas, 1].Style.Numberformat.Format = "dd/MM/yyyy";
+                                worksheet.Cells[rowSinPesticidas, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                 // Columna 2: Cajones
-                                worksheet.Cells[rowData, 2].Value = cajones;
-                                worksheet.Cells[rowData, 2].Style.Numberformat.Format = "#,##0";
-                                worksheet.Cells[rowData, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                worksheet.Cells[rowSinPesticidas, 2].Value = cajones;
+                                worksheet.Cells[rowSinPesticidas, 2].Style.Numberformat.Format = "#,##0";
+                                worksheet.Cells[rowSinPesticidas, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                 // Columna 3: Lote
-                                worksheet.Cells[rowData, 3].Value = lote;
-                                worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                if (int.TryParse(lote, out int loteNumero))
+                                {
+                                    worksheet.Cells[rowSinPesticidas, 3].Value = loteNumero;
+                                    worksheet.Cells[rowSinPesticidas, 3].Style.Numberformat.Format = "0";
+                                }
+                                else
+                                {
+                                    worksheet.Cells[rowSinPesticidas, 3].Value = lote;
+                                }
+                                worksheet.Cells[rowSinPesticidas, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                 // Columna 4: Productor
-                                worksheet.Cells[rowData, 4].Value = productor;
-                                worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                                worksheet.Cells[rowSinPesticidas, 4].Value = productor;
+                                worksheet.Cells[rowSinPesticidas, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
 
-                                // Columna 5: Semáforo
-                                var cellSemaforo = worksheet.Cells[rowData, 5];
+                                // Columna 5: Semáforo - ✅ MODIFICADO
+                                var cellSemaforo = worksheet.Cells[rowSinPesticidas, 5];
                                 cellSemaforo.Value = semaforo;
                                 cellSemaforo.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                                 cellSemaforo.Style.Font.Bold = true;
@@ -2882,12 +3019,16 @@ namespace Almacen
                                     cellSemaforo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 200, 200));
                                     cellSemaforo.Style.Font.Color.SetColor(Color.DarkRed);
                                 }
-                                else if (semaforo.ToUpper().Contains("NARANJA"))
+                                // ✅ NUEVO: SIN ANÁLISIS (Color Gris)
+                                else if (semaforo.ToUpper().Contains("SIN ANÁLISIS"))
                                 {
                                     cellSemaforo.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                                    cellSemaforo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 230, 200));
-                                    cellSemaforo.Style.Font.Color.SetColor(Color.FromArgb(200, 100, 0));
+                                    cellSemaforo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(220, 220, 220));
+                                    cellSemaforo.Style.Font.Color.SetColor(Color.Gray);
+                                    cellSemaforo.Style.Font.Italic = true;
                                 }
+                                // ❌ ELIMINADO: BLOQUE NARANJA
+                                // else if (semaforo.ToUpper().Contains("NARANJA")) { ... }
                                 else if (semaforo.ToUpper().Contains("AMARILLO"))
                                 {
                                     cellSemaforo.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -2909,34 +3050,33 @@ namespace Almacen
                                 }
 
                                 // Columna 6: Destino
-                                worksheet.Cells[rowData, 6].Value = destino;
-                                worksheet.Cells[rowData, 6].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                worksheet.Cells[rowSinPesticidas, 6].Value = destino;
+                                worksheet.Cells[rowSinPesticidas, 6].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                 // Columna 7: Fecha envío muestra
                                 if (fechaEnvio.HasValue)
                                 {
-                                    worksheet.Cells[rowData, 7].Value = fechaEnvio.Value;
-                                    worksheet.Cells[rowData, 7].Style.Numberformat.Format = "dd/MM/yyyy";
+                                    worksheet.Cells[rowSinPesticidas, 7].Value = fechaEnvio.Value;
+                                    worksheet.Cells[rowSinPesticidas, 7].Style.Numberformat.Format = "dd/MM/yyyy";
                                 }
-                                worksheet.Cells[rowData, 7].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                worksheet.Cells[rowSinPesticidas, 7].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                 // Columna 8: SE
-                                worksheet.Cells[rowData, 8].Value = se;
-                                worksheet.Cells[rowData, 8].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                worksheet.Cells[rowSinPesticidas, 8].Value = se;
+                                worksheet.Cells[rowSinPesticidas, 8].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                 // Columna 9: Resultado
-                                worksheet.Cells[rowData, 9].Value = resultado;
-                                worksheet.Cells[rowData, 9].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                worksheet.Cells[rowSinPesticidas, 9].Value = resultado;
+                                worksheet.Cells[rowSinPesticidas, 9].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                                 // Columna 10: Observaciones
-                                worksheet.Cells[rowData, 10].Value = observaciones;
-                                worksheet.Cells[rowData, 10].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                                worksheet.Cells[rowSinPesticidas, 10].Value = observaciones;
+                                worksheet.Cells[rowSinPesticidas, 10].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
 
-                                // Columnas 11-15 vacías
-                                for (int c = 11; c <= 15; c++)
+                                // Columnas 11-15 vacías (ya tienen bordes aplicados arriba)
+                                for (int col = 11; col <= 15; col++)
                                 {
-                                    worksheet.Cells[rowData, c].Value = "";
-                                    worksheet.Cells[rowData, c].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                                    worksheet.Cells[rowSinPesticidas, col].Value = "";
                                 }
 
                                 rowData++;
@@ -2969,6 +3109,15 @@ namespace Almacen
                         worksheet.Cells[$"A{rowLegend}"].Style.Font.Bold = true;
                         worksheet.Cells[$"A{rowLegend}"].Style.Font.Color.SetColor(Color.DarkRed);
                         worksheet.Cells[$"B{rowLegend}"].Value = "Pesticidas no permitidos.";
+                        worksheet.Cells[$"A{rowLegend}:B{rowLegend}"].Merge = true;
+
+                        // ✅ NUEVA ENTRADA EN LA LEYENDA: SIN ANÁLISIS
+                        rowLegend++;
+                        worksheet.Cells[$"A{rowLegend}"].Value = "⚪ SIN ANÁLISIS";
+                        worksheet.Cells[$"A{rowLegend}"].Style.Font.Bold = true;
+                        worksheet.Cells[$"A{rowLegend}"].Style.Font.Color.SetColor(Color.Gray);
+                        worksheet.Cells[$"A{rowLegend}"].Style.Font.Italic = true;
+                        worksheet.Cells[$"B{rowLegend}"].Value = "Lote sin análisis de calidad.";
                         worksheet.Cells[$"A{rowLegend}:B{rowLegend}"].Merge = true;
 
                         rowLegend++;
@@ -3014,130 +3163,147 @@ namespace Almacen
         }
 
         #endregion
-    }
 
-    // ================================================================
-    // FORMULARIO: PesticidaFormCalidad (para agregar pesticidas)
-    // ================================================================
-    public class PesticidaFormCalidad : MetroForm
-    {
-        public string Nombre { get; private set; }
-        public string LimiteMexico { get; private set; }
-        public string LimiteUSA { get; private set; }
-        public decimal? Resultado { get; private set; }
-        public string TipoPesticida { get; private set; }
-
-        private MetroFramework.Controls.MetroTextBox txtNombre;
-        private MetroFramework.Controls.MetroTextBox txtLimiteMexico;
-        private MetroFramework.Controls.MetroTextBox txtLimiteUSA;
-        private MetroFramework.Controls.MetroTextBox txtResultado;
-        private MetroFramework.Controls.MetroComboBox cmbTipo;
-        private MetroFramework.Controls.MetroButton btnOk;
-        private MetroFramework.Controls.MetroButton btnCancel;
-
-        public PesticidaFormCalidad()
+        private void chk_llegada_muestra_CheckedChanged(object sender, EventArgs e)
         {
-            InitializeComponent();
+            if (chk_llegada_muestra.Checked)
+            {
+                dtpFechaLlegadaCalidad.Enabled = true;
+                // Si no tiene fecha, poner la fecha actual
+                if (dtpFechaLlegadaCalidad.Value == DateTime.MinValue)
+                {
+                    dtpFechaLlegadaCalidad.Value = DateTime.Now;
+                }
+            }
+            else
+            {
+                dtpFechaLlegadaCalidad.Enabled = false;
+                dtpFechaLlegadaCalidad.Value = DateTime.Now;
+            }
         }
 
-        private void InitializeComponent()
+        // ================================================================
+        // FORMULARIO: PesticidaFormCalidad (para agregar pesticidas)
+        // ================================================================
+        public class PesticidaFormCalidad : MetroForm
         {
-            this.Text = "Agregar Pesticida";
-            this.Size = new System.Drawing.Size(400, 320);
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.Style = MetroFramework.MetroColorStyle.Blue;
-            this.Resizable = false;
+            public string Nombre { get; private set; }
+            public string LimiteMexico { get; private set; }
+            public string LimiteUSA { get; private set; }
+            public decimal? Resultado { get; private set; }
+            public string TipoPesticida { get; private set; }
 
-            var lblNombre = new MetroFramework.Controls.MetroLabel
+            private MetroFramework.Controls.MetroTextBox txtNombre;
+            private MetroFramework.Controls.MetroTextBox txtLimiteMexico;
+            private MetroFramework.Controls.MetroTextBox txtLimiteUSA;
+            private MetroFramework.Controls.MetroTextBox txtResultado;
+            private MetroFramework.Controls.MetroComboBox cmbTipo;
+            private MetroFramework.Controls.MetroButton btnOk;
+            private MetroFramework.Controls.MetroButton btnCancel;
+
+            public PesticidaFormCalidad()
             {
-                Text = "Nombre del Pesticida:",
-                Location = new System.Drawing.Point(20, 60),
-                Size = new System.Drawing.Size(150, 20)
-            };
+                InitializeComponent();
+            }
 
-            txtNombre = new MetroFramework.Controls.MetroTextBox
+            private void InitializeComponent()
             {
-                Location = new System.Drawing.Point(20, 85),
-                Size = new System.Drawing.Size(340, 23),
-                WaterMark = "Ej: Chlorpyrifos, Dimethoate..."
-            };
+                this.Text = "Agregar Pesticida";
+                this.Size = new System.Drawing.Size(400, 320);
+                this.StartPosition = FormStartPosition.CenterParent;
+                this.Style = MetroFramework.MetroColorStyle.Blue;
+                this.Resizable = false;
 
-            var lblLimiteMexico = new MetroFramework.Controls.MetroLabel
-            {
-                Text = "Límite México (o N/A):",
-                Location = new System.Drawing.Point(20, 110),
-                Size = new System.Drawing.Size(150, 20)
-            };
+                var lblNombre = new MetroFramework.Controls.MetroLabel
+                {
+                    Text = "Nombre del Pesticida:",
+                    Location = new System.Drawing.Point(20, 60),
+                    Size = new System.Drawing.Size(150, 20)
+                };
 
-            txtLimiteMexico = new MetroFramework.Controls.MetroTextBox
-            {
-                Location = new System.Drawing.Point(20, 135),
-                Size = new System.Drawing.Size(160, 23),
-                WaterMark = "Ej: 0.01 o N/A"
-            };
+                txtNombre = new MetroFramework.Controls.MetroTextBox
+                {
+                    Location = new System.Drawing.Point(20, 85),
+                    Size = new System.Drawing.Size(340, 23),
+                    WaterMark = "Ej: Chlorpyrifos, Dimethoate..."
+                };
 
-            var lblLimiteUSA = new MetroFramework.Controls.MetroLabel
-            {
-                Text = "Límite USA (o N/A):",
-                Location = new System.Drawing.Point(200, 110),
-                Size = new System.Drawing.Size(150, 20)
-            };
+                var lblLimiteMexico = new MetroFramework.Controls.MetroLabel
+                {
+                    Text = "Límite México (o N/A):",
+                    Location = new System.Drawing.Point(20, 110),
+                    Size = new System.Drawing.Size(150, 20)
+                };
 
-            txtLimiteUSA = new MetroFramework.Controls.MetroTextBox
-            {
-                Location = new System.Drawing.Point(200, 135),
-                Size = new System.Drawing.Size(160, 23),
-                WaterMark = "Ej: 0.01 o N/A"
-            };
+                txtLimiteMexico = new MetroFramework.Controls.MetroTextBox
+                {
+                    Location = new System.Drawing.Point(20, 135),
+                    Size = new System.Drawing.Size(160, 23),
+                    WaterMark = "Ej: 0.01 o N/A"
+                };
 
-            var lblResultado = new MetroFramework.Controls.MetroLabel
-            {
-                Text = "Resultado:",
-                Location = new System.Drawing.Point(20, 160),
-                Size = new System.Drawing.Size(150, 20)
-            };
+                var lblLimiteUSA = new MetroFramework.Controls.MetroLabel
+                {
+                    Text = "Límite USA (o N/A):",
+                    Location = new System.Drawing.Point(200, 110),
+                    Size = new System.Drawing.Size(150, 20)
+                };
 
-            txtResultado = new MetroFramework.Controls.MetroTextBox
-            {
-                Location = new System.Drawing.Point(20, 185),
-                Size = new System.Drawing.Size(160, 23),
-                WaterMark = "Ej: 0.016"
-            };
+                txtLimiteUSA = new MetroFramework.Controls.MetroTextBox
+                {
+                    Location = new System.Drawing.Point(200, 135),
+                    Size = new System.Drawing.Size(160, 23),
+                    WaterMark = "Ej: 0.01 o N/A"
+                };
 
-            var lblTipo = new MetroFramework.Controls.MetroLabel
-            {
-                Text = "Tipo de Pesticida:",
-                Location = new System.Drawing.Point(200, 160),
-                Size = new System.Drawing.Size(150, 20)
-            };
+                var lblResultado = new MetroFramework.Controls.MetroLabel
+                {
+                    Text = "Resultado:",
+                    Location = new System.Drawing.Point(20, 160),
+                    Size = new System.Drawing.Size(150, 20)
+                };
 
-            cmbTipo = new MetroFramework.Controls.MetroComboBox
-            {
-                Location = new System.Drawing.Point(200, 185),
-                Size = new System.Drawing.Size(160, 29),
-                DropDownStyle = ComboBoxStyle.DropDownList
-            };
-            cmbTipo.Items.AddRange(new object[] { "SISTEMICO", "CONTACTO", "SISTEMICO y CONTACTO" });
+                txtResultado = new MetroFramework.Controls.MetroTextBox
+                {
+                    Location = new System.Drawing.Point(20, 185),
+                    Size = new System.Drawing.Size(160, 23),
+                    WaterMark = "Ej: 0.016"
+                };
 
-            btnOk = new MetroFramework.Controls.MetroButton
-            {
-                Text = "✅ Guardar",
-                Location = new System.Drawing.Point(180, 255),
-                Size = new System.Drawing.Size(90, 30),
-                Style = MetroFramework.MetroColorStyle.Green
-            };
-            btnOk.Click += BtnOk_Click;
+                var lblTipo = new MetroFramework.Controls.MetroLabel
+                {
+                    Text = "Tipo de Pesticida:",
+                    Location = new System.Drawing.Point(200, 160),
+                    Size = new System.Drawing.Size(150, 20)
+                };
 
-            btnCancel = new MetroFramework.Controls.MetroButton
-            {
-                Text = "❌ Cancelar",
-                Location = new System.Drawing.Point(280, 255),
-                Size = new System.Drawing.Size(90, 30),
-                Style = MetroFramework.MetroColorStyle.Red
-            };
-            btnCancel.Click += (s, e) => this.DialogResult = DialogResult.Cancel;
+                cmbTipo = new MetroFramework.Controls.MetroComboBox
+                {
+                    Location = new System.Drawing.Point(200, 185),
+                    Size = new System.Drawing.Size(160, 29),
+                    DropDownStyle = ComboBoxStyle.DropDownList
+                };
+                cmbTipo.Items.AddRange(new object[] { "SISTEMICO", "CONTACTO", "SISTEMICO y CONTACTO" });
 
-            this.Controls.AddRange(new Control[] {
+                btnOk = new MetroFramework.Controls.MetroButton
+                {
+                    Text = "✅ Guardar",
+                    Location = new System.Drawing.Point(180, 255),
+                    Size = new System.Drawing.Size(90, 30),
+                    Style = MetroFramework.MetroColorStyle.Green
+                };
+                btnOk.Click += BtnOk_Click;
+
+                btnCancel = new MetroFramework.Controls.MetroButton
+                {
+                    Text = "❌ Cancelar",
+                    Location = new System.Drawing.Point(280, 255),
+                    Size = new System.Drawing.Size(90, 30),
+                    Style = MetroFramework.MetroColorStyle.Red
+                };
+                btnCancel.Click += (s, e) => this.DialogResult = DialogResult.Cancel;
+
+                this.Controls.AddRange(new Control[] {
                 lblNombre, txtNombre,
                 lblLimiteMexico, txtLimiteMexico,
                 lblLimiteUSA, txtLimiteUSA,
@@ -3145,39 +3311,40 @@ namespace Almacen
                 lblTipo, cmbTipo,
                 btnOk, btnCancel
             });
-        }
-
-        private void BtnOk_Click(object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(txtNombre.Text))
-            {
-                MetroMessageBox.Show(this, "Ingrese el nombre del pesticida.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNombre.Focus();
-                return;
             }
 
-            if (cmbTipo.SelectedIndex < 0)
+            private void BtnOk_Click(object sender, EventArgs e)
             {
-                MetroMessageBox.Show(this, "Seleccione el tipo de pesticida.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbTipo.Focus();
-                return;
+                if (string.IsNullOrWhiteSpace(txtNombre.Text))
+                {
+                    MetroMessageBox.Show(this, "Ingrese el nombre del pesticida.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtNombre.Focus();
+                    return;
+                }
+
+                if (cmbTipo.SelectedIndex < 0)
+                {
+                    MetroMessageBox.Show(this, "Seleccione el tipo de pesticida.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    cmbTipo.Focus();
+                    return;
+                }
+
+                Nombre = txtNombre.Text.Trim();
+                LimiteMexico = string.IsNullOrWhiteSpace(txtLimiteMexico.Text) ? "---" : txtLimiteMexico.Text.Trim();
+                LimiteUSA = string.IsNullOrWhiteSpace(txtLimiteUSA.Text) ? "---" : txtLimiteUSA.Text.Trim();
+
+                if (!string.IsNullOrWhiteSpace(txtResultado.Text))
+                {
+                    if (decimal.TryParse(txtResultado.Text, out decimal res))
+                        Resultado = res;
+                    else
+                        Resultado = null;
+                }
+
+                TipoPesticida = cmbTipo.Text;
+                this.DialogResult = DialogResult.OK;
+                this.Close();
             }
-
-            Nombre = txtNombre.Text.Trim();
-            LimiteMexico = string.IsNullOrWhiteSpace(txtLimiteMexico.Text) ? "---" : txtLimiteMexico.Text.Trim();
-            LimiteUSA = string.IsNullOrWhiteSpace(txtLimiteUSA.Text) ? "---" : txtLimiteUSA.Text.Trim();
-
-            if (!string.IsNullOrWhiteSpace(txtResultado.Text))
-            {
-                if (decimal.TryParse(txtResultado.Text, out decimal res))
-                    Resultado = res;
-                else
-                    Resultado = null;
-            }
-
-            TipoPesticida = cmbTipo.Text;
-            this.DialogResult = DialogResult.OK;
-            this.Close();
         }
     }
 }

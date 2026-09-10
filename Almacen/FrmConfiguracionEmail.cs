@@ -2,11 +2,13 @@
 using System.Net.Mail;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using Almacen.Helpers;  // ← AGREGAR ESTA REFERENCIA
 
 namespace Almacen
 {
     public partial class FrmConfiguracionEmail : Form
     {
+        // Variables para usar en el envío de correos
         private string servidor_smtp = string.Empty;
         private string RemitenteEMail = string.Empty;
         private string PasswordEmail = string.Empty;
@@ -20,27 +22,38 @@ namespace Almacen
             CargarConfiguracion();
         }
 
+        /// <summary>
+        /// Carga la configuración desde el archivo fijo (no desde Settings)
+        /// </summary>
         private void CargarConfiguracion()
         {
-            Txt_server_Smtp.Text = Properties.Settings.Default.ServerSMTP;
-            Txt_Remitente.Text = Properties.Settings.Default.RemitenteEMail;
-            Txt_Password_SMTP.Text = Properties.Settings.Default.PasswordEmail;
-            TxtPuerto.Text = Properties.Settings.Default.PuertoSMTP > 0 ? Properties.Settings.Default.PuertoSMTP.ToString() : "";
-            Check_ssl.Checked = Properties.Settings.Default.SSLCheck;
-            Txt_Destinatarios.Text = Properties.Settings.Default.DestinatariosEmail;
+            // ✅ CARGAR DESDE ConfiguracionEmail (archivo fijo en ProgramData)
+            Txt_server_Smtp.Text = ConfiguracionEmail.ServerSMTP;
+            Txt_Remitente.Text = ConfiguracionEmail.RemitenteEmail;
+            Txt_Password_SMTP.Text = ConfiguracionEmail.PasswordEmail;
+            TxtPuerto.Text = ConfiguracionEmail.PuertoSMTP > 0 ? ConfiguracionEmail.PuertoSMTP.ToString() : "";
+            Check_ssl.Checked = ConfiguracionEmail.SSLCheck;
+            Txt_Destinatarios.Text = ConfiguracionEmail.DestinatariosEmail;
 
             email_varibles();
         }
 
+        /// <summary>
+        /// Actualiza las variables locales con los valores de configuración
+        /// </summary>
         private void email_varibles()
         {
-            servidor_smtp = Properties.Settings.Default.ServerSMTP;
-            RemitenteEMail = Properties.Settings.Default.RemitenteEMail;
-            PasswordEmail = Properties.Settings.Default.PasswordEmail;
-            PuertoSMTP = Properties.Settings.Default.PuertoSMTP;
-            SSLCheck = Properties.Settings.Default.SSLCheck;
-            DestinatariosEmail = Properties.Settings.Default.DestinatariosEmail;
+            servidor_smtp = ConfiguracionEmail.ServerSMTP;
+            RemitenteEMail = ConfiguracionEmail.RemitenteEmail;
+            PasswordEmail = ConfiguracionEmail.PasswordEmail;
+            PuertoSMTP = ConfiguracionEmail.PuertoSMTP;
+            SSLCheck = ConfiguracionEmail.SSLCheck;
+            DestinatariosEmail = ConfiguracionEmail.DestinatariosEmail;
         }
+
+        // ================================================================
+        // VALIDACIONES
+        // ================================================================
 
         private bool ValidarCorreoRemitente()
         {
@@ -84,6 +97,10 @@ namespace Almacen
 
             errorProvider1.SetError(Txt_Destinatarios, "");
         }
+
+        // ================================================================
+        // PRUEBA DE CORREO
+        // ================================================================
 
         private void test_correo()
         {
@@ -131,6 +148,10 @@ namespace Almacen
             }
         }
 
+        // ================================================================
+        // BOTÓN GUARDAR
+        // ================================================================
+
         private void btn_save_settings_email_Click(object sender, EventArgs e)
         {
             if (!ValidarCorreoRemitente()) return;
@@ -149,20 +170,35 @@ namespace Almacen
                 return;
             }
 
-            Properties.Settings.Default.ServerSMTP = Txt_server_Smtp.Text;
-            Properties.Settings.Default.RemitenteEMail = Txt_Remitente.Text;
-            Properties.Settings.Default.PasswordEmail = Txt_Password_SMTP.Text;
-            Properties.Settings.Default.PuertoSMTP = Convert.ToInt32(TxtPuerto.Text);
-            Properties.Settings.Default.SSLCheck = Check_ssl.Checked;
-            Properties.Settings.Default.DestinatariosEmail = Txt_Destinatarios.Text;
-            Properties.Settings.Default.Save();
+            // ✅ GUARDAR EN EL ARCHIVO FIJO (NO EN Settings)
+            ConfiguracionEmail.ServerSMTP = Txt_server_Smtp.Text;
+            ConfiguracionEmail.RemitenteEmail = Txt_Remitente.Text;
+            ConfiguracionEmail.PasswordEmail = Txt_Password_SMTP.Text;
+            ConfiguracionEmail.PuertoSMTP = Convert.ToInt32(TxtPuerto.Text);
+            ConfiguracionEmail.SSLCheck = Check_ssl.Checked;
+            ConfiguracionEmail.DestinatariosEmail = Txt_Destinatarios.Text;
 
+            // ✅ ACTUALIZAR VARIABLES LOCALES
             email_varibles();
+
+            // ✅ PROBAR CORREO
             test_correo();
 
-            // ✅ CERRAR EL FORMULARIO, NO LA APLICACIÓN
+            // ✅ MOSTRAR MENSAJE DE CONFIRMACIÓN
+            MessageBox.Show("✅ Configuración guardada correctamente en:\n" +
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) +
+                "\\Picolargo\\Almacen\\email.config",
+                "Configuración guardada",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
+            // ✅ CERRAR EL FORMULARIO
             this.Close();
         }
+
+        // ================================================================
+        // BOTÓN PRUEBA
+        // ================================================================
 
         private void btn_prueba_Click(object sender, EventArgs e)
         {

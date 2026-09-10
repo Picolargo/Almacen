@@ -402,7 +402,7 @@
             this.metroTabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.metroTabControl1.Location = new System.Drawing.Point(10, 10);
             this.metroTabControl1.Name = "metroTabControl1";
-            this.metroTabControl1.SelectedIndex = 1;
+            this.metroTabControl1.SelectedIndex = 0;
             this.metroTabControl1.Size = new System.Drawing.Size(1474, 379);
             this.metroTabControl1.TabIndex = 65;
             this.metroTabControl1.UseSelectable = true;
@@ -2064,7 +2064,7 @@
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "MateriaPrimaEntradaForm";
             this.Style = MetroFramework.MetroColorStyle.Orange;
-            this.Text = "📦 Entrada de Materia Prima";
+            this.Text = "📦 Entrada de Cajones Industrial";
             this.Load += new System.EventHandler(this.MateriaPrimaEntradaForm_Load);
             this.Shown += new System.EventHandler(this.MateriaPrimaEntradaForm_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.MateriaPrimaEntradaForm_KeyDown);

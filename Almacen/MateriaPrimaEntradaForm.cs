@@ -164,13 +164,17 @@ namespace Almacen
                 // ✅ Configurar fecha
                 dtpFechaSalidaOS.Value = DateTime.Now;
 
-                // ✅ Inicializar el grid detalle vacío
+                // ✅ INICIALIZAR EL DATATABLE CON TODAS LAS COLUMNAS
                 dtDetalleOrden = new DataTable();
                 dtDetalleOrden.Columns.Add("id_entrada", typeof(int));
                 dtDetalleOrden.Columns.Add("lote", typeof(string));
                 dtDetalleOrden.Columns.Add("logo", typeof(string));
                 dtDetalleOrden.Columns.Add("peso_promedio", typeof(decimal));
                 dtDetalleOrden.Columns.Add("cantidad_cajones", typeof(int));
+                dtDetalleOrden.Columns.Add("semaforo", typeof(string));
+                dtDetalleOrden.Columns.Add("costo", typeof(decimal));
+                dtDetalleOrden.Columns.Add("fecha_entrada", typeof(DateTime));
+                dtDetalleOrden.Columns.Add("tamanio", typeof(string));  // ✅ NUEVA COLUMNA
                 gridDetalleOrden.DataSource = dtDetalleOrden;
 
                 // ✅ Ocultar el grid de órdenes de salida si no hay datos
@@ -181,7 +185,6 @@ namespace Almacen
                 Console.WriteLine($"Error al configurar órdenes de salida: {ex.Message}");
             }
         }
-
         private void ActualizarVisibilidadBotonesOS()
         {
             bool hayDetalle = dtDetalleOrden != null && dtDetalleOrden.Rows.Count > 0;
@@ -770,27 +773,67 @@ namespace Almacen
             try
             {
                 string query = @"
-                    SELECT 
-                        id_entrada,
-                        fecha_entrada,
-                        lote,
-                        logo,
-                        peso_promedio,
-                        tamanio,
-                        sugerencia_produccion,
-                        ubicacion,
-                        productor,
-                        variedad,
-                        total_cajones,
-                        saldo_disponible
-                    FROM v_entradas_disponibles_para_salida
-                    WHERE saldo_disponible > 0
-                    ORDER BY fecha_entrada DESC, lote";
+            SELECT 
+                m.id_entrada,
+                m.fecha_entrada,
+                m.lote,
+                m.logo,
+                m.peso_promedio,
+                m.tamanio,
+                m.sugerencia_produccion,
+                m.ubicacion,
+                p.nombre AS productor,
+                v.nombre AS variedad,
+                m.entrada_cajones AS total_cajones,
+                COALESCE(v_resumen_entradas_completo.restante, 0) AS saldo_disponible,
+                m.semaforo,
+                m.costo,
+                m.fecha_entrada AS fecha_entrada_origen
+            FROM materia_prima_entrada m
+            LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+            LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
+            LEFT JOIN (
+                SELECT id_entrada, restante 
+                FROM v_resumen_entradas_completo
+            ) v_resumen_entradas_completo ON m.id_entrada = v_resumen_entradas_completo.id_entrada
+            WHERE m.eliminado_por IS NULL
+              AND m.entrada_cajones > 0
+              AND COALESCE(v_resumen_entradas_completo.restante, 0) > 0
+            ORDER BY m.fecha_entrada DESC, m.lote";
 
                 dtEntradasDisponiblesOS = dbHelper.ExecuteSelectQuery(query);
 
-                if (dtEntradasDisponiblesOS != null && dtEntradasDisponiblesOS.Rows.Count > 0)
+                // ✅ VERIFICAR QUE LAS COLUMNAS EXISTAN
+                if (dtEntradasDisponiblesOS != null)
                 {
+                    // ✅ SI NO EXISTE LA COLUMNA SEMAFORO, AGREGARLA MANUALMENTE
+                    if (!dtEntradasDisponiblesOS.Columns.Contains("semaforo"))
+                    {
+                        dtEntradasDisponiblesOS.Columns.Add("semaforo", typeof(string));
+                        foreach (DataRow row in dtEntradasDisponiblesOS.Rows)
+                        {
+                            row["semaforo"] = "N/A";
+                        }
+                    }
+
+                    if (!dtEntradasDisponiblesOS.Columns.Contains("costo"))
+                    {
+                        dtEntradasDisponiblesOS.Columns.Add("costo", typeof(decimal));
+                        foreach (DataRow row in dtEntradasDisponiblesOS.Rows)
+                        {
+                            row["costo"] = 0;
+                        }
+                    }
+
+                    if (!dtEntradasDisponiblesOS.Columns.Contains("fecha_entrada_origen"))
+                    {
+                        dtEntradasDisponiblesOS.Columns.Add("fecha_entrada_origen", typeof(DateTime));
+                        foreach (DataRow row in dtEntradasDisponiblesOS.Rows)
+                        {
+                            row["fecha_entrada_origen"] = DateTime.Now;
+                        }
+                    }
+
                     gridOrdenesSalida.DataSource = dtEntradasDisponiblesOS;
                     ConfigurarColumnasGridOrdenesSalida();
                 }
@@ -813,16 +856,16 @@ namespace Almacen
 
             var columns = new (string name, string header, int width, string property, bool numeric)[]
             {
-                ("id_entrada", "ID", 0, "id_entrada", false),
-                ("lote", "Lote", 80, "lote", false),
-                ("logo", "Logo", 100, "logo", false),
-                ("productor", "Productor", 150, "productor", false),
-                ("variedad", "Variedad", 120, "variedad", false),
-                ("fecha_entrada", "Fecha", 100, "fecha_entrada", false),
-                ("total_cajones", "Total", 80, "total_cajones", true),
-                ("saldo_disponible", "Disponible", 80, "saldo_disponible", true),
-                ("peso_promedio", "Peso Prom.", 100, "peso_promedio", true),
-                ("tamanio", "Tamaño", 80, "tamanio", false)
+        ("id_entrada", "ID", 0, "id_entrada", false),
+        ("lote", "Lote", 80, "lote", false),
+        ("logo", "Logo", 100, "logo", false),
+        ("productor", "Productor", 150, "productor", false),
+        ("variedad", "Variedad", 120, "variedad", false),
+        ("fecha_entrada", "Fecha Entrada", 100, "fecha_entrada", false),
+        ("total_cajones", "Total", 80, "total_cajones", true),
+        ("saldo_disponible", "Disponible", 80, "saldo_disponible", true),
+        ("peso_promedio", "Peso Prom.", 100, "peso_promedio", true),
+        ("tamanio", "Tamaño", 80, "tamanio", false)
             };
 
             foreach (var col in columns)
@@ -850,14 +893,17 @@ namespace Almacen
         {
             gridDetalleOrden.Columns.Clear();
 
-            // ✅ SOLO LAS COLUMNAS ORIGINALES (sin peso_lote)
             var columns = new (string name, string header, int width, string property, bool numeric)[]
             {
         ("id_entrada", "ID", 0, "id_entrada", false),
         ("lote", "Lote", 80, "lote", false),
         ("logo", "Logo", 100, "logo", false),
         ("peso_promedio", "Peso Prom.", 100, "peso_promedio", true),
-        ("cantidad_cajones", "Cajones", 80, "cantidad_cajones", true)
+        ("cantidad_cajones", "Cajones", 80, "cantidad_cajones", true),
+        ("semaforo", "Semáforo", 90, "semaforo", false),
+        ("costo", "Costo", 90, "costo", true),
+        ("fecha_entrada", "F. Entrada", 100, "fecha_entrada", false),
+        ("tamanio", "Tamaño", 80, "tamanio", false)  // ✅ NUEVA COLUMNA
             };
 
             foreach (var col in columns)
@@ -2208,33 +2254,58 @@ namespace Almacen
                     return;
                 }
 
+                // ✅ OBTENER DATOS DE LA ENTRADA PARA TRAZABILIDAD
+                string queryDatosEntrada = @"
+            SELECT semaforo, costo, fecha_entrada
+            FROM materia_prima_entrada
+            WHERE id_entrada = @id_entrada";
+
+                NpgsqlParameter[] datosParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada }
+                };
+
+                DataTable dtDatos = dbHelper.ExecuteSelectQuery(queryDatosEntrada, datosParams);
+                string semaforoEntrada = "N/A";
+                decimal costoEntrada = 0;
+                DateTime fechaEntrada = DateTime.Now;
+
+                if (dtDatos != null && dtDatos.Rows.Count > 0)
+                {
+                    semaforoEntrada = dtDatos.Rows[0]["semaforo"] != DBNull.Value ? dtDatos.Rows[0]["semaforo"].ToString() : "N/A";
+                    costoEntrada = dtDatos.Rows[0]["costo"] != DBNull.Value ? Convert.ToDecimal(dtDatos.Rows[0]["costo"]) : 0;
+                    fechaEntrada = Convert.ToDateTime(dtDatos.Rows[0]["fecha_entrada"]);
+                }
+
+                // ✅ Calcular tiempo en planta
+                int tiempoPlanta = (DateTime.Now.Date - fechaEntrada.Date).Days;
+
                 // ✅ Validar saldo disponible usando la función de BD
                 string queryValidate = "SELECT public.validar_saldo_merma(@p_id_entrada, @p_cantidad_salida)";
                 NpgsqlParameter[] validateParams = new NpgsqlParameter[]
                 {
-                    new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada },
-                    new NpgsqlParameter("@p_cantidad_salida", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadMerma }
+            new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada },
+            new NpgsqlParameter("@p_cantidad_salida", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadMerma }
                 };
 
                 bool saldoValido = Convert.ToBoolean(dbHelper.ExecuteScalar(queryValidate, validateParams));
 
                 if (!saldoValido)
                 {
-                    // Obtener el saldo actual para mostrar mensaje
                     string querySaldo = @"
-                        SELECT 
-                            entrada_cajones - COALESCE(
-                                (SELECT SUM(cantidad_cajones) 
-                                 FROM salidas_merma 
-                                 WHERE id_entrada_materia_prima = @p_id_entrada 
-                                   AND activo = true), 0
-                            ) AS disponibles
-                        FROM materia_prima_entrada 
-                        WHERE id_entrada = @p_id_entrada";
+                SELECT 
+                    entrada_cajones - COALESCE(
+                        (SELECT SUM(cantidad_cajones) 
+                         FROM salidas_merma 
+                         WHERE id_entrada_materia_prima = @p_id_entrada 
+                           AND activo = true), 0
+                    ) AS disponibles
+                FROM materia_prima_entrada 
+                WHERE id_entrada = @p_id_entrada";
 
                     NpgsqlParameter[] saldoParams = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada }
+                new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada }
                     };
 
                     int disponibles = Convert.ToInt32(dbHelper.ExecuteScalar(querySaldo, saldoParams));
@@ -2247,38 +2318,50 @@ namespace Almacen
                     return;
                 }
 
-                // ✅ Registrar la salida de merma
+                // ✅ Registrar la salida de merma CON DATOS ADICIONALES
                 string queryInsert = @"
-                    INSERT INTO salidas_merma (
-                        id_entrada_materia_prima,
-                        fecha_salida,
-                        lote,
-                        trailer,
-                        peso_picolargo,
-                        cantidad_cajones,
-                        disposicion,
-                        registrado_por
-                    ) VALUES (
-                        @id_entrada,
-                        @fecha_salida,
-                        @lote,
-                        @trailer,
-                        @peso_picolargo,
-                        @cantidad,
-                        @disposicion,
-                        @registrado_por
-                    )";
+            INSERT INTO salidas_merma (
+                id_entrada_materia_prima,
+                fecha_salida,
+                lote,
+                trailer,
+                peso_picolargo,
+                cantidad_cajones,
+                disposicion,
+                registrado_por,
+                semaforo_entrada,
+                costo_entrada,
+                fecha_entrada_origen,
+                tiempo_planta_dias
+            ) VALUES (
+                @id_entrada,
+                @fecha_salida,
+                @lote,
+                @trailer,
+                @peso_picolargo,
+                @cantidad,
+                @disposicion,
+                @registrado_por,
+                @semaforo_entrada,
+                @costo_entrada,
+                @fecha_entrada_origen,
+                @tiempo_planta_dias
+            )";
 
                 NpgsqlParameter[] insertParams = new NpgsqlParameter[]
                 {
-                    new NpgsqlParameter("@id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada },
-                    new NpgsqlParameter("@fecha_salida", NpgsqlTypes.NpgsqlDbType.Date) { Value = DateTime.Now.Date },
-                    new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = loteMermaSeleccionado },
-                    new NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtTrailer.Text) ? (object)DBNull.Value : txtTrailer.Text.Trim() },
-                    new NpgsqlParameter("@peso_picolargo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPicolargoMerma > 0 ? (object)pesoPicolargoMerma : DBNull.Value },
-                    new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadMerma },
-                    new NpgsqlParameter("@disposicion", NpgsqlTypes.NpgsqlDbType.Text) { Value = disposicion },
-                    new NpgsqlParameter("@registrado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual }
+            new NpgsqlParameter("@id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada },
+            new NpgsqlParameter("@fecha_salida", NpgsqlTypes.NpgsqlDbType.Date) { Value = DateTime.Now.Date },
+            new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = loteMermaSeleccionado },
+            new NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtTrailer.Text) ? (object)DBNull.Value : txtTrailer.Text.Trim() },
+            new NpgsqlParameter("@peso_picolargo", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPicolargoMerma > 0 ? (object)pesoPicolargoMerma : DBNull.Value },
+            new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadMerma },
+            new NpgsqlParameter("@disposicion", NpgsqlTypes.NpgsqlDbType.Text) { Value = disposicion },
+            new NpgsqlParameter("@registrado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+            new NpgsqlParameter("@semaforo_entrada", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforoEntrada },
+            new NpgsqlParameter("@costo_entrada", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costoEntrada > 0 ? (object)costoEntrada : DBNull.Value },
+            new NpgsqlParameter("@fecha_entrada_origen", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada },
+            new NpgsqlParameter("@tiempo_planta_dias", NpgsqlTypes.NpgsqlDbType.Integer) { Value = tiempoPlanta }
                 };
 
                 int filasAfectadas = dbHelper.ExecuteNonQuery(queryInsert, insertParams);
@@ -2288,10 +2371,11 @@ namespace Almacen
                     MetroMessageBox.Show(this, $"✅ Salida de merma registrada correctamente.\n\n" +
                         $"Lote: {loteMermaSeleccionado}\n" +
                         $"Cajones: {cantidadMerma:N0}\n" +
-                        $"Disposición: {disposicion}",
+                        $"Disposición: {disposicion}\n" +
+                        $"Semáforo origen: {semaforoEntrada}\n" +
+                        $"Días en planta: {tiempoPlanta} días",
                         "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    // Recargar datos
                     CargarEntradas();
                     LimpiarCamposMerma();
                     CargarSalidasMerma();
@@ -2322,35 +2406,46 @@ namespace Almacen
                 txtTrailer.Text = drv["trailer"]?.ToString() ?? "";
                 pesoPicolargoMerma = drv["peso_pico_largo"] != DBNull.Value ? Convert.ToDecimal(drv["peso_pico_largo"]) : 0;
 
-                // Actualizar labels
-                lbl_lote_merma.Text = "Lote: " + loteMermaSeleccionado;
-                lbl_peso_PL.Text = "Peso Picolargo: " + pesoPicolargoMerma.ToString("0.00");
+                // ✅ Capturar datos adicionales para trazabilidad
+                string semaforo = drv["semaforo"] != DBNull.Value ? drv["semaforo"].ToString() : "N/A";
+                decimal costo = drv["costo"] != DBNull.Value ? Convert.ToDecimal(drv["costo"]) : 0;
+                DateTime fechaEntrada = Convert.ToDateTime(drv["fecha_entrada"]);
+
+                // ✅ Almacenar en variables para usar al guardar
+                string semaforoEntradaMerma = semaforo;
+                decimal costoEntradaMerma = costo;
+                DateTime fechaEntradaMerma = fechaEntrada;
+
+                // Actualizar labels con más información
+                lbl_lote_merma.Text = $"Lote: {loteMermaSeleccionado}";
+                lbl_peso_PL.Text = $"Peso Picolargo: {pesoPicolargoMerma:0.00}";
+
+                // ✅ Mostrar semáforo y costo en tooltip o labels adicionales
+                toolTip.SetToolTip(lbl_lote_merma, $"Semáforo: {semaforo} | Costo: ${costo:F2}");
 
                 // Obtener cajones restantes
                 string queryRestantes = @"
-                    SELECT 
-                        entrada_cajones - COALESCE(
-                            (SELECT SUM(cantidad_cajones) 
-                             FROM salidas_merma 
-                             WHERE id_entrada_materia_prima = @p_id_entrada 
-                               AND activo = true), 0
-                        ) AS restantes
-                    FROM materia_prima_entrada 
-                    WHERE id_entrada = @p_id_entrada";
+            SELECT 
+                entrada_cajones - COALESCE(
+                    (SELECT SUM(cantidad_cajones) 
+                     FROM salidas_merma 
+                     WHERE id_entrada_materia_prima = @p_id_entrada 
+                       AND activo = true), 0
+                ) AS restantes
+            FROM materia_prima_entrada 
+            WHERE id_entrada = @p_id_entrada";
 
                 NpgsqlParameter[] paramsRest = new NpgsqlParameter[]
                 {
-                    new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada }
+            new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaMermaSeleccionada }
                 };
 
                 int restantes = Convert.ToInt32(dbHelper.ExecuteScalar(queryRestantes, paramsRest));
 
-                // Configurar máximo del numericUpDown
                 numericUpDown_merma.Maximum = restantes > 0 ? restantes : 0;
                 numericUpDown_merma.Value = 0;
 
-                // Mostrar restantes en tooltip o label
-                toolTip.SetToolTip(numericUpDown_merma, $"Cajones disponibles: {restantes:N0}");
+                toolTip.SetToolTip(numericUpDown_merma, $"Cajones disponibles: {restantes:N0} | Semáforo: {semaforo}");
             }
             catch (Exception ex)
             {
@@ -2595,16 +2690,73 @@ namespace Almacen
                 }
 
                 DataGridViewRow row = gridOrdenesSalida.SelectedRows[0];
-                DataRowView drv = (DataRowView)row.DataBoundItem;
 
-                int idEntrada = Convert.ToInt32(drv["id_entrada"]);
-                string lote = drv["lote"].ToString();
-                string logo = drv["logo"] != DBNull.Value ? drv["logo"].ToString() : "";
-                decimal pesoPromedio = drv["peso_promedio"] != DBNull.Value ? Convert.ToDecimal(drv["peso_promedio"]) : 0;
-                int saldoDisponible = Convert.ToInt32(drv["saldo_disponible"]);
+                // ✅ OBTENER EL ID DE LA FILA SELECCIONADA
+                if (row.Cells["id_entrada"] == null || row.Cells["id_entrada"].Value == null)
+                {
+                    MetroMessageBox.Show(this, "Error al obtener el ID del lote seleccionado.",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                int idEntrada = Convert.ToInt32(row.Cells["id_entrada"].Value);
+
+                // ✅ VALIDAR QUE EL DATATABLE EXISTA Y TENGA DATOS
+                if (dtEntradasDisponiblesOS == null || dtEntradasDisponiblesOS.Rows.Count == 0)
+                {
+                    MetroMessageBox.Show(this, "No hay datos de entradas disponibles.",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // ✅ BUSCAR LA FILA EN EL DATATABLE POR ID
+                DataRow[] foundRows = dtEntradasDisponiblesOS.Select($"id_entrada = {idEntrada}");
+                if (foundRows.Length == 0)
+                {
+                    MetroMessageBox.Show(this, $"No se encontraron datos para el lote ID: {idEntrada}",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                DataRow drData = foundRows[0];
+
+                // ✅ OBTENER TODOS LOS DATOS DESDE EL DATATABLE
+                string lote = drData["lote"]?.ToString() ?? "N/A";
+                string logo = drData["logo"] != DBNull.Value ? drData["logo"].ToString() : "";
+                decimal pesoPromedio = drData["peso_promedio"] != DBNull.Value ? Convert.ToDecimal(drData["peso_promedio"]) : 0;
+                int saldoDisponible = drData["saldo_disponible"] != DBNull.Value ? Convert.ToInt32(drData["saldo_disponible"]) : 0;
+
+                // ✅ OBTENER TAMAÑO
+                string tamanio = "N/A";
+                if (drData.Table.Columns.Contains("tamanio") && drData["tamanio"] != DBNull.Value)
+                {
+                    tamanio = drData["tamanio"].ToString();
+                }
+
+                string semaforo = "N/A";
+                if (drData.Table.Columns.Contains("semaforo") && drData["semaforo"] != DBNull.Value)
+                {
+                    semaforo = drData["semaforo"].ToString();
+                }
+
+                decimal costo = 0;
+                if (drData.Table.Columns.Contains("costo") && drData["costo"] != DBNull.Value)
+                {
+                    costo = Convert.ToDecimal(drData["costo"]);
+                }
+
+                DateTime fechaEntrada = DateTime.Now;
+                if (drData.Table.Columns.Contains("fecha_entrada_origen") && drData["fecha_entrada_origen"] != DBNull.Value)
+                {
+                    fechaEntrada = Convert.ToDateTime(drData["fecha_entrada_origen"]);
+                }
+                else if (drData.Table.Columns.Contains("fecha_entrada") && drData["fecha_entrada"] != DBNull.Value)
+                {
+                    fechaEntrada = Convert.ToDateTime(drData["fecha_entrada"]);
+                }
 
                 // Verificar si ya está en el detalle
-                if (dtDetalleOrden != null)
+                if (dtDetalleOrden != null && dtDetalleOrden.Rows.Count > 0)
                 {
                     foreach (DataRow dr in dtDetalleOrden.Rows)
                     {
@@ -2618,10 +2770,10 @@ namespace Almacen
                     }
                 }
 
-                int cantidad = MostrarInputBoxCantidadOS(saldoDisponible);
+                int cantidad = MostrarInputBoxCantidadOS(saldoDisponible, lote, semaforo, costo, fechaEntrada);
                 if (cantidad <= 0) return;
 
-                // ✅ NO AGREGAR columna peso_lote
+                // ✅ VERIFICAR QUE dtDetalleOrden TENGA LAS COLUMNAS NECESARIAS
                 if (dtDetalleOrden == null)
                 {
                     dtDetalleOrden = new DataTable();
@@ -2630,7 +2782,28 @@ namespace Almacen
                     dtDetalleOrden.Columns.Add("logo", typeof(string));
                     dtDetalleOrden.Columns.Add("peso_promedio", typeof(decimal));
                     dtDetalleOrden.Columns.Add("cantidad_cajones", typeof(int));
-                    // ❌ NO agregar columna "peso_lote"
+                    dtDetalleOrden.Columns.Add("semaforo", typeof(string));
+                    dtDetalleOrden.Columns.Add("costo", typeof(decimal));
+                    dtDetalleOrden.Columns.Add("fecha_entrada", typeof(DateTime));
+                    dtDetalleOrden.Columns.Add("tamanio", typeof(string));  // ✅ NUEVA COLUMNA
+                }
+
+                // ✅ VERIFICAR QUE LAS COLUMNAS EXISTAN ANTES DE ASIGNAR
+                if (!dtDetalleOrden.Columns.Contains("semaforo"))
+                {
+                    dtDetalleOrden.Columns.Add("semaforo", typeof(string));
+                }
+                if (!dtDetalleOrden.Columns.Contains("costo"))
+                {
+                    dtDetalleOrden.Columns.Add("costo", typeof(decimal));
+                }
+                if (!dtDetalleOrden.Columns.Contains("fecha_entrada"))
+                {
+                    dtDetalleOrden.Columns.Add("fecha_entrada", typeof(DateTime));
+                }
+                if (!dtDetalleOrden.Columns.Contains("tamanio"))  // ✅ NUEVA COLUMNA
+                {
+                    dtDetalleOrden.Columns.Add("tamanio", typeof(string));
                 }
 
                 DataRow newRow = dtDetalleOrden.NewRow();
@@ -2639,6 +2812,10 @@ namespace Almacen
                 newRow["logo"] = logo;
                 newRow["peso_promedio"] = pesoPromedio;
                 newRow["cantidad_cajones"] = cantidad;
+                newRow["semaforo"] = semaforo;
+                newRow["costo"] = costo;
+                newRow["fecha_entrada"] = fechaEntrada;
+                newRow["tamanio"] = tamanio;  // ✅ NUEVA LÍNEA
                 dtDetalleOrden.Rows.Add(newRow);
 
                 gridDetalleOrden.DataSource = dtDetalleOrden;
@@ -2646,12 +2823,11 @@ namespace Almacen
                 ActualizarTotalesOS();
                 ActualizarVisibilidadBotonesOS();
 
-                // Recargar entradas disponibles
                 CargarEntradasDisponiblesOS();
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al agregar lote: {ex.Message}",
+                MetroMessageBox.Show(this, $"Error al agregar lote: {ex.Message}\n\n{ex.StackTrace}",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -2659,40 +2835,96 @@ namespace Almacen
         // ================================================================
         // DIÁLOGO PARA INGRESAR CANTIDAD DE CAJONES
         // ================================================================
-        // ================================================================
-        // DIÁLOGO PARA INGRESAR CANTIDAD DE CAJONES (CORREGIDO CON PANEL)
-        // ================================================================
-        private int MostrarInputBoxCantidadOS(int maximo)
+        private int MostrarInputBoxCantidadOS(int maximo, string lote, string semaforo, decimal costo, DateTime fechaEntrada)
         {
             using (var form = new MetroFramework.Forms.MetroForm())
             {
                 form.Text = "Cantidad de Cajones";
-                form.Size = new Size(380, 200);
+                form.Size = new Size(420, 280);
                 form.StartPosition = FormStartPosition.CenterParent;
                 form.MaximizeBox = false;
                 form.MinimizeBox = false;
-                //form.Sizable = false;
                 form.BorderStyle = MetroFramework.Forms.MetroFormBorderStyle.FixedSingle;
                 form.Style = MetroFramework.MetroColorStyle.Orange;
                 form.Padding = new Padding(20);
 
-                // Panel principal para organizar los controles
                 var panel = new Panel();
                 panel.Dock = DockStyle.Fill;
                 panel.Padding = new Padding(10);
                 form.Controls.Add(panel);
 
-                // Label de instrucción
+                // Información del lote
+                var lblInfo = new MetroFramework.Controls.MetroLabel();
+                lblInfo.Text = $"📦 Lote: {lote}";
+                lblInfo.Location = new Point(0, 0);
+                lblInfo.Size = new Size(360, 25);
+                lblInfo.FontSize = MetroFramework.MetroLabelSize.Medium;
+                lblInfo.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+                panel.Controls.Add(lblInfo);
+
+                // Semáforo
+                var lblSemaforo = new MetroFramework.Controls.MetroLabel();
+                lblSemaforo.Text = $"Semáforo: {semaforo}";
+                lblSemaforo.Location = new Point(0, 30);
+                lblSemaforo.Size = new Size(360, 22);
+                lblSemaforo.FontSize = MetroFramework.MetroLabelSize.Small;
+
+                switch (semaforo)
+                {
+                    case "ROJO":
+                        lblSemaforo.ForeColor = Color.Red;
+                        break;
+                    case "NARANJA":
+                        lblSemaforo.ForeColor = Color.Orange;
+                        break;
+                    case "AMARILLO":
+                        lblSemaforo.ForeColor = Color.Goldenrod;
+                        break;
+                    case "VERDE":
+                        lblSemaforo.ForeColor = Color.Green;
+                        break;
+                    default:
+                        lblSemaforo.ForeColor = Color.Blue;
+                        break;
+                }
+                panel.Controls.Add(lblSemaforo);
+
+                // Costo
+                var lblCosto = new MetroFramework.Controls.MetroLabel();
+                lblCosto.Text = $"Costo: ${costo:F2}";
+                lblCosto.Location = new Point(0, 55);
+                lblCosto.Size = new Size(360, 22);
+                lblCosto.FontSize = MetroFramework.MetroLabelSize.Small;
+                lblCosto.ForeColor = Color.DarkGreen;
+                panel.Controls.Add(lblCosto);
+
+                // Fecha entrada
+                var lblFecha = new MetroFramework.Controls.MetroLabel();
+                lblFecha.Text = $"Fecha Entrada: {fechaEntrada:dd/MM/yyyy}";
+                lblFecha.Location = new Point(0, 80);
+                lblFecha.Size = new Size(360, 22);
+                lblFecha.FontSize = MetroFramework.MetroLabelSize.Small;
+                panel.Controls.Add(lblFecha);
+
+                // Separador
+                var separator = new Label();
+                separator.Text = "────────────────────────────────────";
+                separator.Location = new Point(0, 105);
+                separator.Size = new Size(360, 20);
+                separator.TextAlign = ContentAlignment.MiddleCenter;
+                separator.ForeColor = Color.Gray;
+                panel.Controls.Add(separator);
+
+                // Cantidad
                 var label = new MetroFramework.Controls.MetroLabel();
                 label.Text = $"Cantidad de cajones (Máximo: {maximo:N0}):";
-                label.Location = new Point(0, 0);
-                label.Size = new Size(320, 25);
+                label.Location = new Point(0, 130);
+                label.Size = new Size(360, 25);
                 label.FontSize = MetroFramework.MetroLabelSize.Medium;
                 panel.Controls.Add(label);
 
-                // NumericUpDown
                 var nudCantidad = new System.Windows.Forms.NumericUpDown();
-                nudCantidad.Location = new Point(0, 35);
+                nudCantidad.Location = new Point(0, 158);
                 nudCantidad.Size = new Size(120, 22);
                 nudCantidad.Minimum = 1;
                 nudCantidad.Maximum = maximo;
@@ -2702,23 +2934,20 @@ namespace Almacen
                 nudCantidad.Font = new Font("Segoe UI", 10F);
                 panel.Controls.Add(nudCantidad);
 
-                // Label de información (disponibles)
-                var lblInfo = new MetroFramework.Controls.MetroLabel();
-                lblInfo.Text = $"Disponibles: {maximo:N0} cajones";
-                lblInfo.Location = new Point(135, 35);
-                lblInfo.Size = new Size(160, 22);
-                lblInfo.FontSize = MetroFramework.MetroLabelSize.Small;
-                lblInfo.ForeColor = System.Drawing.Color.Gray;
-                panel.Controls.Add(lblInfo);
+                var lblInfo2 = new MetroFramework.Controls.MetroLabel();
+                lblInfo2.Text = $"Disponibles: {maximo:N0} cajones";
+                lblInfo2.Location = new Point(135, 158);
+                lblInfo2.Size = new Size(160, 22);
+                lblInfo2.FontSize = MetroFramework.MetroLabelSize.Small;
+                lblInfo2.ForeColor = System.Drawing.Color.Gray;
+                panel.Controls.Add(lblInfo2);
 
-                // Panel para botones (abajo)
                 var panelBotones = new Panel();
-                panelBotones.Location = new Point(0, 80);
-                panelBotones.Size = new Size(340, 50);
+                panelBotones.Location = new Point(0, 195);
+                panelBotones.Size = new Size(360, 50);
                 panelBotones.Dock = DockStyle.Bottom;
                 panel.Controls.Add(panelBotones);
 
-                // Botón Aceptar
                 var btnOk = new MetroFramework.Controls.MetroButton();
                 btnOk.Text = "Aceptar";
                 btnOk.Location = new Point(140, 5);
@@ -2727,7 +2956,6 @@ namespace Almacen
                 btnOk.Style = MetroFramework.MetroColorStyle.Orange;
                 panelBotones.Controls.Add(btnOk);
 
-                // Botón Cancelar
                 var btnCancel = new MetroFramework.Controls.MetroButton();
                 btnCancel.Text = "Cancelar";
                 btnCancel.Location = new Point(240, 5);
@@ -3068,13 +3296,23 @@ namespace Almacen
                     string lote = dr["lote"].ToString();
                     string logo = dr["logo"] != DBNull.Value ? dr["logo"].ToString() : "";
                     decimal pesoPromedio = dr["peso_promedio"] != DBNull.Value ? Convert.ToDecimal(dr["peso_promedio"]) : 0;
+                    string semaforo = dr["semaforo"] != DBNull.Value ? dr["semaforo"].ToString() : "";
+                    decimal costo = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
+                    DateTime fechaEntrada = dr["fecha_entrada"] != DBNull.Value ? Convert.ToDateTime(dr["fecha_entrada"]) : DateTime.Now;
+
+                    // ✅ OBTENER TAMAÑO
+                    string tamanio = "N/A";
+                    if (dr.Table.Columns.Contains("tamanio") && dr["tamanio"] != DBNull.Value)
+                    {
+                        tamanio = dr["tamanio"].ToString();
+                    }
 
                     // Validar saldo disponible
                     string queryValidate = "SELECT public.validar_saldo_para_orden_salida(@p_id_entrada, @p_cantidad)";
                     NpgsqlParameter[] validateParams = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntrada },
-                        new NpgsqlParameter("@p_cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidad }
+                new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntrada },
+                new NpgsqlParameter("@p_cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidad }
                     };
 
                     bool saldoValido = Convert.ToBoolean(dbHelper.ExecuteScalar(queryValidate, validateParams));
@@ -3088,31 +3326,49 @@ namespace Almacen
                         return false;
                     }
 
+                    // Calcular tiempo en planta
+                    int tiempoPlanta = (DateTime.Now.Date - fechaEntrada.Date).Days;
+
                     string queryInsert = @"
-                        INSERT INTO ordenes_salida_detalle (
-                            id_orden_salida,
-                            id_entrada_materia_prima,
-                            lote,
-                            logo,
-                            peso_promedio,
-                            cantidad_cajones
-                        ) VALUES (
-                            @id_orden,
-                            @id_entrada,
-                            @lote,
-                            @logo,
-                            @peso_promedio,
-                            @cantidad
-                        )";
+                INSERT INTO ordenes_salida_detalle (
+                    id_orden_salida,
+                    id_entrada_materia_prima,
+                    lote,
+                    logo,
+                    peso_promedio,
+                    cantidad_cajones,
+                    semaforo_entrada,
+                    costo_entrada,
+                    fecha_entrada_origen,
+                    tiempo_planta_dias,
+                    tamanio_entrada           -- ✅ NUEVO CAMPO
+                ) VALUES (
+                    @id_orden,
+                    @id_entrada,
+                    @lote,
+                    @logo,
+                    @peso_promedio,
+                    @cantidad,
+                    @semaforo_entrada,
+                    @costo_entrada,
+                    @fecha_entrada_origen,
+                    @tiempo_planta_dias,
+                    @tamanio_entrada          -- ✅ NUEVO PARÁMETRO
+                )";
 
                     NpgsqlParameter[] insertParams = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@id_orden", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idOrden },
-                        new NpgsqlParameter("@id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntrada },
-                        new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
-                        new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(logo) ? (object)DBNull.Value : logo },
-                        new NpgsqlParameter("@peso_promedio", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPromedio > 0 ? (object)pesoPromedio : DBNull.Value },
-                        new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidad }
+                new NpgsqlParameter("@id_orden", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idOrden },
+                new NpgsqlParameter("@id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntrada },
+                new NpgsqlParameter("@lote", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = lote },
+                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(logo) ? (object)DBNull.Value : logo },
+                new NpgsqlParameter("@peso_promedio", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = pesoPromedio > 0 ? (object)pesoPromedio : DBNull.Value },
+                new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidad },
+                new NpgsqlParameter("@semaforo_entrada", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(semaforo) ? (object)DBNull.Value : semaforo },
+                new NpgsqlParameter("@costo_entrada", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = costo > 0 ? (object)costo : DBNull.Value },
+                new NpgsqlParameter("@fecha_entrada_origen", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada },
+                new NpgsqlParameter("@tiempo_planta_dias", NpgsqlTypes.NpgsqlDbType.Integer) { Value = tiempoPlanta },
+                new NpgsqlParameter("@tamanio_entrada", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(tamanio) ? (object)DBNull.Value : tamanio }  // ✅ NUEVO
                     };
 
                     dbHelper.ExecuteNonQuery(queryInsert, insertParams);
@@ -3204,12 +3460,17 @@ namespace Almacen
             nudPesoTaraUnidadOS.Value = 70;
             txtObservacionesOS.Clear();
 
+            // ✅ RECREAR EL DATATABLE CON TODAS LAS COLUMNAS
             dtDetalleOrden = new DataTable();
             dtDetalleOrden.Columns.Add("id_entrada", typeof(int));
             dtDetalleOrden.Columns.Add("lote", typeof(string));
             dtDetalleOrden.Columns.Add("logo", typeof(string));
             dtDetalleOrden.Columns.Add("peso_promedio", typeof(decimal));
             dtDetalleOrden.Columns.Add("cantidad_cajones", typeof(int));
+            dtDetalleOrden.Columns.Add("semaforo", typeof(string));
+            dtDetalleOrden.Columns.Add("costo", typeof(decimal));
+            dtDetalleOrden.Columns.Add("fecha_entrada", typeof(DateTime));
+            dtDetalleOrden.Columns.Add("tamanio", typeof(string));  // ✅ NUEVA COLUMNA
             gridDetalleOrden.DataSource = dtDetalleOrden;
 
             lblTotalCajonesOS.Text = "Total: 0 cajones";

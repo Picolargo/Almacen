@@ -265,6 +265,9 @@ namespace Almacen
                     return;
                 }
 
+                // ================================================================
+                // 📊 REPORTE 1: CAJONES DE REFRIGERACIÓN RENTADA
+                // ================================================================
                 string queryCajones = @"
             SELECT 
                 fecha,
@@ -294,22 +297,112 @@ namespace Almacen
 
                 File.AppendAllText(logPath, $"[OK] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - dtCajones tiene {dtCajones.Rows.Count} filas{Environment.NewLine}");
 
-                string queryDisponibles = @"
-            SELECT 
-                p.nombre AS productor,
-                m.lote,
-                m.restante,
-                m.semaforo,
-                m.sugerencia_produccion,
-                m.fecha_entrada
-            FROM v_resumen_entradas_completo m
-            INNER JOIN cat_productores p ON m.id_productor = p.id_productor
-            WHERE m.restante > 0
-              AND p.nombre IS NOT NULL
-              AND p.nombre != ''
-            ORDER BY p.nombre, m.fecha_entrada DESC, m.id_entrada DESC";
+                // ================================================================
+                // 📊 REPORTE 2: DETALLE DE INVENTARIO INDUSTRIAL (MISMO DEL BOTÓN)
+                // ================================================================
+                int anio = DateTime.Now.Year;
 
-                DataTable dtDisponibles = dbHelper.ExecuteSelectQuery(queryDisponibles);
+                string queryDetalle = $@"
+-- =============================================
+-- 1. ENTRADAS DE MATERIA PRIMA (con saldo disponible)
+-- =============================================
+SELECT 
+    'ENTRADA' AS tipo,
+    (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel,
+    m.lote,
+    m.fecha_entrada AS fecha_movimiento,
+    p.nombre AS productor,
+    m.logo AS logo,
+    m.entrada_cajones AS entrada_inicial,
+    CASE WHEN m.tamanio = 'GRANDE' THEN vr.restante ELSE 0 END AS grande,
+    CASE WHEN m.tamanio = 'MIXTA' THEN vr.restante ELSE 0 END AS mixta,
+    CASE WHEN m.tamanio = 'CHICA' THEN vr.restante ELSE 0 END AS chica,
+    CASE WHEN m.tamanio = 'CANICA' THEN vr.restante ELSE 0 END AS canica,
+    COALESCE(
+        (SELECT SUM(sm.cantidad_cajones) 
+         FROM salidas_merma sm 
+         WHERE sm.id_entrada_materia_prima = m.id_entrada 
+           AND sm.activo = true), 0
+    ) AS merma,
+    m.semaforo,
+    m.observaciones AS descripcion,
+    m.sugerencia_produccion AS uso,
+    m.costo,
+    m.id_entrada AS id_referencia
+FROM materia_prima_entrada m
+LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+INNER JOIN v_resumen_entradas_completo vr ON m.id_entrada = vr.id_entrada
+WHERE EXTRACT(YEAR FROM m.fecha_entrada) = {anio}
+  AND m.eliminado_por IS NULL
+  AND m.entrada_cajones > 0
+  AND vr.restante > 0
+GROUP BY m.id_entrada, m.fecha_entrada, m.lote, p.nombre, m.semaforo, 
+         m.observaciones, m.sugerencia_produccion, m.costo, m.tamanio, 
+         vr.restante, m.logo, m.entrada_cajones
+
+UNION ALL
+
+-- =============================================
+-- 2. SALIDAS (ÓRDENES DE SALIDA) - CON TAMAÑO
+-- =============================================
+SELECT 
+    'SALIDA' AS tipo,
+    COALESCE(osd.tiempo_planta_dias, 0) || ' días' AS tiempo_anaquel,
+    osd.lote,
+    os.fecha_salida AS fecha_movimiento,
+    p.nombre AS productor,
+    osd.logo AS logo,
+    NULL AS entrada_inicial,
+    CASE WHEN osd.tamanio_entrada = 'GRANDE' THEN osd.cantidad_cajones ELSE 0 END AS grande,
+    CASE WHEN osd.tamanio_entrada = 'MIXTA' THEN osd.cantidad_cajones ELSE 0 END AS mixta,
+    CASE WHEN osd.tamanio_entrada = 'CHICA' THEN osd.cantidad_cajones ELSE 0 END AS chica,
+    CASE WHEN osd.tamanio_entrada = 'CANICA' THEN osd.cantidad_cajones ELSE 0 END AS canica,
+    0 AS merma,
+    COALESCE(osd.semaforo_entrada, 'SIN SEMAFORO') AS semaforo,
+    os.observaciones AS descripcion,
+    os.tipo_salida AS uso,
+    COALESCE(osd.costo_entrada, 0) AS costo,
+    os.id_orden_salida AS id_referencia
+FROM ordenes_salida os
+INNER JOIN ordenes_salida_detalle osd ON os.id_orden_salida = osd.id_orden_salida
+LEFT JOIN materia_prima_entrada m ON osd.id_entrada_materia_prima = m.id_entrada
+LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+WHERE EXTRACT(YEAR FROM os.fecha_salida) = {anio}
+  AND os.activo = true
+  AND os.eliminado_por IS NULL
+
+UNION ALL
+
+-- =============================================
+-- 3. MERMA
+-- =============================================
+SELECT 
+    'MERMA' AS tipo,
+    COALESCE(sm.tiempo_planta_dias, 0) || ' días' AS tiempo_anaquel,
+    sm.lote,
+    sm.fecha_salida AS fecha_movimiento,
+    p.nombre AS productor,
+    NULL AS logo,
+    NULL AS entrada_inicial,
+    0 AS grande,
+    0 AS mixta,
+    0 AS chica,
+    0 AS canica,
+    sm.cantidad_cajones AS merma,
+    COALESCE(sm.semaforo_entrada, 'N/A') AS semaforo,
+    sm.disposicion AS descripcion,
+    'MERMA' AS uso,
+    COALESCE(sm.costo_entrada, 0) AS costo,
+    sm.id_salida_merma AS id_referencia
+FROM salidas_merma sm
+LEFT JOIN materia_prima_entrada m ON sm.id_entrada_materia_prima = m.id_entrada
+LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+WHERE EXTRACT(YEAR FROM sm.fecha_salida) = {anio}
+  AND sm.activo = true
+
+ORDER BY fecha_movimiento DESC, tipo ASC";
+
+                DataTable dtDisponibles = dbHelper.ExecuteSelectQuery(queryDetalle);
 
                 if (dtDisponibles == null)
                 {

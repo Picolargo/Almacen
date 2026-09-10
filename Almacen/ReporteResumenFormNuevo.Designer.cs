@@ -15,20 +15,28 @@
 
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panelPrincipal = new System.Windows.Forms.Panel();
             this.panelResumen = new System.Windows.Forms.Panel();
             this.lblTituloResumen = new MetroFramework.Controls.MetroLabel();
             this.panelSemaforo = new System.Windows.Forms.Panel();
             this.lblSemaforoPendiente = new MetroFramework.Controls.MetroLabel();
             this.lblSemaforoRojo = new MetroFramework.Controls.MetroLabel();
-            this.lblSemaforoNaranja = new MetroFramework.Controls.MetroLabel();
+            // ❌ ELIMINADO: lblSemaforoNaranja
+            // ✅ AGREGADO: lblSemaforoVerde
+            this.lblSemaforoVerde = new MetroFramework.Controls.MetroLabel();
+            // ✅ AGREGADO: lblSemaforoSinAnalisis
+            this.lblSemaforoSinAnalisis = new MetroFramework.Controls.MetroLabel();
             this.lblSemaforoAmarillo = new MetroFramework.Controls.MetroLabel();
             this.lblValorPendiente = new MetroFramework.Controls.MetroLabel();
             this.lblValorRojo = new MetroFramework.Controls.MetroLabel();
-            this.lblValorNaranja = new MetroFramework.Controls.MetroLabel();
+            // ❌ ELIMINADO: lblValorNaranja
+            // ✅ AGREGADO: lblValorVerde
+            this.lblValorVerde = new MetroFramework.Controls.MetroLabel();
+            // ✅ AGREGADO: lblValorSinAnalisis
+            this.lblValorSinAnalisis = new MetroFramework.Controls.MetroLabel();
             this.lblValorAmarillo = new MetroFramework.Controls.MetroLabel();
             this.panelTamanios = new System.Windows.Forms.Panel();
             this.lblTamanioGrande = new MetroFramework.Controls.MetroLabel();
@@ -46,9 +54,9 @@
             this.panelGrid = new System.Windows.Forms.Panel();
             this.gridDetalle = new MetroFramework.Controls.MetroGrid();
             this.panelBotones = new System.Windows.Forms.Panel();
+            this.cbb_temporadas = new MetroFramework.Controls.MetroComboBox();
             this.btnCerrar = new System.Windows.Forms.Button();
             this.btnExportarExcel = new System.Windows.Forms.Button();
-            this.cbb_temporadas = new MetroFramework.Controls.MetroComboBox();
             this.panelPrincipal.SuspendLayout();
             this.panelResumen.SuspendLayout();
             this.panelSemaforo.SuspendLayout();
@@ -94,24 +102,32 @@
             this.lblTituloResumen.FontWeight = MetroFramework.MetroLabelWeight.Bold;
             this.lblTituloResumen.Location = new System.Drawing.Point(15, 10);
             this.lblTituloResumen.Name = "lblTituloResumen";
-            this.lblTituloResumen.Size = new System.Drawing.Size(332, 25);
+            this.lblTituloResumen.Size = new System.Drawing.Size(380, 25);
             this.lblTituloResumen.TabIndex = 0;
-            this.lblTituloResumen.Text = "📊 INVENTARIO DE MATERIA PRIMA";
+            this.lblTituloResumen.Text = "📊 INVENTARIO DE CAJONES INDUSTRIAL";
             this.lblTituloResumen.UseCustomBackColor = true;
             // 
             // panelSemaforo
             // 
             this.panelSemaforo.Controls.Add(this.lblSemaforoPendiente);
             this.panelSemaforo.Controls.Add(this.lblSemaforoRojo);
-            this.panelSemaforo.Controls.Add(this.lblSemaforoNaranja);
+            // ❌ ELIMINADO: this.panelSemaforo.Controls.Add(this.lblSemaforoNaranja);
+            // ✅ AGREGADO: this.panelSemaforo.Controls.Add(this.lblSemaforoVerde);
+            // ✅ AGREGADO: this.panelSemaforo.Controls.Add(this.lblSemaforoSinAnalisis);
+            this.panelSemaforo.Controls.Add(this.lblSemaforoVerde);
+            this.panelSemaforo.Controls.Add(this.lblSemaforoSinAnalisis);
             this.panelSemaforo.Controls.Add(this.lblSemaforoAmarillo);
             this.panelSemaforo.Controls.Add(this.lblValorPendiente);
             this.panelSemaforo.Controls.Add(this.lblValorRojo);
-            this.panelSemaforo.Controls.Add(this.lblValorNaranja);
+            // ❌ ELIMINADO: this.panelSemaforo.Controls.Add(this.lblValorNaranja);
+            // ✅ AGREGADO: this.panelSemaforo.Controls.Add(this.lblValorVerde);
+            // ✅ AGREGADO: this.panelSemaforo.Controls.Add(this.lblValorSinAnalisis);
+            this.panelSemaforo.Controls.Add(this.lblValorVerde);
+            this.panelSemaforo.Controls.Add(this.lblValorSinAnalisis);
             this.panelSemaforo.Controls.Add(this.lblValorAmarillo);
             this.panelSemaforo.Location = new System.Drawing.Point(15, 45);
             this.panelSemaforo.Name = "panelSemaforo";
-            this.panelSemaforo.Size = new System.Drawing.Size(400, 90);
+            this.panelSemaforo.Size = new System.Drawing.Size(550, 90);
             this.panelSemaforo.TabIndex = 1;
             // 
             // lblSemaforoPendiente
@@ -137,17 +153,29 @@
             this.lblSemaforoRojo.Text = "ROJO";
             this.lblSemaforoRojo.UseCustomBackColor = true;
             // 
-            // lblSemaforoNaranja
+            // ✅ NUEVO: lblSemaforoVerde
             // 
-            this.lblSemaforoNaranja.AutoSize = true;
-            this.lblSemaforoNaranja.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblSemaforoNaranja.ForeColor = System.Drawing.Color.Orange;
-            this.lblSemaforoNaranja.Location = new System.Drawing.Point(150, 10);
-            this.lblSemaforoNaranja.Name = "lblSemaforoNaranja";
-            this.lblSemaforoNaranja.Size = new System.Drawing.Size(76, 19);
-            this.lblSemaforoNaranja.TabIndex = 2;
-            this.lblSemaforoNaranja.Text = "NARANJA";
-            this.lblSemaforoNaranja.UseCustomBackColor = true;
+            this.lblSemaforoVerde.AutoSize = true;
+            this.lblSemaforoVerde.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+            this.lblSemaforoVerde.ForeColor = System.Drawing.Color.Green;
+            this.lblSemaforoVerde.Location = new System.Drawing.Point(150, 10);
+            this.lblSemaforoVerde.Name = "lblSemaforoVerde";
+            this.lblSemaforoVerde.Size = new System.Drawing.Size(53, 19);
+            this.lblSemaforoVerde.TabIndex = 2;
+            this.lblSemaforoVerde.Text = "VERDE";
+            this.lblSemaforoVerde.UseCustomBackColor = true;
+            // 
+            // ✅ NUEVO: lblSemaforoSinAnalisis
+            // 
+            this.lblSemaforoSinAnalisis.AutoSize = true;
+            this.lblSemaforoSinAnalisis.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+            this.lblSemaforoSinAnalisis.ForeColor = System.Drawing.Color.Gray;
+            this.lblSemaforoSinAnalisis.Location = new System.Drawing.Point(290, 10);
+            this.lblSemaforoSinAnalisis.Name = "lblSemaforoSinAnalisis";
+            this.lblSemaforoSinAnalisis.Size = new System.Drawing.Size(103, 19);
+            this.lblSemaforoSinAnalisis.TabIndex = 3;
+            this.lblSemaforoSinAnalisis.Text = "SIN ANÁLISIS";
+            this.lblSemaforoSinAnalisis.UseCustomBackColor = true;
             // 
             // lblSemaforoAmarillo
             // 
@@ -157,7 +185,7 @@
             this.lblSemaforoAmarillo.Location = new System.Drawing.Point(150, 40);
             this.lblSemaforoAmarillo.Name = "lblSemaforoAmarillo";
             this.lblSemaforoAmarillo.Size = new System.Drawing.Size(80, 19);
-            this.lblSemaforoAmarillo.TabIndex = 3;
+            this.lblSemaforoAmarillo.TabIndex = 4;
             this.lblSemaforoAmarillo.Text = "AMARILLO";
             this.lblSemaforoAmarillo.UseCustomBackColor = true;
             // 
@@ -169,7 +197,7 @@
             this.lblValorPendiente.Location = new System.Drawing.Point(92, 8);
             this.lblValorPendiente.Name = "lblValorPendiente";
             this.lblValorPendiente.Size = new System.Drawing.Size(22, 25);
-            this.lblValorPendiente.TabIndex = 4;
+            this.lblValorPendiente.TabIndex = 5;
             this.lblValorPendiente.Text = "0";
             this.lblValorPendiente.UseCustomBackColor = true;
             // 
@@ -182,22 +210,35 @@
             this.lblValorRojo.Location = new System.Drawing.Point(92, 38);
             this.lblValorRojo.Name = "lblValorRojo";
             this.lblValorRojo.Size = new System.Drawing.Size(22, 25);
-            this.lblValorRojo.TabIndex = 5;
+            this.lblValorRojo.TabIndex = 6;
             this.lblValorRojo.Text = "0";
             this.lblValorRojo.UseCustomBackColor = true;
             // 
-            // lblValorNaranja
+            // ✅ NUEVO: lblValorVerde
             // 
-            this.lblValorNaranja.AutoSize = true;
-            this.lblValorNaranja.FontSize = MetroFramework.MetroLabelSize.Tall;
-            this.lblValorNaranja.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblValorNaranja.ForeColor = System.Drawing.Color.Orange;
-            this.lblValorNaranja.Location = new System.Drawing.Point(236, 8);
-            this.lblValorNaranja.Name = "lblValorNaranja";
-            this.lblValorNaranja.Size = new System.Drawing.Size(22, 25);
-            this.lblValorNaranja.TabIndex = 6;
-            this.lblValorNaranja.Text = "0";
-            this.lblValorNaranja.UseCustomBackColor = true;
+            this.lblValorVerde.AutoSize = true;
+            this.lblValorVerde.FontSize = MetroFramework.MetroLabelSize.Tall;
+            this.lblValorVerde.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+            this.lblValorVerde.ForeColor = System.Drawing.Color.Green;
+            this.lblValorVerde.Location = new System.Drawing.Point(236, 8);
+            this.lblValorVerde.Name = "lblValorVerde";
+            this.lblValorVerde.Size = new System.Drawing.Size(22, 25);
+            this.lblValorVerde.TabIndex = 7;
+            this.lblValorVerde.Text = "0";
+            this.lblValorVerde.UseCustomBackColor = true;
+            // 
+            // ✅ NUEVO: lblValorSinAnalisis
+            // 
+            this.lblValorSinAnalisis.AutoSize = true;
+            this.lblValorSinAnalisis.FontSize = MetroFramework.MetroLabelSize.Tall;
+            this.lblValorSinAnalisis.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+            this.lblValorSinAnalisis.ForeColor = System.Drawing.Color.Gray;
+            this.lblValorSinAnalisis.Location = new System.Drawing.Point(400, 8);
+            this.lblValorSinAnalisis.Name = "lblValorSinAnalisis";
+            this.lblValorSinAnalisis.Size = new System.Drawing.Size(22, 25);
+            this.lblValorSinAnalisis.TabIndex = 8;
+            this.lblValorSinAnalisis.Text = "0";
+            this.lblValorSinAnalisis.UseCustomBackColor = true;
             // 
             // lblValorAmarillo
             // 
@@ -208,7 +249,7 @@
             this.lblValorAmarillo.Location = new System.Drawing.Point(236, 38);
             this.lblValorAmarillo.Name = "lblValorAmarillo";
             this.lblValorAmarillo.Size = new System.Drawing.Size(22, 25);
-            this.lblValorAmarillo.TabIndex = 7;
+            this.lblValorAmarillo.TabIndex = 9;
             this.lblValorAmarillo.Text = "0";
             this.lblValorAmarillo.UseCustomBackColor = true;
             // 
@@ -222,9 +263,9 @@
             this.panelTamanios.Controls.Add(this.lblValorMixta);
             this.panelTamanios.Controls.Add(this.lblValorChica);
             this.panelTamanios.Controls.Add(this.lblValorCanica);
-            this.panelTamanios.Location = new System.Drawing.Point(420, 45);
+            this.panelTamanios.Location = new System.Drawing.Point(570, 45);
             this.panelTamanios.Name = "panelTamanios";
-            this.panelTamanios.Size = new System.Drawing.Size(400, 90);
+            this.panelTamanios.Size = new System.Drawing.Size(260, 90);
             this.panelTamanios.TabIndex = 2;
             // 
             // lblTamanioGrande
@@ -253,7 +294,7 @@
             // 
             this.lblTamanioChica.AutoSize = true;
             this.lblTamanioChica.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblTamanioChica.Location = new System.Drawing.Point(150, 10);
+            this.lblTamanioChica.Location = new System.Drawing.Point(130, 10);
             this.lblTamanioChica.Name = "lblTamanioChica";
             this.lblTamanioChica.Size = new System.Drawing.Size(52, 19);
             this.lblTamanioChica.TabIndex = 2;
@@ -264,7 +305,7 @@
             // 
             this.lblTamanioCanica.AutoSize = true;
             this.lblTamanioCanica.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblTamanioCanica.Location = new System.Drawing.Point(150, 40);
+            this.lblTamanioCanica.Location = new System.Drawing.Point(130, 40);
             this.lblTamanioCanica.Name = "lblTamanioCanica";
             this.lblTamanioCanica.Size = new System.Drawing.Size(62, 19);
             this.lblTamanioCanica.TabIndex = 3;
@@ -300,7 +341,7 @@
             this.lblValorChica.AutoSize = true;
             this.lblValorChica.FontSize = MetroFramework.MetroLabelSize.Tall;
             this.lblValorChica.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblValorChica.Location = new System.Drawing.Point(218, 8);
+            this.lblValorChica.Location = new System.Drawing.Point(198, 8);
             this.lblValorChica.Name = "lblValorChica";
             this.lblValorChica.Size = new System.Drawing.Size(22, 25);
             this.lblValorChica.TabIndex = 6;
@@ -312,7 +353,7 @@
             this.lblValorCanica.AutoSize = true;
             this.lblValorCanica.FontSize = MetroFramework.MetroLabelSize.Tall;
             this.lblValorCanica.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblValorCanica.Location = new System.Drawing.Point(218, 38);
+            this.lblValorCanica.Location = new System.Drawing.Point(198, 38);
             this.lblValorCanica.Name = "lblValorCanica";
             this.lblValorCanica.Size = new System.Drawing.Size(22, 25);
             this.lblValorCanica.TabIndex = 7;
@@ -325,7 +366,7 @@
             this.lblMerma.FontSize = MetroFramework.MetroLabelSize.Tall;
             this.lblMerma.FontWeight = MetroFramework.MetroLabelWeight.Bold;
             this.lblMerma.ForeColor = System.Drawing.Color.DarkRed;
-            this.lblMerma.Location = new System.Drawing.Point(830, 50);
+            this.lblMerma.Location = new System.Drawing.Point(845, 50);
             this.lblMerma.Name = "lblMerma";
             this.lblMerma.Size = new System.Drawing.Size(81, 25);
             this.lblMerma.TabIndex = 3;
@@ -338,7 +379,7 @@
             this.lblValorMerma.FontSize = MetroFramework.MetroLabelSize.Tall;
             this.lblValorMerma.FontWeight = MetroFramework.MetroLabelWeight.Bold;
             this.lblValorMerma.ForeColor = System.Drawing.Color.DarkRed;
-            this.lblValorMerma.Location = new System.Drawing.Point(830, 80);
+            this.lblValorMerma.Location = new System.Drawing.Point(845, 80);
             this.lblValorMerma.Name = "lblValorMerma";
             this.lblValorMerma.Size = new System.Drawing.Size(22, 25);
             this.lblValorMerma.TabIndex = 4;
@@ -350,7 +391,7 @@
             this.lblTotal.AutoSize = true;
             this.lblTotal.FontSize = MetroFramework.MetroLabelSize.Tall;
             this.lblTotal.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblTotal.Location = new System.Drawing.Point(970, 50);
+            this.lblTotal.Location = new System.Drawing.Point(985, 50);
             this.lblTotal.Name = "lblTotal";
             this.lblTotal.Size = new System.Drawing.Size(67, 25);
             this.lblTotal.TabIndex = 5;
@@ -362,7 +403,7 @@
             this.lblValorTotal.AutoSize = true;
             this.lblValorTotal.FontSize = MetroFramework.MetroLabelSize.Tall;
             this.lblValorTotal.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblValorTotal.Location = new System.Drawing.Point(970, 80);
+            this.lblValorTotal.Location = new System.Drawing.Point(985, 80);
             this.lblValorTotal.Name = "lblValorTotal";
             this.lblValorTotal.Size = new System.Drawing.Size(22, 25);
             this.lblValorTotal.TabIndex = 6;
@@ -388,23 +429,23 @@
             this.gridDetalle.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.gridDetalle.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.gridDetalle.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridDetalle.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridDetalle.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.gridDetalle.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridDetalle.DefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridDetalle.DefaultCellStyle = dataGridViewCellStyle2;
             this.gridDetalle.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.gridDetalle.EnableHeadersVisualStyles = false;
             this.gridDetalle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -412,14 +453,14 @@
             this.gridDetalle.Location = new System.Drawing.Point(0, 156);
             this.gridDetalle.Name = "gridDetalle";
             this.gridDetalle.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridDetalle.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridDetalle.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             this.gridDetalle.RowHeadersVisible = false;
             this.gridDetalle.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridDetalle.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
@@ -439,6 +480,18 @@
             this.panelBotones.Padding = new System.Windows.Forms.Padding(10);
             this.panelBotones.Size = new System.Drawing.Size(1140, 55);
             this.panelBotones.TabIndex = 2;
+            // 
+            // cbb_temporadas
+            // 
+            this.cbb_temporadas.FormattingEnabled = true;
+            this.cbb_temporadas.ItemHeight = 23;
+            this.cbb_temporadas.Location = new System.Drawing.Point(18, 11);
+            this.cbb_temporadas.Name = "cbb_temporadas";
+            this.cbb_temporadas.PromptText = "Seleccione Temporada";
+            this.cbb_temporadas.Size = new System.Drawing.Size(182, 29);
+            this.cbb_temporadas.TabIndex = 34;
+            this.cbb_temporadas.UseSelectable = true;
+            this.cbb_temporadas.SelectionChangeCommitted += new System.EventHandler(this.cbb_temporadas_SelectionChangeCommitted);
             // 
             // btnCerrar
             // 
@@ -466,18 +519,6 @@
             this.btnExportarExcel.UseVisualStyleBackColor = true;
             this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
             // 
-            // cbb_temporadas
-            // 
-            this.cbb_temporadas.FormattingEnabled = true;
-            this.cbb_temporadas.ItemHeight = 23;
-            this.cbb_temporadas.Location = new System.Drawing.Point(18, 11);
-            this.cbb_temporadas.Name = "cbb_temporadas";
-            this.cbb_temporadas.PromptText = "Seleccione Temporada";
-            this.cbb_temporadas.Size = new System.Drawing.Size(182, 29);
-            this.cbb_temporadas.TabIndex = 34;
-            this.cbb_temporadas.UseSelectable = true;
-            this.cbb_temporadas.SelectedIndexChanged += new System.EventHandler(this.cbb_temporadas_SelectedIndexChanged);
-            // 
             // ReporteResumenFormNuevo
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -486,7 +527,7 @@
             this.Controls.Add(this.panelPrincipal);
             this.Name = "ReporteResumenFormNuevo";
             this.Style = MetroFramework.MetroColorStyle.Orange;
-            this.Text = "📊 Reporte Resumen de Materia Prima";
+            this.Text = "📊 Reporte Resumen de Inventario Cajones Industrial";
             this.Load += new System.EventHandler(this.ReporteResumenFormNuevo_Load);
             this.panelPrincipal.ResumeLayout(false);
             this.panelResumen.ResumeLayout(false);
@@ -502,17 +543,29 @@
 
         }
 
+        // ================================================================
+        // 📌 DECLARACIÓN DE CONTROLES
+        // ================================================================
+
         private System.Windows.Forms.Panel panelPrincipal;
         private System.Windows.Forms.Panel panelResumen;
         private MetroFramework.Controls.MetroLabel lblTituloResumen;
         private System.Windows.Forms.Panel panelSemaforo;
         private MetroFramework.Controls.MetroLabel lblSemaforoPendiente;
         private MetroFramework.Controls.MetroLabel lblSemaforoRojo;
-        private MetroFramework.Controls.MetroLabel lblSemaforoNaranja;
+        // ❌ ELIMINADO: private MetroFramework.Controls.MetroLabel lblSemaforoNaranja;
+        // ✅ AGREGADO: private MetroFramework.Controls.MetroLabel lblSemaforoVerde;
+        private MetroFramework.Controls.MetroLabel lblSemaforoVerde;
+        // ✅ AGREGADO: private MetroFramework.Controls.MetroLabel lblSemaforoSinAnalisis;
+        private MetroFramework.Controls.MetroLabel lblSemaforoSinAnalisis;
         private MetroFramework.Controls.MetroLabel lblSemaforoAmarillo;
         private MetroFramework.Controls.MetroLabel lblValorPendiente;
         private MetroFramework.Controls.MetroLabel lblValorRojo;
-        private MetroFramework.Controls.MetroLabel lblValorNaranja;
+        // ❌ ELIMINADO: private MetroFramework.Controls.MetroLabel lblValorNaranja;
+        // ✅ AGREGADO: private MetroFramework.Controls.MetroLabel lblValorVerde;
+        private MetroFramework.Controls.MetroLabel lblValorVerde;
+        // ✅ AGREGADO: private MetroFramework.Controls.MetroLabel lblValorSinAnalisis;
+        private MetroFramework.Controls.MetroLabel lblValorSinAnalisis;
         private MetroFramework.Controls.MetroLabel lblValorAmarillo;
         private System.Windows.Forms.Panel panelTamanios;
         private MetroFramework.Controls.MetroLabel lblTamanioGrande;
