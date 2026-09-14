@@ -33,6 +33,10 @@ namespace Almacen
                     !string.IsNullOrEmpty(var_password) &&
                     !string.IsNullOrEmpty(var_usuario) &&
                     nombreEquipo.ToUpper() == var_servidor.ToUpper())
+                //if (!string.IsNullOrEmpty(var_servidor) &&
+                //    !string.IsNullOrEmpty(var_password) &&
+                //    !string.IsNullOrEmpty(var_usuario) &&
+                //    "LOCALHOST" == var_servidor.ToUpper())
                 {
                     // ✅ INICIAR SOLO EL SERVICIO AUTOMÁTICO (SIN LOGIN, SIN FORM1)
                     string connectionString = $"Host={var_servidor};Port=5433;Username={var_usuario};Password={var_password};Database=Almacen";

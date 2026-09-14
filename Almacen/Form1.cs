@@ -2310,10 +2310,16 @@ namespace Almacen
         {
             checkFiltrarLoteCalidad.Checked = false;
             checkFiltrarSemaforoCalidad.Checked = false;
+            checkFiltrarProductorCalidad.Checked = false;  
+
             txtFiltroLoteCalidad.Clear();
+            txtFiltroProductorCalidad.Clear();  
             cmbFiltroSemaforoCalidad.SelectedIndex = -1;
+
             txtFiltroLoteCalidad.Enabled = false;
+            txtFiltroProductorCalidad.Enabled = false; 
             cmbFiltroSemaforoCalidad.Enabled = false;
+
             AplicarFiltrosCalidad();
         }
 
@@ -2332,6 +2338,10 @@ namespace Almacen
             if (checkFiltrarSemaforoCalidad.Checked && !string.IsNullOrEmpty(cmbFiltroSemaforoCalidad.Text))
             {
                 filtros.Add($"semaforo = '{cmbFiltroSemaforoCalidad.Text}'");
+            }
+            if (checkFiltrarProductorCalidad.Checked && !string.IsNullOrEmpty(txtFiltroProductorCalidad.Text))
+            {
+                filtros.Add($"productor LIKE '%{txtFiltroProductorCalidad.Text}%'");
             }
 
             dv.RowFilter = filtros.Count > 0 ? string.Join(" AND ", filtros) : "";
@@ -3345,6 +3355,22 @@ namespace Almacen
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
+        }
+
+        private void checkFiltrarProductorCalidad_CheckedChanged(object sender, EventArgs e)
+        {
+            txtFiltroProductorCalidad.Enabled = checkFiltrarProductorCalidad.Checked;
+            if (!checkFiltrarProductorCalidad.Checked)
+            {
+                txtFiltroProductorCalidad.Clear();
+                AplicarFiltrosCalidad();
+            }
+        }
+
+        private void txtFiltroProductorCalidad_TextChanged(object sender, EventArgs e)
+        {
+            if (checkFiltrarProductorCalidad.Checked)
+                AplicarFiltrosCalidad();
         }
     }
 }

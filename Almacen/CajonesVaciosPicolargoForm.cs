@@ -287,7 +287,7 @@ namespace Almacen
                 {
                     // UPDATE
                     string query = @"
-                        UPDATE 
+                        UPDATE inventario_cajones_vacios_picolargo
                         SET logo = @logo,
                             cantidad = @cantidad,
                             observaciones = @observaciones,
@@ -345,8 +345,6 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Registro creado correctamente.", "Éxito",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarDatos();
                         LimpiarCampos();
                         HabilitarCampos(false);

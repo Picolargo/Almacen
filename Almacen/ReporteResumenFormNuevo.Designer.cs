@@ -24,18 +24,12 @@
             this.panelSemaforo = new System.Windows.Forms.Panel();
             this.lblSemaforoPendiente = new MetroFramework.Controls.MetroLabel();
             this.lblSemaforoRojo = new MetroFramework.Controls.MetroLabel();
-            // ❌ ELIMINADO: lblSemaforoNaranja
-            // ✅ AGREGADO: lblSemaforoVerde
             this.lblSemaforoVerde = new MetroFramework.Controls.MetroLabel();
-            // ✅ AGREGADO: lblSemaforoSinAnalisis
             this.lblSemaforoSinAnalisis = new MetroFramework.Controls.MetroLabel();
             this.lblSemaforoAmarillo = new MetroFramework.Controls.MetroLabel();
             this.lblValorPendiente = new MetroFramework.Controls.MetroLabel();
             this.lblValorRojo = new MetroFramework.Controls.MetroLabel();
-            // ❌ ELIMINADO: lblValorNaranja
-            // ✅ AGREGADO: lblValorVerde
             this.lblValorVerde = new MetroFramework.Controls.MetroLabel();
-            // ✅ AGREGADO: lblValorSinAnalisis
             this.lblValorSinAnalisis = new MetroFramework.Controls.MetroLabel();
             this.lblValorAmarillo = new MetroFramework.Controls.MetroLabel();
             this.panelTamanios = new System.Windows.Forms.Panel();
@@ -56,7 +50,8 @@
             this.panelBotones = new System.Windows.Forms.Panel();
             this.cbb_temporadas = new MetroFramework.Controls.MetroComboBox();
             this.btnCerrar = new System.Windows.Forms.Button();
-            this.btnExportarExcel = new System.Windows.Forms.Button();
+            this.btnExportarExcel_E_S = new System.Windows.Forms.Button();
+            this.btnExportarExcel_RESUMEN = new System.Windows.Forms.Button();
             this.panelPrincipal.SuspendLayout();
             this.panelResumen.SuspendLayout();
             this.panelSemaforo.SuspendLayout();
@@ -111,17 +106,11 @@
             // 
             this.panelSemaforo.Controls.Add(this.lblSemaforoPendiente);
             this.panelSemaforo.Controls.Add(this.lblSemaforoRojo);
-            // ❌ ELIMINADO: this.panelSemaforo.Controls.Add(this.lblSemaforoNaranja);
-            // ✅ AGREGADO: this.panelSemaforo.Controls.Add(this.lblSemaforoVerde);
-            // ✅ AGREGADO: this.panelSemaforo.Controls.Add(this.lblSemaforoSinAnalisis);
             this.panelSemaforo.Controls.Add(this.lblSemaforoVerde);
             this.panelSemaforo.Controls.Add(this.lblSemaforoSinAnalisis);
             this.panelSemaforo.Controls.Add(this.lblSemaforoAmarillo);
             this.panelSemaforo.Controls.Add(this.lblValorPendiente);
             this.panelSemaforo.Controls.Add(this.lblValorRojo);
-            // ❌ ELIMINADO: this.panelSemaforo.Controls.Add(this.lblValorNaranja);
-            // ✅ AGREGADO: this.panelSemaforo.Controls.Add(this.lblValorVerde);
-            // ✅ AGREGADO: this.panelSemaforo.Controls.Add(this.lblValorSinAnalisis);
             this.panelSemaforo.Controls.Add(this.lblValorVerde);
             this.panelSemaforo.Controls.Add(this.lblValorSinAnalisis);
             this.panelSemaforo.Controls.Add(this.lblValorAmarillo);
@@ -153,26 +142,26 @@
             this.lblSemaforoRojo.Text = "ROJO";
             this.lblSemaforoRojo.UseCustomBackColor = true;
             // 
-            // ✅ NUEVO: lblSemaforoVerde
+            // lblSemaforoVerde
             // 
             this.lblSemaforoVerde.AutoSize = true;
             this.lblSemaforoVerde.FontWeight = MetroFramework.MetroLabelWeight.Bold;
             this.lblSemaforoVerde.ForeColor = System.Drawing.Color.Green;
             this.lblSemaforoVerde.Location = new System.Drawing.Point(150, 10);
             this.lblSemaforoVerde.Name = "lblSemaforoVerde";
-            this.lblSemaforoVerde.Size = new System.Drawing.Size(53, 19);
+            this.lblSemaforoVerde.Size = new System.Drawing.Size(51, 19);
             this.lblSemaforoVerde.TabIndex = 2;
             this.lblSemaforoVerde.Text = "VERDE";
             this.lblSemaforoVerde.UseCustomBackColor = true;
             // 
-            // ✅ NUEVO: lblSemaforoSinAnalisis
+            // lblSemaforoSinAnalisis
             // 
             this.lblSemaforoSinAnalisis.AutoSize = true;
             this.lblSemaforoSinAnalisis.FontWeight = MetroFramework.MetroLabelWeight.Bold;
             this.lblSemaforoSinAnalisis.ForeColor = System.Drawing.Color.Gray;
             this.lblSemaforoSinAnalisis.Location = new System.Drawing.Point(290, 10);
             this.lblSemaforoSinAnalisis.Name = "lblSemaforoSinAnalisis";
-            this.lblSemaforoSinAnalisis.Size = new System.Drawing.Size(103, 19);
+            this.lblSemaforoSinAnalisis.Size = new System.Drawing.Size(98, 19);
             this.lblSemaforoSinAnalisis.TabIndex = 3;
             this.lblSemaforoSinAnalisis.Text = "SIN ANÁLISIS";
             this.lblSemaforoSinAnalisis.UseCustomBackColor = true;
@@ -214,7 +203,7 @@
             this.lblValorRojo.Text = "0";
             this.lblValorRojo.UseCustomBackColor = true;
             // 
-            // ✅ NUEVO: lblValorVerde
+            // lblValorVerde
             // 
             this.lblValorVerde.AutoSize = true;
             this.lblValorVerde.FontSize = MetroFramework.MetroLabelSize.Tall;
@@ -227,7 +216,7 @@
             this.lblValorVerde.Text = "0";
             this.lblValorVerde.UseCustomBackColor = true;
             // 
-            // ✅ NUEVO: lblValorSinAnalisis
+            // lblValorSinAnalisis
             // 
             this.lblValorSinAnalisis.AutoSize = true;
             this.lblValorSinAnalisis.FontSize = MetroFramework.MetroLabelSize.Tall;
@@ -471,9 +460,10 @@
             // 
             this.panelBotones.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(248)))), ((int)(((byte)(255)))));
             this.panelBotones.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.panelBotones.Controls.Add(this.btnExportarExcel_RESUMEN);
             this.panelBotones.Controls.Add(this.cbb_temporadas);
             this.panelBotones.Controls.Add(this.btnCerrar);
-            this.panelBotones.Controls.Add(this.btnExportarExcel);
+            this.panelBotones.Controls.Add(this.btnExportarExcel_E_S);
             this.panelBotones.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panelBotones.Location = new System.Drawing.Point(10, 620);
             this.panelBotones.Name = "panelBotones";
@@ -506,18 +496,30 @@
             this.btnCerrar.UseVisualStyleBackColor = true;
             this.btnCerrar.Click += new System.EventHandler(this.btnCerrar_Click);
             // 
-            // btnExportarExcel
+            // btnExportarExcel_E_S
             // 
-            this.btnExportarExcel.Image = global::Almacen.Properties.Resources.file_14969617;
-            this.btnExportarExcel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnExportarExcel.Location = new System.Drawing.Point(877, 10);
-            this.btnExportarExcel.Name = "btnExportarExcel";
-            this.btnExportarExcel.Size = new System.Drawing.Size(137, 36);
-            this.btnExportarExcel.TabIndex = 32;
-            this.btnExportarExcel.Text = "EXPORTAR EXCEL";
-            this.btnExportarExcel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnExportarExcel.UseVisualStyleBackColor = true;
-            this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
+            this.btnExportarExcel_E_S.Image = global::Almacen.Properties.Resources.file_14969617;
+            this.btnExportarExcel_E_S.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnExportarExcel_E_S.Location = new System.Drawing.Point(703, 10);
+            this.btnExportarExcel_E_S.Name = "btnExportarExcel_E_S";
+            this.btnExportarExcel_E_S.Size = new System.Drawing.Size(154, 36);
+            this.btnExportarExcel_E_S.TabIndex = 32;
+            this.btnExportarExcel_E_S.Text = "EXPORTAR EXCEL ENTRADAS/SALIDAS";
+            this.btnExportarExcel_E_S.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnExportarExcel_E_S.UseVisualStyleBackColor = true;
+            this.btnExportarExcel_E_S.Click += new System.EventHandler(this.btnExportarExcel_E_S_Click);
+            // 
+            // btnExportarExcel_RESUMEN
+            // 
+            this.btnExportarExcel_RESUMEN.Image = global::Almacen.Properties.Resources.file_14969617;
+            this.btnExportarExcel_RESUMEN.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnExportarExcel_RESUMEN.Location = new System.Drawing.Point(863, 10);
+            this.btnExportarExcel_RESUMEN.Name = "btnExportarExcel_RESUMEN";
+            this.btnExportarExcel_RESUMEN.Size = new System.Drawing.Size(154, 36);
+            this.btnExportarExcel_RESUMEN.TabIndex = 35;
+            this.btnExportarExcel_RESUMEN.Text = "EXPORTAR EXCEL RESUMEN";
+            this.btnExportarExcel_RESUMEN.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnExportarExcel_RESUMEN.UseVisualStyleBackColor = true;
             // 
             // ReporteResumenFormNuevo
             // 
@@ -583,8 +585,9 @@
         private System.Windows.Forms.Panel panelGrid;
         private MetroFramework.Controls.MetroGrid gridDetalle;
         private System.Windows.Forms.Panel panelBotones;
-        private System.Windows.Forms.Button btnExportarExcel;
+        private System.Windows.Forms.Button btnExportarExcel_E_S;
         private System.Windows.Forms.Button btnCerrar;
         private MetroFramework.Controls.MetroComboBox cbb_temporadas;
+        private System.Windows.Forms.Button btnExportarExcel_RESUMEN;
     }
 }

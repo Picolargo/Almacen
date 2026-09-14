@@ -19,15 +19,15 @@ namespace Almacen
 
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle19 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle20 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle21 = new System.Windows.Forms.DataGridViewCellStyle();
-            Telerik.WinControls.UI.TableViewDefinition tableViewDefinition7 = new Telerik.WinControls.UI.TableViewDefinition();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle22 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle23 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle24 = new System.Windows.Forms.DataGridViewCellStyle();
-            Telerik.WinControls.UI.TableViewDefinition tableViewDefinition8 = new Telerik.WinControls.UI.TableViewDefinition();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            Telerik.WinControls.UI.TableViewDefinition tableViewDefinition2 = new Telerik.WinControls.UI.TableViewDefinition();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panelSuperior = new System.Windows.Forms.Panel();
+            this.btn_close = new System.Windows.Forms.Button();
             this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
             this.txtBuscar = new MetroFramework.Controls.MetroTextBox();
             this.btnExportarExcel = new MetroFramework.Controls.MetroButton();
@@ -54,11 +54,11 @@ namespace Almacen
             this.txtObservacionesSalida = new MetroFramework.Controls.MetroTextBox();
             this.btnRegistrarSalida = new System.Windows.Forms.Button();
             this.panelEntrada = new System.Windows.Forms.Panel();
+            this.CbLogoEntrada = new System.Windows.Forms.ComboBox();
             this.metroLabel3 = new MetroFramework.Controls.MetroLabel();
             this.metroLabel2 = new MetroFramework.Controls.MetroLabel();
             this.CbbProcedenciaEntrada = new System.Windows.Forms.ComboBox();
             this.CbbDestinoEntrada = new System.Windows.Forms.ComboBox();
-            this.MulticolumCbLogoEntrada = new Telerik.WinControls.UI.RadMultiColumnComboBox();
             this.lblTituloEntrada = new MetroFramework.Controls.MetroLabel();
             this.lblFechaEntrada = new MetroFramework.Controls.MetroLabel();
             this.dtpFechaEntrada = new System.Windows.Forms.DateTimePicker();
@@ -73,7 +73,7 @@ namespace Almacen
             this.nudCantidadEntrada = new System.Windows.Forms.NumericUpDown();
             this.txtObservacionesEntrada = new MetroFramework.Controls.MetroTextBox();
             this.btnRegistrarEntrada = new System.Windows.Forms.Button();
-            this.btn_close = new System.Windows.Forms.Button();
+            this.btnExportarExcel_resumen = new MetroFramework.Controls.MetroButton();
             this.panelSuperior.SuspendLayout();
             this.panelGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridMovimientos)).BeginInit();
@@ -85,14 +85,12 @@ namespace Almacen
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradasDisponibles)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidadSalida)).BeginInit();
             this.panelEntrada.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada.EditorControl)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidadEntrada)).BeginInit();
             this.SuspendLayout();
             // 
             // panelSuperior
             // 
+            this.panelSuperior.Controls.Add(this.btnExportarExcel_resumen);
             this.panelSuperior.Controls.Add(this.btn_close);
             this.panelSuperior.Controls.Add(this.lblTotalRegistros);
             this.panelSuperior.Controls.Add(this.txtBuscar);
@@ -105,6 +103,16 @@ namespace Almacen
             this.panelSuperior.Padding = new System.Windows.Forms.Padding(10, 5, 10, 5);
             this.panelSuperior.Size = new System.Drawing.Size(1360, 50);
             this.panelSuperior.TabIndex = 2;
+            // 
+            // btn_close
+            // 
+            this.btn_close.Image = global::Almacen.Properties.Resources.letter_x_16083454;
+            this.btn_close.Location = new System.Drawing.Point(1289, 5);
+            this.btn_close.Name = "btn_close";
+            this.btn_close.Size = new System.Drawing.Size(41, 37);
+            this.btn_close.TabIndex = 7;
+            this.btn_close.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_close.Click += new System.EventHandler(this.btn_close_Click);
             // 
             // lblTotalRegistros
             // 
@@ -130,10 +138,11 @@ namespace Almacen
             this.txtBuscar.CustomButton.UseSelectable = true;
             this.txtBuscar.CustomButton.Visible = false;
             this.txtBuscar.Lines = new string[0];
-            this.txtBuscar.Location = new System.Drawing.Point(521, 12);
+            this.txtBuscar.Location = new System.Drawing.Point(360, 11);
             this.txtBuscar.MaxLength = 32767;
             this.txtBuscar.Name = "txtBuscar";
             this.txtBuscar.PasswordChar = '\0';
+            this.txtBuscar.PromptText = "Buscar...";
             this.txtBuscar.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtBuscar.SelectedText = "";
             this.txtBuscar.SelectionLength = 0;
@@ -149,7 +158,7 @@ namespace Almacen
             // 
             // btnExportarExcel
             // 
-            this.btnExportarExcel.Location = new System.Drawing.Point(791, 8);
+            this.btnExportarExcel.Location = new System.Drawing.Point(634, 8);
             this.btnExportarExcel.Name = "btnExportarExcel";
             this.btnExportarExcel.Size = new System.Drawing.Size(110, 30);
             this.btnExportarExcel.TabIndex = 2;
@@ -193,22 +202,22 @@ namespace Almacen
             this.gridMovimientos.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.gridMovimientos.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.gridMovimientos.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle19.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle19.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle19.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle19.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle19.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle19.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle19.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridMovimientos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle19;
-            dataGridViewCellStyle20.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle20.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle20.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle20.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle20.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle20.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle20.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridMovimientos.DefaultCellStyle = dataGridViewCellStyle20;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridMovimientos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridMovimientos.DefaultCellStyle = dataGridViewCellStyle8;
             this.gridMovimientos.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gridMovimientos.EnableHeadersVisualStyles = false;
             this.gridMovimientos.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -217,14 +226,14 @@ namespace Almacen
             this.gridMovimientos.Name = "gridMovimientos";
             this.gridMovimientos.ReadOnly = true;
             this.gridMovimientos.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle21.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle21.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle21.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle21.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle21.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle21.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle21.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridMovimientos.RowHeadersDefaultCellStyle = dataGridViewCellStyle21;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridMovimientos.RowHeadersDefaultCellStyle = dataGridViewCellStyle9;
             this.gridMovimientos.RowHeadersVisible = false;
             this.gridMovimientos.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridMovimientos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
@@ -325,7 +334,7 @@ namespace Almacen
             this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.AllowColumnChooser = false;
             this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.EnableGrouping = false;
             this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.ShowFilteringRow = false;
-            this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.ViewDefinition = tableViewDefinition7;
+            this.MultiColumnCbLogoSegundo.EditorControl.MasterTemplate.ViewDefinition = tableViewDefinition2;
             this.MultiColumnCbLogoSegundo.EditorControl.Name = "NestedRadGridView";
             this.MultiColumnCbLogoSegundo.EditorControl.ReadOnly = true;
             this.MultiColumnCbLogoSegundo.EditorControl.ShowGroupPanel = false;
@@ -389,22 +398,22 @@ namespace Almacen
             this.gridEntradasDisponibles.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.gridEntradasDisponibles.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
             this.gridEntradasDisponibles.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle22.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle22.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle22.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle22.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle22.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle22.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle22.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridEntradasDisponibles.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle22;
-            dataGridViewCellStyle23.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle23.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle23.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle23.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle23.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle23.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle23.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gridEntradasDisponibles.DefaultCellStyle = dataGridViewCellStyle23;
+            dataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle10.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle10.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle10.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridEntradasDisponibles.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle10;
+            dataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle11.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle11.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle11.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle11.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle11.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.gridEntradasDisponibles.DefaultCellStyle = dataGridViewCellStyle11;
             this.gridEntradasDisponibles.EnableHeadersVisualStyles = false;
             this.gridEntradasDisponibles.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.gridEntradasDisponibles.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -412,14 +421,14 @@ namespace Almacen
             this.gridEntradasDisponibles.Name = "gridEntradasDisponibles";
             this.gridEntradasDisponibles.ReadOnly = true;
             this.gridEntradasDisponibles.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle24.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle24.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle24.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle24.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle24.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle24.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle24.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gridEntradasDisponibles.RowHeadersDefaultCellStyle = dataGridViewCellStyle24;
+            dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle12.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle12.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle12.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle12.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle12.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle12.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.gridEntradasDisponibles.RowHeadersDefaultCellStyle = dataGridViewCellStyle12;
             this.gridEntradasDisponibles.RowHeadersVisible = false;
             this.gridEntradasDisponibles.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridEntradasDisponibles.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
@@ -477,6 +486,7 @@ namespace Almacen
             this.txtFolioSalida.MaxLength = 32767;
             this.txtFolioSalida.Name = "txtFolioSalida";
             this.txtFolioSalida.PasswordChar = '\0';
+            this.txtFolioSalida.PromptText = "Folio";
             this.txtFolioSalida.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFolioSalida.SelectedText = "";
             this.txtFolioSalida.SelectionLength = 0;
@@ -545,6 +555,7 @@ namespace Almacen
             this.txtObservacionesSalida.MaxLength = 32767;
             this.txtObservacionesSalida.Name = "txtObservacionesSalida";
             this.txtObservacionesSalida.PasswordChar = '\0';
+            this.txtObservacionesSalida.PromptText = "Observaciones";
             this.txtObservacionesSalida.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservacionesSalida.SelectedText = "";
             this.txtObservacionesSalida.SelectionLength = 0;
@@ -575,11 +586,11 @@ namespace Almacen
             // panelEntrada
             // 
             this.panelEntrada.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(248)))), ((int)(((byte)(255)))));
+            this.panelEntrada.Controls.Add(this.CbLogoEntrada);
             this.panelEntrada.Controls.Add(this.metroLabel3);
             this.panelEntrada.Controls.Add(this.metroLabel2);
             this.panelEntrada.Controls.Add(this.CbbProcedenciaEntrada);
             this.panelEntrada.Controls.Add(this.CbbDestinoEntrada);
-            this.panelEntrada.Controls.Add(this.MulticolumCbLogoEntrada);
             this.panelEntrada.Controls.Add(this.lblTituloEntrada);
             this.panelEntrada.Controls.Add(this.lblFechaEntrada);
             this.panelEntrada.Controls.Add(this.dtpFechaEntrada);
@@ -600,6 +611,20 @@ namespace Almacen
             this.panelEntrada.Padding = new System.Windows.Forms.Padding(10);
             this.panelEntrada.Size = new System.Drawing.Size(600, 470);
             this.panelEntrada.TabIndex = 1;
+            // 
+            // CbLogoEntrada
+            // 
+            this.CbLogoEntrada.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.CbLogoEntrada.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.CbLogoEntrada.FormattingEnabled = true;
+            this.CbLogoEntrada.Items.AddRange(new object[] {
+            "Cuauhtemoc",
+            "Chihuahua",
+            "Guerrero"});
+            this.CbLogoEntrada.Location = new System.Drawing.Point(10, 225);
+            this.CbLogoEntrada.Name = "CbLogoEntrada";
+            this.CbLogoEntrada.Size = new System.Drawing.Size(186, 21);
+            this.CbLogoEntrada.TabIndex = 31;
             // 
             // metroLabel3
             // 
@@ -652,37 +677,6 @@ namespace Almacen
             this.CbbDestinoEntrada.Name = "CbbDestinoEntrada";
             this.CbbDestinoEntrada.Size = new System.Drawing.Size(250, 21);
             this.CbbDestinoEntrada.TabIndex = 27;
-            // 
-            // MulticolumCbLogoEntrada
-            // 
-            this.MulticolumCbLogoEntrada.AutoSizeDropDownHeight = true;
-            this.MulticolumCbLogoEntrada.AutoSizeDropDownToBestFit = true;
-            // 
-            // MulticolumCbLogoEntrada.NestedRadGridView
-            // 
-            this.MulticolumCbLogoEntrada.EditorControl.BackColor = System.Drawing.SystemColors.Window;
-            this.MulticolumCbLogoEntrada.EditorControl.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.MulticolumCbLogoEntrada.EditorControl.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.MulticolumCbLogoEntrada.EditorControl.Location = new System.Drawing.Point(0, 0);
-            // 
-            // 
-            // 
-            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.AllowAddNewRow = false;
-            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.AllowCellContextMenu = false;
-            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.AllowColumnChooser = false;
-            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.EnableGrouping = false;
-            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.ShowFilteringRow = false;
-            this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate.ViewDefinition = tableViewDefinition8;
-            this.MulticolumCbLogoEntrada.EditorControl.Name = "NestedRadGridView";
-            this.MulticolumCbLogoEntrada.EditorControl.ReadOnly = true;
-            this.MulticolumCbLogoEntrada.EditorControl.ShowGroupPanel = false;
-            this.MulticolumCbLogoEntrada.EditorControl.Size = new System.Drawing.Size(240, 150);
-            this.MulticolumCbLogoEntrada.EditorControl.TabIndex = 0;
-            this.MulticolumCbLogoEntrada.Location = new System.Drawing.Point(10, 225);
-            this.MulticolumCbLogoEntrada.Name = "MulticolumCbLogoEntrada";
-            this.MulticolumCbLogoEntrada.Size = new System.Drawing.Size(178, 20);
-            this.MulticolumCbLogoEntrada.TabIndex = 26;
-            this.MulticolumCbLogoEntrada.TabStop = false;
             // 
             // lblTituloEntrada
             // 
@@ -738,6 +732,7 @@ namespace Almacen
             this.txtFolioEntrada.MaxLength = 32767;
             this.txtFolioEntrada.Name = "txtFolioEntrada";
             this.txtFolioEntrada.PasswordChar = '\0';
+            this.txtFolioEntrada.PromptText = "Folio";
             this.txtFolioEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtFolioEntrada.SelectedText = "";
             this.txtFolioEntrada.SelectionLength = 0;
@@ -862,6 +857,7 @@ namespace Almacen
             this.txtObservacionesEntrada.MaxLength = 32767;
             this.txtObservacionesEntrada.Name = "txtObservacionesEntrada";
             this.txtObservacionesEntrada.PasswordChar = '\0';
+            this.txtObservacionesEntrada.PromptText = "Observaciones";
             this.txtObservacionesEntrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservacionesEntrada.SelectedText = "";
             this.txtObservacionesEntrada.SelectionLength = 0;
@@ -888,15 +884,15 @@ namespace Almacen
             this.btnRegistrarEntrada.UseVisualStyleBackColor = false;
             this.btnRegistrarEntrada.Click += new System.EventHandler(this.btnRegistrarEntrada_Click);
             // 
-            // btn_close
+            // btnExportarExcel_resumen
             // 
-            this.btn_close.Image = global::Almacen.Properties.Resources.letter_x_16083454;
-            this.btn_close.Location = new System.Drawing.Point(1289, 5);
-            this.btn_close.Name = "btn_close";
-            this.btn_close.Size = new System.Drawing.Size(41, 37);
-            this.btn_close.TabIndex = 7;
-            this.btn_close.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btn_close.Click += new System.EventHandler(this.btn_close_Click);
+            this.btnExportarExcel_resumen.Location = new System.Drawing.Point(762, 8);
+            this.btnExportarExcel_resumen.Name = "btnExportarExcel_resumen";
+            this.btnExportarExcel_resumen.Size = new System.Drawing.Size(110, 30);
+            this.btnExportarExcel_resumen.TabIndex = 8;
+            this.btnExportarExcel_resumen.Text = "📊 Excel Resumen";
+            this.btnExportarExcel_resumen.UseSelectable = true;
+            this.btnExportarExcel_resumen.Click += new System.EventHandler(this.btnExportarExcel_resumen_Click);
             // 
             // InventarioCajonesForm
             // 
@@ -924,9 +920,6 @@ namespace Almacen
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidadSalida)).EndInit();
             this.panelEntrada.ResumeLayout(false);
             this.panelEntrada.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada.EditorControl.MasterTemplate)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada.EditorControl)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.MulticolumCbLogoEntrada)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidadEntrada)).EndInit();
             this.ResumeLayout(false);
 
@@ -965,7 +958,6 @@ namespace Almacen
         private MetroFramework.Controls.MetroLabel lblCantidadEntrada;
         private System.Windows.Forms.NumericUpDown nudCantidadEntrada;
         private System.Windows.Forms.Button btnRegistrarEntrada;
-        private Telerik.WinControls.UI.RadMultiColumnComboBox MulticolumCbLogoEntrada;
 
         // Controles SALIDA
         private MetroFramework.Controls.MetroLabel lblTituloSalida;
@@ -988,5 +980,7 @@ namespace Almacen
         private MetroFramework.Controls.MetroLabel metroLabel3;
         private MetroFramework.Controls.MetroLabel metroLabel2;
         private Button btn_close;
+        private ComboBox CbLogoEntrada;
+        private MetroFramework.Controls.MetroButton btnExportarExcel_resumen;
     }
 }

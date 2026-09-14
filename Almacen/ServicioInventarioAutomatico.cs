@@ -224,11 +224,17 @@ namespace Almacen
                 if (estado.EnviadoHoy && estado.FechaEnvio == fechaHoy)
                     return;
 
-                // ✅ ENVIAR A LAS 6 PM (tolerancia 5 minutos)
-                bool esHorario = ahora.Hour == 18 && ahora.Minute <= 5;
+                // ✅ A PARTIR DE LAS 11 PM: reintentar cada minuto (el checkTimer ya
+                // corre cada 60 seg) hasta que el envío tenga éxito o termine el día.
+                // Esto cubre el caso en que el servidor pierde luz/energía justo
+                // en el intento y tarda varios minutos en volver.
+                bool esVentanaDeEnvio = ahora.Hour >= 23;
 
-                if (esHorario)
+                if (esVentanaDeEnvio)
                 {
+                    File.AppendAllText(logPath,
+                        $"[INTENTO] {ahora:yyyy-MM-dd HH:mm:ss} - Intentando envío automático (reintento programado)...{Environment.NewLine}");
+
                     EjecutarEnvio("automático");
                 }
             }
@@ -270,22 +276,16 @@ namespace Almacen
                 // ================================================================
                 string queryCajones = @"
             SELECT 
-                fecha,
-                folio,
-                productor,
-                logo,
-                tipo_almacenamiento,
-                tipo_carga,
-                movimiento_descripcion,
-                cantidad,
-                tipo_cajon,
-                destino,
-                procedencia,
-                chofer,
-                observaciones,
-                fecha_registro
-            FROM v_movimientos_cajones
-            ORDER BY fecha DESC, id_inventario DESC";
+                vr.productor,
+                COALESCE(vr.ubicacion, 'SIN UBICACIÓN') AS ubicacion,
+                SUM(vr.restante) AS cajones_totales,
+                MAX(vr.fecha_entrada) AS fecha_ultima_entrada
+            FROM v_resumen_entradas_completo vr
+            WHERE vr.restante > 0
+              AND vr.fecha_entrada IS NOT NULL
+            GROUP BY vr.productor, COALESCE(vr.ubicacion, 'SIN UBICACIÓN')
+            HAVING SUM(vr.restante) > 0
+            ORDER BY vr.productor ASC, cajones_totales DESC";
 
                 DataTable dtCajones = dbHelper.ExecuteSelectQuery(queryCajones);
 
@@ -352,7 +352,7 @@ SELECT
     os.fecha_salida AS fecha_movimiento,
     p.nombre AS productor,
     osd.logo AS logo,
-    NULL AS entrada_inicial,
+    m.entrada_cajones AS entrada_inicial,
     CASE WHEN osd.tamanio_entrada = 'GRANDE' THEN osd.cantidad_cajones ELSE 0 END AS grande,
     CASE WHEN osd.tamanio_entrada = 'MIXTA' THEN osd.cantidad_cajones ELSE 0 END AS mixta,
     CASE WHEN osd.tamanio_entrada = 'CHICA' THEN osd.cantidad_cajones ELSE 0 END AS chica,

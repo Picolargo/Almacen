@@ -72,16 +72,13 @@ namespace Almacen
             string[] headers = { "ID", "Logo", "Cantidad" };
             bool[] visibilidad = { false, true, true };
 
-            // Cargar en el de ENTRADA
-            dbHelper.LoadDataIntoMultiColumnComboBox(
-                query,
-                MulticolumCbLogoEntrada,
-                columnas,
-                headers,
-                visibilidad
-            );
-            MulticolumCbLogoEntrada.SelectedIndex = -1;
-            MulticolumCbLogoEntrada.Text = "";
+            DatabaseHelper dbHelper2 = new DatabaseHelper(connectionString);
+
+            string query2 = @"SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
+            dbHelper2.LoadDataIntoComboBox(query2, CbLogoEntrada, "logo", "id_cajon_vacio");
+
+            CbLogoEntrada.SelectedIndex = -1;
+            CbLogoEntrada.Text = "";
 
             // Cargar en el de SALIDA (segundo)
             dbHelper.LoadDataIntoMultiColumnComboBox(
@@ -545,33 +542,37 @@ namespace Almacen
         {
             try
             {
+                // En CargarInventario()
                 string query = @"
-            SELECT 
-                id_inventario,
-                fecha,
-                folio,
-                productor,
-                logo,
-                tipo_almacenamiento,
-                tipo_movimiento,
-                entrada,
-                salida,
-                tipo_carga,
-                tipo_cajon,
-                movimiento_descripcion,
-                CASE 
-                    WHEN tipo_movimiento = 'ENTRADA' THEN entrada
-                    ELSE salida
-                END AS cantidad,
-                destino,
-                procedencia,
-                chofer,
-                observaciones,
-                fecha_registro,
-                folio_origen,
-                id_entrada_origen           -- ✅ AGREGAR ESTA COLUMNA
-            FROM v_movimientos_cajones
-            ORDER BY fecha DESC, id_inventario DESC";
+    SELECT 
+        id_inventario,
+        fecha,
+        folio,
+        productor,
+        id_productor,
+        id_variedad,        -- ✅ ya viene de la vista
+        variedad,           -- ✅ ya viene de la vista
+        logo,
+        tipo_almacenamiento,
+        tipo_movimiento,
+        entrada,
+        salida,
+        tipo_carga,
+        tipo_cajon,
+        movimiento_descripcion,
+        CASE 
+            WHEN tipo_movimiento = 'ENTRADA' THEN entrada
+            ELSE salida
+        END AS cantidad,
+        destino,
+        procedencia,
+        chofer,
+        observaciones,
+        fecha_registro,
+        folio_origen,
+        id_entrada_origen
+    FROM v_movimientos_cajones
+    ORDER BY fecha DESC, id_inventario DESC";
 
                 dtInventario = dbHelper.ExecuteSelectQuery(query);
 
@@ -612,22 +613,24 @@ namespace Almacen
 
             var columns = new (string name, string header, string property, int fillWeight, bool visible)[]
             {
-                ("id_inventario", "ID", "id_inventario", 0, false),
-                ("fecha", "Fecha", "fecha", 8, true),
-                ("folio", "Folio", "folio", 8, true),
-                ("productor", "Productor", "productor", 12, true),
-                ("logo", "Logo", "logo", 10, true),
-                ("tipo_almacenamiento", "Tipo", "tipo_almacenamiento", 8, true),
-                ("tipo_carga", "Tipo Carga", "tipo_carga", 8, true),
-                ("movimiento_descripcion", "Movimiento", "movimiento_descripcion", 10, true),
-                ("cantidad", "Cantidad", "cantidad", 6, true),
-                ("tipo_cajon", "Tipo Cajón", "tipo_cajon", 8, true),
-                ("destino", "Destino", "destino", 10, true),
-                ("procedencia", "Procedencia", "procedencia", 10, true),
-                ("chofer", "Chofer", "chofer", 10, true),
-                ("observaciones", "Observaciones", "observaciones", 10, true),
-                ("fecha_registro", "Registro", "fecha_registro", 10, true),
-                ("folio_origen", "Folio Origen", "folio_origen", 8, true)
+        ("id_inventario", "ID", "id_inventario", 0, false),
+        ("id_productor", "ID Productor", "id_productor", 0, false),
+        ("fecha", "Fecha", "fecha", 8, true),
+        ("folio", "Folio", "folio", 8, true),
+        ("productor", "Productor", "productor", 12, true),
+        ("variedad", "Variedad", "variedad", 10, true), // ✅ NUEVA COLUMNA
+        ("logo", "Logo", "logo", 10, true),
+        ("tipo_almacenamiento", "Tipo", "tipo_almacenamiento", 8, true),
+        ("tipo_carga", "Tipo Carga", "tipo_carga", 8, true),
+        ("movimiento_descripcion", "Movimiento", "movimiento_descripcion", 10, true),
+        ("cantidad", "Cantidad", "cantidad", 6, true),
+        ("tipo_cajon", "Tipo Cajón", "tipo_cajon", 8, true),
+        ("destino", "Destino", "destino", 10, true),
+        ("procedencia", "Procedencia", "procedencia", 10, true),
+        ("chofer", "Chofer", "chofer", 10, true),
+        ("observaciones", "Observaciones", "observaciones", 10, true),
+        ("fecha_registro", "Registro", "fecha_registro", 10, true),
+        ("folio_origen", "Folio Origen", "folio_origen", 8, true)
             };
 
             foreach (var col in columns)
@@ -703,7 +706,7 @@ namespace Almacen
                 }
                 // Para VACIOS, almacenamiento queda como DBNull.Value (NULL en la BD)
 
-                string logo = MulticolumCbLogoEntrada.Text;
+                string logo = CbLogoEntrada.Text;
                 int idChofer = cmbChoferEntrada.SelectedIndex >= 0 ? Convert.ToInt32(cmbChoferEntrada.SelectedValue) : 0;
                 string chofer = cmbChoferEntrada.Text.Trim();
                 string destino = CbbDestinoEntrada.Text.Trim();
@@ -1276,11 +1279,11 @@ namespace Almacen
                 }
             }
 
-            if (string.IsNullOrWhiteSpace(MulticolumCbLogoEntrada.Text))
+            if (string.IsNullOrWhiteSpace(CbLogoEntrada.Text))
             {
                 MetroMessageBox.Show(this, "El logo es obligatorio.",
                     "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                MulticolumCbLogoEntrada.Focus();
+                CbLogoEntrada.Focus();
                 return false;
             }
 
@@ -1386,8 +1389,8 @@ namespace Almacen
             cmbProductorEntrada.SelectedIndex = -1;
             cmbTipoEntrada.SelectedIndex = -1;
             cmbAlmacenamientoEntrada.SelectedIndex = -1;
-            MulticolumCbLogoEntrada.SelectedIndex = -1;
-            MulticolumCbLogoEntrada.Text = "";
+            CbLogoEntrada.SelectedIndex = -1;
+            CbLogoEntrada.Text = "";
             cmbVariedadEntrada.SelectedIndex = -1;
             cmbChoferEntrada.SelectedIndex = -1;
             cmbChoferEntrada.Text = "";
@@ -1450,23 +1453,43 @@ namespace Almacen
 
         private void btnRegistrarSalida_Click(object sender, EventArgs e)
         {
+            //int cantidadDisponible = 0;
 
-            DialogResult confirm = MessageBox.Show(
-                $"Entrada seleccionada:\n\n" +
-                    $"Folio: {folio_global}\n" +
-                    $"Productor: {productor_global}\n" +
-                    $"Logo: {logo_global}\n" +
-                    $"Disponible: {saldoDisponible_global}\n" +
-                    $"Tipo: {tipoCajon_global}\n" +
-                    $"Destino (Salida): {procedenciaSalida_global}\n" +
-                    $"Procedencia (Salida): {destinoSalida_global}\n\n" +
-                "¿Está seguro de procesar esta salida?\n\n" +
-                "Esta acción no se puede deshacer.",
-                "Confirmar Salida",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            //// Primero intentar con SelectedItem
+            //DataRowView drvLogo = MultiColumnCbLogoSegundo.SelectedItem as DataRowView;
+            //if (drvLogo != null && drvLogo.Row.Table.Columns.Contains("cantidad") && drvLogo["cantidad"] != DBNull.Value)
+            //{
+            //    cantidadDisponible = Convert.ToInt32(drvLogo["cantidad"]);
+            //}
+            //else
+            //{
+            //    // Si SelectedItem es null, buscar en el DataSource
+            //    DataTable dt = MultiColumnCbLogoSegundo.DataSource as DataTable;
+            //    if (dt != null && dt.Rows.Count > 0)
+            //    {
+            //        DataRow[] rows = dt.Select($"logo = '{logoSeleccionado.Replace("'", "''")}'");
+            //        if (rows.Length > 0)
+            //        {
+            //            cantidadDisponible = Convert.ToInt32(rows[0]["cantidad"]);
+            //        }
+            //    }
+            //}
+            //DialogResult confirm = MessageBox.Show(
+            //    $"Entrada seleccionada:\n\n" +
+            //        $"Folio: {txtFolioSalida.Text.Trim()}\n" +
+            //        $"Productor: {cmbProductorSalida.SelectedItem?.ToString() ?? ""}\n" +
+            //        $"Logo: {MultiColumnCbLogoSegundo.Text.Trim() ?? ""}\n" +
+            //        $"Disponible: {cantidadDisponible.ToString()}\n" +
+            //        $"Tipo: {cmbTipoSalida.SelectedItem?.ToString() ?? ""}\n" +
+            //        $"Destino (Salida): {procedenciaSalida_global}\n" +
+            //        $"Procedencia (Salida): {destinoSalida_global}\n\n" +
+            //    "¿Está seguro de procesar esta salida?\n\n" +
+            //    "Esta acción no se puede deshacer.",
+            //    "Confirmar Salida",
+            //    MessageBoxButtons.YesNo, MessageBoxIcon.Warning); 
 
-            if (confirm != DialogResult.Yes)
-                return;
+            //if (confirm != DialogResult.Yes)
+            //    return;
             RegistrarSalida();
             if (this.Owner is Form1 form1)
             {
@@ -1515,28 +1538,29 @@ namespace Almacen
                     using (var package = new ExcelPackage())
                     {
                         var worksheet = package.Workbook.Worksheets.Add("INVENTARIO");
+
                         // ===== TÍTULO =====
                         worksheet.Cells["A1"].Value = "📦 INVENTARIO DE CAJONES DE REFRIGERACIÓN RENTADA";
-                        worksheet.Cells["A1:O1"].Merge = true;
+                        worksheet.Cells["A1:P1"].Merge = true;  // ✅ CAMBIADO DE O1 A P1
                         worksheet.Cells["A1"].Style.Font.Size = 16;
                         worksheet.Cells["A1"].Style.Font.Bold = true;
                         worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                         // ===== SUBTÍTULO CON FECHA =====
                         worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
-                        worksheet.Cells["A2:O2"].Merge = true;
+                        worksheet.Cells["A2:P2"].Merge = true;  // ✅ CAMBIADO DE O2 A P2
                         worksheet.Cells["A2"].Style.Font.Size = 10;
                         worksheet.Cells["A2"].Style.Font.Italic = true;
 
                         // ===== ENCABEZADOS =====
                         string[] headers = {
-                    "Fecha", "Folio", "Productor", "Logo", "Tipo",
+                    "Fecha", "Folio", "Productor", "Variedad", "Logo", "Tipo",   // ✅ "Variedad" agregado
                     "Tipo Carga", "Movimiento", "Cantidad", "Tipo Cajón",
                     "Destino", "Procedencia", "Chofer", "Observaciones", "Registro"
                 };
 
                         string[] properties = {
-                    "fecha", "folio", "productor", "logo", "tipo_almacenamiento",
+                    "fecha", "folio", "productor", "variedad", "logo", "tipo_almacenamiento",   // ✅ "variedad" agregado
                     "tipo_carga", "movimiento_descripcion", "cantidad", "tipo_cajon",
                     "destino", "procedencia", "chofer", "observaciones", "fecha_registro"
                 };
@@ -1576,18 +1600,18 @@ namespace Almacen
                                         if (i == 0 && value is DateTime)
                                         {
                                             cell.Value = Convert.ToDateTime(value);
-                                            cell.Style.Numberformat.Format = "dd/MM/yyyy";  // ← FORMATO FECHA
+                                            cell.Style.Numberformat.Format = "dd/MM/yyyy";
                                             cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                                         }
-                                        // ✅ COLUMNA REGISTRO (índice 13) - Fecha y hora
-                                        else if (i == 13 && value is DateTime)
+                                        // ✅ COLUMNA REGISTRO (índice 14) - Fecha y hora
+                                        else if (i == 14 && value is DateTime)
                                         {
                                             cell.Value = Convert.ToDateTime(value);
-                                            cell.Style.Numberformat.Format = "dd/MM/yyyy HH:mm";  // ← FORMATO FECHA Y HORA
+                                            cell.Style.Numberformat.Format = "dd/MM/yyyy HH:mm";
                                             cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                                         }
-                                        // ✅ COLUMNA CANTIDAD (índice 7) - Número
-                                        else if (i == 7 && (value is int || value is decimal))
+                                        // ✅ COLUMNA CANTIDAD (índice 8) - Número
+                                        else if (i == 8 && (value is int || value is decimal || value is long))
                                         {
                                             cell.Value = value;
                                             cell.Style.Numberformat.Format = "#,##0";
@@ -1608,7 +1632,7 @@ namespace Almacen
                         // ===== AJUSTAR COLUMNAS =====
                         worksheet.Cells.AutoFitColumns();
 
-                        // ===== CONGELAR PANEL (opcional) =====
+                        // ===== CONGELAR PANEL =====
                         worksheet.View.FreezePanes(rowHeader + 1, 1);
 
                         package.SaveAs(new FileInfo(saveFileDialog.FileName));
@@ -1881,7 +1905,7 @@ namespace Almacen
         {
             try
             {
-                // ✅ Eliminar el saldo actual del productor para ese logo/tipo
+                // ✅ Eliminar el saldo actual del productor para ese logo Y TIPO DE ALMACENAMIENTO
                 string queryDelete = @"
             DELETE FROM inventario_saldos 
             WHERE id_productor = @idProductor 
@@ -1897,7 +1921,7 @@ namespace Almacen
 
                 dbHelper.ExecuteNonQuery(queryDelete, deleteParams);
 
-                // ✅ Recalcular el saldo desde inventario_cajones
+                // ✅ Recalcular el saldo desde inventario_cajones, FILTRANDO POR TIPO DE ALMACENAMIENTO
                 string queryInsert = @"
             INSERT INTO inventario_saldos (id_productor, logo, tipo_almacenamiento, 
                                            cajones_llenos, cajones_vacios, 
@@ -1939,6 +1963,7 @@ namespace Almacen
             FROM inventario_cajones ic
             WHERE ic.id_productor = @idProductor
               AND ic.logo = @logo
+              AND COALESCE(ic.tipo_almacenamiento, '') = COALESCE(@tipoAlmacenamiento, '') -- ✅ FILTRO AÑADIDO
             GROUP BY ic.id_productor, ic.logo";
 
                 NpgsqlParameter[] insertParams = new NpgsqlParameter[]
@@ -1952,7 +1977,6 @@ namespace Almacen
             }
             catch (Exception ex)
             {
-                // Log del error pero no interrumpir la operación principal
                 System.Diagnostics.Debug.WriteLine($"Error al recalcular saldos: {ex.Message}");
             }
         }
@@ -1977,6 +2001,180 @@ namespace Almacen
         private void btn_close_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void btnExportarExcel_resumen_Click(object sender, EventArgs e)
+        {
+            ExportarExcelResumen();
+        }
+        private void ExportarExcelResumen()
+        {
+            try
+            {
+                // ===== 1. CONSULTA SQL =====
+                string query = @"
+            SELECT 
+                vr.productor,
+                COALESCE(vr.ubicacion, 'SIN UBICACIÓN') AS ubicacion,
+                SUM(vr.restante) AS cajones_totales,
+                MAX(vr.fecha_entrada) AS fecha_ultima_entrada
+            FROM v_resumen_entradas_completo vr
+            WHERE vr.restante > 0
+              AND vr.fecha_entrada IS NOT NULL
+            GROUP BY vr.productor, COALESCE(vr.ubicacion, 'SIN UBICACIÓN')
+            HAVING SUM(vr.restante) > 0
+            ORDER BY vr.productor ASC, cajones_totales DESC";
+
+                DataTable dtResumen = dbHelper.ExecuteSelectQuery(query);
+
+                if (dtResumen == null || dtResumen.Rows.Count == 0)
+                {
+                    MetroMessageBox.Show(this, "No hay datos con saldo disponible para exportar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // ===== 2. DIÁLOGO PARA GUARDAR =====
+                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                saveFileDialog.Filter = "Libro de Excel|*.xlsx";
+                saveFileDialog.Title = "Exportar Resumen de Cajones por Productor y Ubicación";
+                saveFileDialog.FileName = $"Resumen_Cajones_Productor_Ubicacion_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                ExcelPackage.License.SetNonCommercialPersonal("Inventario_Resumen_Productor");
+
+                using (var package = new ExcelPackage())
+                {
+                    var worksheet = package.Workbook.Worksheets.Add("RESUMEN");
+
+                    // ===== 3. TÍTULO =====
+                    worksheet.Cells["A1"].Value = "📊 RESUMEN DE CAJONES POR PRODUCTOR Y UBICACIÓN";
+                    worksheet.Cells["A1:D1"].Merge = true;
+                    worksheet.Cells["A1"].Style.Font.Size = 16;
+                    worksheet.Cells["A1"].Style.Font.Bold = true;
+                    worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                    worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+
+                    // ===== 4. SUBTÍTULO =====
+                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                    worksheet.Cells["A2:D2"].Merge = true;
+                    worksheet.Cells["A2"].Style.Font.Size = 10;
+                    worksheet.Cells["A2"].Style.Font.Italic = true;
+                    worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+                    // ===== 5. ENCABEZADOS =====
+                    string[] headers = { "Productor", "Ubicación", "Cajones (Saldo Actual)", "Última Entrada" };
+                    int rowHeader = 4;
+
+                    for (int i = 0; i < headers.Length; i++)
+                    {
+                        var cell = worksheet.Cells[rowHeader, i + 1];
+                        cell.Value = headers[i];
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.Size = 11;
+                        cell.Style.Font.Color.SetColor(Color.White);
+                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        cell.Style.WrapText = true;
+                    }
+                    worksheet.Row(rowHeader).Height = 30;
+
+                    // ===== 6. DATOS =====
+                    int rowData = rowHeader + 1;
+                    int totalCajones = 0;
+
+                    foreach (DataRow row in dtResumen.Rows)
+                    {
+                        string productor = row["productor"]?.ToString() ?? "";
+                        string ubicacion = row["ubicacion"]?.ToString() ?? "";
+                        int cajones = row["cajones_totales"] != DBNull.Value ? Convert.ToInt32(row["cajones_totales"]) : 0;
+                        DateTime? fechaUltima = row["fecha_ultima_entrada"] != DBNull.Value
+                            ? Convert.ToDateTime(row["fecha_ultima_entrada"])
+                            : (DateTime?)null;
+
+                        totalCajones += cajones;
+
+                        // Productor
+                        worksheet.Cells[rowData, 1].Value = productor;
+                        worksheet.Cells[rowData, 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // Ubicación
+                        worksheet.Cells[rowData, 2].Value = ubicacion;
+                        worksheet.Cells[rowData, 2].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // Cajones
+                        worksheet.Cells[rowData, 3].Value = cajones;
+                        worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
+                        worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells[rowData, 3].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // Última entrada
+                        if (fechaUltima.HasValue)
+                        {
+                            worksheet.Cells[rowData, 4].Value = fechaUltima.Value;
+                            worksheet.Cells[rowData, 4].Style.Numberformat.Format = "dd/MM/yyyy";
+                            worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        }
+                        else
+                        {
+                            worksheet.Cells[rowData, 4].Value = "N/A";
+                            worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        }
+                        worksheet.Cells[rowData, 4].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        rowData++;
+                    }
+
+                    // ===== 7. FILA DE TOTALES =====
+                    rowData++; // Fila en blanco
+
+                    worksheet.Cells[rowData, 1].Value = "TOTAL";
+                    worksheet.Cells[rowData, 1].Style.Font.Bold = true;
+                    worksheet.Cells[rowData, 1].Style.Font.Size = 12;
+                    worksheet.Cells[rowData, 2].Value = $"Productores: {dtResumen.Rows.Count}";
+                    worksheet.Cells[rowData, 2].Style.Font.Bold = true;
+                    worksheet.Cells[rowData, 3].Value = totalCajones;
+                    worksheet.Cells[rowData, 3].Style.Font.Bold = true;
+                    worksheet.Cells[rowData, 3].Style.Font.Size = 12;
+                    worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
+                    worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[rowData, 3].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells[rowData, 3].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+
+                    // Bordes para la fila de totales
+                    for (int col = 1; col <= 4; col++)
+                    {
+                        worksheet.Cells[rowData, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                    }
+
+                    // ===== 8. AJUSTAR COLUMNAS =====
+                    worksheet.Column(1).Width = 35; // Productor
+                    worksheet.Column(2).Width = 25; // Ubicación
+                    worksheet.Column(3).Width = 22; // Cajones
+                    worksheet.Column(4).Width = 18; // Fecha
+
+                    // ===== 9. CONGELAR ENCABEZADO =====
+                    worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                    // ===== 10. GUARDAR =====
+                    package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                }
+
+                MetroMessageBox.Show(this, "✅ Resumen exportado correctamente a Excel.",
+                    "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar resumen: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

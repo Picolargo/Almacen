@@ -294,7 +294,7 @@ SELECT
     os.fecha_salida AS fecha_movimiento,
     p.nombre AS productor,
     osd.logo AS logo,
-    NULL AS entrada_inicial,
+    m.entrada_cajones AS entrada_inicial,
     CASE WHEN osd.tamanio_entrada = 'GRANDE' THEN osd.cantidad_cajones ELSE 0 END AS grande,
     CASE WHEN osd.tamanio_entrada = 'MIXTA' THEN osd.cantidad_cajones ELSE 0 END AS mixta,
     CASE WHEN osd.tamanio_entrada = 'CHICA' THEN osd.cantidad_cajones ELSE 0 END AS chica,
@@ -458,7 +458,7 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
         // 📊 EXPORTAR A EXCEL
         // ================================================================
 
-        private void btnExportarExcel_Click(object sender, EventArgs e)
+        private void btnExportarExcel_E_S_Click(object sender, EventArgs e)
         {
             try
             {
@@ -507,7 +507,17 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                             // ============================================================
                             // 📊 SEMÁFOROS Y TAMAÑOS (solo ENTRADAS)
                             // ============================================================
-                            int rowResumen = 4;
+                            worksheet.Cells["A4"].Value = "Totales por Semáforo";
+                            worksheet.Cells["A4:E4"].Merge = true;
+                            worksheet.Cells["A4"].Style.Font.Bold = true;
+                            worksheet.Cells["A4"].Style.Font.Size = 12;
+                            worksheet.Cells["A4"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            worksheet.Cells["A4"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
+                            worksheet.Cells["A4"].Style.Font.Color.SetColor(Color.White);
+                            worksheet.Cells["A4"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells["A4:E4"].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            int rowResumen = 5;
 
                             // Obtener valores de entrada
                             int pendiente = string.IsNullOrEmpty(lblValorPendiente.Text) ? 0 : Convert.ToInt32(lblValorPendiente.Text.Replace(",", ""));
@@ -524,7 +534,7 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                             int totalGeneral = string.IsNullOrEmpty(lblValorTotal.Text) ? 0 : Convert.ToInt32(lblValorTotal.Text.Replace(",", ""));
 
                             // ✅ SEMÁFOROS - AHORA CON VERDE Y SIN ANÁLISIS
-                            string[] semaforos = { "PENDIENTE", "ROJO", "AMARILLO", "VERDE", "SIN ANÁLISIS" };
+                            string[] semaforos = { "PENDIENTE DE ANÁLISIS", "ROJO", "AMARILLO", "VERDE", "PRODUCTORES SIN ANALIZAR" };
                             int[] valoresSemaforos = { pendiente, rojo, amarillo, verde, sinAnalisis };
                             Color[] coloresSemaforos = {
                                 Color.FromArgb(255, 255, 200),  // PENDIENTE
@@ -556,13 +566,23 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                                 worksheet.Cells[rowResumen + 1, col].Style.Numberformat.Format = "#,##0";
                             }
 
+                            worksheet.Cells["G4"].Value = "Totales por Tamaño";
+                            worksheet.Cells["G4:J4"].Merge = true;
+                            worksheet.Cells["G4"].Style.Font.Bold = true;
+                            worksheet.Cells["G4"].Style.Font.Size = 12;
+                            worksheet.Cells["G4"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            worksheet.Cells["G4"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
+                            worksheet.Cells["G4"].Style.Font.Color.SetColor(Color.White);
+                            worksheet.Cells["G4"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells["G4:J4"].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
                             // TAMAÑOS (solo ENTRADAS)
                             string[] tamanios = { "GRANDE", "MIXTA", "CHICA", "CANICA", "MERMA", "TOTAL" };
                             int[] valoresTamanios = { grande, mixta, chica, canica, mermaVal, totalGeneral };
 
                             for (int i = 0; i < tamanios.Length; i++)
                             {
-                                int col = i + 6; // Ahora comienza en la columna 6
+                                int col = i + 7; // Ahora comienza en la columna 7
                                 worksheet.Cells[rowResumen, col].Value = tamanios[i];
                                 worksheet.Cells[rowResumen, col].Style.Font.Bold = true;
                                 worksheet.Cells[rowResumen, col].Style.Font.Size = 10;
@@ -655,6 +675,11 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                                 else if (tipo == "SALIDA")
                                 {
                                     totalSalidas++;
+                                    entradaInicialVal = dr["entrada_inicial"] != DBNull.Value ? Convert.ToInt32(dr["entrada_inicial"]) : 0;
+                                    grandeVal = Convert.ToInt32(dr["grande"]);
+                                    mixtaVal = Convert.ToInt32(dr["mixta"]);
+                                    chicaVal = Convert.ToInt32(dr["chica"]);
+                                    canicaVal = Convert.ToInt32(dr["canica"]);
                                     costoVal = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
                                     totalCostoGeneral += costoVal;
                                 }

@@ -166,5 +166,65 @@ namespace Almacen.Properties {
                 this["InventarioEnviadoHoy"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string EnviadoHoy_Global {
+            get {
+                return ((string)(this["EnviadoHoy_Global"]));
+            }
+            set {
+                this["EnviadoHoy_Global"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string FechaEnvio_Global {
+            get {
+                return ((string)(this["FechaEnvio_Global"]));
+            }
+            set {
+                this["FechaEnvio_Global"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string UltimaEjecucion_Global {
+            get {
+                return ((string)(this["UltimaEjecucion_Global"]));
+            }
+            set {
+                this["UltimaEjecucion_Global"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool NotificacionMostradaHoy_Global {
+            get {
+                return ((bool)(this["NotificacionMostradaHoy_Global"]));
+            }
+            set {
+                this["NotificacionMostradaHoy_Global"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string FechaNotificacion_Global {
+            get {
+                return ((string)(this["FechaNotificacion_Global"]));
+            }
+            set {
+                this["FechaNotificacion_Global"] = value;
+            }
+        }
     }
 }

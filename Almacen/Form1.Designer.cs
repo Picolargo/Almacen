@@ -166,6 +166,8 @@ namespace Almacen
             this.toolStripMenuItem8 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem9 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip = new MetroFramework.Components.MetroToolTip();
+            this.txtFiltroProductorCalidad = new MetroFramework.Controls.MetroTextBox();
+            this.checkFiltrarProductorCalidad = new MetroFramework.Controls.MetroCheckBox();
             this.tab_principal.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -618,7 +620,7 @@ namespace Almacen
             this.materialTabSelector1.BaseTabControl = this.tap_cajones;
             this.materialTabSelector1.CharacterCasing = MaterialSkin.Controls.MaterialTabSelector.CustomCharacterCasing.Normal;
             this.materialTabSelector1.Depth = 0;
-            this.materialTabSelector1.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.materialTabSelector1.Font = new System.Drawing.Font("Roboto", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.materialTabSelector1.Location = new System.Drawing.Point(33, 832);
             this.materialTabSelector1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialTabSelector1.Name = "materialTabSelector1";
@@ -1040,7 +1042,7 @@ namespace Almacen
             // 
             this.dt_final_MP.Enabled = false;
             this.dt_final_MP.Location = new System.Drawing.Point(661, 76);
-            this.dt_final_MP.MinimumSize = new System.Drawing.Size(4, 29);
+            this.dt_final_MP.MinimumSize = new System.Drawing.Size(0, 29);
             this.dt_final_MP.Name = "dt_final_MP";
             this.dt_final_MP.Size = new System.Drawing.Size(200, 29);
             this.dt_final_MP.TabIndex = 13;
@@ -1059,7 +1061,7 @@ namespace Almacen
             // 
             this.dt_inicio_MP.Enabled = false;
             this.dt_inicio_MP.Location = new System.Drawing.Point(661, 41);
-            this.dt_inicio_MP.MinimumSize = new System.Drawing.Size(4, 29);
+            this.dt_inicio_MP.MinimumSize = new System.Drawing.Size(0, 29);
             this.dt_inicio_MP.Name = "dt_inicio_MP";
             this.dt_inicio_MP.Size = new System.Drawing.Size(200, 29);
             this.dt_inicio_MP.TabIndex = 11;
@@ -1319,6 +1321,8 @@ namespace Almacen
             // 
             // panelFiltrosCalidad
             // 
+            this.panelFiltrosCalidad.Controls.Add(this.checkFiltrarProductorCalidad);
+            this.panelFiltrosCalidad.Controls.Add(this.txtFiltroProductorCalidad);
             this.panelFiltrosCalidad.Controls.Add(this.btnExportarExcelCalidad);
             this.panelFiltrosCalidad.Controls.Add(this.btnRefrescarCalidad);
             this.panelFiltrosCalidad.Controls.Add(this.btnLimpiarFiltrosCalidad);
@@ -1336,9 +1340,9 @@ namespace Almacen
             // 
             // btnExportarExcelCalidad
             // 
-            this.btnExportarExcelCalidad.Location = new System.Drawing.Point(494, 43);
+            this.btnExportarExcelCalidad.Location = new System.Drawing.Point(474, 75);
             this.btnExportarExcelCalidad.Name = "btnExportarExcelCalidad";
-            this.btnExportarExcelCalidad.Size = new System.Drawing.Size(90, 25);
+            this.btnExportarExcelCalidad.Size = new System.Drawing.Size(80, 25);
             this.btnExportarExcelCalidad.TabIndex = 7;
             this.btnExportarExcelCalidad.Text = "📊 Excel";
             this.btnExportarExcelCalidad.UseSelectable = true;
@@ -1346,7 +1350,7 @@ namespace Almacen
             // 
             // btnRefrescarCalidad
             // 
-            this.btnRefrescarCalidad.Location = new System.Drawing.Point(404, 43);
+            this.btnRefrescarCalidad.Location = new System.Drawing.Point(474, 44);
             this.btnRefrescarCalidad.Name = "btnRefrescarCalidad";
             this.btnRefrescarCalidad.Size = new System.Drawing.Size(80, 25);
             this.btnRefrescarCalidad.TabIndex = 6;
@@ -1356,7 +1360,7 @@ namespace Almacen
             // 
             // btnLimpiarFiltrosCalidad
             // 
-            this.btnLimpiarFiltrosCalidad.Location = new System.Drawing.Point(314, 43);
+            this.btnLimpiarFiltrosCalidad.Location = new System.Drawing.Point(474, 13);
             this.btnLimpiarFiltrosCalidad.Name = "btnLimpiarFiltrosCalidad";
             this.btnLimpiarFiltrosCalidad.Size = new System.Drawing.Size(80, 25);
             this.btnLimpiarFiltrosCalidad.TabIndex = 5;
@@ -1375,7 +1379,7 @@ namespace Almacen
             "NARANJA",
             "ROJO",
             "EN ESPERA DE ANALISIS"});
-            this.cmbFiltroSemaforoCalidad.Location = new System.Drawing.Point(158, 43);
+            this.cmbFiltroSemaforoCalidad.Location = new System.Drawing.Point(296, 46);
             this.cmbFiltroSemaforoCalidad.Name = "cmbFiltroSemaforoCalidad";
             this.cmbFiltroSemaforoCalidad.Size = new System.Drawing.Size(150, 29);
             this.cmbFiltroSemaforoCalidad.TabIndex = 4;
@@ -1385,7 +1389,7 @@ namespace Almacen
             // checkFiltrarSemaforoCalidad
             // 
             this.checkFiltrarSemaforoCalidad.AutoSize = true;
-            this.checkFiltrarSemaforoCalidad.Location = new System.Drawing.Point(158, 16);
+            this.checkFiltrarSemaforoCalidad.Location = new System.Drawing.Point(296, 19);
             this.checkFiltrarSemaforoCalidad.Name = "checkFiltrarSemaforoCalidad";
             this.checkFiltrarSemaforoCalidad.Size = new System.Drawing.Size(128, 15);
             this.checkFiltrarSemaforoCalidad.TabIndex = 3;
@@ -1409,7 +1413,7 @@ namespace Almacen
             this.txtFiltroLoteCalidad.CustomButton.Visible = false;
             this.txtFiltroLoteCalidad.Enabled = false;
             this.txtFiltroLoteCalidad.Lines = new string[0];
-            this.txtFiltroLoteCalidad.Location = new System.Drawing.Point(18, 43);
+            this.txtFiltroLoteCalidad.Location = new System.Drawing.Point(156, 46);
             this.txtFiltroLoteCalidad.MaxLength = 32767;
             this.txtFiltroLoteCalidad.Name = "txtFiltroLoteCalidad";
             this.txtFiltroLoteCalidad.PasswordChar = '\0';
@@ -1430,7 +1434,7 @@ namespace Almacen
             // checkFiltrarLoteCalidad
             // 
             this.checkFiltrarLoteCalidad.AutoSize = true;
-            this.checkFiltrarLoteCalidad.Location = new System.Drawing.Point(18, 16);
+            this.checkFiltrarLoteCalidad.Location = new System.Drawing.Point(156, 19);
             this.checkFiltrarLoteCalidad.Name = "checkFiltrarLoteCalidad";
             this.checkFiltrarLoteCalidad.Size = new System.Drawing.Size(100, 15);
             this.checkFiltrarLoteCalidad.TabIndex = 1;
@@ -1929,6 +1933,51 @@ namespace Almacen
             this.toolTip.StyleManager = null;
             this.toolTip.Theme = MetroFramework.MetroThemeStyle.Light;
             // 
+            // txtFiltroProductorCalidad
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroProductorCalidad.CustomButton.Image = null;
+            this.txtFiltroProductorCalidad.CustomButton.Location = new System.Drawing.Point(102, 2);
+            this.txtFiltroProductorCalidad.CustomButton.Name = "";
+            this.txtFiltroProductorCalidad.CustomButton.Size = new System.Drawing.Size(15, 15);
+            this.txtFiltroProductorCalidad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroProductorCalidad.CustomButton.TabIndex = 1;
+            this.txtFiltroProductorCalidad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroProductorCalidad.CustomButton.UseSelectable = true;
+            this.txtFiltroProductorCalidad.CustomButton.Visible = false;
+            this.txtFiltroProductorCalidad.Enabled = false;
+            this.txtFiltroProductorCalidad.Lines = new string[0];
+            this.txtFiltroProductorCalidad.Location = new System.Drawing.Point(18, 46);
+            this.txtFiltroProductorCalidad.MaxLength = 32767;
+            this.txtFiltroProductorCalidad.Name = "txtFiltroProductorCalidad";
+            this.txtFiltroProductorCalidad.PasswordChar = '\0';
+            this.txtFiltroProductorCalidad.PromptText = "Buscar Productor...";
+            this.txtFiltroProductorCalidad.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroProductorCalidad.SelectedText = "";
+            this.txtFiltroProductorCalidad.SelectionLength = 0;
+            this.txtFiltroProductorCalidad.SelectionStart = 0;
+            this.txtFiltroProductorCalidad.ShortcutsEnabled = true;
+            this.txtFiltroProductorCalidad.Size = new System.Drawing.Size(120, 20);
+            this.txtFiltroProductorCalidad.TabIndex = 8;
+            this.txtFiltroProductorCalidad.UseSelectable = true;
+            this.txtFiltroProductorCalidad.WaterMark = "Buscar Productor...";
+            this.txtFiltroProductorCalidad.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroProductorCalidad.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroProductorCalidad.TextChanged += new System.EventHandler(this.txtFiltroProductorCalidad_TextChanged);
+            // 
+            // checkFiltrarProductorCalidad
+            // 
+            this.checkFiltrarProductorCalidad.AutoSize = true;
+            this.checkFiltrarProductorCalidad.Location = new System.Drawing.Point(18, 19);
+            this.checkFiltrarProductorCalidad.Name = "checkFiltrarProductorCalidad";
+            this.checkFiltrarProductorCalidad.Size = new System.Drawing.Size(100, 15);
+            this.checkFiltrarProductorCalidad.TabIndex = 9;
+            this.checkFiltrarProductorCalidad.Text = "Filtrar por Lote";
+            this.checkFiltrarProductorCalidad.UseSelectable = true;
+            this.checkFiltrarProductorCalidad.CheckedChanged += new System.EventHandler(this.checkFiltrarProductorCalidad_CheckedChanged);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2118,5 +2167,7 @@ namespace Almacen
         private MetroFramework.Controls.MetroLabel lblSemaforoCalidad;
         private MetroFramework.Controls.MetroDateTime dtpFechaLlegadaCalidad;
         private MetroFramework.Controls.MetroCheckBox chk_llegada_muestra;
+        private MetroFramework.Controls.MetroTextBox txtFiltroProductorCalidad;
+        private MetroFramework.Controls.MetroCheckBox checkFiltrarProductorCalidad;
     }
 }
