@@ -121,6 +121,8 @@ namespace Almacen
             this.panelGridCalidad = new System.Windows.Forms.Panel();
             this.gridCalidad = new MetroFramework.Controls.MetroGrid();
             this.panelFiltrosCalidad = new System.Windows.Forms.Panel();
+            this.checkFiltrarProductorCalidad = new MetroFramework.Controls.MetroCheckBox();
+            this.txtFiltroProductorCalidad = new MetroFramework.Controls.MetroTextBox();
             this.btnExportarExcelCalidad = new MetroFramework.Controls.MetroButton();
             this.btnRefrescarCalidad = new MetroFramework.Controls.MetroButton();
             this.btnLimpiarFiltrosCalidad = new MetroFramework.Controls.MetroButton();
@@ -166,8 +168,6 @@ namespace Almacen
             this.toolStripMenuItem8 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem9 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip = new MetroFramework.Components.MetroToolTip();
-            this.txtFiltroProductorCalidad = new MetroFramework.Controls.MetroTextBox();
-            this.checkFiltrarProductorCalidad = new MetroFramework.Controls.MetroCheckBox();
             this.tab_principal.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
             this.panel3.SuspendLayout();
@@ -236,7 +236,7 @@ namespace Almacen
             this.tab_principal.Location = new System.Drawing.Point(20, 84);
             this.tab_principal.Name = "tab_principal";
             this.tab_principal.SelectedIndex = 2;
-            this.tab_principal.Size = new System.Drawing.Size(1300, 774);
+            this.tab_principal.Size = new System.Drawing.Size(1208, 775);
             this.tab_principal.Style = MetroFramework.MetroColorStyle.Black;
             this.tab_principal.TabIndex = 1;
             this.tab_principal.UseSelectable = true;
@@ -607,7 +607,7 @@ namespace Almacen
             this.metroTabPage2.HorizontalScrollbarSize = 10;
             this.metroTabPage2.Location = new System.Drawing.Point(4, 38);
             this.metroTabPage2.Name = "metroTabPage2";
-            this.metroTabPage2.Size = new System.Drawing.Size(1292, 732);
+            this.metroTabPage2.Size = new System.Drawing.Size(1200, 733);
             this.metroTabPage2.TabIndex = 1;
             this.metroTabPage2.Text = "Materia Prima";
             this.metroTabPage2.VerticalScrollbar = true;
@@ -621,7 +621,7 @@ namespace Almacen
             this.materialTabSelector1.CharacterCasing = MaterialSkin.Controls.MaterialTabSelector.CustomCharacterCasing.Normal;
             this.materialTabSelector1.Depth = 0;
             this.materialTabSelector1.Font = new System.Drawing.Font("Roboto", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.materialTabSelector1.Location = new System.Drawing.Point(33, 832);
+            this.materialTabSelector1.Location = new System.Drawing.Point(31, 686);
             this.materialTabSelector1.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialTabSelector1.Name = "materialTabSelector1";
             this.materialTabSelector1.Size = new System.Drawing.Size(912, 30);
@@ -634,12 +634,12 @@ namespace Almacen
             this.tap_cajones.Controls.Add(this.tabPage2);
             this.tap_cajones.Controls.Add(this.tabPage3);
             this.tap_cajones.Depth = 0;
-            this.tap_cajones.Location = new System.Drawing.Point(33, 495);
+            this.tap_cajones.Location = new System.Drawing.Point(33, 418);
             this.tap_cajones.MouseState = MaterialSkin.MouseState.HOVER;
             this.tap_cajones.Multiline = true;
             this.tap_cajones.Name = "tap_cajones";
             this.tap_cajones.SelectedIndex = 0;
-            this.tap_cajones.Size = new System.Drawing.Size(910, 332);
+            this.tap_cajones.Size = new System.Drawing.Size(910, 262);
             this.tap_cajones.TabIndex = 18;
             // 
             // tabPage1
@@ -649,7 +649,7 @@ namespace Almacen
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(902, 306);
+            this.tabPage1.Size = new System.Drawing.Size(902, 236);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Adeudos Productores";
             // 
@@ -660,7 +660,7 @@ namespace Almacen
             this.panel5.Location = new System.Drawing.Point(3, 3);
             this.panel5.Name = "panel5";
             this.panel5.Padding = new System.Windows.Forms.Padding(2);
-            this.panel5.Size = new System.Drawing.Size(896, 300);
+            this.panel5.Size = new System.Drawing.Size(896, 230);
             this.panel5.TabIndex = 17;
             // 
             // materialCard7
@@ -675,7 +675,7 @@ namespace Almacen
             this.materialCard7.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard7.Name = "materialCard7";
             this.materialCard7.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard7.Size = new System.Drawing.Size(892, 296);
+            this.materialCard7.Size = new System.Drawing.Size(892, 226);
             this.materialCard7.TabIndex = 10;
             // 
             // Grid_resumen_cajones
@@ -722,7 +722,7 @@ namespace Almacen
             this.Grid_resumen_cajones.RowHeadersVisible = false;
             this.Grid_resumen_cajones.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.Grid_resumen_cajones.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.Grid_resumen_cajones.Size = new System.Drawing.Size(864, 268);
+            this.Grid_resumen_cajones.Size = new System.Drawing.Size(864, 198);
             this.Grid_resumen_cajones.TabIndex = 1;
             // 
             // tabPage2
@@ -884,7 +884,7 @@ namespace Almacen
             // panel4
             // 
             this.panel4.Controls.Add(this.materialCard6);
-            this.panel4.Location = new System.Drawing.Point(958, 495);
+            this.panel4.Location = new System.Drawing.Point(958, 418);
             this.panel4.Name = "panel4";
             this.panel4.Padding = new System.Windows.Forms.Padding(2);
             this.panel4.Size = new System.Drawing.Size(198, 122);
@@ -929,7 +929,7 @@ namespace Almacen
             // panel_TOOL_MP
             // 
             this.panel_TOOL_MP.Controls.Add(this.materialCard5);
-            this.panel_TOOL_MP.Location = new System.Drawing.Point(958, 358);
+            this.panel_TOOL_MP.Location = new System.Drawing.Point(958, 281);
             this.panel_TOOL_MP.Name = "panel_TOOL_MP";
             this.panel_TOOL_MP.Padding = new System.Windows.Forms.Padding(2);
             this.panel_TOOL_MP.Size = new System.Drawing.Size(196, 122);
@@ -974,7 +974,7 @@ namespace Almacen
             // panel_Filtros_MP
             // 
             this.panel_Filtros_MP.Controls.Add(this.materialCard4);
-            this.panel_Filtros_MP.Location = new System.Drawing.Point(31, 356);
+            this.panel_Filtros_MP.Location = new System.Drawing.Point(31, 279);
             this.panel_Filtros_MP.Name = "panel_Filtros_MP";
             this.panel_Filtros_MP.Padding = new System.Windows.Forms.Padding(2);
             this.panel_Filtros_MP.Size = new System.Drawing.Size(912, 124);
@@ -1155,7 +1155,7 @@ namespace Almacen
             this.panelGridMP.Location = new System.Drawing.Point(31, 18);
             this.panelGridMP.Name = "panelGridMP";
             this.panelGridMP.Padding = new System.Windows.Forms.Padding(2);
-            this.panelGridMP.Size = new System.Drawing.Size(1125, 323);
+            this.panelGridMP.Size = new System.Drawing.Size(1125, 246);
             this.panelGridMP.TabIndex = 11;
             // 
             // materialCard3
@@ -1170,7 +1170,7 @@ namespace Almacen
             this.materialCard3.MouseState = MaterialSkin.MouseState.HOVER;
             this.materialCard3.Name = "materialCard3";
             this.materialCard3.Padding = new System.Windows.Forms.Padding(14);
-            this.materialCard3.Size = new System.Drawing.Size(1121, 319);
+            this.materialCard3.Size = new System.Drawing.Size(1121, 242);
             this.materialCard3.TabIndex = 10;
             // 
             // gridEntradas
@@ -1216,7 +1216,7 @@ namespace Almacen
             this.gridEntradas.RowHeadersVisible = false;
             this.gridEntradas.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridEntradas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridEntradas.Size = new System.Drawing.Size(1093, 291);
+            this.gridEntradas.Size = new System.Drawing.Size(1093, 214);
             this.gridEntradas.TabIndex = 1;
             this.gridEntradas.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.gridEntradas_CellFormatting);
             this.gridEntradas.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.gridEntradas_CellPainting);
@@ -1231,7 +1231,7 @@ namespace Almacen
             this.metroTabPage3.HorizontalScrollbarSize = 10;
             this.metroTabPage3.Location = new System.Drawing.Point(4, 38);
             this.metroTabPage3.Name = "metroTabPage3";
-            this.metroTabPage3.Size = new System.Drawing.Size(1292, 732);
+            this.metroTabPage3.Size = new System.Drawing.Size(1200, 733);
             this.metroTabPage3.TabIndex = 2;
             this.metroTabPage3.Text = "Calidad";
             this.metroTabPage3.VerticalScrollbar = true;
@@ -1254,8 +1254,8 @@ namespace Almacen
             this.splitContainerCalidad.Panel2.AutoScroll = true;
             this.splitContainerCalidad.Panel2.Controls.Add(this.groupDetalleCalidad);
             this.splitContainerCalidad.Panel2.Controls.Add(this.groupPesticidasCalidad);
-            this.splitContainerCalidad.Size = new System.Drawing.Size(1292, 732);
-            this.splitContainerCalidad.SplitterDistance = 648;
+            this.splitContainerCalidad.Size = new System.Drawing.Size(1200, 733);
+            this.splitContainerCalidad.SplitterDistance = 601;
             this.splitContainerCalidad.TabIndex = 0;
             // 
             // panelGridCalidad
@@ -1266,7 +1266,7 @@ namespace Almacen
             this.panelGridCalidad.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelGridCalidad.Location = new System.Drawing.Point(0, 0);
             this.panelGridCalidad.Name = "panelGridCalidad";
-            this.panelGridCalidad.Size = new System.Drawing.Size(648, 732);
+            this.panelGridCalidad.Size = new System.Drawing.Size(601, 733);
             this.panelGridCalidad.TabIndex = 0;
             // 
             // gridCalidad
@@ -1314,7 +1314,7 @@ namespace Almacen
             this.gridCalidad.RowHeadersVisible = false;
             this.gridCalidad.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridCalidad.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridCalidad.Size = new System.Drawing.Size(648, 618);
+            this.gridCalidad.Size = new System.Drawing.Size(601, 619);
             this.gridCalidad.TabIndex = 0;
             this.gridCalidad.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.GridCalidad_CellClick);
             this.gridCalidad.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.GridCalidad_CellFormatting);
@@ -1335,8 +1335,53 @@ namespace Almacen
             this.panelFiltrosCalidad.Location = new System.Drawing.Point(0, 0);
             this.panelFiltrosCalidad.Name = "panelFiltrosCalidad";
             this.panelFiltrosCalidad.Padding = new System.Windows.Forms.Padding(5);
-            this.panelFiltrosCalidad.Size = new System.Drawing.Size(648, 114);
+            this.panelFiltrosCalidad.Size = new System.Drawing.Size(601, 114);
             this.panelFiltrosCalidad.TabIndex = 1;
+            // 
+            // checkFiltrarProductorCalidad
+            // 
+            this.checkFiltrarProductorCalidad.AutoSize = true;
+            this.checkFiltrarProductorCalidad.Location = new System.Drawing.Point(18, 19);
+            this.checkFiltrarProductorCalidad.Name = "checkFiltrarProductorCalidad";
+            this.checkFiltrarProductorCalidad.Size = new System.Drawing.Size(100, 15);
+            this.checkFiltrarProductorCalidad.TabIndex = 9;
+            this.checkFiltrarProductorCalidad.Text = "Filtrar por Lote";
+            this.checkFiltrarProductorCalidad.UseSelectable = true;
+            this.checkFiltrarProductorCalidad.CheckedChanged += new System.EventHandler(this.checkFiltrarProductorCalidad_CheckedChanged);
+            // 
+            // txtFiltroProductorCalidad
+            // 
+            // 
+            // 
+            // 
+            this.txtFiltroProductorCalidad.CustomButton.Image = null;
+            this.txtFiltroProductorCalidad.CustomButton.Location = new System.Drawing.Point(102, 2);
+            this.txtFiltroProductorCalidad.CustomButton.Name = "";
+            this.txtFiltroProductorCalidad.CustomButton.Size = new System.Drawing.Size(15, 15);
+            this.txtFiltroProductorCalidad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtFiltroProductorCalidad.CustomButton.TabIndex = 1;
+            this.txtFiltroProductorCalidad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtFiltroProductorCalidad.CustomButton.UseSelectable = true;
+            this.txtFiltroProductorCalidad.CustomButton.Visible = false;
+            this.txtFiltroProductorCalidad.Enabled = false;
+            this.txtFiltroProductorCalidad.Lines = new string[0];
+            this.txtFiltroProductorCalidad.Location = new System.Drawing.Point(18, 46);
+            this.txtFiltroProductorCalidad.MaxLength = 32767;
+            this.txtFiltroProductorCalidad.Name = "txtFiltroProductorCalidad";
+            this.txtFiltroProductorCalidad.PasswordChar = '\0';
+            this.txtFiltroProductorCalidad.PromptText = "Buscar Productor...";
+            this.txtFiltroProductorCalidad.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtFiltroProductorCalidad.SelectedText = "";
+            this.txtFiltroProductorCalidad.SelectionLength = 0;
+            this.txtFiltroProductorCalidad.SelectionStart = 0;
+            this.txtFiltroProductorCalidad.ShortcutsEnabled = true;
+            this.txtFiltroProductorCalidad.Size = new System.Drawing.Size(120, 20);
+            this.txtFiltroProductorCalidad.TabIndex = 8;
+            this.txtFiltroProductorCalidad.UseSelectable = true;
+            this.txtFiltroProductorCalidad.WaterMark = "Buscar Productor...";
+            this.txtFiltroProductorCalidad.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtFiltroProductorCalidad.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFiltroProductorCalidad.TextChanged += new System.EventHandler(this.txtFiltroProductorCalidad_TextChanged);
             // 
             // btnExportarExcelCalidad
             // 
@@ -1471,7 +1516,7 @@ namespace Almacen
             this.groupDetalleCalidad.Dock = System.Windows.Forms.DockStyle.Top;
             this.groupDetalleCalidad.Location = new System.Drawing.Point(0, 0);
             this.groupDetalleCalidad.Name = "groupDetalleCalidad";
-            this.groupDetalleCalidad.Size = new System.Drawing.Size(640, 358);
+            this.groupDetalleCalidad.Size = new System.Drawing.Size(595, 358);
             this.groupDetalleCalidad.TabIndex = 0;
             this.groupDetalleCalidad.TabStop = false;
             this.groupDetalleCalidad.Text = "📋 Detalle del Lote";
@@ -1702,9 +1747,9 @@ namespace Almacen
             this.groupPesticidasCalidad.Controls.Add(this.btnAgregarPesticidaCalidad);
             this.groupPesticidasCalidad.Controls.Add(this.gridPesticidasCalidad);
             this.groupPesticidasCalidad.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.groupPesticidasCalidad.Location = new System.Drawing.Point(0, 364);
+            this.groupPesticidasCalidad.Location = new System.Drawing.Point(0, 365);
             this.groupPesticidasCalidad.Name = "groupPesticidasCalidad";
-            this.groupPesticidasCalidad.Size = new System.Drawing.Size(640, 368);
+            this.groupPesticidasCalidad.Size = new System.Drawing.Size(595, 368);
             this.groupPesticidasCalidad.TabIndex = 1;
             this.groupPesticidasCalidad.TabStop = false;
             this.groupPesticidasCalidad.Text = "🧪 Pesticidas";
@@ -1786,7 +1831,7 @@ namespace Almacen
             this.gridPesticidasCalidad.RowHeadersVisible = false;
             this.gridPesticidasCalidad.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridPesticidasCalidad.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridPesticidasCalidad.Size = new System.Drawing.Size(634, 297);
+            this.gridPesticidasCalidad.Size = new System.Drawing.Size(589, 297);
             this.gridPesticidasCalidad.TabIndex = 0;
             // 
             // menuStrip1
@@ -1798,7 +1843,7 @@ namespace Almacen
             this.menuStrip1.Location = new System.Drawing.Point(20, 60);
             this.menuStrip1.Name = "menuStrip1";
             this.menuStrip1.RenderMode = System.Windows.Forms.ToolStripRenderMode.System;
-            this.menuStrip1.Size = new System.Drawing.Size(1300, 24);
+            this.menuStrip1.Size = new System.Drawing.Size(1208, 24);
             this.menuStrip1.TabIndex = 2;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -1933,57 +1978,12 @@ namespace Almacen
             this.toolTip.StyleManager = null;
             this.toolTip.Theme = MetroFramework.MetroThemeStyle.Light;
             // 
-            // txtFiltroProductorCalidad
-            // 
-            // 
-            // 
-            // 
-            this.txtFiltroProductorCalidad.CustomButton.Image = null;
-            this.txtFiltroProductorCalidad.CustomButton.Location = new System.Drawing.Point(102, 2);
-            this.txtFiltroProductorCalidad.CustomButton.Name = "";
-            this.txtFiltroProductorCalidad.CustomButton.Size = new System.Drawing.Size(15, 15);
-            this.txtFiltroProductorCalidad.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtFiltroProductorCalidad.CustomButton.TabIndex = 1;
-            this.txtFiltroProductorCalidad.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtFiltroProductorCalidad.CustomButton.UseSelectable = true;
-            this.txtFiltroProductorCalidad.CustomButton.Visible = false;
-            this.txtFiltroProductorCalidad.Enabled = false;
-            this.txtFiltroProductorCalidad.Lines = new string[0];
-            this.txtFiltroProductorCalidad.Location = new System.Drawing.Point(18, 46);
-            this.txtFiltroProductorCalidad.MaxLength = 32767;
-            this.txtFiltroProductorCalidad.Name = "txtFiltroProductorCalidad";
-            this.txtFiltroProductorCalidad.PasswordChar = '\0';
-            this.txtFiltroProductorCalidad.PromptText = "Buscar Productor...";
-            this.txtFiltroProductorCalidad.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtFiltroProductorCalidad.SelectedText = "";
-            this.txtFiltroProductorCalidad.SelectionLength = 0;
-            this.txtFiltroProductorCalidad.SelectionStart = 0;
-            this.txtFiltroProductorCalidad.ShortcutsEnabled = true;
-            this.txtFiltroProductorCalidad.Size = new System.Drawing.Size(120, 20);
-            this.txtFiltroProductorCalidad.TabIndex = 8;
-            this.txtFiltroProductorCalidad.UseSelectable = true;
-            this.txtFiltroProductorCalidad.WaterMark = "Buscar Productor...";
-            this.txtFiltroProductorCalidad.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtFiltroProductorCalidad.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            this.txtFiltroProductorCalidad.TextChanged += new System.EventHandler(this.txtFiltroProductorCalidad_TextChanged);
-            // 
-            // checkFiltrarProductorCalidad
-            // 
-            this.checkFiltrarProductorCalidad.AutoSize = true;
-            this.checkFiltrarProductorCalidad.Location = new System.Drawing.Point(18, 19);
-            this.checkFiltrarProductorCalidad.Name = "checkFiltrarProductorCalidad";
-            this.checkFiltrarProductorCalidad.Size = new System.Drawing.Size(100, 15);
-            this.checkFiltrarProductorCalidad.TabIndex = 9;
-            this.checkFiltrarProductorCalidad.Text = "Filtrar por Lote";
-            this.checkFiltrarProductorCalidad.UseSelectable = true;
-            this.checkFiltrarProductorCalidad.CheckedChanged += new System.EventHandler(this.checkFiltrarProductorCalidad_CheckedChanged);
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoScroll = true;
-            this.ClientSize = new System.Drawing.Size(1340, 878);
+            this.ClientSize = new System.Drawing.Size(1248, 879);
             this.Controls.Add(this.tab_principal);
             this.Controls.Add(this.menuStrip1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));

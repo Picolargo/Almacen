@@ -2440,7 +2440,7 @@ namespace Almacen
                     destino,
                     fecha_envio_muestra,
                     fecha_llegada,
-                    se,
+                    se,3
                     resultado,
                     observaciones,
                     semaforo,

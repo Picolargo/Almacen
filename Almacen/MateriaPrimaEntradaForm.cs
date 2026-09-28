@@ -5,6 +5,7 @@ using Npgsql;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.IO;
@@ -49,6 +50,22 @@ namespace Almacen
         private int idTemporadaActual = 0;
         private string nombreTemporadaActual = "";
 
+        //
+        // ================================================================
+
+        private DataTable dtSalidasMermaOriginal;
+        private DataTable dtOrdenesSalidaRegistradasOriginal;
+
+        // ================================================================
+        // VARIABLES PARA SALIDAS DE VACÍOS INDUSTRIAL
+        // ================================================================
+        private DataTable dtSalidaVaciosOriginal;
+        private DataRowView filaVaciosSeleccionada;
+        private int idProductorVaciosSeleccionado = 0;
+        private string productorVaciosSeleccionado = string.Empty;
+        private string logoVaciosSeleccionado = string.Empty;
+        private int cantidadDisponibleVaciosSeleccionada = 0;
+
         // ================================================================
         // CONSTRUCTOR
         // ================================================================
@@ -72,6 +89,8 @@ namespace Almacen
 
             // ✅ Configurar la sección de Órdenes de Salida
             ConfigurarOrdenesSalida();
+            CargarOrdenesSalidaRegistradas();
+            CargarCatalogoLogosPicolargo();
 
             // ✅ Seleccionar pestaña de Entradas por defecto
             metroTabControl1.SelectedIndex = 0;
@@ -136,6 +155,7 @@ namespace Almacen
             toolTip.SetToolTip(btnNuevoOS, "Nueva orden de salida");
             toolTip.SetToolTip(btnCancelarOS, "Cancelar");
             toolTip.SetToolTip(btnRefrescarOS, "Refrescar listado de lotes");
+            toolTip.SetToolTip(btnRegistrarRetornoVentas, "Registrar retorno de ventas");
             toolTip.SetToolTip(btnCerrarOS, "Cerrar");
         }
 
@@ -159,7 +179,7 @@ namespace Almacen
                 CargarEntradasDisponiblesOS();
 
                 // ✅ Generar folio inicial
-                txtFolioOS.Text = GenerarFolioOS();
+                //txtFolioOS.Text = GenerarFolioOS();
 
                 // ✅ Configurar fecha
                 dtpFechaSalidaOS.Value = DateTime.Now;
@@ -202,34 +222,14 @@ namespace Almacen
                     ORDER BY nombre";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
-                cmbAreaDestinoOS.DataSource = dt;
-                cmbAreaDestinoOS.DisplayMember = "nombre";
-                cmbAreaDestinoOS.ValueMember = "id_area";
-                cmbAreaDestinoOS.SelectedIndex = -1;
+                cmbAreaDestino.DataSource = dt;
+                cmbAreaDestino.DisplayMember = "nombre";
+                cmbAreaDestino.ValueMember = "id_area";
+                cmbAreaDestino.SelectedIndex = -1;
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error al cargar áreas: {ex.Message}");
-            }
-        }
-
-        private string GenerarFolioOS()
-        {
-            try
-            {
-                string query = @"
-                    SELECT COALESCE(MAX(CAST(folio AS INTEGER)), 0) + 1 
-                    FROM ordenes_salida 
-                    WHERE activo = TRUE";
-
-                int nextFolio = dbHelper.ExecuteScalarInt(query);
-                if (nextFolio <= 0) nextFolio = 1;
-                return nextFolio.ToString();
-                //return nextFolio.ToString("D6");
-            }
-            catch
-            {
-                return "000001";
             }
         }
 
@@ -349,6 +349,26 @@ namespace Almacen
         {
             try
             {
+
+                string query = @"SELECT id_cajon_vacio, logo, cantidad
+                                FROM public.inventario_cajones_vacios_picolargo
+                                WHERE logo ILIKE '%picolargo%'
+                                ORDER BY id_cajon_vacio ASC;";
+                string[] columnas = { "id_cajon_vacio", "logo", "cantidad" };
+                string[] headers = { "ID", "Logo", "Cantidad" };
+                bool[] visibilidad = { false, true, true };
+
+                // Cargar en el de SALIDA (segundo)
+                dbHelper.LoadDataIntoMultiColumnComboBox(
+                    query,
+                    MultiColumnCbLogoSegundo,
+                    columnas,
+                    headers,
+                    visibilidad
+                );
+                MultiColumnCbLogoSegundo.SelectedIndex = -1;
+                MultiColumnCbLogoSegundo.Text = "";
+
                 // Productores
                 string queryProductores = @"
                     SELECT id_productor, nombre, procedencia 
@@ -361,6 +381,12 @@ namespace Almacen
                 cmbProductor.DisplayMember = "nombre";
                 cmbProductor.ValueMember = "id_productor";
                 cmbProductor.SelectedIndex = -1;
+
+                // ✅ Copiar la tabla para el ComboBox de SALIDA (independiente)
+                cbProductorSalida.DataSource = dtProductores.Copy();
+                cbProductorSalida.DisplayMember = "nombre";
+                cbProductorSalida.ValueMember = "id_productor";
+                cbProductorSalida.SelectedIndex = -1;
 
                 // Variedades
                 string queryVariedades = @"
@@ -415,6 +441,12 @@ namespace Almacen
                 cmbChofer.ValueMember = "id_chofer";
                 cmbChofer.SelectedIndex = -1;
 
+                // ✅ Asignar al segundo ComboBox (mismo DataTable)
+                cmbChoferSalida.DataSource = dtChoferes.Copy(); // O usar el mismo: dtChoferes
+                cmbChoferSalida.DisplayMember = "nombre";
+                cmbChoferSalida.ValueMember = "id_chofer";
+                cmbChoferSalida.SelectedIndex = -1;
+
                 // Logos
                 string queryLogos = @"
                     SELECT DISTINCT logo 
@@ -427,6 +459,8 @@ namespace Almacen
                 cmbLogo.DisplayMember = "logo";
                 cmbLogo.ValueMember = "logo";
                 cmbLogo.SelectedIndex = -1;
+
+
 
                 // Tamaños
                 cmbTamanio.SelectedIndex = -1;
@@ -1026,111 +1060,191 @@ namespace Almacen
             }
         }
 
+        // ================================================================
+        // GESTIÓN DE TEMPORADAS (SIMPLIFICADA: UNA POR AÑO)
+        // ================================================================
+
         private void VerificarTemporadaAlGuardar(string trailer, DateTime fechaEntrada)
         {
             try
             {
-                // 1. Verificar si hay temporada activa
-                string queryTemporadaActiva = "SELECT COUNT(*) FROM cat_temporadas WHERE activo = TRUE";
-                int count = dbHelper.ExecuteScalarInt(queryTemporadaActiva);
+                // ✅ NUEVA LÓGICA: Una temporada por año.
+                // El nombre de la temporada es simplemente el año (ej. "2024", "2025").
+                int anio = fechaEntrada.Year;
+                string nombreTemporada = anio.ToString();
 
-                // 2. Si no hay temporada activa, preguntar
+                // 1) Verificar si ya existe una temporada para este año
+                string queryExiste = "SELECT COUNT(*) FROM cat_temporadas WHERE anio = @anio";
+                NpgsqlParameter[] paramsExiste = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@anio", NpgsqlTypes.NpgsqlDbType.Integer) { Value = anio }
+                };
+
+                int count = dbHelper.ExecuteScalarInt(queryExiste, paramsExiste);
+
+                // 2) Si no existe, crearla automáticamente
                 if (count == 0)
                 {
-                    DialogResult result = MetroMessageBox.Show(this,
-                        "No hay una temporada activa en el sistema.\n\n" +
-                        $"Fecha de entrada: {fechaEntrada:dd/MM/yyyy}\n" +
-                        "¿Desea iniciar una nueva temporada con esta fecha?",
-                        "Iniciar Temporada",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Question);
+                    // Cerrar cualquier temporada activa anterior (por si acaso)
+                    string queryCerrar = @"
+                UPDATE cat_temporadas 
+                SET activo = false, 
+                    fecha_fin = COALESCE(fecha_fin, @fecha_fin)
+                WHERE activo = true AND anio <> @anio";
 
-                    if (result == DialogResult.Yes)
+                    NpgsqlParameter[] paramsCerrar = new NpgsqlParameter[]
                     {
-                        // Obtener el ID de la entrada actual (si estamos editando)
-                        int idEntrada = isEditMode ? idEntradaEdit : 0;
+                new NpgsqlParameter("@fecha_fin", NpgsqlTypes.NpgsqlDbType.Date)
+                    { Value = new DateTime(anio, 1, 1).AddDays(-1) }, // Un día antes del inicio del año
+                new NpgsqlParameter("@anio", NpgsqlTypes.NpgsqlDbType.Integer) { Value = anio }
+                    };
+                    dbHelper.ExecuteNonQuery(queryCerrar, paramsCerrar);
 
-                        string queryIniciar = "SELECT public.iniciar_temporada(@p_trailer, @p_fecha, @p_usuario, @p_id_entrada)";
-                        NpgsqlParameter[] paramsIniciar = new NpgsqlParameter[]
-                        {
-                            new NpgsqlParameter("@p_trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(trailer) ? "N/A" : trailer },
-                            new NpgsqlParameter("@p_fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada.Date },
-                            new NpgsqlParameter("@p_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-                            new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntrada > 0 ? (object)idEntrada : DBNull.Value }
-                        };
+                    // Insertar la nueva temporada
+                    string queryInsert = @"
+                INSERT INTO cat_temporadas (
+                    nombre, 
+                    fecha_inicio, 
+                    fecha_fin,
+                    activo, 
+                    anio,
+                    trailer_inicio,
+                    creado_por
+                ) VALUES (
+                    @nombre, 
+                    @fecha_inicio, 
+                    NULL,
+                    true, 
+                    @anio,
+                    @trailer,
+                    @creado_por
+                )";
 
-                        string resultado = dbHelper.ExecuteScalar(queryIniciar, paramsIniciar)?.ToString() ?? "";
-                        MetroMessageBox.Show(this, $"✅ {resultado}", "Temporada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    NpgsqlParameter[] paramsInsert = new NpgsqlParameter[]
+                    {
+                new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreTemporada },
+                new NpgsqlParameter("@fecha_inicio", NpgsqlTypes.NpgsqlDbType.Date)
+                    { Value = new DateTime(anio, 1, 1) }, // Inicio del año
+                new NpgsqlParameter("@anio", NpgsqlTypes.NpgsqlDbType.Integer) { Value = anio },
+                new NpgsqlParameter("@trailer", NpgsqlTypes.NpgsqlDbType.Varchar)
+                    { Value = string.IsNullOrEmpty(trailer) ? (object)DBNull.Value : trailer },
+                new NpgsqlParameter("@creado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual }
+                    };
+
+                    int filas = dbHelper.ExecuteNonQuery(queryInsert, paramsInsert);
+
+                    if (filas > 0)
+                    {
+                        MetroMessageBox.Show(this,
+                            $"✅ Se creó automáticamente la temporada '{nombreTemporada}' para el año {anio}.",
+                            "Nueva Temporada", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         CargarTemporadaActual();
                     }
-                    return;
                 }
-
-                // 3. Si trailer es N/A, no comparar
-                if (string.IsNullOrEmpty(trailer) || trailer.ToUpper() == "N/A")
-                    return;
-
-                // 4. Obtener el trailer más reciente (excluyendo N/A)
-                string queryUltimoTrailer = @"
-                    SELECT trailer 
-                    FROM materia_prima_entrada 
-                    WHERE trailer IS NOT NULL 
-                      AND trailer != '' 
-                      AND trailer != 'N/A'
-                      AND UPPER(trailer) != 'N/A'
-                    ORDER BY fecha_entrada DESC, id_entrada DESC 
-                    LIMIT 1";
-
-                object resultTrailer = dbHelper.ExecuteScalar(queryUltimoTrailer);
-                string ultimoTrailer = resultTrailer != null ? resultTrailer.ToString() : null;
-
-                // 5. Si el trailer es numérico, comparar
-                if (int.TryParse(trailer, out int trailerActual) &&
-                    !string.IsNullOrEmpty(ultimoTrailer) &&
-                    int.TryParse(ultimoTrailer, out int trailerAnterior))
+                else
                 {
-                    // Si el trailer actual es MENOR que el anterior, es posible inicio de temporada
-                    if (trailerActual < trailerAnterior)
+                    // Si ya existe, asegurarse de que esté activa
+                    string queryActivar = @"
+                UPDATE cat_temporadas 
+                SET activo = true 
+                WHERE anio = @anio AND activo = false";
+
+                    NpgsqlParameter[] paramsActivar = new NpgsqlParameter[]
                     {
-                        DialogResult resultDialog = MetroMessageBox.Show(this,
-                            $"⚠️ El tráiler '{trailer}' es menor que el anterior '{ultimoTrailer}'.\n\n" +
-                            "¿Está iniciando una NUEVA TEMPORADA?\n\n" +
-                            "Si responde SÍ:\n" +
-                            "• Se cerrará la temporada actual\n" +
-                            "• Se iniciará una nueva temporada\n" +
-                            "• El tráiler anterior marcará el fin de temporada\n\n" +
-                            "Si responde NO:\n" +
-                            "• Se registrará normalmente",
-                            "⚠️ Inicio de Nueva Temporada",
-                            MessageBoxButtons.YesNo,
-                            MessageBoxIcon.Question);
-
-                        if (resultDialog == DialogResult.Yes)
-                        {
-                            int idEntrada = isEditMode ? idEntradaEdit : 0;
-
-                            string queryIniciar = "SELECT public.iniciar_temporada(@p_trailer, @p_fecha, @p_usuario, @p_id_entrada)";
-                            NpgsqlParameter[] paramsIniciar = new NpgsqlParameter[]
-                            {
-                                new NpgsqlParameter("@p_trailer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = trailer },
-                                new NpgsqlParameter("@p_fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = fechaEntrada.Date },
-                                new NpgsqlParameter("@p_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-                                new NpgsqlParameter("@p_id_entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntrada > 0 ? (object)idEntrada : DBNull.Value }
-                            };
-
-                            string resultado = dbHelper.ExecuteScalar(queryIniciar, paramsIniciar)?.ToString() ?? "";
-                            MetroMessageBox.Show(this, $"✅ {resultado}", "Temporada", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                            CargarTemporadaActual();
-                        }
-                    }
+                new NpgsqlParameter("@anio", NpgsqlTypes.NpgsqlDbType.Integer) { Value = anio }
+                    };
+                    dbHelper.ExecuteNonQuery(queryActivar, paramsActivar);
                 }
             }
             catch (Exception ex)
             {
                 // No interrumpir el flujo principal, solo registrar
                 Console.WriteLine($"Error al verificar temporada: {ex.Message}");
+            }
+        }
+        /// <summary>
+        /// Cuando se hace una salida a PRODUCCIÓN con logos Picolargo,
+        /// esos cajones se suman al inventario de cajones vacíos Picolargo.
+        /// </summary>
+        private void SumarCajonesVaciosPicolargoPorSalidaProduccion(
+            string logo, int cantidadCajones, string folio, int idUsuario)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(logo) || !logo.ToUpper().Contains("PICOLARGO"))
+                    return;
+
+                if (cantidadCajones <= 0)
+                    return;
+
+                // 1) Verificar si ya existe el registro
+                string qSelect = @"
+            SELECT id_cajon_vacio 
+            FROM inventario_cajones_vacios_picolargo
+            WHERE logo = @logo AND activo = true 
+            LIMIT 1";
+
+                NpgsqlParameter[] selectParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
+                };
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(qSelect, selectParams);
+                int idCajonVacio = 0;
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    idCajonVacio = Convert.ToInt32(dt.Rows[0]["id_cajon_vacio"]);
+                }
+
+                List<(string, NpgsqlParameter[])> commands = new List<(string, NpgsqlParameter[])>();
+
+                if (idCajonVacio > 0)
+                {
+                    // UPDATE sin concatenar en observaciones
+                    string qUpdate = @"
+                UPDATE inventario_cajones_vacios_picolargo
+                SET cantidad = cantidad + @cantidad,
+                    fecha_actualizacion = NOW(),
+                    actualizado_por = @usuario
+                WHERE id_cajon_vacio = @id";
+
+                    NpgsqlParameter[] updateParams = new NpgsqlParameter[]
+                    {
+                new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadCajones },
+                new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuario },
+                new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idCajonVacio }
+                    };
+
+                    commands.Add((qUpdate, updateParams));
+                }
+                else
+                {
+                    // INSERT
+                    string qInsert = @"
+                INSERT INTO inventario_cajones_vacios_picolargo
+                    (logo, cantidad, created_at, created_by, activo, actualizado_por)
+                VALUES (@logo, @cantidad, NOW(), @usuario, true, @usuario)";
+
+                    NpgsqlParameter[] insertParams = new NpgsqlParameter[]
+                    {
+                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo },
+                new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadCajones },
+                new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuario }
+                    };
+
+                    commands.Add((qInsert, insertParams));
+                }
+
+                if (!dbHelper.ExecuteInTransaction(commands, out string errorTx))
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error al sumar cajones Picolargo: {errorTx}");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al sumar cajones Picolargo: {ex.Message}");
             }
         }
 
@@ -1227,6 +1341,26 @@ namespace Almacen
                 decimal costo = 0;
                 if (!string.IsNullOrEmpty(txtCosto.Text))
                     decimal.TryParse(txtCosto.Text, out costo);
+
+                // ================================================================
+                // ✅ NUEVO: DETECTAR RETORNO DE CAJONES PICOLARGO
+                // Si el logo es Picolargo y el productor tenía cajones prestados,
+                // se descuenta del inventario de vacíos Picolargo.
+                // ================================================================
+                if (!string.IsNullOrEmpty(logo) && logo.ToUpper().Contains("PICOLARGO"))
+                {
+                    int descontados = DescontarCajonesVaciosPicolargoPorRetorno(
+                        idProductor, logo, entradaCajones, lote, idUsuarioActual);
+
+                    if (descontados > 0)
+                    {
+                        MetroMessageBox.Show(this,
+                            $"ℹ️ Se detectó retorno de cajones Picolargo.\n\n" +
+                            $"Se descontaron {descontados} cajones del inventario de vacíos Picolargo.\n" +
+                            $"Motivo: el productor trajo cajones llenos que la empresa le había prestado.",
+                            "Retorno detectado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
 
                 if (isEditMode && idEntradaEdit > 0)
                 {
@@ -1752,18 +1886,122 @@ namespace Almacen
         // ================================================================
         private void tab_grids_SelectedIndexChanged(object sender, EventArgs e)
         {
-            // ✅ Si se selecciona la pestaña de Salida Merma (índice 1)
+            // ✅ Limpiar el filtro al cambiar de pestaña
+            if (txtBuscarGrid != null && !string.IsNullOrEmpty(txtBuscarGrid.Text))
+            {
+                txtBuscarGrid.TextChanged -= txtBuscarGrid_TextChanged; // evitar doble ejecución
+                txtBuscarGrid.Text = string.Empty;
+                txtBuscarGrid.TextChanged += txtBuscarGrid_TextChanged;
+            }
+            // ✅ Pestaña Salida Merma (índice 1)
             if (tab_grids.SelectedIndex == 1)
             {
                 CargarSalidasMerma();
             }
 
-            // ✅ Si se selecciona la pestaña de Órdenes de Salida (índice 2)
+            // ✅ Pestaña Órdenes de Salida - Lotes disponibles (índice 2)
             if (tab_grids.SelectedIndex == 2)
             {
                 CargarEntradasDisponiblesOS();
-                txtFolioOS.Text = GenerarFolioOS();
+                //txtFolioOS.Text = GenerarFolioOS();
             }
+
+            // ✅ NUEVA Pestaña Órdenes Registradas (índice 3)
+            if (tab_grids.SelectedIndex == 3)
+            {
+                CargarOrdenesSalidaRegistradas();
+            }
+            if (tab_grids.SelectedIndex == 4)  // Salida Vacios
+            {
+                CargarSalidaVacios();
+            }
+        }
+
+        private void CargarSalidaVacios()
+        {
+            try
+            {
+                string query = @"
+            SELECT 
+                id_saldo,
+                id_productor,
+                productor,
+                logo,
+                cajones_disponibles,
+                total_entregas,
+                ultima_entrega
+            FROM v_saldos_vacios_industrial
+            ORDER BY productor ASC, logo ASC";
+
+                dtSalidaVaciosOriginal = dbHelper.ExecuteSelectQuery(query);
+
+                if (dtSalidaVaciosOriginal != null)
+                {
+                    grid_salida_vacios.DataSource = dtSalidaVaciosOriginal;
+                    ConfigurarColumnasGridSalidaVacios();
+                    grid_salida_vacios.Columns[0].Visible = false;
+                }
+                else
+                {
+                    grid_salida_vacios.DataSource = null;
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar salida de vacíos: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ConfigurarColumnasGridSalidaVacios()
+        {
+            grid_salida_vacios.Columns.Clear();
+
+            var columns = new (string name, string header, string property, int fillWeight, bool visible)[]
+            {
+        ("id_saldo",              "ID Saldo",       "id_saldo",              0,  false),
+        ("id_productor",          "ID Productor",   "id_productor",          0,  false),
+        ("productor",             "Productor",      "productor",             25, true),
+        ("logo",                  "Logo",           "logo",                  15, true),
+        ("cajones_disponibles",   "Cajones Vacíos","cajones_disponibles",   15, true),
+        ("total_entregas",        "Total Entregas","total_entregas",        15, true),
+        ("ultima_entrega",        "Última Entrega","ultima_entrega",        15, true)
+            };
+
+            foreach (var col in columns)
+            {
+                if (!col.visible)
+                {
+                    grid_salida_vacios.Columns.Add(new DataGridViewTextBoxColumn
+                    {
+                        Name = col.name,
+                        HeaderText = col.header,
+                        DataPropertyName = col.property,
+                        Visible = false
+                    });
+                }
+                else
+                {
+                    var column = new DataGridViewTextBoxColumn
+                    {
+                        Name = col.name,
+                        HeaderText = col.header,
+                        DataPropertyName = col.property,
+                        FillWeight = col.fillWeight
+                    };
+
+                    if (col.name.Contains("cajones") || col.name.Contains("total"))
+                    {
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                        column.DefaultCellStyle.Format = "N0";
+                    }
+
+                    grid_salida_vacios.Columns.Add(column);
+                }
+            }
+
+            grid_salida_vacios.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            grid_salida_vacios.ColumnHeadersHeight = 40;
         }
 
         // ================================================================
@@ -1786,7 +2024,7 @@ namespace Almacen
                 // ✅ Pestaña de Salidas
                 CargarSalidasMerma();
                 CargarEntradasDisponiblesOS();
-                txtFolioOS.Text = GenerarFolioOS();
+                //txtFolioOS.Text = GenerarFolioOS();
                 // Deshabilitar controles de entrada
                 card_entrada.Enabled = false;
             }
@@ -2116,6 +2354,7 @@ namespace Almacen
                 query += " ORDER BY fecha_salida DESC, id_salida_merma DESC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
+                dtSalidasMermaOriginal = dt;   // ✅ GUARDAR COPIA ORIGINAL DEL DATATABLE
 
                 // ✅ Configurar columnas primero
                 ConfigurarColumnasGridSalidasMerma();
@@ -2643,7 +2882,7 @@ namespace Almacen
                 lblEntregadoA.Visible = true;
                 txtEntregadoA.Visible = true;
                 lblAreaDestino.Visible = true;
-                cmbAreaDestinoOS.Visible = true;
+                cmbAreaDestino.Visible = true;
                 // Ocultar campos de ventas
                 lblVendidoA.Visible = false;
                 txtVendidoA.Visible = false;
@@ -2651,6 +2890,11 @@ namespace Almacen
                 txtPesoBrutoOS.Visible = false;
                 lblPesoTaraUnidadOS.Visible = false;
                 nudPesoTaraUnidadOS.Visible = false;
+                lbl_logo.Visible = false;
+                MultiColumnCbLogoSegundo.Visible = false;
+                cbProductorSalida.Visible = false;
+                gridDetalleOrden.Visible = true;
+                lblEntregadoA.Text = "Entregado a:*";
                 ActualizarTotalesOS();
             }
         }
@@ -2659,11 +2903,13 @@ namespace Almacen
         {
             if (radioSalidaVentas.Checked)
             {
-                // Ocultar campos de producción
+                lbl_logo.Visible = false;
+                MultiColumnCbLogoSegundo.Visible = false;
                 lblEntregadoA.Visible = false;
+                cbProductorSalida.Visible = false;
                 txtEntregadoA.Visible = false;
                 lblAreaDestino.Visible = false;
-                cmbAreaDestinoOS.Visible = false;
+                cmbAreaDestino.Visible = false;
                 // Mostrar campos de ventas
                 lblVendidoA.Visible = true;
                 txtVendidoA.Visible = true;
@@ -2671,7 +2917,209 @@ namespace Almacen
                 txtPesoBrutoOS.Visible = true;
                 lblPesoTaraUnidadOS.Visible = true;
                 nudPesoTaraUnidadOS.Visible = true;
+                nudPesoTaraUnidadOS.Value = 70;
+                gridDetalleOrden.Visible = true;
+                lblPesoTaraUnidadOS.Text = "Peso tara unidad (kg):";
                 ActualizarTotalesOS();
+            }
+        }
+
+        private void AgregarLoteVacios()
+        {
+            // Validar que haya fila seleccionada
+            if (grid_salida_vacios.SelectedRows.Count == 0)
+            {
+                MetroMessageBox.Show(this,
+                    "Seleccione un productor y logo del grid de Salida Vacíos.",
+                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DataGridViewRow row = grid_salida_vacios.SelectedRows[0];
+            DataRowView drv = (DataRowView)row.DataBoundItem;
+
+            int idProductor = Convert.ToInt32(drv["id_productor"]);
+            string productor = drv["productor"].ToString();
+            string logo = drv["logo"].ToString();
+            int disponible = Convert.ToInt32(drv["cajones_disponibles"]);
+
+            // ✅ VALIDACIÓN CLAVE: no permitir logos Picolargo
+            if (logo.ToUpper().Contains("PICOLARGO"))
+            {
+                MetroMessageBox.Show(this,
+                    $"⚠️ No se pueden entregar cajones con logo '{logo}'.\n\n" +
+                    "Solo se pueden entregar cajones vacíos que pertenezcan a productores " +
+                    "(los cajones Picolargo no se devuelven, se quedan en la empresa).",
+                    "Logo no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (disponible <= 0)
+            {
+                MetroMessageBox.Show(this,
+                    $"⚠️ Ya no hay cajones vacíos disponibles para entregar.\n\n" +
+                    $"Productor: {productor}\nLogo: {logo}\nDisponible: {disponible}",
+                    "Sin inventario", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Verificar si ya existe en el detalle (mismo productor + logo)
+            if (dtDetalleOrden != null && dtDetalleOrden.Rows.Count > 0)
+            {
+                foreach (DataRow dr in dtDetalleOrden.Rows)
+                {
+                    if (dr.Table.Columns.Contains("id_productor") &&
+                        dr["id_productor"] != DBNull.Value &&
+                        Convert.ToInt32(dr["id_productor"]) == idProductor &&
+                        dr["logo"]?.ToString() == logo)
+                    {
+                        MetroMessageBox.Show(this,
+                            $"El productor '{productor}' con logo '{logo}' ya está agregado.\n" +
+                            "Edite la cantidad directamente en el grid.",
+                            "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+            }
+
+            // Pedir cantidad
+            int cantidad = MostrarInputBoxCantidadVacios(disponible, productor, logo);
+            if (cantidad <= 0) return;
+
+            // Asegurar columnas del DataTable
+            if (dtDetalleOrden == null)
+            {
+                dtDetalleOrden = new DataTable();
+                dtDetalleOrden.Columns.Add("id_entrada", typeof(int));
+                dtDetalleOrden.Columns.Add("lote", typeof(string));
+                dtDetalleOrden.Columns.Add("logo", typeof(string));
+                dtDetalleOrden.Columns.Add("peso_promedio", typeof(decimal));
+                dtDetalleOrden.Columns.Add("cantidad_cajones", typeof(int));
+                dtDetalleOrden.Columns.Add("semaforo", typeof(string));
+                dtDetalleOrden.Columns.Add("costo", typeof(decimal));
+                dtDetalleOrden.Columns.Add("fecha_entrada", typeof(DateTime));
+                dtDetalleOrden.Columns.Add("tamanio", typeof(string));
+            }
+
+            // ✅ Columnas nuevas para el modo vacíos
+            if (!dtDetalleOrden.Columns.Contains("id_productor"))
+                dtDetalleOrden.Columns.Add("id_productor", typeof(int));
+            if (!dtDetalleOrden.Columns.Contains("productor"))
+                dtDetalleOrden.Columns.Add("productor", typeof(string));
+            if (!dtDetalleOrden.Columns.Contains("es_vacio_industrial"))
+                dtDetalleOrden.Columns.Add("es_vacio_industrial", typeof(bool));
+
+            DataRow newRow = dtDetalleOrden.NewRow();
+            newRow["id_entrada"] = 0;
+            newRow["lote"] = "VACIOS";
+            newRow["logo"] = logo;
+            newRow["peso_promedio"] = 0;
+            newRow["cantidad_cajones"] = cantidad;
+            newRow["semaforo"] = "N/A";
+            newRow["costo"] = 0;
+            newRow["fecha_entrada"] = DateTime.Now;
+            newRow["tamanio"] = "N/A";
+            newRow["id_productor"] = idProductor;
+            newRow["productor"] = productor;
+            newRow["es_vacio_industrial"] = true;
+            dtDetalleOrden.Rows.Add(newRow);
+
+            gridDetalleOrden.DataSource = dtDetalleOrden;
+            if (gridDetalleOrden.Columns.Contains("id_entrada"))
+                gridDetalleOrden.Columns["id_entrada"].Visible = false;
+
+            // Autollenar Entregado a
+            txtEntregadoA.Text = productor;
+
+            ActualizarTotalesOS();
+            ActualizarVisibilidadBotonesOS();
+        }
+
+        private int MostrarInputBoxCantidadVacios(int maximo, string productor, string logo)
+        {
+            using (var form = new MetroFramework.Forms.MetroForm())
+            {
+                form.Text = "Cantidad de Cajones Vacíos a Entregar";
+                form.Size = new Size(460, 260);
+                form.StartPosition = FormStartPosition.CenterParent;
+                form.MaximizeBox = false;
+                form.MinimizeBox = false;
+                form.BorderStyle = MetroFramework.Forms.MetroFormBorderStyle.FixedSingle;
+                form.Style = MetroFramework.MetroColorStyle.Orange;
+                form.Padding = new Padding(20);
+
+                var panel = new Panel();
+                panel.Dock = DockStyle.Fill;
+                panel.Padding = new Padding(10);
+                form.Controls.Add(panel);
+
+                var lblProductor = new MetroFramework.Controls.MetroLabel();
+                lblProductor.Text = $"👤 Productor: {productor}";
+                lblProductor.Location = new Point(0, 0);
+                lblProductor.Size = new Size(400, 25);
+                lblProductor.FontSize = MetroFramework.MetroLabelSize.Medium;
+                lblProductor.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+                panel.Controls.Add(lblProductor);
+
+                var lblLogo = new MetroFramework.Controls.MetroLabel();
+                lblLogo.Text = $"🏷️ Logo: {logo}";
+                lblLogo.Location = new Point(0, 30);
+                lblLogo.Size = new Size(400, 22);
+                lblLogo.FontSize = MetroFramework.MetroLabelSize.Small;
+                panel.Controls.Add(lblLogo);
+
+                var lblDisponible = new MetroFramework.Controls.MetroLabel();
+                lblDisponible.Text = $"📦 Disponibles: {maximo:N0} cajones";
+                lblDisponible.Location = new Point(0, 55);
+                lblDisponible.Size = new Size(400, 22);
+                lblDisponible.FontSize = MetroFramework.MetroLabelSize.Small;
+                lblDisponible.ForeColor = Color.DarkGreen;
+                panel.Controls.Add(lblDisponible);
+
+                var lblCantidad = new MetroFramework.Controls.MetroLabel();
+                lblCantidad.Text = $"Cantidad a entregar (Máximo: {maximo:N0}):";
+                lblCantidad.Location = new Point(0, 90);
+                lblCantidad.Size = new Size(400, 25);
+                lblCantidad.FontSize = MetroFramework.MetroLabelSize.Medium;
+                panel.Controls.Add(lblCantidad);
+
+                var nudCantidad = new System.Windows.Forms.NumericUpDown();
+                nudCantidad.Location = new Point(0, 120);
+                nudCantidad.Size = new Size(120, 22);
+                nudCantidad.Minimum = 1;
+                nudCantidad.Maximum = maximo;
+                nudCantidad.Value = 1;
+                nudCantidad.ThousandsSeparator = true;
+                nudCantidad.BackColor = Color.White;
+                nudCantidad.Font = new Font("Segoe UI", 10F);
+                panel.Controls.Add(nudCantidad);
+
+                var panelBotones = new Panel();
+                panelBotones.Location = new Point(0, 160);
+                panelBotones.Size = new Size(400, 50);
+                panelBotones.Dock = DockStyle.Bottom;
+                panel.Controls.Add(panelBotones);
+
+                var btnOk = new MetroFramework.Controls.MetroButton();
+                btnOk.Text = "Aceptar";
+                btnOk.Location = new Point(180, 5);
+                btnOk.Size = new Size(90, 35);
+                btnOk.DialogResult = DialogResult.OK;
+                btnOk.Style = MetroFramework.MetroColorStyle.Orange;
+                panelBotones.Controls.Add(btnOk);
+
+                var btnCancel = new MetroFramework.Controls.MetroButton();
+                btnCancel.Text = "Cancelar";
+                btnCancel.Location = new Point(280, 5);
+                btnCancel.Size = new Size(90, 35);
+                btnCancel.DialogResult = DialogResult.Cancel;
+                btnCancel.Style = MetroFramework.MetroColorStyle.Orange;
+                panelBotones.Controls.Add(btnCancel);
+
+                form.AcceptButton = btnOk;
+                form.CancelButton = btnCancel;
+
+                return form.ShowDialog() == DialogResult.OK ? (int)nudCantidad.Value : 0;
             }
         }
 
@@ -2682,6 +3130,28 @@ namespace Almacen
         {
             try
             {
+                // ✅ Si estamos en modo SALIDA VACÍOS, hacemos otra lógica
+                if (radioSalidaVaciosAjenos.Checked)
+                {
+                    AgregarLoteVacios();
+                    gridDetalleOrden.Columns[1].Visible = false;
+                    gridDetalleOrden.Columns[3].Visible = false;
+                    gridDetalleOrden.Columns[5].Visible = false;
+                    gridDetalleOrden.Columns[6].Visible = false;
+                    gridDetalleOrden.Columns[7].Visible = false;
+                    gridDetalleOrden.Columns[8].Visible = false;
+                    return;
+                }
+                else 
+                {
+                    gridDetalleOrden.Columns[1].Visible = true;
+                    gridDetalleOrden.Columns[3].Visible = true;
+                    gridDetalleOrden.Columns[5].Visible = true;
+                    gridDetalleOrden.Columns[6].Visible = true;
+                    gridDetalleOrden.Columns[7].Visible = true;
+                    gridDetalleOrden.Columns[8].Visible = true;
+                }
+
                 if (gridOrdenesSalida.SelectedRows.Count == 0)
                 {
                     MetroMessageBox.Show(this, "Seleccione un lote de la lista de disponibles.",
@@ -2840,7 +3310,7 @@ namespace Almacen
             using (var form = new MetroFramework.Forms.MetroForm())
             {
                 form.Text = "Cantidad de Cajones";
-                form.Size = new Size(420, 280);
+                form.Size = new Size(420, 380);
                 form.StartPosition = FormStartPosition.CenterParent;
                 form.MaximizeBox = false;
                 form.MinimizeBox = false;
@@ -3022,12 +3492,7 @@ namespace Almacen
         // ================================================================
         // ACTUALIZAR TOTALES DE LA ORDEN
         // ================================================================
-        // ================================================================
-        // ACTUALIZAR TOTALES DE LA ORDEN
-        // ================================================================
-        // ================================================================
-        // ACTUALIZAR TOTALES DE LA ORDEN
-        // ================================================================
+
         private void ActualizarTotalesOS()
         {
             try
@@ -3125,13 +3590,417 @@ namespace Almacen
             GuardarOrdenSalida();
             controles_Enebled(false);
         }
+        // ================================================================
+        // GUARDAR SALIDA DE CAJONES VACÍOS PICOLARGO (PRÉSTAMO A PRODUCTOR)
+        // ================================================================
+        private void GuardarSalidaVaciosPicolargo()
+        {
+            try
+            {
+                // ================================================================
+                // VALIDACIONES (sin cambios, las dejo resumidas)
+                // ================================================================
+                if (string.IsNullOrWhiteSpace(txtFolioOS.Text))
+                {
+                    MetroMessageBox.Show(this, "El folio es obligatorio.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
+                if (!int.TryParse(txtFolioOS.Text.Trim(), out _))
+                {
+                    MetroMessageBox.Show(this, "El folio debe ser un número válido.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (cbProductorSalida.SelectedIndex < 0)
+                {
+                    MetroMessageBox.Show(this, "Seleccione el productor.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                string logoSeleccionado = MultiColumnCbLogoSegundo.Text?.Trim() ?? "";
+                if (string.IsNullOrWhiteSpace(logoSeleccionado) ||
+                    !logoSeleccionado.ToUpper().Contains("PICOLARGO"))
+                {
+                    MetroMessageBox.Show(this, "Seleccione un logo válido de Picolargo.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                int cantidadRetirar = (int)nudPesoTaraUnidadOS.Value;
+                if (cantidadRetirar <= 0)
+                {
+                    MetroMessageBox.Show(this, "Ingrese la cantidad de cajones a retirar.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // ================================================================
+                // OBTENER CANTIDAD DISPONIBLE
+                // ================================================================
+                int idCajonVacio = 0;
+                int cantidadDisponible = 0;
+
+                DataRowView drvLogo = MultiColumnCbLogoSegundo.SelectedItem as DataRowView;
+                if (drvLogo != null && drvLogo.Row.Table.Columns.Contains("cantidad"))
+                {
+                    idCajonVacio = drvLogo["id_cajon_vacio"] != DBNull.Value
+                        ? Convert.ToInt32(drvLogo["id_cajon_vacio"]) : 0;
+                    cantidadDisponible = drvLogo["cantidad"] != DBNull.Value
+                        ? Convert.ToInt32(drvLogo["cantidad"]) : 0;
+                }
+                else
+                {
+                    DataTable dt = MultiColumnCbLogoSegundo.DataSource as DataTable;
+                    if (dt != null)
+                    {
+                        DataRow[] rows = dt.Select($"logo = '{logoSeleccionado.Replace("'", "''")}'");
+                        if (rows.Length > 0)
+                        {
+                            idCajonVacio = Convert.ToInt32(rows[0]["id_cajon_vacio"]);
+                            cantidadDisponible = Convert.ToInt32(rows[0]["cantidad"]);
+                        }
+                    }
+                }
+
+                if (idCajonVacio <= 0)
+                {
+                    MetroMessageBox.Show(this, "No se encontró el logo en el inventario.",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                if (cantidadRetirar > cantidadDisponible)
+                {
+                    MetroMessageBox.Show(this,
+                        $"❌ No hay suficientes cajones.\n\n" +
+                        $"Disponibles: {cantidadDisponible}\nSolicitados: {cantidadRetirar}",
+                        "Inventario Insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // ================================================================
+                // DATOS
+                // ================================================================
+                int idProductor = Convert.ToInt32(cbProductorSalida.SelectedValue);
+                string nombreProductor = cbProductorSalida.Text;
+                int idChofer = cmbChoferSalida.SelectedIndex >= 0
+                    ? Convert.ToInt32(cmbChoferSalida.SelectedValue) : 0;
+                string nombreChofer = cmbChoferSalida.Text.Trim();
+                DateTime fechaSalida = dtpFechaSalidaOS.Value;
+                string observaciones = txtObservacionesOS.Text.Trim();
+                string folio = txtFolioOS.Text.Trim();
+
+                var confirm = MetroMessageBox.Show(this,
+                    $"¿Registrar salida de cajones vacíos Picolargo?\n\n" +
+                    $"Folio: {folio}\nProductor: {nombreProductor}\n" +
+                    $"Logo: {logoSeleccionado}\nCantidad: {cantidadRetirar:N0}",
+                    "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                if (confirm != DialogResult.Yes) return;
+
+                // ================================================================
+                // TRANSACCIÓN CON DatabaseHelper
+                // ================================================================
+                // Comando 1: Descontar del inventario
+                string qUpdateVacios = @"
+            UPDATE inventario_cajones_vacios_picolargo
+            SET cantidad = cantidad - @cantidad,
+                fecha_actualizacion = NOW(),
+                actualizado_por = @usuario
+            WHERE id_cajon_vacio = @id_cajon_vacio";
+
+                NpgsqlParameter[] updateParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadRetirar },
+            new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+            new NpgsqlParameter("@id_cajon_vacio", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idCajonVacio }
+                };
+
+                // Comando 2: Registrar el préstamo
+                string qInsertPrestamo = @"
+            INSERT INTO prestamos_cajones_picolargo (
+                folio, fecha_prestamo, id_productor, productor_nombre,
+                logo, cantidad_cajones, id_chofer, nombre_chofer,
+                observaciones, id_usuario_registro, nombre_usuario, created_by
+            ) VALUES (
+                @folio, @fecha, @id_productor, @productor,
+                @logo, @cantidad, @id_chofer, @nombre_chofer,
+                @observaciones, @usuario, @nombre_usuario, @usuario
+            )";
+
+                NpgsqlParameter[] insertParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@folio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = folio },
+            new NpgsqlParameter("@fecha", NpgsqlTypes.NpgsqlDbType.Timestamp) { Value = fechaSalida },
+            new NpgsqlParameter("@id_productor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
+            new NpgsqlParameter("@productor", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreProductor },
+            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoSeleccionado },
+            new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadRetirar },
+            new NpgsqlParameter("@id_chofer", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idChofer > 0 ? (object)idChofer : DBNull.Value },
+            new NpgsqlParameter("@nombre_chofer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(nombreChofer) ? (object)DBNull.Value : nombreChofer },
+            new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(observaciones) ? (object)DBNull.Value : observaciones },
+            new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+            new NpgsqlParameter("@nombre_usuario", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(nombreUsuarioActual) ? (object)DBNull.Value : nombreUsuarioActual }
+                };
+
+                var commands = new List<(string, NpgsqlParameter[])>
+        {
+            (qUpdateVacios, updateParams),
+            (qInsertPrestamo, insertParams)
+        };
+
+                if (!dbHelper.ExecuteInTransaction(commands, out string errorTx))
+                {
+                    MetroMessageBox.Show(this, $"Error al registrar salida: {errorTx}",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                MetroMessageBox.Show(this,
+                    $"✅ Salida de cajones vacíos Picolargo registrada.\n\n" +
+                    $"Folio: {folio}\nProductor: {nombreProductor}\n" +
+                    $"Logo: {logoSeleccionado}\nCantidad: {cantidadRetirar:N0}",
+                    "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                CargarCatalogoLogosPicolargo();
+                LimpiarCamposOS();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al registrar salida: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        private void GuardarSalidaVaciosIndustrial()
+        {
+            try
+            {
+                // Validaciones
+                if (string.IsNullOrWhiteSpace(txtFolioOS.Text))
+                {
+                    MetroMessageBox.Show(this, "El folio es obligatorio.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(txtEntregadoA.Text))
+                {
+                    MetroMessageBox.Show(this, "El campo 'Productor' debe estar lleno (seleccione un renglón del grid).",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (dtDetalleOrden == null || dtDetalleOrden.Rows.Count == 0)
+                {
+                    MetroMessageBox.Show(this, "Debe agregar al menos un productor/logo al detalle.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Confirmación
+                var confirm = MetroMessageBox.Show(this,
+                    $"¿Registrar esta entrega de cajones vacíos?\n\n" +
+                    $"Folio: {txtFolioOS.Text}\n" +
+                    $"Registros: {dtDetalleOrden.Rows.Count}\n" +
+                    $"Total cajones: {dtDetalleOrden.Compute("SUM(cantidad_cajones)", ""):N0}",
+                    "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (confirm != DialogResult.Yes) return;
+
+                int idUsuario = idUsuarioActual;
+                string nombreUsuario = nombreUsuarioActual;
+                string folio = txtFolioOS.Text.Trim();
+                DateTime fechaSalida = dtpFechaSalidaOS.Value;
+                string observaciones = txtObservacionesOS.Text.Trim();
+                string entregadoA = txtEntregadoA.Text.Trim();
+
+                // Validar stock ANTES de insertar cualquier cosa
+                foreach (DataRow dr in dtDetalleOrden.Rows)
+                {
+                    if (!dr.Table.Columns.Contains("es_vacio_industrial") ||
+                        dr["es_vacio_industrial"] == DBNull.Value ||
+                        !Convert.ToBoolean(dr["es_vacio_industrial"]))
+                        continue;
+
+                    int idProd = Convert.ToInt32(dr["id_productor"]);
+                    string logo = dr["logo"].ToString();
+                    int cant = Convert.ToInt32(dr["cantidad_cajones"]);
+
+                    string qCheck = @"SELECT COALESCE(cajones_disponibles, 0) 
+                              FROM saldos_vacios_industrial 
+                              WHERE id_productor = @id AND logo = @logo";
+                    NpgsqlParameter[] pCheck = new NpgsqlParameter[]
+                    {
+                new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProd },
+                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
+                    };
+                    DataTable dtStock = dbHelper.ExecuteSelectQuery(qCheck, pCheck);
+                    int disponible = (dtStock != null && dtStock.Rows.Count > 0)
+                        ? Convert.ToInt32(dtStock.Rows[0][0]) : 0;
+
+                    if (cant > disponible)
+                    {
+                        MetroMessageBox.Show(this,
+                            $"❌ Stock insuficiente:\n\n" +
+                            $"Productor: {dr["productor"]}\nLogo: {logo}\n" +
+                            $"Disponibles: {disponible}\nSolicitados: {cant}",
+                            "Error de stock", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+                }
+
+                int totalCajones = 0;
+                using (NpgsqlConnection conn = new NpgsqlConnection(connectionString))
+                {
+                    conn.Open();
+                    using (NpgsqlTransaction tx = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            foreach (DataRow dr in dtDetalleOrden.Rows)
+                            {
+                                if (!dr.Table.Columns.Contains("es_vacio_industrial") ||
+                                    dr["es_vacio_industrial"] == DBNull.Value ||
+                                    !Convert.ToBoolean(dr["es_vacio_industrial"]))
+                                    continue;
+
+                                int idProd = Convert.ToInt32(dr["id_productor"]);
+                                string productor = dr["productor"].ToString();
+                                string logo = dr["logo"].ToString();
+                                int cant = Convert.ToInt32(dr["cantidad_cajones"]);
+                                totalCajones += cant;
+
+                                // 1) Insertar movimiento
+                                string qInsert = @"
+                            INSERT INTO salidas_vacios_industrial (
+                                folio, fecha_salida, id_productor, productor_nombre,
+                                logo, cantidad_cajones, total_cajones_entregados,
+                                entregado_a, observaciones,
+                                id_usuario_registro, nombre_usuario, created_by
+                            ) VALUES (
+                                @folio, @fecha, @idProd, @prod,
+                                @logo, @cant, @total,
+                                @entregado_a, @obs,
+                                @usr, @nomUsr, @created_by
+                            )";
+
+                                using (var cmd = new NpgsqlCommand(qInsert, conn, tx))
+                                {
+                                    cmd.Parameters.AddWithValue("@folio", folio);
+                                    cmd.Parameters.AddWithValue("@fecha", fechaSalida);
+                                    cmd.Parameters.AddWithValue("@idProd", idProd);
+                                    cmd.Parameters.AddWithValue("@prod", productor);
+                                    cmd.Parameters.AddWithValue("@logo", logo);
+                                    cmd.Parameters.AddWithValue("@cant", cant);
+                                    cmd.Parameters.AddWithValue("@total", totalCajones);
+                                    cmd.Parameters.AddWithValue("@entregado_a", entregadoA);
+                                    cmd.Parameters.AddWithValue("@obs", string.IsNullOrEmpty(observaciones) ? (object)DBNull.Value : observaciones);
+                                    cmd.Parameters.AddWithValue("@usr", idUsuario);
+                                    cmd.Parameters.AddWithValue("@nomUsr", (object)nombreUsuario ?? DBNull.Value);
+                                    cmd.Parameters.AddWithValue("@created_by", idUsuario);
+                                    cmd.ExecuteNonQuery();
+                                }
+
+                                // 2) Actualizar saldo
+                                string qUpd = @"
+                            UPDATE saldos_vacios_industrial
+                            SET cajones_disponibles = cajones_disponibles - @cant,
+                                total_entregas = total_entregas + @cant,
+                                ultima_entrega = @fecha,
+                                fecha_actualizacion = NOW()
+                            WHERE id_productor = @idProd AND logo = @logo";
+
+                                using (var cmd = new NpgsqlCommand(qUpd, conn, tx))
+                                {
+                                    cmd.Parameters.AddWithValue("@cant", cant);
+                                    cmd.Parameters.AddWithValue("@fecha", fechaSalida);
+                                    cmd.Parameters.AddWithValue("@idProd", idProd);
+                                    cmd.Parameters.AddWithValue("@logo", logo);
+                                    cmd.ExecuteNonQuery();
+                                }
+                            }
+
+                            tx.Commit();
+
+                            MetroMessageBox.Show(this,
+                                $"✅ Salida de cajones vacíos registrada.\n\n" +
+                                $"Folio: {folio}\n" +
+                                $"Productor: {entregadoA}\n" +
+                                $"Total cajones: {totalCajones:N0}",
+                                "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                            LimpiarCamposOS();
+                            //txtFolioOS.Text = GenerarFolioOS();
+                            CargarSalidaVacios();
+                            CargarOrdenesSalidaRegistradas();
+                        }
+                        catch (Exception exTx)
+                        {
+                            tx.Rollback();
+                            throw;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al guardar salida de vacíos: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        private void CargarCatalogoLogosPicolargo()
+        {
+            try
+            {
+                string query = @"SELECT id_cajon_vacio, logo, cantidad
+                         FROM public.inventario_cajones_vacios_picolargo
+                         WHERE logo ILIKE '%picolargo%'
+                           AND activo = true
+                         ORDER BY id_cajon_vacio ASC";
+
+                string[] columnas = { "id_cajon_vacio", "logo", "cantidad" };
+                string[] headers = { "ID", "Logo", "Cantidad" };
+                bool[] visibilidad = { false, true, true };
+
+                dbHelper.LoadDataIntoMultiColumnComboBox(
+                    query,
+                    MultiColumnCbLogoSegundo,
+                    columnas,
+                    headers,
+                    visibilidad
+                );
+
+                MultiColumnCbLogoSegundo.SelectedIndex = -1;
+                MultiColumnCbLogoSegundo.Text = "";
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al cargar logos Picolargo: {ex.Message}");
+            }
+        }
         private void GuardarOrdenSalida()
         {
             try
             {
                 if (!ValidarCamposOS())
                     return;
+
+                // ✅ NUEVO: Modo SALIDA VACÍOS PICOLARGO (préstamo a productor)
+                if (radioSalidaVaciosPicolargo.Checked)
+                {
+                    GuardarSalidaVaciosPicolargo();
+                    return;
+                }
+
+                // ✅ Modo SALIDA VACÍOS INDUSTRIAL
+                if (radioSalidaVaciosAjenos.Checked)
+                {
+                    GuardarSalidaVaciosIndustrial();
+                    return;
+                }
 
                 // Validar que haya detalle
                 if (dtDetalleOrden == null || dtDetalleOrden.Rows.Count == 0)
@@ -3227,7 +4096,7 @@ namespace Almacen
             new NpgsqlParameter("@id_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
             new NpgsqlParameter("@nombre_usuario", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreUsuarioActual },
             new NpgsqlParameter("@entregado_a", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = esVentas ? (object)DBNull.Value : txtEntregadoA.Text.Trim() },
-            new NpgsqlParameter("@area_destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = esVentas ? (object)DBNull.Value : cmbAreaDestinoOS.Text.Trim() },
+            new NpgsqlParameter("@area_destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = esVentas ? (object)DBNull.Value : cmbAreaDestino.Text.Trim() },
             new NpgsqlParameter("@vendido_a", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = esVentas ? (object)txtVendidoA.Text.Trim() : DBNull.Value },
             new NpgsqlParameter("@peso_bruto", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = esVentas && pesoBruto > 0 ? (object)pesoBruto : DBNull.Value },
             new NpgsqlParameter("@peso_tara_unidad", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = esVentas ? (object)pesoTaraUnidad : DBNull.Value },
@@ -3246,6 +4115,24 @@ namespace Almacen
 
                     if (success)
                     {
+                        // ================================================================
+                        // ✅ PRODUCCIÓN: Se asume que los cajones se vacían el mismo día
+                        // ================================================================
+                        if (!esVentas) // esVentas == false → PRODUCCION
+                        {
+                            foreach (DataRow dr in dtDetalleOrden.Rows)
+                            {
+                                string logoDetalle = dr["logo"]?.ToString() ?? "";
+                                int cantDetalle = Convert.ToInt32(dr["cantidad_cajones"]);
+
+                                // Solo sumar si el logo es Picolargo
+                                if (logoDetalle.ToUpper().Contains("PICOLARGO"))
+                                {
+                                    SumarCajonesVaciosPicolargoPorSalidaProduccion(
+                                        logoDetalle, cantDetalle, folio, idUsuarioActual);
+                                }
+                            }
+                        }
                         MetroMessageBox.Show(this,
                             $"✅ Orden de salida registrada correctamente.\n\n" +
                             $"Folio: {folio}\n" +
@@ -3255,9 +4142,11 @@ namespace Almacen
                             "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         LimpiarCamposOS();
-                        txtFolioOS.Text = GenerarFolioOS();
+                        //txtFolioOS.Text = GenerarFolioOS();
                         CargarEntradasDisponiblesOS();
                         CargarEntradas();
+                        // 🆕 Refrescar el grid de órdenes registradas
+                        CargarOrdenesSalidaRegistradas();
                     }
                     else
                     {
@@ -3284,7 +4173,146 @@ namespace Almacen
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+        /// <summary>
+        /// Registra el retorno de cajones vacíos Picolargo que salieron por VENTAS.
+        /// Suma la cantidad a inventario_cajones_vacios_picolargo y registra el retorno
+        /// en la tabla retornos_ventas_picolargo.
+        /// </summary>
+        private void RegistrarRetornoVentasPicolargo(
+            string folioRetorno,
+            string folioVentaOrigen,
+            string logo,
+            int cantidadCajones,
+            string entregadoPor,
+            string observaciones)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(logo) || !logo.ToUpper().Contains("PICOLARGO"))
+                {
+                    MetroMessageBox.Show(this,
+                        "⚠️ Solo se pueden registrar retornos de cajones Picolargo aquí.",
+                        "Logo no válido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
+                if (cantidadCajones <= 0)
+                {
+                    MetroMessageBox.Show(this, "La cantidad debe ser mayor a 0.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // 1) Verificar si existe el registro del logo en inventario_cajones_vacios_picolargo
+                string qSelect = @"
+            SELECT id_cajon_vacio 
+            FROM inventario_cajones_vacios_picolargo
+            WHERE logo = @logo AND activo = true 
+            LIMIT 1";
+
+                NpgsqlParameter[] selectParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
+                };
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(qSelect, selectParams);
+                int idCajonVacio = 0;
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    idCajonVacio = Convert.ToInt32(dt.Rows[0]["id_cajon_vacio"]);
+                }
+
+                List<(string, NpgsqlParameter[])> commands = new List<(string, NpgsqlParameter[])>();
+
+                // 2a) Si existe el cajón, actualizar
+                if (idCajonVacio > 0)
+                {
+                    string qUpdate = @"
+                UPDATE inventario_cajones_vacios_picolargo
+                SET cantidad = cantidad + @cantidad,
+                    fecha_actualizacion = NOW(),
+                    actualizado_por = @usuario
+                WHERE id_cajon_vacio = @id";
+
+                    NpgsqlParameter[] updateParams = new NpgsqlParameter[]
+                    {
+                new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadCajones },
+                new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+                new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idCajonVacio }
+                    };
+
+                    commands.Add((qUpdate, updateParams));
+                }
+                // 2b) Si no existe, insertar
+                else
+                {
+                    string qInsertCajon = @"
+                INSERT INTO inventario_cajones_vacios_picolargo
+                    (logo, cantidad, created_at, created_by, activo, actualizado_por)
+                VALUES (@logo, @cantidad, NOW(), @usuario, true, @usuario)";
+
+                    NpgsqlParameter[] insertCajonParams = new NpgsqlParameter[]
+                    {
+                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo },
+                new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadCajones },
+                new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual }
+                    };
+
+                    commands.Add((qInsertCajon, insertCajonParams));
+                }
+
+                // 3) Insertar en retornos_ventas_picolargo (historial)
+                string qInsertRetorno = @"
+            INSERT INTO retornos_ventas_picolargo (
+                folio, folio_venta_origen, fecha_retorno,
+                logo, cantidad_cajones, entregado_por,
+                observaciones, id_usuario_registro, nombre_usuario, created_by
+            ) VALUES (
+                @folio, @folioVenta, NOW(),
+                @logo, @cantidad, @entregadoPor,
+                @observaciones, @usuario, @nombreUsuario, @usuario
+            )";
+
+                NpgsqlParameter[] insertRetornoParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@folio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = folioRetorno },
+            new NpgsqlParameter("@folioVenta", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(folioVentaOrigen) ? (object)DBNull.Value : folioVentaOrigen },
+            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo },
+            new NpgsqlParameter("@cantidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadCajones },
+            new NpgsqlParameter("@entregadoPor", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(entregadoPor) ? (object)DBNull.Value : entregadoPor },
+            new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(observaciones) ? (object)DBNull.Value : observaciones },
+            new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+            new NpgsqlParameter("@nombreUsuario", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(nombreUsuarioActual) ? (object)DBNull.Value : nombreUsuarioActual }
+                };
+
+                commands.Add((qInsertRetorno, insertRetornoParams));
+
+                // 4) Ejecutar todo en transacción
+                if (!dbHelper.ExecuteInTransaction(commands, out string errorTx))
+                {
+                    MetroMessageBox.Show(this, $"Error al registrar retorno: {errorTx}",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                MetroMessageBox.Show(this,
+                    $"✅ Retorno de cajones vacíos Picolargo registrado.\n\n" +
+                    $"Folio retorno: {folioRetorno}\n" +
+                    $"Folio venta origen: {folioVentaOrigen}\n" +
+                    $"Logo: {logo}\n" +
+                    $"Cantidad: {cantidadCajones:N0}",
+                    "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                // Refrescar combo de logos
+                CargarCatalogoLogosPicolargo();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al registrar retorno: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
         private bool GuardarDetalleOrdenOS(int idOrden)
         {
             try
@@ -3415,11 +4443,11 @@ namespace Almacen
                     return false;
                 }
 
-                if (cmbAreaDestinoOS.SelectedIndex < 0)
+                if (cmbAreaDestino.SelectedIndex < 0)
                 {
                     MetroMessageBox.Show(this, "Seleccione el área de destino.",
                         "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    cmbAreaDestinoOS.Focus();
+                    cmbAreaDestino.Focus();
                     return false;
                 }
             }
@@ -3451,10 +4479,14 @@ namespace Almacen
         // ================================================================
         private void LimpiarCamposOS()
         {
-            txtFolioOS.Text = GenerarFolioOS();
+            //txtFolioOS.Text = GenerarFolioOS();
             dtpFechaSalidaOS.Value = DateTime.Now;
             txtEntregadoA.Clear();
-            cmbAreaDestinoOS.SelectedIndex = -1;
+            cmbAreaDestino.SelectedIndex = -1;
+            cbProductorSalida.SelectedIndex = -1;
+            cbProductorSalida.Enabled = false;
+            MultiColumnCbLogoSegundo.SelectedIndex = -1;
+            MultiColumnCbLogoSegundo.Enabled = false;
             txtVendidoA.Clear();
             txtPesoBrutoOS.Clear();
             nudPesoTaraUnidadOS.Value = 70;
@@ -3480,6 +4512,10 @@ namespace Almacen
             idOrdenSalidaEdit = 0;
             isEditModeOS = false;
 
+            txtEntregadoA.Text = string.Empty;
+            txtEntregadoA.ReadOnly = false;
+            lblEntregadoA.Text = "Entregado a:*";
+
             CargarEntradasDisponiblesOS();
             ActualizarVisibilidadBotonesOS();
         }
@@ -3490,14 +4526,99 @@ namespace Almacen
         private void btnNuevoOS_Click(object sender, EventArgs e)
         {
             LimpiarCamposOS();
-            tab_grids.SelectedIndex = 2; // Cambiar a la pestaña de Órdenes de Salida
-            controles_Enebled(true);
+            if (radioSalidaProduccion.Checked)
+            {
+                // Mostrar campos de producción
+                lblEntregadoA.Visible = true;
+                txtEntregadoA.Visible = true;
+                lblAreaDestino.Visible = true;
+                cmbAreaDestino.Visible = true;
+                // Ocultar campos de ventas
+                lblVendidoA.Visible = false;
+                txtVendidoA.Visible = false;
+                lblPesoBrutoOS.Visible = false;
+                txtPesoBrutoOS.Visible = false;
+                lblPesoTaraUnidadOS.Visible = false;
+                nudPesoTaraUnidadOS.Visible = false;
+                gridDetalleOrden.Visible = true;
+                ActualizarTotalesOS();
+                tab_grids.SelectedIndex = 2; // Cambiar a la pestaña de Órdenes de Salida
+
+                txtEntregadoA.ReadOnly = false;
+                lblEntregadoA.Text = "Entregado a:*";
+            }
+            else if(radioSalidaVentas.Checked)
+            {
+                // Ocultar campos de producción
+                lblEntregadoA.Visible = false;
+                txtEntregadoA.Visible = false;
+                lblAreaDestino.Visible = false;
+                cmbAreaDestino.Visible = false;
+                // Mostrar campos de ventas
+                lblVendidoA.Visible = true;
+                txtVendidoA.Visible = true;
+                lblPesoBrutoOS.Visible = true;
+                txtPesoBrutoOS.Visible = true;
+                lblPesoTaraUnidadOS.Visible = true;
+                nudPesoTaraUnidadOS.Visible = true;
+                gridDetalleOrden.Visible = true;    
+                ActualizarTotalesOS();
+                tab_grids.SelectedIndex = 2; // Cambiar a la pestaña de Órdenes de Salida
+
+                txtEntregadoA.ReadOnly = false;
+            }
+            else if(radioSalidaVaciosAjenos.Checked)
+            {
+                // Ocultar campos de producción y ventas
+                lblEntregadoA.Visible = true;
+                txtEntregadoA.Visible = true;
+                txtEntregadoA.ReadOnly = true; // Se autollena con el productor
+                lblAreaDestino.Visible = false;
+                cmbAreaDestino.Visible = false;
+                lblVendidoA.Visible = false;
+                txtVendidoA.Visible = false;
+                lblPesoBrutoOS.Visible = false;
+                txtPesoBrutoOS.Visible = false;
+                lblPesoTaraUnidadOS.Visible = false;
+                nudPesoTaraUnidadOS.Visible = false;
+                gridDetalleOrden.Visible = true;
+                btnAgregarLoteOS.Visible = true;
+                // Cambiar título del campo Entregado a:
+                lblEntregadoA.Text = "Productor:";
+
+                // Ir a la pestaña Salida Vacíos
+                tab_grids.SelectedIndex = 4;
+                CargarSalidaVacios();
+
+                // Refrescar visibilidad de botones
+                ActualizarTotalesOS();
+            }
+            else if (radioSalidaVaciosPicolargo.Checked) 
+            {
+                lbl_logo.Visible = true;
+                MultiColumnCbLogoSegundo.Visible = true;
+                lblPesoTaraUnidadOS.Text = "Cajones a retirar";
+                lblEntregadoA.Text = "Productor:";
+                btnAgregarLoteOS.Visible = false;
+                gridDetalleOrden.Visible = false;
+                txtEntregadoA.Visible = false;
+                cmbAreaDestino.Visible = false;
+                lblAreaDestino.Visible = false;
+                cbProductorSalida.Visible = true;
+            }
+
+                controles_Enebled(true);
         }
 
         private void btnCancelarOS_Click(object sender, EventArgs e)
         {
             LimpiarCamposOS();
             controles_Enebled(false);
+            // 🆕 Si el usuario está en la pestaña de órdenes registradas, refrescarla
+            if (tab_grids.SelectedIndex == 3)
+            {
+                CargarOrdenesSalidaRegistradas();
+            }
         }
 
         private void btnRefrescarOS_Click(object sender, EventArgs e)
@@ -3513,7 +4634,7 @@ namespace Almacen
         private void controles_Enebled(bool estado) 
         {
             txtEntregadoA.Enabled = estado;
-            cmbAreaDestinoOS.Enabled = estado;
+            cmbAreaDestino.Enabled = estado;
             txtObservacionesOS.Enabled = estado;
             txtFolioOS.Enabled = estado;
             dtpFechaSalidaOS.Enabled = estado;
@@ -3522,6 +4643,9 @@ namespace Almacen
             btnGuardarOS.Enabled = estado;
             btnAgregarLoteOS.Enabled = estado;
             nudPesoTaraUnidadOS.Enabled = estado;
+            MultiColumnCbLogoSegundo.Enabled = estado;
+            cbProductorSalida.Enabled = estado;
+            cmbChoferSalida.Enabled = estado;
         }
 
         private void btn_reportes_salidas_Click(object sender, EventArgs e)
@@ -3542,6 +4666,494 @@ namespace Almacen
             {
                 MetroMessageBox.Show(this, $"Error al abrir el reporte de órdenes de salida: {ex.Message}",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ================================================================
+        // 🆕 CARGA DE ÓRDENES DE SALIDA REGISTRADAS
+        // ================================================================
+        private void CargarOrdenesSalidaRegistradas()
+        {
+            try
+            {
+                string query = @"
+            SELECT 
+                os.id_orden_salida,
+                os.folio,
+                os.tipo_salida,
+                os.fecha_salida,
+                STRING_AGG(DISTINCT p.nombre, ', ' ORDER BY p.nombre) AS productor,
+                SUM(osd.cantidad_cajones) AS cantidad_cajones,
+                AVG(osd.peso_promedio) AS peso_promedio,
+                os.observaciones,
+                os.entregado_a,
+                os.area_destino,
+                os.vendido_a
+            FROM ordenes_salida os
+            INNER JOIN ordenes_salida_detalle osd 
+                ON os.id_orden_salida = osd.id_orden_salida
+            INNER JOIN materia_prima_entrada m 
+                ON osd.id_entrada_materia_prima = m.id_entrada
+            LEFT JOIN cat_productores p 
+                ON m.id_productor = p.id_productor
+            WHERE os.activo = true
+              AND os.eliminado_por IS NULL
+            GROUP BY 
+                os.id_orden_salida, os.folio, os.tipo_salida, 
+                os.fecha_salida, os.observaciones, 
+                os.entregado_a, os.area_destino, os.vendido_a
+            ORDER BY os.fecha_salida DESC, os.id_orden_salida DESC";
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    dtOrdenesSalidaRegistradasOriginal = dt;   // ✅ GUARDAR COPIA
+                    grid_ordenes_salida.DataSource = dt;
+                    ConfigurarColumnasGridOrdenesRegistradas();
+                }
+                else
+                {
+                    grid_ordenes_salida.DataSource = null;
+                    grid_ordenes_salida.Rows.Clear();
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this,
+                    $"Error al cargar órdenes registradas: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ================================================================
+        // 🆕 CONFIGURAR COLUMNAS DEL GRID DE ÓRDENES REGISTRADAS
+        // ================================================================
+        private void ConfigurarColumnasGridOrdenesRegistradas()
+        {
+            grid_ordenes_salida.Columns.Clear();
+
+            var columns = new (string name, string header, string property, int width, bool numeric)[]
+            {
+        ("id_orden_salida",  "ID",            "id_orden_salida",  0,   false),
+        ("folio",            "Folio",         "folio",            80,  false),
+        ("tipo_salida",      "Tipo",          "tipo_salida",      110, false),
+        ("fecha_salida",     "Fecha Salida",  "fecha_salida",     130, false),
+        ("productor",        "Productor",     "productor",        220, false),
+        ("cantidad_cajones", "Cajones",       "cantidad_cajones", 90,  true),
+        ("peso_promedio",    "Peso Prom.",    "peso_promedio",    100, true),
+        ("observaciones",    "Observaciones", "observaciones",    250, false)
+            };
+
+            foreach (var col in columns)
+            {
+                DataGridViewTextBoxColumn column = new DataGridViewTextBoxColumn();
+                column.Name = col.name;
+                column.HeaderText = col.header;
+                column.DataPropertyName = col.property;
+                column.Width = col.width;
+                column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                if (col.numeric)
+                {
+                    column.DefaultCellStyle.Format = "N2";
+                    column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                }
+
+                grid_ordenes_salida.Columns.Add(column);
+            }
+
+            // Ocultar ID
+            if (grid_ordenes_salida.Columns["id_orden_salida"] != null)
+                grid_ordenes_salida.Columns["id_orden_salida"].Visible = false;
+
+            // Formato de fecha
+            if (grid_ordenes_salida.Columns["fecha_salida"] != null)
+            {
+                grid_ordenes_salida.Columns["fecha_salida"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
+                grid_ordenes_salida.Columns["fecha_salida"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            // Folio en negrita y centrado
+            if (grid_ordenes_salida.Columns["folio"] != null)
+            {
+                grid_ordenes_salida.Columns["folio"].DefaultCellStyle.Font =
+                    new Font(grid_ordenes_salida.Font, FontStyle.Bold);
+                grid_ordenes_salida.Columns["folio"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            // Tipo centrado
+            if (grid_ordenes_salida.Columns["tipo_salida"] != null)
+            {
+                grid_ordenes_salida.Columns["tipo_salida"].DefaultCellStyle.Alignment =
+                    DataGridViewContentAlignment.MiddleCenter;
+            }
+
+            grid_ordenes_salida.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            grid_ordenes_salida.ColumnHeadersHeight = 40;
+            grid_ordenes_salida.RowHeadersVisible = false;
+            grid_ordenes_salida.AllowUserToAddRows = false;
+            grid_ordenes_salida.AllowUserToDeleteRows = false;
+            grid_ordenes_salida.ReadOnly = true;
+            grid_ordenes_salida.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            grid_ordenes_salida.MultiSelect = false;
+        }
+
+        // ================================================================
+        // BÚSQUEDA / FILTRADO GLOBAL POR PESTAÑA ACTIVA
+        // ================================================================
+        private void txtBuscarGrid_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                string filtro = txtBuscarGrid.Text.Trim();
+
+                switch (tab_grids.SelectedIndex)
+                {
+                    case 0: // Entradas
+                        FiltrarGridEntradas(filtro);
+                        break;
+
+                    case 1: // Salida Merma
+                        FiltrarGridSalidasMerma(filtro);
+                        break;
+
+                    case 2: // Consulta de Órdenes (Lotes disponibles)
+                        FiltrarGridOrdenesSalida(filtro);
+                        break;
+
+                    case 3: // Órdenes de Salida registradas
+                        FiltrarGridOrdenesRegistradas(filtro);
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al filtrar: {ex.Message}");
+            }
+        }
+        private void FiltrarGridEntradas(string filtro)
+        {
+            if (dtEntradas == null) return;
+
+            if (string.IsNullOrEmpty(filtro))
+            {
+                gridEntradas.DataSource = dtEntradas;
+            }
+            else
+            {
+                DataView dv = dtEntradas.DefaultView;
+                string f = filtro.Replace("'", "''");
+                dv.RowFilter = $@"
+            lote LIKE '%{f}%' OR
+            productor LIKE '%{f}%' OR
+            variedad LIKE '%{f}%' OR
+            logo LIKE '%{f}%' OR
+            trailer LIKE '%{f}%' OR
+            chofer LIKE '%{f}%' OR
+            procedencia LIKE '%{f}%' OR
+            ubicacion LIKE '%{f}%' OR
+            semaforo LIKE '%{f}%' OR
+            sugerencia_produccion LIKE '%{f}%' OR
+            tamanio LIKE '%{f}%' OR
+            etiqueta LIKE '%{f}%'";
+                gridEntradas.DataSource = dv;
+            }
+
+            gridEntradas.Refresh();
+        }
+        private void FiltrarGridSalidasMerma(string filtro)
+        {
+            if (dtSalidasMermaOriginal == null) return;
+
+            if (string.IsNullOrEmpty(filtro))
+            {
+                gridSalidasMerma.DataSource = dtSalidasMermaOriginal;
+            }
+            else
+            {
+                DataView dv = dtSalidasMermaOriginal.DefaultView;
+                string f = filtro.Replace("'", "''");
+                dv.RowFilter = $@"
+            lote LIKE '%{f}%' OR
+            trailer LIKE '%{f}%' OR
+            productor LIKE '%{f}%' OR
+            variedad LIKE '%{f}%' OR
+            disposicion LIKE '%{f}%' OR
+            fecha_salida LIKE '%{f}%' OR
+            fecha_registro LIKE '%{f}%'";
+                gridSalidasMerma.DataSource = dv;
+            }
+
+            gridSalidasMerma.Refresh();
+        }
+        private void FiltrarGridOrdenesSalida(string filtro)
+        {
+            if (dtEntradasDisponiblesOS == null) return;
+
+            if (string.IsNullOrEmpty(filtro))
+            {
+                gridOrdenesSalida.DataSource = dtEntradasDisponiblesOS;
+            }
+            else
+            {
+                DataView dv = dtEntradasDisponiblesOS.DefaultView;
+                string f = filtro.Replace("'", "''");
+                dv.RowFilter = $@"
+            lote LIKE '%{f}%' OR
+            logo LIKE '%{f}%' OR
+            productor LIKE '%{f}%' OR
+            variedad LIKE '%{f}%' OR
+            tamanio LIKE '%{f}%' OR
+            semaforo LIKE '%{f}%' OR
+            ubicacion LIKE '%{f}%'";
+                gridOrdenesSalida.DataSource = dv;
+            }
+
+            gridOrdenesSalida.Refresh();
+        }
+        private void FiltrarGridOrdenesRegistradas(string filtro)
+        {
+            if (dtOrdenesSalidaRegistradasOriginal == null) return;
+
+            if (string.IsNullOrEmpty(filtro))
+            {
+                grid_ordenes_salida.DataSource = dtOrdenesSalidaRegistradasOriginal;
+            }
+            else
+            {
+                DataView dv = dtOrdenesSalidaRegistradasOriginal.DefaultView;
+                string f = filtro.Replace("'", "''");
+                dv.RowFilter = $@"
+            folio LIKE '%{f}%' OR
+            tipo_salida LIKE '%{f}%' OR
+            productor LIKE '%{f}%' OR
+            observaciones LIKE '%{f}%' OR
+            entregado_a LIKE '%{f}%' OR
+            area_destino LIKE '%{f}%' OR
+            vendido_a LIKE '%{f}%'";
+                grid_ordenes_salida.DataSource = dv;
+            }
+
+            grid_ordenes_salida.Refresh();
+        }
+
+        private void grid_salida_vacios_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            DataGridViewRow row = grid_salida_vacios.Rows[e.RowIndex];
+            DataRowView drv = (DataRowView)row.DataBoundItem;
+
+            idProductorVaciosSeleccionado = Convert.ToInt32(drv["id_productor"]);
+            productorVaciosSeleccionado = drv["productor"].ToString();
+            logoVaciosSeleccionado = drv["logo"].ToString();
+            cantidadDisponibleVaciosSeleccionada = Convert.ToInt32(drv["cajones_disponibles"]);
+
+            // Prellenar txtEntregadoA con el productor seleccionado
+            txtEntregadoA.Text = productorVaciosSeleccionado;
+        }
+
+        private void radioSalidaVacios_CheckedChanged(object sender, EventArgs e)
+        {
+            if (radioSalidaVaciosAjenos.Checked)
+            {
+                // Ocultar campos de producción y ventas
+                lblEntregadoA.Visible = true;
+                txtEntregadoA.Visible = true;
+                lblAreaDestino.Visible = false;
+                cmbAreaDestino.Visible = false;
+                lblVendidoA.Visible = false;
+                txtVendidoA.Visible = false;
+                lblPesoBrutoOS.Visible = false;
+                txtPesoBrutoOS.Visible = false;
+                lblPesoTaraUnidadOS.Visible = false;
+                nudPesoTaraUnidadOS.Visible = false;
+                MultiColumnCbLogoSegundo.Visible = false;
+                lbl_logo.Visible = false;
+                gridDetalleOrden.Visible = true;
+                // Cambiar título del campo Entregado a:
+                lblEntregadoA.Text = "Productor:";
+                cbProductorSalida.Visible = false;
+                btnAgregarLoteOS.Visible = true;
+
+                // Ir a la pestaña Salida Vacíos
+                tab_grids.SelectedIndex = 4;
+                CargarSalidaVacios();
+
+                // Refrescar visibilidad de botones
+                ActualizarTotalesOS();
+            }
+        }
+
+        private void btn_ver_reporte_vacios_Click(object sender, EventArgs e)
+        {
+            using (var frm = new ReporteSalidasVaciosForm(
+        idUsuarioActual, nombreUsuarioActual, connectionString))
+            {
+                frm.ShowDialog(this);
+                CargarSalidaVacios();
+            }
+        }
+
+        private void radioSalidaVaciosPicolargo_CheckedChanged(object sender, EventArgs e)
+        {
+            if (radioSalidaVaciosPicolargo.Checked)
+            {
+                // Mostrar controles específicos
+                lbl_logo.Visible = true;
+                MultiColumnCbLogoSegundo.Visible = true;
+                cbProductorSalida.Visible = true;
+
+                // Reutilizar el NumericUpDown para cantidad
+                lblPesoTaraUnidadOS.Text = "Cajones a retirar:";
+                lblPesoTaraUnidadOS.Visible = true;
+                nudPesoTaraUnidadOS.Visible = true;
+                nudPesoTaraUnidadOS.DecimalPlaces = 0;
+                nudPesoTaraUnidadOS.Minimum = 1;
+                nudPesoTaraUnidadOS.Value = 1;
+
+                // Mostrar chofer
+                lbl_chofer.Visible = true;
+                cmbChoferSalida.Visible = true;
+                cmbChoferSalida.Enabled = true;
+
+                // Ocultar controles que no aplican
+                lblEntregadoA.Text = "Productor:";
+                lblEntregadoA.Visible = true;
+                txtEntregadoA.Visible = false;
+                lblAreaDestino.Visible = false;
+                cmbAreaDestino.Visible = false;
+                lblVendidoA.Visible = false;
+                txtVendidoA.Visible = false;
+                lblPesoBrutoOS.Visible = false;
+                txtPesoBrutoOS.Visible = false;
+                btnAgregarLoteOS.Visible = false;
+                gridDetalleOrden.Visible = false;
+                lblTotalCajonesOS.Visible = false;
+                lblTotalPesoOS.Visible = false;
+                lblPesoTaraTotalOS.Visible = false;
+                lblPesoNetoOS.Visible = false;
+
+                // Habilitar controles comunes
+                txtFolioOS.Enabled = true;
+                dtpFechaSalidaOS.Enabled = true;
+                txtObservacionesOS.Enabled = true;
+                btnGuardarOS.Enabled = true;
+                cmbChoferSalida.Enabled = true;
+
+                // Recargar el combo de logos Picolargo
+                CargarCatalogoLogosPicolargo();
+            }
+            else
+            {
+                // Restaurar el label original
+                lblPesoTaraUnidadOS.Text = "Peso tara unidad (kg):";
+                nudPesoTaraUnidadOS.DecimalPlaces = 2;
+                nudPesoTaraUnidadOS.Minimum = 1;
+                nudPesoTaraUnidadOS.Maximum = 9999;
+                nudPesoTaraUnidadOS.Value = 70;
+            }
+        }
+
+        /// <summary>
+        /// Cuando un productor trae cajones LLENOS con logo Picolargo,
+        /// se descuenta del inventario de vacíos Picolargo (porque son cajones
+        /// que la empresa le había prestado).
+        /// Retorna la cantidad que efectivamente se pudo descontar.
+        /// </summary>
+        private int DescontarCajonesVaciosPicolargoPorRetorno(
+            int idProductor,
+            string logo,
+            int cantidadCajones,
+            string folio,
+            int idUsuario)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(logo) || !logo.ToUpper().Contains("PICOLARGO"))
+                    return 0;
+
+                if (cantidadCajones <= 0)
+                    return 0;
+
+                // 1) Consultar el registro actual del logo (lectura, no necesita transacción)
+                string qSelect = @"
+            SELECT id_cajon_vacio, cantidad
+            FROM inventario_cajones_vacios_picolargo
+            WHERE logo = @logo
+              AND activo = true
+            LIMIT 1";
+
+                NpgsqlParameter[] selectParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
+                };
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(qSelect, selectParams);
+
+                if (dt == null || dt.Rows.Count == 0)
+                    return 0;
+
+                int idCajonVacio = Convert.ToInt32(dt.Rows[0]["id_cajon_vacio"]);
+                int cantidadActual = Convert.ToInt32(dt.Rows[0]["cantidad"]);
+
+                if (idCajonVacio <= 0)
+                    return 0;
+
+                // 2) Calcular cuánto descontar (sin permitir negativos)
+                int cantidadADescontar = Math.Min(cantidadCajones, cantidadActual);
+                int nuevaCantidad = cantidadActual - cantidadADescontar;
+
+                // 3) Actualizar SIN concatenar en observaciones (evita el error 22001)
+                string qUpdate = @"
+            UPDATE inventario_cajones_vacios_picolargo
+            SET cantidad = @nueva,
+                fecha_actualizacion = NOW(),
+                actualizado_por = @usuario
+            WHERE id_cajon_vacio = @id";
+
+                NpgsqlParameter[] updateParams = new NpgsqlParameter[]
+                {
+            new NpgsqlParameter("@nueva", NpgsqlTypes.NpgsqlDbType.Integer) { Value = nuevaCantidad },
+            new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuario },
+            new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idCajonVacio }
+                };
+
+                var commands = new List<(string, NpgsqlParameter[])>
+        {
+            (qUpdate, updateParams)
+        };
+
+                // 4) Registrar el retorno en una tabla de historial (opcional pero recomendado)
+                // Si ya creaste prestamos_cajones_picolargo, aquí podrías registrar el retorno.
+                // Por ahora solo actualizamos el inventario.
+
+                if (!dbHelper.ExecuteInTransaction(commands, out string errorTx))
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error al descontar cajones Picolargo: {errorTx}");
+                    return 0;
+                }
+
+                return cantidadADescontar;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al descontar cajones Picolargo: {ex.Message}");
+                return 0;
+            }
+        }
+
+        private void btnRegistrarRetornoVentas_Click(object sender, EventArgs e)
+        {
+            using (var frm = new RegistrarRetornoVentasForm(
+        idUsuarioActual, nombreUsuarioActual, connectionString))
+            {
+                if (frm.ShowDialog(this) == DialogResult.OK)
+                {
+                    CargarCatalogoLogosPicolargo();
+                }
             }
         }
     }

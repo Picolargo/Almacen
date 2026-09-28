@@ -274,18 +274,39 @@ namespace Almacen
                 // ================================================================
                 // 📊 REPORTE 1: CAJONES DE REFRIGERACIÓN RENTADA
                 // ================================================================
+                // ================================================================
+                // 📊 REPORTE 1: MOVIMIENTOS DE CAJONES (formato grid)
+                // ================================================================
                 string queryCajones = @"
-            SELECT 
-                vr.productor,
-                COALESCE(vr.ubicacion, 'SIN UBICACIÓN') AS ubicacion,
-                SUM(vr.restante) AS cajones_totales,
-                MAX(vr.fecha_entrada) AS fecha_ultima_entrada
-            FROM v_resumen_entradas_completo vr
-            WHERE vr.restante > 0
-              AND vr.fecha_entrada IS NOT NULL
-            GROUP BY vr.productor, COALESCE(vr.ubicacion, 'SIN UBICACIÓN')
-            HAVING SUM(vr.restante) > 0
-            ORDER BY vr.productor ASC, cajones_totales DESC";
+SELECT 
+    id_inventario,
+    fecha,
+    folio,
+    productor,
+    id_productor,
+    id_variedad,
+    variedad,
+    logo,
+    tipo_almacenamiento,
+    tipo_movimiento,
+    entrada,
+    salida,
+    tipo_carga,
+    tipo_cajon,
+    movimiento_descripcion,
+    CASE 
+        WHEN tipo_movimiento = 'ENTRADA' THEN entrada
+        ELSE salida
+    END AS cantidad,
+    destino,
+    procedencia,
+    chofer,
+    observaciones,
+    fecha_registro,
+    folio_origen,
+    id_entrada_origen
+FROM v_movimientos_cajones
+ORDER BY fecha DESC, id_inventario DESC";
 
                 DataTable dtCajones = dbHelper.ExecuteSelectQuery(queryCajones);
 

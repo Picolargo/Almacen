@@ -1,5 +1,6 @@
 ﻿using Npgsql;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
@@ -574,6 +575,56 @@ namespace Almacen
             };
 
             LoadDataIntoComboBox(query, comboBox, displayMember, valueMember, parameters);
+        }
+        /// <summary>
+        /// Ejecuta múltiples comandos SQL dentro de una sola transacción.
+        /// Si cualquiera falla, se hace rollback de todos.
+        /// </summary>
+        /// <param name="commands">Lista de tuplas (query, parámetros)</param>
+        /// <param name="errorMessage">Mensaje de error amigable si falla</param>
+        /// <returns>True si todos los comandos se ejecutaron correctamente</returns>
+        public bool ExecuteInTransaction(
+            List<(string query, NpgsqlParameter[] parameters)> commands,
+            out string errorMessage)
+        {
+            errorMessage = null;
+
+            using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+            {
+                connection.Open();
+                using (NpgsqlTransaction transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        foreach (var (query, parameters) in commands)
+                        {
+                            using (NpgsqlCommand command = new NpgsqlCommand(query, connection, transaction))
+                            {
+                                if (parameters != null)
+                                {
+                                    command.Parameters.AddRange(parameters);
+                                }
+                                command.ExecuteNonQuery();
+                            }
+                        }
+
+                        transaction.Commit();
+                        return true;
+                    }
+                    catch (PostgresException ex)
+                    {
+                        transaction.Rollback();
+                        errorMessage = ObtenerMensajeAmigablePostgresError(ex);
+                        return false;
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback();
+                        errorMessage = ObtenerMensajeAmigableError(ex);
+                        return false;
+                    }
+                }
+            }
         }
     }
 }

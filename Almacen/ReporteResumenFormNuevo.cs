@@ -35,6 +35,8 @@ namespace Almacen
             // ✅ Seleccionar el año actual por defecto
             SeleccionarAnioActual();
             CargarReporte();
+            // ✅ Cargar grid E/S por Lote y Productor
+            CargarGridESLoteProductor();
         }
 
         // ================================================================
@@ -457,8 +459,7 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
         // ================================================================
         // 📊 EXPORTAR A EXCEL
         // ================================================================
-
-        private void btnExportarExcel_E_S_Click(object sender, EventArgs e)
+        private void export_E_S_General() 
         {
             try
             {
@@ -813,18 +814,16 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
 
         private void cbb_temporadas_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            // ✅ ACEPTAR DECIMAL (PostgreSQL devuelve DECIMAL)
             if (cbb_temporadas.SelectedValue != null)
             {
                 try
                 {
-                    // Convertir a int desde decimal
                     int anio = Convert.ToInt32(cbb_temporadas.SelectedValue);
                     CargarReporte();
+                    CargarGridESLoteProductor();  // ✅ AGREGAR ESTA LÍNEA
                 }
                 catch
                 {
-                    // Si falla, intentar con SelectedItem
                     if (cbb_temporadas.SelectedItem != null)
                     {
                         DataRowView drv = cbb_temporadas.SelectedItem as DataRowView;
@@ -832,9 +831,675 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                         {
                             int anio = Convert.ToInt32(drv["anio"]);
                             CargarReporte();
+                            CargarGridESLoteProductor();  // ✅ AGREGAR ESTA LÍNEA
                         }
                     }
                 }
+            }
+        }
+
+        private void Reporte_Resumen() 
+        {
+            try
+            {
+                // ===== 1. OBTENER EL AÑO SELECCIONADO =====
+                int anioSeleccionado = DateTime.Now.Year;
+
+                if (cbb_temporadas.SelectedValue != null)
+                {
+                    try
+                    {
+                        anioSeleccionado = Convert.ToInt32(cbb_temporadas.SelectedValue);
+                    }
+                    catch
+                    {
+                        // Si falla, intentar con SelectedItem
+                        if (cbb_temporadas.SelectedItem is DataRowView drv)
+                        {
+                            anioSeleccionado = Convert.ToInt32(drv["anio"]);
+                        }
+                    }
+                }
+
+                // ===== 2. CONSULTA SQL AGRUPADA =====
+                string query = $@"
+            SELECT 
+                vr.productor,
+                COALESCE(vr.ubicacion, 'SIN UBICACIÓN') AS ubicacion,
+                SUM(vr.restante) AS cajones_totales,
+                MAX(vr.fecha_entrada) AS fecha_ultima_entrada
+            FROM v_resumen_entradas_completo vr
+            WHERE vr.restante > 0
+              AND vr.fecha_entrada IS NOT NULL
+              AND EXTRACT(YEAR FROM vr.fecha_entrada) = {anioSeleccionado}
+            GROUP BY vr.productor, COALESCE(vr.ubicacion, 'SIN UBICACIÓN')
+            HAVING SUM(vr.restante) > 0
+            ORDER BY vr.productor ASC, cajones_totales DESC";
+
+                DataTable dtResumen = dbHelper.ExecuteSelectQuery(query);
+
+                if (dtResumen == null || dtResumen.Rows.Count == 0)
+                {
+                    MetroFramework.MetroMessageBox.Show(this,
+                        "No hay datos con saldo disponible para exportar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // ===== 3. DIÁLOGO PARA GUARDAR =====
+                using (SaveFileDialog saveFileDialog = new SaveFileDialog())
+                {
+                    saveFileDialog.Filter = "Libro de Excel|*.xlsx";
+                    saveFileDialog.Title = "Exportar Resumen de Cajones por Productor y Ubicación";
+                    saveFileDialog.FileName = $"Resumen_Cajones_Productor_Ubicacion_{anioSeleccionado}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                    if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                        return;
+
+                    ExcelPackage.License.SetNonCommercialPersonal("ReporteResumen");
+
+                    using (var package = new ExcelPackage())
+                    {
+                        var worksheet = package.Workbook.Worksheets.Add("RESUMEN");
+
+                        // ===== TÍTULO =====
+                        worksheet.Cells["A1"].Value = "📊 RESUMEN DE CAJONES POR PRODUCTOR Y UBICACIÓN";
+                        worksheet.Cells["A1:D1"].Merge = true;
+                        worksheet.Cells["A1"].Style.Font.Size = 16;
+                        worksheet.Cells["A1"].Style.Font.Bold = true;
+                        worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                        worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                        worksheet.Row(1).Height = 35;
+
+                        // ===== SUBTÍTULO =====
+                        worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nombreUsuarioActual} | Temporada {anioSeleccionado}";
+                        worksheet.Cells["A2:D2"].Merge = true;
+                        worksheet.Cells["A2"].Style.Font.Size = 10;
+                        worksheet.Cells["A2"].Style.Font.Italic = true;
+                        worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Row(2).Height = 20;
+
+                        // ===== ENCABEZADOS =====
+                        string[] headers = { "Productor", "Ubicación", "Cajones (Saldo Actual)", "Última Entrada" };
+                        int rowHeader = 4;
+
+                        for (int i = 0; i < headers.Length; i++)
+                        {
+                            var cell = worksheet.Cells[rowHeader, i + 1];
+                            cell.Value = headers[i];
+                            cell.Style.Font.Bold = true;
+                            cell.Style.Font.Size = 11;
+                            cell.Style.Font.Color.SetColor(Color.White);
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                            cell.Style.WrapText = true;
+                        }
+                        worksheet.Row(rowHeader).Height = 30;
+
+                        // ===== DATOS =====
+                        int rowData = rowHeader + 1;
+                        int totalCajones = 0;
+
+                        foreach (DataRow row in dtResumen.Rows)
+                        {
+                            string productor = row["productor"]?.ToString() ?? "";
+                            string ubicacion = row["ubicacion"]?.ToString() ?? "";
+                            int cajones = row["cajones_totales"] != DBNull.Value ? Convert.ToInt32(row["cajones_totales"]) : 0;
+                            DateTime? fechaUltima = row["fecha_ultima_entrada"] != DBNull.Value
+                                ? Convert.ToDateTime(row["fecha_ultima_entrada"])
+                                : (DateTime?)null;
+
+                            totalCajones += cajones;
+
+                            // Productor
+                            worksheet.Cells[rowData, 1].Value = productor;
+                            worksheet.Cells[rowData, 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Ubicación
+                            worksheet.Cells[rowData, 2].Value = ubicacion;
+                            worksheet.Cells[rowData, 2].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Cajones
+                            worksheet.Cells[rowData, 3].Value = cajones;
+                            worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
+                            worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, 3].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Última entrada
+                            if (fechaUltima.HasValue)
+                            {
+                                worksheet.Cells[rowData, 4].Value = fechaUltima.Value;
+                                worksheet.Cells[rowData, 4].Style.Numberformat.Format = "dd/MM/yyyy";
+                                worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else
+                            {
+                                worksheet.Cells[rowData, 4].Value = "N/A";
+                                worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            worksheet.Cells[rowData, 4].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            rowData++;
+                        }
+
+                        // ===== FILA DE TOTALES =====
+                        rowData++;
+
+                        worksheet.Cells[rowData, 1].Value = "TOTAL";
+                        worksheet.Cells[rowData, 1].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 1].Style.Font.Size = 12;
+                        worksheet.Cells[rowData, 2].Value = $"Registros: {dtResumen.Rows.Count}";
+                        worksheet.Cells[rowData, 2].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 3].Value = totalCajones;
+                        worksheet.Cells[rowData, 3].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 3].Style.Font.Size = 12;
+                        worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
+                        worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells[rowData, 3].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells[rowData, 3].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+
+                        for (int col = 1; col <= 4; col++)
+                        {
+                            worksheet.Cells[rowData, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        }
+
+                        // ===== AJUSTAR COLUMNAS =====
+                        worksheet.Column(1).Width = 35; // Productor
+                        worksheet.Column(2).Width = 25; // Ubicación
+                        worksheet.Column(3).Width = 22; // Cajones
+                        worksheet.Column(4).Width = 18; // Fecha
+
+                        // ===== CONGELAR ENCABEZADO =====
+                        worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                        // ===== GUARDAR =====
+                        package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                    }
+
+                    MetroFramework.MetroMessageBox.Show(this,
+                        "✅ Resumen exportado correctamente a Excel.",
+                        "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this,
+                    $"Error al exportar resumen: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnExportarExcel_Click(object sender, EventArgs e)
+        {
+            switch (metroTabControl_grids.SelectedIndex)
+            {
+                case 0: // Entradas/Salidas General
+                    export_E_S_General();
+                    break;
+
+                case 1: // Resumen por Productor
+                    Reporte_Resumen();
+                    break;
+
+                case 2: // Entradas/Salidas por Lote y Productor
+                    ExportarGridESLoteProductorExcel();
+                    break;
+
+                default:
+                    MetroFramework.MetroMessageBox.Show(this,
+                        "Seleccione una pestaña válida.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    break;
+            }
+        }
+        // ================================================================
+        // 📊 CARGAR GRID E/S POR LOTE Y PRODUCTOR
+        // ================================================================
+        private void CargarGridESLoteProductor()
+        {
+            try
+            {
+                // ===== 1. OBTENER AÑO SELECCIONADO =====
+                int anioSeleccionado = DateTime.Now.Year;
+
+                if (cbb_temporadas.SelectedValue != null)
+                {
+                    try { anioSeleccionado = Convert.ToInt32(cbb_temporadas.SelectedValue); }
+                    catch
+                    {
+                        if (cbb_temporadas.SelectedItem is DataRowView drv)
+                            anioSeleccionado = Convert.ToInt32(drv["anio"]);
+                    }
+                }
+
+                // ===== 2. CONSULTA SQL CORREGIDA =====
+                string query = $@"
+            SELECT 
+    m.lote,
+    p.nombre AS productor,
+    SUM(m.entrada_cajones) AS entrada_inicial,
+    COUNT(*) AS entradas,
+    (
+        COALESCE(
+            (SELECT COUNT(*) 
+             FROM ordenes_salida_detalle osd 
+             WHERE osd.lote = m.lote), 0
+        )
+        +
+        COALESCE(
+            (SELECT COUNT(*) 
+             FROM salidas_merma sm 
+             WHERE sm.lote = m.lote AND sm.activo = true), 0
+        )
+    ) AS salidas,
+    (
+        COALESCE(
+            (SELECT SUM(osd.cantidad_cajones) 
+             FROM ordenes_salida_detalle osd 
+             WHERE osd.lote = m.lote), 0
+        )
+        +
+        COALESCE(
+            (SELECT SUM(sm.cantidad_cajones) 
+             FROM salidas_merma sm 
+             WHERE sm.lote = m.lote AND sm.activo = true), 0
+        )
+    ) AS total_cajones_salidos,
+    SUM(vr.restante) AS inventario_final,
+    MAX(m.semaforo) AS semaforo,
+    COALESCE(MAX(m.costo), 0) AS costo
+FROM materia_prima_entrada m
+LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+INNER JOIN v_resumen_entradas_completo vr ON m.id_entrada = vr.id_entrada
+WHERE EXTRACT(YEAR FROM m.fecha_entrada) = {anioSeleccionado}
+  AND m.eliminado_por IS NULL
+  AND m.entrada_cajones > 0
+GROUP BY m.lote, p.nombre
+ORDER BY m.lote DESC;";
+
+                DataTable dtESLoteProductor = dbHelper.ExecuteSelectQuery(query);
+
+                if (dtESLoteProductor != null && dtESLoteProductor.Rows.Count > 0)
+                {
+                    grid_E_S_Lote_Productor.DataSource = dtESLoteProductor;
+                    ConfigurarColumnasGridESLoteProductor();
+                }
+                else
+                {
+                    grid_E_S_Lote_Productor.DataSource = null;
+                    grid_E_S_Lote_Productor.Rows.Clear();
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this,
+                    $"Error al cargar grid E/S por Lote y Productor: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ================================================================
+        // 🔧 CONFIGURAR COLUMNAS DEL GRID E/S POR LOTE Y PRODUCTOR
+        // ================================================================
+        private void ConfigurarColumnasGridESLoteProductor()
+        {
+            try
+            {
+                grid_E_S_Lote_Productor.Columns.Clear();
+
+                // ✅ Columnas alineadas EXACTAMENTE con la consulta actual:
+                // lote, productor, entrada_inicial, entradas, salidas,
+                // inventario_final, semaforo, costo
+                var columns = new (string name, string header, string property, int width, bool numeric)[]
+                {
+            ("lote",             "Lote",             "lote",             100, false),
+            ("productor",        "Productor",        "productor",        220, false),
+            ("entrada_inicial",  "Cajones Iniciales",  "entrada_inicial",  120, true),
+            ("total_cajones_salidos",  "Cajones Salidos",  "total_cajones_salidos",  120, true),
+            ("entradas",         "N° Entradas",         "entradas",         100, true),
+            ("salidas",          "N° Salidas",          "salidas",          100, true),
+            ("inventario_final", "Inventario Final", "inventario_final", 110, true),
+            ("semaforo",         "Semáforo",         "semaforo",         160, false),
+            ("costo",            "Costo",            "costo",            80, true)
+                };
+
+                foreach (var col in columns)
+                {
+                    DataGridViewTextBoxColumn column = new DataGridViewTextBoxColumn();
+                    column.Name = col.name;
+                    column.HeaderText = col.header;
+                    column.DataPropertyName = col.property;
+                    column.Width = col.width;
+                    column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                    // ✅ Formato para columnas numéricas
+                    if (col.numeric)
+                    {
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                        if (col.name == "costo")
+                            column.DefaultCellStyle.Format = "C2";
+                        else
+                            column.DefaultCellStyle.Format = "N0";
+                    }
+
+                    // ✅ Lote: centrado y negrita
+                    if (col.name == "lote")
+                    {
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                        column.DefaultCellStyle.Font = new Font(grid_E_S_Lote_Productor.Font, FontStyle.Bold);
+                    }
+
+                    // ✅ Entrada Inicial: verde y negrita
+                    if (col.name == "entrada_inicial")
+                    {
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                        column.DefaultCellStyle.Font = new Font(grid_E_S_Lote_Productor.Font, FontStyle.Bold);
+                        column.DefaultCellStyle.ForeColor = Color.DarkGreen;
+                    }
+
+                    // ✅ Salidas: rojo
+                    if (col.name == "salidas")
+                    {
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                        column.DefaultCellStyle.ForeColor = Color.DarkRed;
+                    }
+
+                    // ✅ Inventario Final: azul y negrita
+                    if (col.name == "inventario_final")
+                    {
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                        column.DefaultCellStyle.Font = new Font(grid_E_S_Lote_Productor.Font, FontStyle.Bold);
+                        column.DefaultCellStyle.ForeColor = Color.DarkBlue;
+                    }
+
+                    // ✅ Semáforo: centrado
+                    if (col.name == "semaforo")
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                    grid_E_S_Lote_Productor.Columns.Add(column);
+                }
+
+                grid_E_S_Lote_Productor.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error configurando grid E/S: {ex.Message}");
+            }
+        }
+        // ================================================================
+        // 📊 EXPORTAR GRID E/S POR LOTE Y PRODUCTOR A EXCEL
+        // ================================================================
+        private void ExportarGridESLoteProductorExcel()
+        {
+            try
+            {
+                if (grid_E_S_Lote_Productor.Rows.Count == 0)
+                {
+                    MetroFramework.MetroMessageBox.Show(this,
+                        "No hay datos para exportar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                int anioSeleccionado = DateTime.Now.Year;
+                if (cbb_temporadas.SelectedValue != null)
+                {
+                    try { anioSeleccionado = Convert.ToInt32(cbb_temporadas.SelectedValue); }
+                    catch
+                    {
+                        if (cbb_temporadas.SelectedItem is DataRowView drv)
+                            anioSeleccionado = Convert.ToInt32(drv["anio"]);
+                    }
+                }
+
+                using (SaveFileDialog saveFileDialog = new SaveFileDialog())
+                {
+                    saveFileDialog.Filter = "Libro de Excel|*.xlsx";
+                    saveFileDialog.Title = "Exportar E/S por Lote y Productor";
+                    saveFileDialog.FileName = $"Entradas_Salidas_Lote_Productor_{anioSeleccionado}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+
+                    if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                        return;
+
+                    ExcelPackage.License.SetNonCommercialPersonal("ReporteResumen");
+
+                    using (var package = new ExcelPackage())
+                    {
+                        var worksheet = package.Workbook.Worksheets.Add("E_S_LOTE_PRODUCTOR");
+
+                        // ============================================================
+                        // 📌 TÍTULO  (9 columnas: A1:I1)
+                        // ============================================================
+                        worksheet.Cells["A1"].Value = "📊 ENTRADAS / SALIDAS POR LOTE Y PRODUCTOR";
+                        worksheet.Cells["A1:I1"].Merge = true;
+                        worksheet.Cells["A1"].Style.Font.Size = 16;
+                        worksheet.Cells["A1"].Style.Font.Bold = true;
+                        worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells["A1"].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                        worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                        worksheet.Row(1).Height = 35;
+
+                        // ============================================================
+                        // 📌 SUBTÍTULO
+                        // ============================================================
+                        worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nombreUsuarioActual} | Temporada {anioSeleccionado}";
+                        worksheet.Cells["A2:I2"].Merge = true;
+                        worksheet.Cells["A2"].Style.Font.Size = 10;
+                        worksheet.Cells["A2"].Style.Font.Italic = true;
+                        worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Row(2).Height = 20;
+
+                        // ============================================================
+                        // 📌 ENCABEZADOS  (9 columnas)
+                        // ============================================================
+                        string[] headers = {
+                    "Lote", "Productor", "Cajones Iniciales",
+                    "Cajones Salidos", "N° Entradas", "N° Salidas",
+                    "Inventario Final", "Semáforo", "Costo"
+                };
+                        int rowHeader = 4;
+
+                        for (int i = 0; i < headers.Length; i++)
+                        {
+                            var cell = worksheet.Cells[rowHeader, i + 1];
+                            cell.Value = headers[i];
+                            cell.Style.Font.Bold = true;
+                            cell.Style.Font.Size = 11;
+                            cell.Style.Font.Color.SetColor(Color.White);
+                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                            cell.Style.WrapText = true;
+                        }
+                        worksheet.Row(rowHeader).Height = 30;
+
+                        // ============================================================
+                        // 📌 DATOS
+                        // ============================================================
+                        int rowData = rowHeader + 1;
+                        int totalEntradaInicial = 0;
+                        int totalCajonesSalidos = 0;
+                        int totalEntradas = 0;
+                        int totalSalidas = 0;
+                        int totalInventarioFinal = 0;
+                        //decimal totalCosto = 0;
+
+                        DataTable dt = (DataTable)grid_E_S_Lote_Productor.DataSource;
+
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            string lote = row["lote"]?.ToString() ?? "";
+                            string productor = row["productor"]?.ToString() ?? "";
+                            int entradaInicial = row["entrada_inicial"] != DBNull.Value ? Convert.ToInt32(row["entrada_inicial"]) : 0;
+                            int cajonesSalidos = row["total_cajones_salidos"] != DBNull.Value ? Convert.ToInt32(row["total_cajones_salidos"]) : 0;
+                            int entradas = row["entradas"] != DBNull.Value ? Convert.ToInt32(row["entradas"]) : 0;
+                            int salidas = row["salidas"] != DBNull.Value ? Convert.ToInt32(row["salidas"]) : 0;
+                            int inventarioFinal = row["inventario_final"] != DBNull.Value ? Convert.ToInt32(row["inventario_final"]) : 0;
+                            string semaforo = row["semaforo"]?.ToString() ?? "";
+                            decimal costo = row["costo"] != DBNull.Value ? Convert.ToDecimal(row["costo"]) : 0;
+
+                            totalEntradaInicial += entradaInicial;
+                            totalCajonesSalidos += cajonesSalidos;
+                            totalEntradas += entradas;
+                            totalSalidas += salidas;
+                            totalInventarioFinal += inventarioFinal;
+                           // totalCosto = costo;
+
+                            // Col 1: Lote
+                            worksheet.Cells[rowData, 1].Value = lote;
+                            worksheet.Cells[rowData, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, 1].Style.Font.Bold = true;
+                            worksheet.Cells[rowData, 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Col 2: Productor
+                            worksheet.Cells[rowData, 2].Value = productor;
+                            worksheet.Cells[rowData, 2].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Col 3: Cajones Iniciales
+                            worksheet.Cells[rowData, 3].Value = entradaInicial;
+                            worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
+                            worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, 3].Style.Font.Bold = true;
+                            worksheet.Cells[rowData, 3].Style.Font.Color.SetColor(Color.DarkGreen);
+                            worksheet.Cells[rowData, 3].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Col 4: Cajones Salidos
+                            worksheet.Cells[rowData, 4].Value = cajonesSalidos;
+                            worksheet.Cells[rowData, 4].Style.Numberformat.Format = "#,##0";
+                            worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, 4].Style.Font.Bold = true;
+                            worksheet.Cells[rowData, 4].Style.Font.Color.SetColor(Color.DarkRed);
+                            worksheet.Cells[rowData, 4].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Col 5: N° Entradas
+                            worksheet.Cells[rowData, 5].Value = entradas;
+                            worksheet.Cells[rowData, 5].Style.Numberformat.Format = "#,##0";
+                            worksheet.Cells[rowData, 5].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, 5].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Col 6: N° Salidas
+                            worksheet.Cells[rowData, 6].Value = salidas;
+                            worksheet.Cells[rowData, 6].Style.Numberformat.Format = "#,##0";
+                            worksheet.Cells[rowData, 6].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, 6].Style.Font.Color.SetColor(Color.DarkRed);
+                            worksheet.Cells[rowData, 6].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Col 7: Inventario Final
+                            worksheet.Cells[rowData, 7].Value = inventarioFinal;
+                            worksheet.Cells[rowData, 7].Style.Numberformat.Format = "#,##0";
+                            worksheet.Cells[rowData, 7].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, 7].Style.Font.Bold = true;
+                            worksheet.Cells[rowData, 7].Style.Font.Color.SetColor(Color.DarkBlue);
+                            worksheet.Cells[rowData, 7].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Col 8: Semáforo
+                            worksheet.Cells[rowData, 8].Value = semaforo;
+                            worksheet.Cells[rowData, 8].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, 8].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            // Col 9: Costo
+                            worksheet.Cells[rowData, 9].Value = costo;
+                            worksheet.Cells[rowData, 9].Style.Numberformat.Format = "$#,##0.00";
+                            worksheet.Cells[rowData, 9].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                            worksheet.Cells[rowData, 9].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                            rowData++;
+                        }
+
+                        // ============================================================
+                        // 📌 FILA DE TOTALES
+                        // ============================================================
+                        rowData++;
+
+                        worksheet.Cells[rowData, 1].Value = "TOTAL";
+                        worksheet.Cells[rowData, 1].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 1].Style.Font.Size = 12;
+                        worksheet.Cells[rowData, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+                        worksheet.Cells[rowData, 2].Value = $"Registros: {dt.Rows.Count}";
+                        worksheet.Cells[rowData, 2].Style.Font.Bold = true;
+
+                        worksheet.Cells[rowData, 3].Value = totalEntradaInicial;
+                        worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
+                        worksheet.Cells[rowData, 3].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells[rowData, 3].Style.Font.Color.SetColor(Color.DarkGreen);
+
+                        worksheet.Cells[rowData, 4].Value = totalCajonesSalidos;
+                        worksheet.Cells[rowData, 4].Style.Numberformat.Format = "#,##0";
+                        worksheet.Cells[rowData, 4].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells[rowData, 4].Style.Font.Color.SetColor(Color.DarkRed);
+                        worksheet.Cells[rowData, 4].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells[rowData, 4].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 220, 220));
+
+                        worksheet.Cells[rowData, 5].Value = totalEntradas;
+                        worksheet.Cells[rowData, 5].Style.Numberformat.Format = "#,##0";
+                        worksheet.Cells[rowData, 5].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 5].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+                        worksheet.Cells[rowData, 6].Value = totalSalidas;
+                        worksheet.Cells[rowData, 6].Style.Numberformat.Format = "#,##0";
+                        worksheet.Cells[rowData, 6].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 6].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells[rowData, 6].Style.Font.Color.SetColor(Color.DarkRed);
+
+                        worksheet.Cells[rowData, 7].Value = totalInventarioFinal;
+                        worksheet.Cells[rowData, 7].Style.Numberformat.Format = "#,##0";
+                        worksheet.Cells[rowData, 7].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, 7].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells[rowData, 7].Style.Font.Color.SetColor(Color.DarkBlue);
+                        worksheet.Cells[rowData, 7].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells[rowData, 7].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+
+                        //worksheet.Cells[rowData, 9].Value = totalCosto;
+                        //worksheet.Cells[rowData, 9].Style.Numberformat.Format = "$#,##0.00";
+                        //worksheet.Cells[rowData, 9].Style.Font.Bold = true;
+                        //worksheet.Cells[rowData, 9].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+
+                        // Bordes a toda la fila de totales (7 columnas)
+                        for (int col = 1; col <= 7; col++)
+                            worksheet.Cells[rowData, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // ============================================================
+                        // 📌 AJUSTAR COLUMNAS AUTOMÁTICAMENTE
+                        // ============================================================
+                        worksheet.Cells.AutoFitColumns(12);
+
+                        // Limitar anchos máximos para columnas con textos muy largos
+                        worksheet.Column(2).Width = Math.Min(worksheet.Column(2).Width, 40);  // Productor
+                        worksheet.Column(8).Width = Math.Min(worksheet.Column(8).Width, 35);  // Semáforo
+
+                        // ============================================================
+                        // 📌 CONGELAR ENCABEZADO
+                        // ============================================================
+                        worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                        // ============================================================
+                        // 📌 GUARDAR
+                        // ============================================================
+                        package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                    }
+
+                    MetroFramework.MetroMessageBox.Show(this,
+                        "✅ Reporte exportado correctamente.",
+                        "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this,
+                    $"Error al exportar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

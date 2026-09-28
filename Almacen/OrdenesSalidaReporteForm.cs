@@ -140,135 +140,101 @@ namespace Almacen
         // ================================================================
 
         private void CargarOrdenesSalida(DateTime? fechaDesde = null, DateTime? fechaHasta = null,
-                                         string tipoSalida = null)
+                                  string tipoSalida = null)
         {
             try
             {
-                // ✅ OBTENER LA TEMPORADA SELECCIONADA
-                DateTime fechaInicioTemporada;
-                DateTime fechaFinTemporada;
+                // ✅ OBTENER EL AÑO DE LA TEMPORADA SELECCIONADA
+                int? anioTemporada = null;
 
                 if (cbbTemporadas.SelectedValue != null && cbbTemporadas.SelectedValue is int)
                 {
                     int idTemporada = (int)cbbTemporadas.SelectedValue;
 
-                    string queryFechas = @"
-                        SELECT fecha_inicio, fecha_fin 
-                        FROM cat_temporadas 
-                        WHERE id_temporada = @id_temporada";
-
-                    Npgsql.NpgsqlParameter[] parameters = new Npgsql.NpgsqlParameter[]
+                    string queryAnio = "SELECT anio FROM cat_temporadas WHERE id_temporada = @id_temporada";
+                    Npgsql.NpgsqlParameter[] paramsAnio = new Npgsql.NpgsqlParameter[]
                     {
-                        new Npgsql.NpgsqlParameter("@id_temporada", NpgsqlTypes.NpgsqlDbType.Integer)
-                            { Value = idTemporada }
+                new Npgsql.NpgsqlParameter("@id_temporada", NpgsqlTypes.NpgsqlDbType.Integer)
+                    { Value = idTemporada }
                     };
 
-                    DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas, parameters);
-
-                    if (dtFechas != null && dtFechas.Rows.Count > 0)
+                    DataTable dtAnio = dbHelper.ExecuteSelectQuery(queryAnio, paramsAnio);
+                    if (dtAnio != null && dtAnio.Rows.Count > 0 && dtAnio.Rows[0]["anio"] != DBNull.Value)
                     {
-                        fechaInicioTemporada = Convert.ToDateTime(dtFechas.Rows[0]["fecha_inicio"]);
-                        fechaFinTemporada = dtFechas.Rows[0]["fecha_fin"] != DBNull.Value
-                            ? Convert.ToDateTime(dtFechas.Rows[0]["fecha_fin"])
-                            : DateTime.Today;
-                    }
-                    else
-                    {
-                        fechaInicioTemporada = DateTime.Today.AddMonths(-12);
-                        fechaFinTemporada = DateTime.Today;
-                    }
-                }
-                else
-                {
-                    // Fallback: usar la función de temporada activa
-                    string queryFechas = "SELECT * FROM public.get_fechas_temporada_activa()";
-                    DataTable dtFechas = dbHelper.ExecuteSelectQuery(queryFechas);
-
-                    if (dtFechas != null && dtFechas.Rows.Count > 0)
-                    {
-                        fechaInicioTemporada = Convert.ToDateTime(dtFechas.Rows[0]["fecha_inicio"]);
-                        fechaFinTemporada = dtFechas.Rows[0]["fecha_fin"] != DBNull.Value
-                            ? Convert.ToDateTime(dtFechas.Rows[0]["fecha_fin"])
-                            : DateTime.Today;
-                    }
-                    else
-                    {
-                        fechaInicioTemporada = DateTime.Today.AddMonths(-12);
-                        fechaFinTemporada = DateTime.Today;
+                        anioTemporada = Convert.ToInt32(dtAnio.Rows[0]["anio"]);
                     }
                 }
 
+                // ✅ CONSTRUIR LA CONSULTA BASE
                 string query = @"
-                    SELECT 
-                        id_orden_salida,
-                        tipo_salida,
-                        folio,
-                        TO_CHAR(fecha_salida, 'DD/MM/YYYY HH24:MI') AS fecha_salida,
-                        nombre_usuario,
-                        entregado_a,
-                        area_destino,
-                        vendido_a,
-                        total_cajones,
-                        peso_bruto,
-                        peso_tara_unidad,
-                        peso_tara_total,
-                        peso_neto,
-                        observaciones,
-                        TO_CHAR(fecha_salida, 'YYYY-MM-DD') AS fecha_orden
-                    FROM v_ordenes_salida
-                    WHERE fecha_salida >= @fecha_inicio AND fecha_salida <= @fecha_fin";
+            SELECT 
+                id_orden_salida,
+                tipo_salida,
+                folio,
+                TO_CHAR(fecha_salida, 'DD/MM/YYYY HH24:MI') AS fecha_salida,
+                nombre_usuario,
+                entregado_a,
+                area_destino,
+                vendido_a,
+                total_cajones,
+                peso_bruto,
+                peso_tara_unidad,
+                peso_tara_total,
+                peso_neto,
+                observaciones,
+                TO_CHAR(fecha_salida, 'YYYY-MM-DD') AS fecha_orden
+            FROM v_ordenes_salida
+            WHERE 1=1";
 
-                // ✅ Agregar filtro por tipo de salida
+                var queryParams = new System.Collections.Generic.List<Npgsql.NpgsqlParameter>();
+
+                // ✅ FILTRAR POR AÑO DE LA TEMPORADA (si está seleccionada)
+                if (anioTemporada.HasValue)
+                {
+                    query += " AND EXTRACT(YEAR FROM fecha_salida) = @anio_temporada";
+                    queryParams.Add(new Npgsql.NpgsqlParameter("@anio_temporada", NpgsqlTypes.NpgsqlDbType.Integer)
+                    { Value = anioTemporada.Value });
+                }
+
+                // ✅ FILTRO POR TIPO DE SALIDA
                 if (!string.IsNullOrEmpty(tipoSalida) && tipoSalida != "TODAS")
                 {
                     query += " AND tipo_salida = @tipo_salida";
-                }
-
-                // ✅ Agregar filtros de fecha adicionales
-                if (fechaDesde.HasValue)
-                    query += " AND fecha_salida >= @fecha_desde";
-
-                if (fechaHasta.HasValue)
-                    query += " AND fecha_salida <= @fecha_hasta";
-
-                query += " ORDER BY fecha_salida DESC, id_orden_salida DESC";
-
-                // ✅ Construir parámetros
-                var queryParams = new System.Collections.Generic.List<Npgsql.NpgsqlParameter>
-                {
-                    new Npgsql.NpgsqlParameter("@fecha_inicio", NpgsqlTypes.NpgsqlDbType.Date)
-                        { Value = fechaInicioTemporada },
-                    new Npgsql.NpgsqlParameter("@fecha_fin", NpgsqlTypes.NpgsqlDbType.Date)
-                        { Value = fechaFinTemporada }
-                };
-
-                if (!string.IsNullOrEmpty(tipoSalida) && tipoSalida != "TODAS")
-                {
                     queryParams.Add(new Npgsql.NpgsqlParameter("@tipo_salida", NpgsqlTypes.NpgsqlDbType.Varchar)
                     { Value = tipoSalida });
                 }
 
+                // ✅ FILTRO POR FECHA DESDE
                 if (fechaDesde.HasValue)
                 {
+                    query += " AND fecha_salida >= @fecha_desde";
                     queryParams.Add(new Npgsql.NpgsqlParameter("@fecha_desde", NpgsqlTypes.NpgsqlDbType.Date)
-                    { Value = fechaDesde.Value });
+                    { Value = fechaDesde.Value.Date });
                 }
 
+                // ✅ FILTRO POR FECHA HASTA (incluye todo el día)
                 if (fechaHasta.HasValue)
                 {
+                    query += " AND fecha_salida <= @fecha_hasta";
                     queryParams.Add(new Npgsql.NpgsqlParameter("@fecha_hasta", NpgsqlTypes.NpgsqlDbType.Date)
-                    { Value = fechaHasta.Value });
+                    { Value = fechaHasta.Value.Date.AddDays(1) });
                 }
 
+                query += " ORDER BY fecha_salida DESC, id_orden_salida DESC";
+
+                // ✅ EJECUTAR CONSULTA
                 dtOrdenes = dbHelper.ExecuteSelectQuery(query, queryParams.ToArray());
 
-                // ✅ Configurar columnas primero
+                // ✅ CONFIGURAR COLUMNAS PRIMERO
                 ConfigurarColumnasGrid();
+                
 
+                // ✅ ASIGNAR DATOS AL GRID
                 if (dtOrdenes != null && dtOrdenes.Rows.Count > 0)
                 {
                     gridOrdenesSalida.DataSource = dtOrdenes;
                     lblTotalRegistros.Text = $"Total: {dtOrdenes.Rows.Count} registros";
+                    gridOrdenesSalida.Columns[0].Visible = false;
                 }
                 else
                 {

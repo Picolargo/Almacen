@@ -18,6 +18,12 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panelPrincipal = new System.Windows.Forms.Panel();
             this.panelResumen = new System.Windows.Forms.Panel();
             this.lblTituloResumen = new MetroFramework.Controls.MetroLabel();
@@ -46,18 +52,35 @@
             this.lblTotal = new MetroFramework.Controls.MetroLabel();
             this.lblValorTotal = new MetroFramework.Controls.MetroLabel();
             this.panelGrid = new System.Windows.Forms.Panel();
+            this.metroTabControl_grids = new MetroFramework.Controls.MetroTabControl();
+            this.tabPage1 = new System.Windows.Forms.TabPage();
+            this.panel1 = new System.Windows.Forms.Panel();
             this.gridDetalle = new MetroFramework.Controls.MetroGrid();
+            this.tabPage2 = new System.Windows.Forms.TabPage();
+            this.panel2 = new System.Windows.Forms.Panel();
+            this.grid_resumen = new MetroFramework.Controls.MetroGrid();
+            this.tabPage3 = new System.Windows.Forms.TabPage();
+            this.panel3 = new System.Windows.Forms.Panel();
+            this.grid_E_S_Lote_Productor = new MetroFramework.Controls.MetroGrid();
             this.panelBotones = new System.Windows.Forms.Panel();
+            this.btnExportarExcel = new System.Windows.Forms.Button();
             this.cbb_temporadas = new MetroFramework.Controls.MetroComboBox();
             this.btnCerrar = new System.Windows.Forms.Button();
-            this.btnExportarExcel_E_S = new System.Windows.Forms.Button();
-            this.btnExportarExcel_RESUMEN = new System.Windows.Forms.Button();
             this.panelPrincipal.SuspendLayout();
             this.panelResumen.SuspendLayout();
             this.panelSemaforo.SuspendLayout();
             this.panelTamanios.SuspendLayout();
             this.panelGrid.SuspendLayout();
+            this.metroTabControl_grids.SuspendLayout();
+            this.tabPage1.SuspendLayout();
+            this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridDetalle)).BeginInit();
+            this.tabPage2.SuspendLayout();
+            this.panel2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grid_resumen)).BeginInit();
+            this.tabPage3.SuspendLayout();
+            this.panel3.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grid_E_S_Lote_Productor)).BeginInit();
             this.panelBotones.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -401,13 +424,45 @@
             // 
             // panelGrid
             // 
-            this.panelGrid.Controls.Add(this.gridDetalle);
+            this.panelGrid.Controls.Add(this.metroTabControl_grids);
             this.panelGrid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelGrid.Location = new System.Drawing.Point(10, 10);
             this.panelGrid.Name = "panelGrid";
             this.panelGrid.Padding = new System.Windows.Forms.Padding(0, 5, 0, 5);
             this.panelGrid.Size = new System.Drawing.Size(1140, 610);
             this.panelGrid.TabIndex = 1;
+            // 
+            // metroTabControl_grids
+            // 
+            this.metroTabControl_grids.Controls.Add(this.tabPage1);
+            this.metroTabControl_grids.Controls.Add(this.tabPage2);
+            this.metroTabControl_grids.Controls.Add(this.tabPage3);
+            this.metroTabControl_grids.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.metroTabControl_grids.Location = new System.Drawing.Point(0, 156);
+            this.metroTabControl_grids.Name = "metroTabControl_grids";
+            this.metroTabControl_grids.SelectedIndex = 0;
+            this.metroTabControl_grids.Size = new System.Drawing.Size(1140, 449);
+            this.metroTabControl_grids.TabIndex = 1;
+            this.metroTabControl_grids.UseSelectable = true;
+            // 
+            // tabPage1
+            // 
+            this.tabPage1.Controls.Add(this.panel1);
+            this.tabPage1.Location = new System.Drawing.Point(4, 38);
+            this.tabPage1.Name = "tabPage1";
+            this.tabPage1.Size = new System.Drawing.Size(1132, 407);
+            this.tabPage1.TabIndex = 3;
+            this.tabPage1.Text = "Entradas/Salidas General";
+            // 
+            // panel1
+            // 
+            this.panel1.BackColor = System.Drawing.Color.White;
+            this.panel1.Controls.Add(this.gridDetalle);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(1132, 407);
+            this.panel1.TabIndex = 8;
             // 
             // gridDetalle
             // 
@@ -435,11 +490,11 @@
             dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.gridDetalle.DefaultCellStyle = dataGridViewCellStyle2;
-            this.gridDetalle.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.gridDetalle.Dock = System.Windows.Forms.DockStyle.Fill;
             this.gridDetalle.EnableHeadersVisualStyles = false;
             this.gridDetalle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.gridDetalle.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
-            this.gridDetalle.Location = new System.Drawing.Point(0, 156);
+            this.gridDetalle.Location = new System.Drawing.Point(0, 0);
             this.gridDetalle.Name = "gridDetalle";
             this.gridDetalle.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
@@ -453,23 +508,167 @@
             this.gridDetalle.RowHeadersVisible = false;
             this.gridDetalle.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridDetalle.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridDetalle.Size = new System.Drawing.Size(1140, 449);
-            this.gridDetalle.TabIndex = 0;
+            this.gridDetalle.Size = new System.Drawing.Size(1132, 407);
+            this.gridDetalle.TabIndex = 1;
+            // 
+            // tabPage2
+            // 
+            this.tabPage2.Controls.Add(this.panel2);
+            this.tabPage2.Location = new System.Drawing.Point(4, 38);
+            this.tabPage2.Name = "tabPage2";
+            this.tabPage2.Size = new System.Drawing.Size(1132, 407);
+            this.tabPage2.TabIndex = 4;
+            this.tabPage2.Text = "Resumen por Productor";
+            // 
+            // panel2
+            // 
+            this.panel2.BackColor = System.Drawing.Color.White;
+            this.panel2.Controls.Add(this.grid_resumen);
+            this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel2.Location = new System.Drawing.Point(0, 0);
+            this.panel2.Name = "panel2";
+            this.panel2.Size = new System.Drawing.Size(1132, 407);
+            this.panel2.TabIndex = 9;
+            // 
+            // grid_resumen
+            // 
+            this.grid_resumen.AllowUserToAddRows = false;
+            this.grid_resumen.AllowUserToDeleteRows = false;
+            this.grid_resumen.AllowUserToResizeRows = false;
+            this.grid_resumen.BackgroundColor = System.Drawing.Color.White;
+            this.grid_resumen.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.grid_resumen.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.grid_resumen.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_resumen.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            this.grid_resumen.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.grid_resumen.DefaultCellStyle = dataGridViewCellStyle5;
+            this.grid_resumen.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grid_resumen.EnableHeadersVisualStyles = false;
+            this.grid_resumen.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.grid_resumen.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.grid_resumen.Location = new System.Drawing.Point(0, 0);
+            this.grid_resumen.Name = "grid_resumen";
+            this.grid_resumen.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_resumen.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            this.grid_resumen.RowHeadersVisible = false;
+            this.grid_resumen.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.grid_resumen.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.grid_resumen.Size = new System.Drawing.Size(1132, 407);
+            this.grid_resumen.TabIndex = 3;
+            // 
+            // tabPage3
+            // 
+            this.tabPage3.Controls.Add(this.panel3);
+            this.tabPage3.Location = new System.Drawing.Point(4, 38);
+            this.tabPage3.Name = "tabPage3";
+            this.tabPage3.Size = new System.Drawing.Size(1132, 407);
+            this.tabPage3.TabIndex = 5;
+            this.tabPage3.Text = "Entradas/Salidas por Lote y Productor";
+            // 
+            // panel3
+            // 
+            this.panel3.BackColor = System.Drawing.Color.White;
+            this.panel3.Controls.Add(this.grid_E_S_Lote_Productor);
+            this.panel3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel3.Location = new System.Drawing.Point(0, 0);
+            this.panel3.Name = "panel3";
+            this.panel3.Size = new System.Drawing.Size(1132, 407);
+            this.panel3.TabIndex = 9;
+            // 
+            // grid_E_S_Lote_Productor
+            // 
+            this.grid_E_S_Lote_Productor.AllowUserToAddRows = false;
+            this.grid_E_S_Lote_Productor.AllowUserToDeleteRows = false;
+            this.grid_E_S_Lote_Productor.AllowUserToResizeRows = false;
+            this.grid_E_S_Lote_Productor.BackgroundColor = System.Drawing.Color.White;
+            this.grid_E_S_Lote_Productor.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.grid_E_S_Lote_Productor.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.grid_E_S_Lote_Productor.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_E_S_Lote_Productor.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            this.grid_E_S_Lote_Productor.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.grid_E_S_Lote_Productor.DefaultCellStyle = dataGridViewCellStyle8;
+            this.grid_E_S_Lote_Productor.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grid_E_S_Lote_Productor.EnableHeadersVisualStyles = false;
+            this.grid_E_S_Lote_Productor.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.grid_E_S_Lote_Productor.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.grid_E_S_Lote_Productor.Location = new System.Drawing.Point(0, 0);
+            this.grid_E_S_Lote_Productor.Name = "grid_E_S_Lote_Productor";
+            this.grid_E_S_Lote_Productor.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_E_S_Lote_Productor.RowHeadersDefaultCellStyle = dataGridViewCellStyle9;
+            this.grid_E_S_Lote_Productor.RowHeadersVisible = false;
+            this.grid_E_S_Lote_Productor.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.grid_E_S_Lote_Productor.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.grid_E_S_Lote_Productor.Size = new System.Drawing.Size(1132, 407);
+            this.grid_E_S_Lote_Productor.TabIndex = 4;
             // 
             // panelBotones
             // 
             this.panelBotones.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(248)))), ((int)(((byte)(255)))));
             this.panelBotones.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panelBotones.Controls.Add(this.btnExportarExcel_RESUMEN);
+            this.panelBotones.Controls.Add(this.btnExportarExcel);
             this.panelBotones.Controls.Add(this.cbb_temporadas);
             this.panelBotones.Controls.Add(this.btnCerrar);
-            this.panelBotones.Controls.Add(this.btnExportarExcel_E_S);
             this.panelBotones.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.panelBotones.Location = new System.Drawing.Point(10, 620);
             this.panelBotones.Name = "panelBotones";
             this.panelBotones.Padding = new System.Windows.Forms.Padding(10);
             this.panelBotones.Size = new System.Drawing.Size(1140, 55);
             this.panelBotones.TabIndex = 2;
+            // 
+            // btnExportarExcel
+            // 
+            this.btnExportarExcel.Image = global::Almacen.Properties.Resources.file_14969617;
+            this.btnExportarExcel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnExportarExcel.Location = new System.Drawing.Point(231, 10);
+            this.btnExportarExcel.Name = "btnExportarExcel";
+            this.btnExportarExcel.Size = new System.Drawing.Size(154, 36);
+            this.btnExportarExcel.TabIndex = 37;
+            this.btnExportarExcel.Text = "EXPORTAR EXCEL";
+            this.btnExportarExcel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnExportarExcel.UseVisualStyleBackColor = true;
+            this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
             // 
             // cbb_temporadas
             // 
@@ -496,31 +695,6 @@
             this.btnCerrar.UseVisualStyleBackColor = true;
             this.btnCerrar.Click += new System.EventHandler(this.btnCerrar_Click);
             // 
-            // btnExportarExcel_E_S
-            // 
-            this.btnExportarExcel_E_S.Image = global::Almacen.Properties.Resources.file_14969617;
-            this.btnExportarExcel_E_S.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnExportarExcel_E_S.Location = new System.Drawing.Point(703, 10);
-            this.btnExportarExcel_E_S.Name = "btnExportarExcel_E_S";
-            this.btnExportarExcel_E_S.Size = new System.Drawing.Size(154, 36);
-            this.btnExportarExcel_E_S.TabIndex = 32;
-            this.btnExportarExcel_E_S.Text = "EXPORTAR EXCEL ENTRADAS/SALIDAS";
-            this.btnExportarExcel_E_S.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnExportarExcel_E_S.UseVisualStyleBackColor = true;
-            this.btnExportarExcel_E_S.Click += new System.EventHandler(this.btnExportarExcel_E_S_Click);
-            // 
-            // btnExportarExcel_RESUMEN
-            // 
-            this.btnExportarExcel_RESUMEN.Image = global::Almacen.Properties.Resources.file_14969617;
-            this.btnExportarExcel_RESUMEN.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnExportarExcel_RESUMEN.Location = new System.Drawing.Point(863, 10);
-            this.btnExportarExcel_RESUMEN.Name = "btnExportarExcel_RESUMEN";
-            this.btnExportarExcel_RESUMEN.Size = new System.Drawing.Size(154, 36);
-            this.btnExportarExcel_RESUMEN.TabIndex = 35;
-            this.btnExportarExcel_RESUMEN.Text = "EXPORTAR EXCEL RESUMEN";
-            this.btnExportarExcel_RESUMEN.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnExportarExcel_RESUMEN.UseVisualStyleBackColor = true;
-            // 
             // ReporteResumenFormNuevo
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -539,7 +713,16 @@
             this.panelTamanios.ResumeLayout(false);
             this.panelTamanios.PerformLayout();
             this.panelGrid.ResumeLayout(false);
+            this.metroTabControl_grids.ResumeLayout(false);
+            this.tabPage1.ResumeLayout(false);
+            this.panel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gridDetalle)).EndInit();
+            this.tabPage2.ResumeLayout(false);
+            this.panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.grid_resumen)).EndInit();
+            this.tabPage3.ResumeLayout(false);
+            this.panel3.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.grid_E_S_Lote_Productor)).EndInit();
             this.panelBotones.ResumeLayout(false);
             this.ResumeLayout(false);
 
@@ -583,11 +766,19 @@
         private MetroFramework.Controls.MetroLabel lblTotal;
         private MetroFramework.Controls.MetroLabel lblValorTotal;
         private System.Windows.Forms.Panel panelGrid;
-        private MetroFramework.Controls.MetroGrid gridDetalle;
         private System.Windows.Forms.Panel panelBotones;
-        private System.Windows.Forms.Button btnExportarExcel_E_S;
         private System.Windows.Forms.Button btnCerrar;
         private MetroFramework.Controls.MetroComboBox cbb_temporadas;
-        private System.Windows.Forms.Button btnExportarExcel_RESUMEN;
+        private MetroFramework.Controls.MetroTabControl metroTabControl_grids;
+        private System.Windows.Forms.Button btnExportarExcel;
+        private System.Windows.Forms.TabPage tabPage1;
+        private System.Windows.Forms.Panel panel1;
+        private System.Windows.Forms.TabPage tabPage2;
+        private System.Windows.Forms.Panel panel2;
+        private System.Windows.Forms.TabPage tabPage3;
+        private System.Windows.Forms.Panel panel3;
+        private MetroFramework.Controls.MetroGrid gridDetalle;
+        private MetroFramework.Controls.MetroGrid grid_resumen;
+        private MetroFramework.Controls.MetroGrid grid_E_S_Lote_Productor;
     }
 }

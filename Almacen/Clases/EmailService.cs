@@ -112,13 +112,15 @@ namespace Almacen
                 // ================================================================
                 byte[] excelCajones = null;
                 byte[] excelDisponibles = null;
-
-                if (hayResumen)
-                {
-                    LogMessage("[INFO] Generando Excel de Resumen (Productor/Ubicación)...");
-                    excelCajones = GenerarExcelResumenEnMemoria(dtResumen, fecha);
-                    LogMessage($"[OK] Excel de Resumen generado: {(excelCajones?.Length ?? 0) / 1024} KB");
-                }
+                // ================================================================
+                // TEMPORAL: Inventario_Industrial deshabilitado
+                // ================================================================
+                //if (hayResumen)
+                //{
+                //    LogMessage("[INFO] Generando Excel de Resumen (Productor/Ubicación)...");
+                //    excelCajones = GenerarExcelResumenEnMemoria(dtResumen, fecha);
+                //    LogMessage($"[OK] Excel de Resumen generado: {(excelCajones?.Length ?? 0) / 1024} KB");
+                //}
 
                 if (hayDisponibles)
                 {
@@ -150,8 +152,8 @@ namespace Almacen
     <hr>
     <p><b>📊 Reportes adjuntos:</b></p>
     <ul>
-        <li>📋 <b>Resumen de Cajones por Productor y Ubicación</b> - {(hayResumen ? dtResumen.Rows.Count : 0)} registros</li>
-        <li>📦 <b>Inventario Industrial de Cajones Disponibles</b> - {(hayDisponibles ? (dtDisponiblesFiltrado?.Rows.Count ?? 0) : 0)} registros</li>
+        <li>📋 <b>Inventario de Cajones - Movimientos</b> - {dtResumen.Rows.Count} registros</li>
+       
     </ul>
     <hr>
     <p style='color: #888; font-size: 12px;'>
@@ -159,7 +161,7 @@ namespace Almacen
         Favor de no responder a este correo.
     </p>
 </body>
-</html>";
+</html>";// <li>📦 <b>Inventario Industrial de Cajones Disponibles</b> - {(hayDisponibles ? (dtDisponiblesFiltrado?.Rows.Count ?? 0) : 0)} registros</li>
                 correo.Body = body;
 
                 // ================================================================
@@ -174,13 +176,13 @@ namespace Almacen
                     correo.Attachments.Add(attachment1);
                 }
 
-                if (excelDisponibles != null && excelDisponibles.Length > 0)
-                {
-                    LogMessage($"[INFO] Adjuntando Excel Disponibles: {excelDisponibles.Length / 1024} KB");
-                    msDisponibles = new MemoryStream(excelDisponibles);
-                    Attachment attachment2 = new Attachment(msDisponibles, $"Inventario_Industrial_{fecha:yyyyMMdd_HHmmss}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-                    correo.Attachments.Add(attachment2);
-                }
+                //if (excelDisponibles != null && excelDisponibles.Length > 0)
+                //{
+                //    LogMessage($"[INFO] Adjuntando Excel Disponibles: {excelDisponibles.Length / 1024} KB");
+                //    msDisponibles = new MemoryStream(excelDisponibles);
+                //    Attachment attachment2 = new Attachment(msDisponibles, $"Inventario_Industrial_{fecha:yyyyMMdd_HHmmss}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                //    correo.Attachments.Add(attachment2);
+                //}
 
                 // ================================================================
                 // ✅ CONFIGURAR SMTP
@@ -267,43 +269,51 @@ namespace Almacen
         }
 
         // ================================================================
-        // ✅ GENERAR EXCEL DE REFRIGERACIÓN RENTADA
-        // ================================================================
-
-        // ================================================================
-        // ✅ GENERAR EXCEL DE RESUMEN DE CAJONES POR PRODUCTOR Y UBICACIÓN
+        // ✅ GENERAR EXCEL DE INVENTARIO DE CAJONES (MOVIMIENTOS)
+        //    Mismo formato que ExportarExcel() de InventarioCajonesForm
         // ================================================================
         private byte[] GenerarExcelResumenEnMemoria(DataTable dt, DateTime fecha)
         {
             ExcelPackage.License.SetNonCommercialPersonal("AlmacenInventario");
 
+            if (dt == null || dt.Rows.Count == 0)
+            {
+                return null;
+            }
+
             using (var package = new ExcelPackage())
             {
-                var worksheet = package.Workbook.Worksheets.Add("RESUMEN");
+                var worksheet = package.Workbook.Worksheets.Add("INVENTARIO");
 
                 // ===== TÍTULO =====
-                worksheet.Cells["A1"].Value = "📊 RESUMEN DE CAJONES POR PRODUCTOR Y UBICACIÓN";
-                worksheet.Cells["A1:D1"].Merge = true;
+                worksheet.Cells["A1"].Value = "📦 INVENTARIO DE CAJONES DE REFRIGERACIÓN RENTADA";
+                worksheet.Cells["A1:P1"].Merge = true;
                 worksheet.Cells["A1"].Style.Font.Size = 16;
                 worksheet.Cells["A1"].Style.Font.Bold = true;
-                worksheet.Cells["A1"].Style.Font.Color.SetColor(System.Drawing.Color.White);
-                worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 83, 141));
                 worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                worksheet.Row(1).Height = 35;
+                worksheet.Row(1).Height = 25;
 
-                // ===== SUBTÍTULO =====
+                // ===== SUBTÍTULO CON FECHA =====
                 worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Temporada {fecha.Year}";
-                worksheet.Cells["A2:D2"].Merge = true;
+                worksheet.Cells["A2:P2"].Merge = true;
                 worksheet.Cells["A2"].Style.Font.Size = 10;
                 worksheet.Cells["A2"].Style.Font.Italic = true;
-                worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                worksheet.Row(2).Height = 20;
+                worksheet.Row(2).Height = 18;
 
                 // ===== ENCABEZADOS =====
-                string[] headers = { "Productor", "Ubicación", "Cajones (Saldo Actual)", "Última Entrada" };
-                int rowHeader = 4;
+                string[] headers = {
+            "Fecha", "Folio", "Productor", "Variedad", "Logo", "Tipo",
+            "Tipo Carga", "Movimiento", "Cantidad", "Tipo Cajón",
+            "Destino", "Procedencia", "Chofer", "Observaciones", "Registro"
+        };
 
+                string[] properties = {
+            "fecha", "folio", "productor", "variedad", "logo", "tipo_almacenamiento",
+            "tipo_carga", "movimiento_descripcion", "cantidad", "tipo_cajon",
+            "destino", "procedencia", "chofer", "observaciones", "fecha_registro"
+        };
+
+                int rowHeader = 3;
                 for (int i = 0; i < headers.Length; i++)
                 {
                     var cell = worksheet.Cells[rowHeader, i + 1];
@@ -314,7 +324,6 @@ namespace Almacen
                     cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
                     cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 102, 178));
                     cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                    cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
                     cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
                     cell.Style.WrapText = true;
                 }
@@ -322,81 +331,59 @@ namespace Almacen
 
                 // ===== DATOS =====
                 int rowData = rowHeader + 1;
-                int totalCajones = 0;
 
-                if (dt != null && dt.Rows.Count > 0)
+                foreach (DataRow row in dt.Rows)
                 {
-                    foreach (DataRow row in dt.Rows)
+                    for (int i = 0; i < properties.Length; i++)
                     {
-                        string productor = row["productor"]?.ToString() ?? "";
-                        string ubicacion = row["ubicacion"]?.ToString() ?? "";
-                        int cajones = row["cajones_totales"] != DBNull.Value ? Convert.ToInt32(row["cajones_totales"]) : 0;
-                        DateTime? fechaUltima = row["fecha_ultima_entrada"] != DBNull.Value
-                            ? Convert.ToDateTime(row["fecha_ultima_entrada"])
-                            : (DateTime?)null;
-
-                        totalCajones += cajones;
-
-                        // Productor
-                        worksheet.Cells[rowData, 1].Value = productor;
-                        worksheet.Cells[rowData, 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
-
-                        // Ubicación
-                        worksheet.Cells[rowData, 2].Value = ubicacion;
-                        worksheet.Cells[rowData, 2].Style.Border.BorderAround(ExcelBorderStyle.Thin);
-
-                        // Cajones
-                        worksheet.Cells[rowData, 3].Value = cajones;
-                        worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
-                        worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                        worksheet.Cells[rowData, 3].Style.Border.BorderAround(ExcelBorderStyle.Thin);
-
-                        // Última entrada
-                        if (fechaUltima.HasValue)
+                        // ✅ Validar que la columna exista en el DataTable
+                        if (!dt.Columns.Contains(properties[i]))
                         {
-                            worksheet.Cells[rowData, 4].Value = fechaUltima.Value;
-                            worksheet.Cells[rowData, 4].Style.Numberformat.Format = "dd/MM/yyyy";
-                            worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            worksheet.Cells[rowData, i + 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                            continue;
                         }
-                        else
-                        {
-                            worksheet.Cells[rowData, 4].Value = "N/A";
-                            worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                        }
-                        worksheet.Cells[rowData, 4].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
-                        rowData++;
+                        var cell = worksheet.Cells[rowData, i + 1];
+                        object value = row[properties[i]];
+
+                        if (value != null && value != DBNull.Value)
+                        {
+                            // ✅ COLUMNA FECHA (índice 0)
+                            if (i == 0 && value is DateTime)
+                            {
+                                cell.Value = Convert.ToDateTime(value);
+                                cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            // ✅ COLUMNA REGISTRO (índice 14) - Fecha y hora
+                            else if (i == 14 && value is DateTime)
+                            {
+                                cell.Value = Convert.ToDateTime(value);
+                                cell.Style.Numberformat.Format = "dd/MM/yyyy HH:mm";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            // ✅ COLUMNA CANTIDAD (índice 8) - Número
+                            else if (i == 8 && (value is int || value is decimal || value is long || value is short))
+                            {
+                                cell.Value = value;
+                                cell.Style.Numberformat.Format = "#,##0";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            // ✅ OTRAS COLUMNAS
+                            else
+                            {
+                                cell.Value = value.ToString();
+                            }
+                        }
+                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
                     }
-                }
-
-                // ===== FILA DE TOTALES =====
-                rowData++;
-
-                worksheet.Cells[rowData, 1].Value = "TOTAL";
-                worksheet.Cells[rowData, 1].Style.Font.Bold = true;
-                worksheet.Cells[rowData, 1].Style.Font.Size = 12;
-                worksheet.Cells[rowData, 2].Value = $"Registros: {dt?.Rows.Count ?? 0}";
-                worksheet.Cells[rowData, 2].Style.Font.Bold = true;
-                worksheet.Cells[rowData, 3].Value = totalCajones;
-                worksheet.Cells[rowData, 3].Style.Font.Bold = true;
-                worksheet.Cells[rowData, 3].Style.Font.Size = 12;
-                worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
-                worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                worksheet.Cells[rowData, 3].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                worksheet.Cells[rowData, 3].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(255, 255, 200));
-
-                for (int col = 1; col <= 4; col++)
-                {
-                    worksheet.Cells[rowData, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                    rowData++;
                 }
 
                 // ===== AJUSTAR COLUMNAS =====
-                worksheet.Column(1).Width = 35;
-                worksheet.Column(2).Width = 25;
-                worksheet.Column(3).Width = 22;
-                worksheet.Column(4).Width = 18;
+                worksheet.Cells.AutoFitColumns();
 
-                // ===== CONGELAR ENCABEZADO =====
+                // ===== CONGELAR PANEL =====
                 worksheet.View.FreezePanes(rowHeader + 1, 1);
 
                 return package.GetAsByteArray();
