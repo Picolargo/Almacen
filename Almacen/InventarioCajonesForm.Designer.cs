@@ -39,6 +39,8 @@ namespace Almacen
             this.gridMovimientos = new MetroFramework.Controls.MetroGrid();
             this.panelInferior = new System.Windows.Forms.Panel();
             this.panelSalida = new System.Windows.Forms.Panel();
+            this.lbl_fecha_salida = new MetroFramework.Controls.MetroLabel();
+            this.dtp_fecha_salida = new System.Windows.Forms.DateTimePicker();
             this.lbl_chofer_salida = new MetroFramework.Controls.MetroLabel();
             this.cbChoferSalida = new System.Windows.Forms.ComboBox();
             this.lbl_productor_salida = new MetroFramework.Controls.MetroLabel();
@@ -79,8 +81,6 @@ namespace Almacen
             this.nudCantidadEntrada = new System.Windows.Forms.NumericUpDown();
             this.txtObservacionesEntrada = new MetroFramework.Controls.MetroTextBox();
             this.btnRegistrarEntrada = new System.Windows.Forms.Button();
-            this.dtp_fecha_salida = new System.Windows.Forms.DateTimePicker();
-            this.lbl_fecha_salida = new MetroFramework.Controls.MetroLabel();
             this.panelSuperior.SuspendLayout();
             this.panelGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridMovimientos)).BeginInit();
@@ -310,6 +310,26 @@ namespace Almacen
             this.panelSalida.Padding = new System.Windows.Forms.Padding(10);
             this.panelSalida.Size = new System.Drawing.Size(740, 470);
             this.panelSalida.TabIndex = 0;
+            // 
+            // lbl_fecha_salida
+            // 
+            this.lbl_fecha_salida.AutoSize = true;
+            this.lbl_fecha_salida.Location = new System.Drawing.Point(296, 355);
+            this.lbl_fecha_salida.Name = "lbl_fecha_salida";
+            this.lbl_fecha_salida.Size = new System.Drawing.Size(46, 19);
+            this.lbl_fecha_salida.TabIndex = 34;
+            this.lbl_fecha_salida.Text = "Fecha:";
+            this.lbl_fecha_salida.UseCustomBackColor = true;
+            this.lbl_fecha_salida.UseCustomForeColor = true;
+            this.lbl_fecha_salida.UseStyleColors = true;
+            // 
+            // dtp_fecha_salida
+            // 
+            this.dtp_fecha_salida.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtp_fecha_salida.Location = new System.Drawing.Point(296, 377);
+            this.dtp_fecha_salida.Name = "dtp_fecha_salida";
+            this.dtp_fecha_salida.Size = new System.Drawing.Size(120, 20);
+            this.dtp_fecha_salida.TabIndex = 33;
             // 
             // lbl_chofer_salida
             // 
@@ -970,26 +990,6 @@ namespace Almacen
             this.btnRegistrarEntrada.Text = "✅ REGISTRAR ENTRADA";
             this.btnRegistrarEntrada.UseVisualStyleBackColor = false;
             this.btnRegistrarEntrada.Click += new System.EventHandler(this.btnRegistrarEntrada_Click);
-            // 
-            // dtp_fecha_salida
-            // 
-            this.dtp_fecha_salida.Format = System.Windows.Forms.DateTimePickerFormat.Short;
-            this.dtp_fecha_salida.Location = new System.Drawing.Point(296, 377);
-            this.dtp_fecha_salida.Name = "dtp_fecha_salida";
-            this.dtp_fecha_salida.Size = new System.Drawing.Size(120, 20);
-            this.dtp_fecha_salida.TabIndex = 33;
-            // 
-            // lbl_fecha_salida
-            // 
-            this.lbl_fecha_salida.AutoSize = true;
-            this.lbl_fecha_salida.Location = new System.Drawing.Point(296, 355);
-            this.lbl_fecha_salida.Name = "lbl_fecha_salida";
-            this.lbl_fecha_salida.Size = new System.Drawing.Size(46, 19);
-            this.lbl_fecha_salida.TabIndex = 34;
-            this.lbl_fecha_salida.Text = "Fecha:";
-            this.lbl_fecha_salida.UseCustomBackColor = true;
-            this.lbl_fecha_salida.UseCustomForeColor = true;
-            this.lbl_fecha_salida.UseStyleColors = true;
             // 
             // InventarioCajonesForm
             // 

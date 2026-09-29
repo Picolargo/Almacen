@@ -180,6 +180,7 @@ namespace Almacen
 
             // Fechas por defecto
             dtpFechaEntrada.Value = DateTime.Now;
+            dtp_fecha_salida.Value = DateTime.Now;
             cmbTipoEntrada.SelectedIndex = -1;
             cmbAlmacenamientoEntrada.SelectedIndex = -1;
             cmbVariedadEntrada.SelectedIndex = -1;
@@ -235,6 +236,7 @@ namespace Almacen
 
                 // ✅ MOSTRAR Y HABILITAR cbProductorSalida
                 cbProductorSalida.Visible = true;
+                lbl_productor_salida.Visible = true;
                 cbProductorSalida.Enabled = true;
                 cbProductorSalida.SelectedIndex = -1;
                 cbProductorSalida.Text = "";
@@ -270,6 +272,7 @@ namespace Almacen
 
                 // ✅ OCULTAR cbProductorSalida (se toma del grid)
                 cbProductorSalida.Visible = false;
+                lbl_productor_salida.Visible = false;
                 cbProductorSalida.Enabled = false;
                 cbProductorSalida.SelectedIndex = -1;
 
@@ -298,6 +301,7 @@ namespace Almacen
 
                 // ✅ OCULTAR cbProductorSalida
                 cbProductorSalida.Visible = false;
+                lbl_productor_salida.Visible = false;
                 cbProductorSalida.Enabled = false;
                 cbProductorSalida.SelectedIndex = -1;
             }
@@ -840,10 +844,20 @@ namespace Almacen
 
                 if (filasAfectadas > 0)
                 {
+                    // ✅ RECALCULAR SALDOS desde cero
+                    dbHelper.RecalcularInventarioSaldos();
+
                     CargarMultiColumnCombos();
                     CargarInventario();
                     CargarEntradasDisponibles();
                     LimpiarCamposEntrada();
+
+                    // ✅ Refrescar el Form1 padre (resumen de cajones)
+                    if (this.Owner is Form1 form1)
+                    {
+                        form1.CargarResumenMovimientosCajones();
+                        form1.CargarResumenCajones();
+                    }
                 }
                 else
                 {
@@ -882,6 +896,7 @@ namespace Almacen
                 int idChoferSalida = cbChoferSalida.SelectedIndex >= 0 ? Convert.ToInt32(cbChoferSalida.SelectedValue) : 0;
                 string nombreChoferSalida = cbChoferSalida.Text.Trim();
                 string observacionesSalida = txtObservacionesSalida.Text.Trim();
+                DateTime fecha = dtp_fecha_salida.Value.Date;
 
                 // ================================================================
                 // CASO 1: SALIDA DE CAJONES VACIOS
@@ -992,7 +1007,7 @@ namespace Almacen
 
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
                     {
-        new NpgsqlParameter("@fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = DateTime.Now.Date },
+        new NpgsqlParameter("@fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = fecha },
         new NpgsqlParameter("@folio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = folioSalida },
         new NpgsqlParameter("@id_productor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
         new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoSeleccionado },
@@ -1010,6 +1025,9 @@ namespace Almacen
 
                     dbHelper.ExecuteNonQuery(queryInventario, parameters);
 
+                    // ✅ RECALCULAR SALDOS desde cero
+                    dbHelper.RecalcularInventarioSaldos();
+
                     // Recargar combos
                     CargarMultiColumnCombos();
 
@@ -1017,6 +1035,13 @@ namespace Almacen
                     CargarEntradasDisponibles();
                     LimpiarCamposSalida();
                     LimpiarSeleccionEntrada();
+
+                    // ✅ Refrescar el Form1 padre
+                    if (this.Owner is Form1 form1)
+                    {
+                        form1.CargarResumenMovimientosCajones();
+                        form1.CargarResumenCajones();
+                    }
                 }
 
                 // ================================================================
@@ -1106,7 +1131,7 @@ namespace Almacen
 
                     NpgsqlParameter[] parameters = new NpgsqlParameter[]
                     {
-    new NpgsqlParameter("@fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = DateTime.Now.Date },
+    new NpgsqlParameter("@fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = fecha },
     new NpgsqlParameter("@folio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = folioSalida },
     new NpgsqlParameter("@id_productor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProductor },
     new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo },
@@ -1134,11 +1159,20 @@ namespace Almacen
 
                     if (filasAfectadas > 0)
                     {
+                        // ✅ RECALCULAR SALDOS desde cero
+                        dbHelper.RecalcularInventarioSaldos();
 
                         CargarInventario();
                         CargarEntradasDisponibles();
                         LimpiarCamposSalida();
                         LimpiarSeleccionEntrada();
+
+                        // ✅ Refrescar el Form1 padre
+                        if (this.Owner is Form1 form1)
+                        {
+                            form1.CargarResumenMovimientosCajones();
+                            form1.CargarResumenCajones();
+                        }
                     }
                     else
                     {
@@ -1229,7 +1263,7 @@ namespace Almacen
 
                 // Pre-cargar datos de la salida
                 cbChoferSalida.SelectedIndex = -1;
-                cbChoferSalida.Items.Clear();
+                //cbChoferSalida.Items.Clear();
                 txtObservacionesSalida.Clear();
 
                 // Habilitar controles de salida
@@ -1441,6 +1475,7 @@ namespace Almacen
             cbProductorSalida.SelectedIndex = -1;
             cbProductorSalida.Text = "";
             cbProductorSalida.Visible = false;
+            lbl_productor_salida.Visible = false;
             cbProductorSalida.Enabled = false;
 
             // Deshabilitar controles de salida
@@ -1497,11 +1532,29 @@ namespace Almacen
 
         private void btnLimpiar_Click(object sender, EventArgs e)
         {
+            // ✅ 1. Limpiar el filtro de búsqueda (esto dispara txtBuscar_TextChanged
+            //       y recarga el grid sin filtro)
+            if (!string.IsNullOrEmpty(txtBuscar.Text))
+            {
+                txtBuscar.Text = string.Empty;
+            }
+
+            // ✅ 2. Recargar el inventario explícitamente por si acaso
+            //       (por si txtBuscar ya estaba vacío y no se disparó el evento)
+            CargarInventario();
+
+            // ✅ 3. Limpiar los campos de entrada y salida
             LimpiarCamposEntrada();
             LimpiarCamposSalida();
             LimpiarSeleccionEntrada();
+
+            // ✅ 4. Limpiar selecciones de los grids
             gridMovimientos.ClearSelection();
             gridEntradasDisponibles.ClearSelection();
+
+            // ✅ 5. Deshabilitar botones de edición/eliminación
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
         }
 
         private void btnExportarExcel_Click(object sender, EventArgs e)
@@ -1782,6 +1835,14 @@ namespace Almacen
                         CargarInventario();
                         CargarEntradasDisponibles();
                         CargarMultiColumnCombos();
+                        dbHelper.RecalcularInventarioSaldos();
+                        if (this.Owner is Form1 form1)
+                        {
+                            form1.CargarResumenMovimientosCajones();
+                            form1.CargarResumenCajones();
+                            form1.CargarResumenStorageType();
+                        }
+
                     }
                 }
                 // ================================================================
@@ -1868,6 +1929,13 @@ namespace Almacen
                         CargarInventario();
                         CargarEntradasDisponibles();
                         CargarMultiColumnCombos();
+                        dbHelper.RecalcularInventarioSaldos();
+                        if (this.Owner is Form1 form1)
+                        {
+                            form1.CargarResumenMovimientosCajones();
+                            form1.CargarResumenCajones();
+                            form1.CargarResumenStorageType();
+                        }
                     }
                 }
                 else
@@ -1891,12 +1959,16 @@ namespace Almacen
                         CargarInventario();
                         CargarEntradasDisponibles();
                         CargarMultiColumnCombos();
+                        dbHelper.RecalcularInventarioSaldos();
+                        if (this.Owner is Form1 form1)
+                        {
+                            form1.CargarResumenMovimientosCajones();
+                            form1.CargarResumenCajones();
+                            form1.CargarResumenStorageType();
+                        }
                     }
                 }
-                if (this.Owner is Form1 form1)
-                {
-                    form1.CargarResumenMovimientosCajones();
-                }
+                
             }
             catch (Exception ex)
             {

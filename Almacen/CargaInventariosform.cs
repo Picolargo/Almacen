@@ -1082,16 +1082,6 @@ ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
             }
         }
 
-        // Método para actualizar el grid del Form1
-        private void ActualizarGridPrincipal()
-        {
-            if (formPrincipal != null && !formPrincipal.IsDisposed)
-            {
-                // Llamar al método público de Form1 para recargar el inventario
-                formPrincipal.CargarInventario();
-            }
-        }
-
 
         private void txtOP_Leave(object sender, EventArgs e)
         {
@@ -2144,8 +2134,6 @@ ORDER BY v.fecha_produccion ASC, v.no_cajon ASC";
             ProcesarCargaCompleta();
             CargarTrazabilidadGeneral(DateTime.Now.AddDays(-30), DateTime.Now, "");
             CargarInventario();
-            // Actualizar el grid del Form1
-            ActualizarGridPrincipal();
         }
 
         private void CargaInventariosform_Shown(object sender, EventArgs e)

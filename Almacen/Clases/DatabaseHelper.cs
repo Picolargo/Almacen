@@ -626,5 +626,23 @@ namespace Almacen
                 }
             }
         }
+        /// <summary>
+        /// Ejecuta la función public.recalcular_inventario_saldos() en PostgreSQL.
+        /// Reconstruye toda la tabla inventario_saldos desde cero, basándose en inventario_cajones.
+        /// </summary>
+        /// <returns>Mensaje de resultado de la función</returns>
+        public string RecalcularInventarioSaldos()
+        {
+            try
+            {
+                object resultado = ExecuteScalar("SELECT public.recalcular_inventario_saldos()");
+                return resultado?.ToString() ?? "Sin resultado";
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al recalcular inventario_saldos: {ex.Message}");
+                return $"Error: {ex.Message}";
+            }
+        }
     }
 }

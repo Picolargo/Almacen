@@ -27,7 +27,7 @@ namespace Almacen
         private int idSalidaEdit = 0;
         private DataTable dtEntradas;
         private ToolTip toolTip = new ToolTip();
-        private Form1 formPrincipal;
+        //private Form1 formPrincipal;
 
         // ================================================================
         // VARIABLES PARA MERMA
@@ -1836,7 +1836,13 @@ namespace Almacen
                 nudEntradaCajones.Focus();
                 return false;
             }
-
+            if (nudApuro.Value <= 0)
+            {
+                MetroMessageBox.Show(this, "El apuro debe ser mayor a 0.",
+                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                nudApuro.Focus();
+                return false;
+            }
             // Validar peso_promedio (se puede dejar opcional)
             if (!string.IsNullOrEmpty(txtPromedioCajon.Text))
             {
@@ -1858,9 +1864,17 @@ namespace Almacen
 
         private void ActualizarGridPrincipal()
         {
-            if (formPrincipal != null && !formPrincipal.IsDisposed)
+            // ✅ Recorrer la cadena de Owners hasta encontrar Form1
+            // (MetroFramework envuelve el Owner en formularios de sombra)
+            Form owner = this.Owner;
+            while (owner != null)
             {
-                formPrincipal.CargarEntradas_MP();
+                if (owner is Form1 form1 && !form1.IsDisposed)
+                {
+                    form1.CargarEntradas_MP();
+                    return;
+                }
+                owner = owner.Owner;
             }
         }
 

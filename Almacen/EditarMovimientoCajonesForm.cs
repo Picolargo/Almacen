@@ -581,7 +581,13 @@ namespace Almacen
                         $"✅ Movimiento actualizado correctamente.\n\n" +
                         $"Filas afectadas: {filasActualizadas}",
                         "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
+                    dbHelper.RecalcularInventarioSaldos();
+                    if (this.Owner is Form1 form1)
+                    {
+                        form1.CargarResumenMovimientosCajones();
+                        form1.CargarResumenCajones();
+                        form1.CargarResumenStorageType();
+                    }
                     this.DialogResult = DialogResult.OK;
                     this.Close();
                 }
