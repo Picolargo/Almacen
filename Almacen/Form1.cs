@@ -408,29 +408,30 @@ namespace Almacen
         {
             try
             {
-                // ✅ 1. La consulta ahora es más simple porque la lógica está en la función de la BD.
-                // Simplemente leemos los valores ya calculados.
+                // ✅ PASO 1: Recalcular PRIMERO (antes de cualquier consulta)
+                string resultadoRecalc = dbHelper.RecalcularInventarioSaldos();
+                System.Diagnostics.Debug.WriteLine($"Recálculo: {resultadoRecalc}");
+
+                // ✅ PASO 2: Consultar los saldos ya calculados
+                //    Sumamos por productor (porque puede haber varios logos)
                 string query = @"
             SELECT 
                 p.nombre AS productor,
-                SUM(s.cajones_prestados) AS cajones_picolargo,
-                SUM(s.cajones_adeudo) AS cajones_ajenos
+                SUM(s.cajones_prestados)::integer AS cajones_picolargo,
+                SUM(s.cajones_adeudo)::integer AS cajones_ajenos
             FROM inventario_saldos s
             INNER JOIN cat_productores p ON s.id_productor = p.id_productor
             WHERE p.activo = true
-              AND (s.cajones_prestados <> 0 OR s.cajones_adeudo <> 0)
             GROUP BY p.id_productor, p.nombre
+            HAVING SUM(s.cajones_prestados) <> 0 OR SUM(s.cajones_adeudo) <> 0
             ORDER BY p.nombre";
-
-                // ✅ 2. Recalcular los saldos justo antes de mostrarlos para garantizar que estén al día.
-                dbHelper.RecalcularInventarioSaldos();
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
                 DataTable dtResumen = new DataTable();
                 dtResumen.Columns.Add("Productor", typeof(string));
-                dtResumen.Columns.Add("Cajones Picolargo", typeof(int)); // ✅ Nuevo nombre
-                dtResumen.Columns.Add("Cajones Ajenos", typeof(int));    // ✅ Nuevo nombre
+                dtResumen.Columns.Add("Cajones Picolargo", typeof(int));
+                dtResumen.Columns.Add("Cajones Ajenos", typeof(int));
 
                 int totalPicolargo = 0;
                 int totalAjenos = 0;
@@ -439,14 +440,19 @@ namespace Almacen
                 {
                     foreach (DataRow row in dt.Rows)
                     {
+                        int cajonesPicolargo = row["cajones_picolargo"] != DBNull.Value
+                            ? Convert.ToInt32(row["cajones_picolargo"]) : 0;
+                        int cajonesAjenos = row["cajones_ajenos"] != DBNull.Value
+                            ? Convert.ToInt32(row["cajones_ajenos"]) : 0;
+
                         DataRow newRow = dtResumen.NewRow();
                         newRow["Productor"] = row["productor"].ToString();
-                        newRow["Cajones Picolargo"] = Convert.ToInt32(row["cajones_picolargo"]);
-                        newRow["Cajones Ajenos"] = Convert.ToInt32(row["cajones_ajenos"]);
+                        newRow["Cajones Picolargo"] = cajonesPicolargo;
+                        newRow["Cajones Ajenos"] = cajonesAjenos;
                         dtResumen.Rows.Add(newRow);
 
-                        totalPicolargo += Convert.ToInt32(row["cajones_picolargo"]);
-                        totalAjenos += Convert.ToInt32(row["cajones_ajenos"]);
+                        totalPicolargo += cajonesPicolargo;
+                        totalAjenos += cajonesAjenos;
                     }
 
                     DataRow totalRow = dtResumen.NewRow();
@@ -1158,10 +1164,11 @@ namespace Almacen
             {
                 int selectedIndex = tap_cajones.SelectedIndex;
 
+                // ===== PESTAÑA 2: TIPO ALMACENAMIENTO =====
                 if (selectedIndex == 2)
                 {
                     if (grid_storage_type.Rows.Count == 0 ||
-                        (grid_storage_type.Rows.Count == 1 && grid_storage_type.Rows[0].Cells["Productor"].Value?.ToString()?.Contains("No hay datos") == true))
+                        (grid_storage_type.Rows.Count == 1 && grid_storage_type.Rows[0].Cells["productor"].Value?.ToString()?.Contains("Sin datos") == true))
                     {
                         MetroMessageBox.Show(this, "No hay datos en 'Tipo Almacenamiento' para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
@@ -1170,6 +1177,7 @@ namespace Almacen
                     return;
                 }
 
+                // ===== PESTAÑA 0: ADEUDOS PRODUCTORES =====
                 if (selectedIndex == 0)
                 {
                     if (Grid_resumen_cajones.Rows.Count == 0 ||
@@ -1179,21 +1187,24 @@ namespace Almacen
                         return;
                     }
                     ExportarGridAExcel(Grid_resumen_cajones, "Adeudos_Productores", "Adeudos Productores");
+                    return; // ✅ IMPORTANTE: salir para que no evalúe el siguiente if
                 }
-                else if (selectedIndex == 1)
+
+                // ===== PESTAÑA 1: MOVIMIENTOS CAJONES =====
+                if (selectedIndex == 1)
                 {
                     if (Grid_vacios_llenos.Rows.Count == 0 ||
                         (Grid_vacios_llenos.Rows.Count == 1 && Grid_vacios_llenos.Rows[0].Cells["Productor"].Value?.ToString()?.Contains("Sin movimientos") == true))
                     {
-                        MetroMessageBox.Show(this, "No hay datos en 'Cajones vacios y/o Llenos' para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MetroMessageBox.Show(this, "No hay datos en 'Cajones vacíos y/o Llenos' para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
                     ExportarGridAExcel(Grid_vacios_llenos, "Movimientos_Cajones", "Movimientos de Cajones");
+                    return;
                 }
-                else
-                {
-                    MetroMessageBox.Show(this, "Seleccione una pestaña válida para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
+
+                // ===== NINGUNA PESTAÑA VÁLIDA =====
+                MetroMessageBox.Show(this, "Seleccione una pestaña válida para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -1205,6 +1216,14 @@ namespace Almacen
         {
             try
             {
+                // ✅ 1. VALIDAR QUE HAYA DATOS
+                if (grid.Rows.Count == 0)
+                {
+                    MetroMessageBox.Show(this, "No hay datos para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // ✅ 2. DIÁLOGO PARA GUARDAR
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "Libro de Excel|*.xlsx";
                 saveFileDialog.Title = $"Exportar {titulo}";
@@ -1219,6 +1238,7 @@ namespace Almacen
                 {
                     var worksheet = package.Workbook.Worksheets.Add("Reporte");
 
+                    // ===== TÍTULO =====
                     worksheet.Cells["A1"].Value = $"📊 {titulo}";
                     worksheet.Cells["A1:F1"].Merge = true;
                     worksheet.Cells["A1"].Style.Font.Size = 16;
@@ -1229,13 +1249,19 @@ namespace Almacen
                     worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Row(1).Height = 35;
 
-                    string periodo = tap_cajones.SelectedIndex == 0 ? "Resumen de Adeudos y Préstamos" : "Resumen de Movimientos de Cajones";
-                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | {periodo}";
+                    // ===== SUBTÍTULO =====
+                    string periodo = "";
+                    if (tap_cajones.SelectedIndex == 0) periodo = "Resumen de Adeudos y Préstamos";
+                    else if (tap_cajones.SelectedIndex == 1) periodo = "Resumen de Movimientos de Cajones";
+                    else if (tap_cajones.SelectedIndex == 2) periodo = "Resumen por Tipo de Almacenamiento";
+
+                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | {periodo} | Usuario: {nom_empledo}";
                     worksheet.Cells["A2:F2"].Merge = true;
                     worksheet.Cells["A2"].Style.Font.Size = 10;
                     worksheet.Cells["A2"].Style.Font.Italic = true;
                     worksheet.Row(2).Height = 20;
 
+                    // ===== OBTENER COLUMNAS VISIBLES =====
                     var columnasVisibles = new List<DataGridViewColumn>();
                     foreach (DataGridViewColumn col in grid.Columns)
                     {
@@ -1249,6 +1275,7 @@ namespace Almacen
                         return;
                     }
 
+                    // ===== ENCABEZADOS =====
                     int rowHeader = 4;
                     for (int i = 0; i < columnasVisibles.Count; i++)
                     {
@@ -1260,58 +1287,144 @@ namespace Almacen
                         cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
                         cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
                         cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
                         cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        cell.Style.WrapText = true;
                     }
-                    worksheet.Row(rowHeader).Height = 25;
+                    worksheet.Row(rowHeader).Height = 30;
+
+                    // ===== DATOS =====
+                    // ✅ CLAVE: Obtener los datos del DataSource (DataTable o DataView)
+                    DataTable dt = null;
+
+                    if (grid.DataSource is DataTable dataTable)
+                    {
+                        dt = dataTable;
+                    }
+                    else if (grid.DataSource is DataView dataView)
+                    {
+                        dt = dataView.ToTable();
+                    }
+                    else if (grid.DataSource is BindingSource bindingSource && bindingSource.DataSource is DataTable bsTable)
+                    {
+                        dt = bsTable;
+                    }
+
+                    if (dt == null || dt.Rows.Count == 0)
+                    {
+                        MetroMessageBox.Show(this, "No se pudieron obtener los datos del grid.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
 
                     int rowData = rowHeader + 1;
-                    foreach (DataGridViewRow row in grid.Rows)
-                    {
-                        if (row.IsNewRow) continue;
 
+                    // ✅ ITERAR SOBRE EL DATATABLE, NO SOBRE LAS FILAS DEL GRID
+                    foreach (DataRow dataRow in dt.Rows)
+                    {
                         for (int i = 0; i < columnasVisibles.Count; i++)
                         {
                             var cell = worksheet.Cells[rowData, i + 1];
-                            object valor = row.Cells[columnasVisibles[i].Index].Value;
 
+                            // Obtener el DataPropertyName de la columna para saber qué campo leer
+                            string propertyName = columnasVisibles[i].DataPropertyName;
+
+                            // Si no tiene DataPropertyName, usar el Name de la columna
+                            if (string.IsNullOrEmpty(propertyName))
+                                propertyName = columnasVisibles[i].Name;
+
+                            object valor = null;
+
+                            // Intentar leer del DataTable
+                            if (dt.Columns.Contains(propertyName))
+                            {
+                                valor = dataRow[propertyName];
+                            }
+                            else
+                            {
+                                // Fallback: intentar por el nombre de la columna del grid
+                                if (dt.Columns.Contains(columnasVisibles[i].Name))
+                                {
+                                    valor = dataRow[columnasVisibles[i].Name];
+                                }
+                            }
+
+                            // ===== FORMATEAR Y ESCRIBIR EN LA CELDA =====
                             if (valor == null || valor == DBNull.Value)
                             {
                                 cell.Value = "";
                             }
+                            else if (valor is int intVal)
+                            {
+                                cell.Value = intVal;
+                                cell.Style.Numberformat.Format = "#,##0";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (valor is long longVal)
+                            {
+                                cell.Value = longVal;
+                                cell.Style.Numberformat.Format = "#,##0";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (valor is decimal decVal)
+                            {
+                                cell.Value = decVal;
+                                cell.Style.Numberformat.Format = "#,##0.00";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (valor is double dblVal)
+                            {
+                                cell.Value = dblVal;
+                                cell.Style.Numberformat.Format = "#,##0.00";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (valor is DateTime fecha)
+                            {
+                                cell.Value = fecha;
+                                cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
                             else
                             {
-                                if (valor is int)
-                                {
-                                    cell.Value = Convert.ToInt32(valor);
-                                    cell.Style.Numberformat.Format = "#,##0";
-                                }
-                                else if (valor is decimal || valor is double)
-                                {
-                                    cell.Value = Convert.ToDouble(valor);
-                                    cell.Style.Numberformat.Format = "#,##0";
-                                }
-                                else if (valor is DateTime fecha)
-                                {
-                                    cell.Value = fecha;
-                                    cell.Style.Numberformat.Format = "dd/MM/yyyy";
-                                }
+                                cell.Value = valor.ToString();
+
+                                // Alineación: primera columna a la izquierda, resto al centro
+                                if (i == 0)
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
                                 else
-                                {
-                                    cell.Value = valor.ToString();
-                                }
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                             }
 
                             cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
-
-                            if (i == 0)
-                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-                            else
-                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                         }
+
+                        // ✅ RESALTAR LA FILA DE TOTALES (si existe)
+                        string primerValor = dataRow[0]?.ToString() ?? "";
+                        if (primerValor.Contains("TOTAL GENERAL"))
+                        {
+                            for (int i = 0; i < columnasVisibles.Count; i++)
+                            {
+                                var cell = worksheet.Cells[rowData, i + 1];
+                                cell.Style.Font.Bold = true;
+                                cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200)); // Amarillo claro
+                                cell.Style.Font.Color.SetColor(Color.DarkBlue);
+                            }
+                        }
+
                         rowData++;
                     }
 
+                    // ===== AJUSTAR COLUMNAS Y CONGELAR ENCABEZADO =====
                     worksheet.Cells.AutoFitColumns();
+                    worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                    // ===== FIRMA =====
+                    int rowFirma = rowData + 2;
+                    worksheet.Cells[$"A{rowFirma}"].Value = $"Generado por: {nom_empledo} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                    worksheet.Cells[$"A{rowFirma}:F{rowFirma}"].Merge = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Italic = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Size = 9;
+
                     package.SaveAs(new FileInfo(saveFileDialog.FileName));
                 }
 
