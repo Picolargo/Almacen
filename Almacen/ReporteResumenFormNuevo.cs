@@ -37,6 +37,7 @@ namespace Almacen
             CargarReporte();
             // ✅ Cargar grid E/S por Lote y Productor
             CargarGridESLoteProductor();
+            CargarGridResumen();
         }
 
         // ================================================================
@@ -820,7 +821,8 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                 {
                     int anio = Convert.ToInt32(cbb_temporadas.SelectedValue);
                     CargarReporte();
-                    CargarGridESLoteProductor();  // ✅ AGREGAR ESTA LÍNEA
+                    CargarGridESLoteProductor();
+                    CargarGridResumen();
                 }
                 catch
                 {
@@ -831,7 +833,8 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                         {
                             int anio = Convert.ToInt32(drv["anio"]);
                             CargarReporte();
-                            CargarGridESLoteProductor();  // ✅ AGREGAR ESTA LÍNEA
+                            CargarGridESLoteProductor();
+                            CargarGridResumen();
                         }
                     }
                 }
@@ -1500,6 +1503,122 @@ ORDER BY m.lote DESC;";
                 MetroFramework.MetroMessageBox.Show(this,
                     $"Error al exportar: {ex.Message}",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ================================================================
+        // 📊 CARGAR GRID RESUMEN POR PRODUCTOR Y UBICACIÓN
+        // ================================================================
+        private void CargarGridResumen()
+        {
+            try
+            {
+                // ===== 1. OBTENER AÑO SELECCIONADO =====
+                int anioSeleccionado = DateTime.Now.Year;
+
+                if (cbb_temporadas.SelectedValue != null)
+                {
+                    try
+                    {
+                        anioSeleccionado = Convert.ToInt32(cbb_temporadas.SelectedValue);
+                    }
+                    catch
+                    {
+                        if (cbb_temporadas.SelectedItem is DataRowView drv)
+                            anioSeleccionado = Convert.ToInt32(drv["anio"]);
+                    }
+                }
+
+                // ===== 2. CONSULTA SQL =====
+                string query = $@"
+            SELECT 
+                vr.productor,
+                COALESCE(vr.ubicacion, 'SIN UBICACIÓN') AS ubicacion,
+                SUM(vr.restante) AS cajones_totales,
+                MAX(vr.fecha_entrada) AS fecha_ultima_entrada
+            FROM v_resumen_entradas_completo vr
+            WHERE vr.restante > 0
+              AND vr.fecha_entrada IS NOT NULL
+              AND EXTRACT(YEAR FROM vr.fecha_entrada) = {anioSeleccionado}
+            GROUP BY vr.productor, COALESCE(vr.ubicacion, 'SIN UBICACIÓN')
+            HAVING SUM(vr.restante) > 0
+            ORDER BY vr.productor ASC, cajones_totales DESC";
+
+                DataTable dtResumen = dbHelper.ExecuteSelectQuery(query);
+
+                if (dtResumen != null && dtResumen.Rows.Count > 0)
+                {
+                    grid_resumen.DataSource = dtResumen;
+                    ConfigurarColumnasGridResumen();
+                }
+                else
+                {
+                    grid_resumen.DataSource = null;
+                    grid_resumen.Rows.Clear();
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroFramework.MetroMessageBox.Show(this,
+                    $"Error al cargar resumen por productor: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ================================================================
+        // 🔧 CONFIGURAR COLUMNAS DEL GRID RESUMEN
+        // ================================================================
+        private void ConfigurarColumnasGridResumen()
+        {
+            try
+            {
+                grid_resumen.Columns.Clear();
+
+                var columns = new (string name, string header, string property, int width, bool numeric)[]
+                {
+            ("productor",             "Productor",         "productor",             300, false),
+            ("ubicacion",             "Ubicación",         "ubicacion",             250, false),
+            ("cajones_totales",       "Cajones Disponibles","cajones_totales",       150, true),
+            ("fecha_ultima_entrada",  "Última Entrada",    "fecha_ultima_entrada",  150, false)
+                };
+
+                foreach (var col in columns)
+                {
+                    DataGridViewTextBoxColumn column = new DataGridViewTextBoxColumn();
+                    column.Name = col.name;
+                    column.HeaderText = col.header;
+                    column.DataPropertyName = col.property;
+                    column.Width = col.width;
+                    column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                    if (col.numeric)
+                    {
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                        column.DefaultCellStyle.Format = "N0";
+                        column.DefaultCellStyle.Font = new Font(grid_resumen.Font, FontStyle.Bold);
+                        column.DefaultCellStyle.ForeColor = Color.DarkBlue;
+                    }
+
+                    // ✅ Formato especial para fecha
+                    if (col.name == "fecha_ultima_entrada")
+                    {
+                        column.DefaultCellStyle.Format = "dd/MM/yyyy";
+                        column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    }
+
+                    // ✅ Productor: negrita
+                    if (col.name == "productor")
+                    {
+                        column.DefaultCellStyle.Font = new Font(grid_resumen.Font, FontStyle.Bold);
+                    }
+
+                    grid_resumen.Columns.Add(column);
+                }
+
+                grid_resumen.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error configurando grid_resumen: {ex.Message}");
             }
         }
     }

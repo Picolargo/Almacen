@@ -886,7 +886,7 @@ namespace Almacen
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "Libro de Excel|*.xlsx";
                 saveFileDialog.Title = "Exportar Inventario de Materia Prima Industrial";
-                saveFileDialog.FileName = $"CajonesDisponibles_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+                saveFileDialog.FileName = $"Cajones_Semaforo_Industrial_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
 
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {

@@ -112,15 +112,13 @@ namespace Almacen
                 // ================================================================
                 byte[] excelCajones = null;
                 byte[] excelDisponibles = null;
-                // ================================================================
-                // TEMPORAL: Inventario_Industrial deshabilitado
-                // ================================================================
-                //if (hayResumen)
-                //{
-                //    LogMessage("[INFO] Generando Excel de Resumen (Productor/Ubicación)...");
-                //    excelCajones = GenerarExcelResumenEnMemoria(dtResumen, fecha);
-                //    LogMessage($"[OK] Excel de Resumen generado: {(excelCajones?.Length ?? 0) / 1024} KB");
-                //}
+
+                if (hayResumen)
+                {
+                    LogMessage("[INFO] Generando Excel de Resumen (Productor/Ubicación)...");
+                    excelCajones = GenerarExcelResumenEnMemoria(dtResumen, fecha);
+                    LogMessage($"[OK] Excel de Resumen generado: {(excelCajones?.Length ?? 0) / 1024} KB");
+                }
 
                 if (hayDisponibles)
                 {
@@ -153,7 +151,7 @@ namespace Almacen
     <p><b>📊 Reportes adjuntos:</b></p>
     <ul>
         <li>📋 <b>Inventario de Cajones - Movimientos</b> - {dtResumen.Rows.Count} registros</li>
-       
+        <li>📦 <b>Inventario Industrial de Cajones Disponibles</b> - {(hayDisponibles ? (dtDisponiblesFiltrado?.Rows.Count ?? 0) : 0)} registros</li>
     </ul>
     <hr>
     <p style='color: #888; font-size: 12px;'>
@@ -161,7 +159,7 @@ namespace Almacen
         Favor de no responder a este correo.
     </p>
 </body>
-</html>";// <li>📦 <b>Inventario Industrial de Cajones Disponibles</b> - {(hayDisponibles ? (dtDisponiblesFiltrado?.Rows.Count ?? 0) : 0)} registros</li>
+</html>";// 
                 correo.Body = body;
 
                 // ================================================================
@@ -176,13 +174,13 @@ namespace Almacen
                     correo.Attachments.Add(attachment1);
                 }
 
-                //if (excelDisponibles != null && excelDisponibles.Length > 0)
-                //{
-                //    LogMessage($"[INFO] Adjuntando Excel Disponibles: {excelDisponibles.Length / 1024} KB");
-                //    msDisponibles = new MemoryStream(excelDisponibles);
-                //    Attachment attachment2 = new Attachment(msDisponibles, $"Inventario_Industrial_{fecha:yyyyMMdd_HHmmss}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-                //    correo.Attachments.Add(attachment2);
-                //}
+                if (excelDisponibles != null && excelDisponibles.Length > 0)
+                {
+                    LogMessage($"[INFO] Adjuntando Excel Disponibles: {excelDisponibles.Length / 1024} KB");
+                    msDisponibles = new MemoryStream(excelDisponibles);
+                    Attachment attachment2 = new Attachment(msDisponibles, $"Inventario_Industrial_{fecha:yyyyMMdd_HHmmss}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                    correo.Attachments.Add(attachment2);
+                }
 
                 // ================================================================
                 // ✅ CONFIGURAR SMTP

@@ -124,7 +124,7 @@ namespace Almacen
             // 
             // btnExportarExcel_resumen
             // 
-            this.btnExportarExcel_resumen.Location = new System.Drawing.Point(762, 8);
+            this.btnExportarExcel_resumen.Location = new System.Drawing.Point(776, 8);
             this.btnExportarExcel_resumen.Name = "btnExportarExcel_resumen";
             this.btnExportarExcel_resumen.Size = new System.Drawing.Size(110, 30);
             this.btnExportarExcel_resumen.TabIndex = 8;
@@ -188,15 +188,15 @@ namespace Almacen
             // 
             this.btnExportarExcel.Location = new System.Drawing.Point(634, 8);
             this.btnExportarExcel.Name = "btnExportarExcel";
-            this.btnExportarExcel.Size = new System.Drawing.Size(110, 30);
+            this.btnExportarExcel.Size = new System.Drawing.Size(136, 30);
             this.btnExportarExcel.TabIndex = 2;
-            this.btnExportarExcel.Text = "📊 Excel";
+            this.btnExportarExcel.Text = "📊 Excel Movimientos";
             this.btnExportarExcel.UseSelectable = true;
             this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
             // 
             // btnLimpiar
             // 
-            this.btnLimpiar.Location = new System.Drawing.Point(889, 8);
+            this.btnLimpiar.Location = new System.Drawing.Point(906, 11);
             this.btnLimpiar.Name = "btnLimpiar";
             this.btnLimpiar.Size = new System.Drawing.Size(110, 30);
             this.btnLimpiar.TabIndex = 3;

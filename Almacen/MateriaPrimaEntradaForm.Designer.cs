@@ -38,6 +38,7 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle18 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MateriaPrimaEntradaForm));
             this.panelPrincipal = new System.Windows.Forms.Panel();
+            this.splitContainerPrincipal = new System.Windows.Forms.SplitContainer();
             this.tab_grids = new MetroFramework.Controls.MetroTabControl();
             this.metroTabPage1 = new MetroFramework.Controls.MetroTabPage();
             this.gridEntradas = new MetroFramework.Controls.MetroGrid();
@@ -54,27 +55,34 @@
             this.metroTabControl1 = new MetroFramework.Controls.MetroTabControl();
             this.metroTabPage4 = new MetroFramework.Controls.MetroTabPage();
             this.card_entrada = new MaterialSkin.Controls.MaterialCard();
+            this.cbSugerencia = new System.Windows.Forms.ComboBox();
+            this.cbUbicacion = new System.Windows.Forms.ComboBox();
+            this.cbTamanio = new System.Windows.Forms.ComboBox();
+            this.cbVariedad = new System.Windows.Forms.ComboBox();
+            this.cbProductor = new System.Windows.Forms.ComboBox();
+            this.btn_resumen_MP = new System.Windows.Forms.Button();
+            this.btnCancelar = new System.Windows.Forms.Button();
+            this.btnEliminar = new System.Windows.Forms.Button();
+            this.btnEditar = new System.Windows.Forms.Button();
+            this.btnGuardar = new System.Windows.Forms.Button();
+            this.btnNuevo = new System.Windows.Forms.Button();
             this.LblPesoTaraUnidad = new MetroFramework.Controls.MetroLabel();
             this.TxtPesoTaraUnidad = new MetroFramework.Controls.MetroTextBox();
             this.lblpromediocajon = new MetroFramework.Controls.MetroLabel();
             this.txtPromedioCajon = new MetroFramework.Controls.MetroTextBox();
-            this.cmbProductor = new MetroFramework.Controls.MetroComboBox();
             this.lblFecha = new MetroFramework.Controls.MetroLabel();
             this.lblTituloDatos = new MetroFramework.Controls.MetroLabel();
             this.dtpFechaEntrada = new System.Windows.Forms.DateTimePicker();
             this.lblLote = new MetroFramework.Controls.MetroLabel();
             this.txtLote = new MetroFramework.Controls.MetroTextBox();
             this.lblObservaciones = new MetroFramework.Controls.MetroLabel();
-            this.cmbSugerencia = new MetroFramework.Controls.MetroComboBox();
             this.txtObservaciones = new MetroFramework.Controls.MetroTextBox();
             this.lblSugerencia = new MetroFramework.Controls.MetroLabel();
             this.lblApuro = new MetroFramework.Controls.MetroLabel();
             this.lblTamanio = new MetroFramework.Controls.MetroLabel();
             this.lblUbicacion = new MetroFramework.Controls.MetroLabel();
             this.nudApuro = new System.Windows.Forms.NumericUpDown();
-            this.cmbUbicacion = new MetroFramework.Controls.MetroComboBox();
             this.cmbProcedencia = new System.Windows.Forms.ComboBox();
-            this.cmbTamanio = new MetroFramework.Controls.MetroComboBox();
             this.lblCosto = new MetroFramework.Controls.MetroLabel();
             this.cmbChofer = new System.Windows.Forms.ComboBox();
             this.txtCosto = new MetroFramework.Controls.MetroTextBox();
@@ -86,7 +94,6 @@
             this.lblTrailer = new MetroFramework.Controls.MetroLabel();
             this.lblVariedad = new MetroFramework.Controls.MetroLabel();
             this.cmbLogo = new System.Windows.Forms.ComboBox();
-            this.cmbVariedad = new MetroFramework.Controls.MetroComboBox();
             this.lblProductor = new MetroFramework.Controls.MetroLabel();
             this.nudEntradaCajones = new System.Windows.Forms.NumericUpDown();
             this.lblLogo = new MetroFramework.Controls.MetroLabel();
@@ -104,15 +111,20 @@
             this.txtPesoBruto = new MetroFramework.Controls.MetroTextBox();
             this.lblPesoBruto = new MetroFramework.Controls.MetroLabel();
             this.metroTabPage5 = new MetroFramework.Controls.MetroTabPage();
+            this.btn_edit_salida_venta_produccion = new System.Windows.Forms.Button();
+            this.btn_delete_produccion_venta = new System.Windows.Forms.Button();
+            this.btnRegistrarRetornoVentas = new System.Windows.Forms.Button();
             this.cbProductorSalida = new System.Windows.Forms.ComboBox();
             this.cmbAreaDestino = new System.Windows.Forms.ComboBox();
             this.lbl_logo = new MetroFramework.Controls.MetroLabel();
             this.MultiColumnCbLogoSegundo = new Telerik.WinControls.UI.RadMultiColumnComboBox();
             this.radioSalidaVaciosPicolargo = new MetroFramework.Controls.MetroRadioButton();
+            this.btn_ver_reporte_vacios = new System.Windows.Forms.Button();
             this.lbl_chofer = new MetroFramework.Controls.MetroLabel();
             this.cmbChoferSalida = new System.Windows.Forms.ComboBox();
             this.radioSalidaVaciosAjenos = new MetroFramework.Controls.MetroRadioButton();
             this.lblTotalPesoOS = new MetroFramework.Controls.MetroLabel();
+            this.btn_reportes_salidas = new System.Windows.Forms.Button();
             this.lblTituloOrdenSalida = new MetroFramework.Controls.MetroLabel();
             this.radioSalidaProduccion = new MetroFramework.Controls.MetroRadioButton();
             this.radioSalidaVentas = new MetroFramework.Controls.MetroRadioButton();
@@ -134,25 +146,6 @@
             this.lblTotalCajonesOS = new MetroFramework.Controls.MetroLabel();
             this.lblPesoTaraTotalOS = new MetroFramework.Controls.MetroLabel();
             this.lblPesoNetoOS = new MetroFramework.Controls.MetroLabel();
-            this.gridDetalleOrden = new MetroFramework.Controls.MetroGrid();
-            this.card_merma = new MaterialSkin.Controls.MaterialCard();
-            this.lbl_peso_PL = new MetroFramework.Controls.MetroLabel();
-            this.lbl_lote_merma = new MetroFramework.Controls.MetroLabel();
-            this.lbl_disposicion = new MetroFramework.Controls.MetroLabel();
-            this.txt_disposicion = new MetroFramework.Controls.MetroTextBox();
-            this.numericUpDown_merma = new System.Windows.Forms.NumericUpDown();
-            this.lbl_cajones_merma = new MetroFramework.Controls.MetroLabel();
-            this.lbl_merma = new MetroFramework.Controls.MetroLabel();
-            this.txtBuscarGrid = new MetroFramework.Controls.MetroTextBox();
-            this.btn_resumen_MP = new System.Windows.Forms.Button();
-            this.btnCancelar = new System.Windows.Forms.Button();
-            this.btnEliminar = new System.Windows.Forms.Button();
-            this.btnEditar = new System.Windows.Forms.Button();
-            this.btnGuardar = new System.Windows.Forms.Button();
-            this.btnNuevo = new System.Windows.Forms.Button();
-            this.btnRegistrarRetornoVentas = new System.Windows.Forms.Button();
-            this.btn_ver_reporte_vacios = new System.Windows.Forms.Button();
-            this.btn_reportes_salidas = new System.Windows.Forms.Button();
             this.btnAgregarLoteOS = new System.Windows.Forms.Button();
             this.btnEliminarLoteOS = new System.Windows.Forms.Button();
             this.btnGuardarOS = new System.Windows.Forms.Button();
@@ -160,11 +153,30 @@
             this.btnCancelarOS = new System.Windows.Forms.Button();
             this.btnRefrescarOS = new System.Windows.Forms.Button();
             this.btnCerrarOS = new System.Windows.Forms.Button();
+            this.gridDetalleOrden = new MetroFramework.Controls.MetroGrid();
+            this.card_merma = new MaterialSkin.Controls.MaterialCard();
+            this.btn_delete_merma = new System.Windows.Forms.Button();
+            this.btn_edit_salida_merma = new System.Windows.Forms.Button();
             this.btn_ver_out_scrap = new System.Windows.Forms.Button();
             this.btn_cancel_out_scrap = new System.Windows.Forms.Button();
             this.btn_save_out_scrap = new System.Windows.Forms.Button();
+            this.lbl_peso_PL = new MetroFramework.Controls.MetroLabel();
+            this.lbl_lote_merma = new MetroFramework.Controls.MetroLabel();
+            this.lbl_disposicion = new MetroFramework.Controls.MetroLabel();
+            this.txt_disposicion = new MetroFramework.Controls.MetroTextBox();
+            this.numericUpDown_merma = new System.Windows.Forms.NumericUpDown();
+            this.lbl_cajones_merma = new MetroFramework.Controls.MetroLabel();
             this.btn_new_out_scrap = new System.Windows.Forms.Button();
+            this.lbl_merma = new MetroFramework.Controls.MetroLabel();
+            this.txtBuscarGrid = new MetroFramework.Controls.MetroTextBox();
+            this.cb_columna = new System.Windows.Forms.ComboBox();
+            this.lbl_filtro = new MetroFramework.Controls.MetroLabel();
+            this.btnLimpiarFiltros = new System.Windows.Forms.Button();
             this.panelPrincipal.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.splitContainerPrincipal)).BeginInit();
+            this.splitContainerPrincipal.Panel1.SuspendLayout();
+            this.splitContainerPrincipal.Panel2.SuspendLayout();
+            this.splitContainerPrincipal.SuspendLayout();
             this.tab_grids.SuspendLayout();
             this.metroTabPage1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).BeginInit();
@@ -198,14 +210,34 @@
             // 
             this.panelPrincipal.AutoScroll = true;
             this.panelPrincipal.BackColor = System.Drawing.Color.White;
-            this.panelPrincipal.Controls.Add(this.tab_grids);
-            this.panelPrincipal.Controls.Add(this.panelCampos);
+            this.panelPrincipal.Controls.Add(this.splitContainerPrincipal);
             this.panelPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelPrincipal.Location = new System.Drawing.Point(20, 60);
             this.panelPrincipal.Name = "panelPrincipal";
             this.panelPrincipal.Padding = new System.Windows.Forms.Padding(10);
             this.panelPrincipal.Size = new System.Drawing.Size(1516, 785);
             this.panelPrincipal.TabIndex = 0;
+            // 
+            // splitContainerPrincipal
+            // 
+            this.splitContainerPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.splitContainerPrincipal.Location = new System.Drawing.Point(10, 10);
+            this.splitContainerPrincipal.Name = "splitContainerPrincipal";
+            this.splitContainerPrincipal.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            // 
+            // splitContainerPrincipal.Panel1
+            // 
+            this.splitContainerPrincipal.Panel1.Controls.Add(this.tab_grids);
+            this.splitContainerPrincipal.Panel1MinSize = 120;
+            // 
+            // splitContainerPrincipal.Panel2
+            // 
+            this.splitContainerPrincipal.Panel2.Controls.Add(this.panelCampos);
+            this.splitContainerPrincipal.Panel2MinSize = 180;
+            this.splitContainerPrincipal.Size = new System.Drawing.Size(1496, 765);
+            this.splitContainerPrincipal.SplitterDistance = 300;
+            this.splitContainerPrincipal.SplitterWidth = 8;
+            this.splitContainerPrincipal.TabIndex = 0;
             // 
             // tab_grids
             // 
@@ -216,10 +248,10 @@
             this.tab_grids.Controls.Add(this.tabPage1);
             this.tab_grids.Controls.Add(this.tabPage2);
             this.tab_grids.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tab_grids.Location = new System.Drawing.Point(10, 10);
+            this.tab_grids.Location = new System.Drawing.Point(0, 0);
             this.tab_grids.Name = "tab_grids";
-            this.tab_grids.SelectedIndex = 4;
-            this.tab_grids.Size = new System.Drawing.Size(1496, 343);
+            this.tab_grids.SelectedIndex = 0;
+            this.tab_grids.Size = new System.Drawing.Size(1496, 300);
             this.tab_grids.TabIndex = 3;
             this.tab_grids.UseSelectable = true;
             this.tab_grids.SelectedIndexChanged += new System.EventHandler(this.tab_grids_SelectedIndexChanged);
@@ -233,7 +265,7 @@
             this.metroTabPage1.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage1.Name = "metroTabPage1";
             this.metroTabPage1.Padding = new System.Windows.Forms.Padding(2);
-            this.metroTabPage1.Size = new System.Drawing.Size(1488, 301);
+            this.metroTabPage1.Size = new System.Drawing.Size(1488, 258);
             this.metroTabPage1.TabIndex = 0;
             this.metroTabPage1.Text = "Entradas";
             this.metroTabPage1.VerticalScrollbarBarColor = true;
@@ -283,7 +315,7 @@
             this.gridEntradas.RowHeadersVisible = false;
             this.gridEntradas.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridEntradas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridEntradas.Size = new System.Drawing.Size(1484, 297);
+            this.gridEntradas.Size = new System.Drawing.Size(1484, 254);
             this.gridEntradas.TabIndex = 0;
             this.gridEntradas.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridEntradas_CellClick);
             this.gridEntradas.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.gridEntradas_CellFormatting);
@@ -298,7 +330,7 @@
             this.metroTabPage2.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage2.Name = "metroTabPage2";
             this.metroTabPage2.Padding = new System.Windows.Forms.Padding(2);
-            this.metroTabPage2.Size = new System.Drawing.Size(1488, 301);
+            this.metroTabPage2.Size = new System.Drawing.Size(1488, 258);
             this.metroTabPage2.TabIndex = 1;
             this.metroTabPage2.Text = "Salida Merma";
             this.metroTabPage2.VerticalScrollbarBarColor = true;
@@ -348,7 +380,7 @@
             this.gridSalidasMerma.RowHeadersVisible = false;
             this.gridSalidasMerma.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridSalidasMerma.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridSalidasMerma.Size = new System.Drawing.Size(1484, 297);
+            this.gridSalidasMerma.Size = new System.Drawing.Size(1484, 254);
             this.gridSalidasMerma.TabIndex = 2;
             this.gridSalidasMerma.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridSalidasMerma_CellClick);
             // 
@@ -360,7 +392,7 @@
             this.metroTabPage3.HorizontalScrollbarSize = 10;
             this.metroTabPage3.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage3.Name = "metroTabPage3";
-            this.metroTabPage3.Size = new System.Drawing.Size(1488, 301);
+            this.metroTabPage3.Size = new System.Drawing.Size(1488, 258);
             this.metroTabPage3.TabIndex = 2;
             this.metroTabPage3.Text = "Consulta de Órdenes";
             this.metroTabPage3.VerticalScrollbarBarColor = true;
@@ -410,7 +442,7 @@
             this.gridOrdenesSalida.RowHeadersVisible = false;
             this.gridOrdenesSalida.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridOrdenesSalida.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridOrdenesSalida.Size = new System.Drawing.Size(1488, 301);
+            this.gridOrdenesSalida.Size = new System.Drawing.Size(1488, 258);
             this.gridOrdenesSalida.TabIndex = 3;
             // 
             // tabPage1
@@ -418,7 +450,7 @@
             this.tabPage1.Controls.Add(this.panel1);
             this.tabPage1.Location = new System.Drawing.Point(4, 4);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Size = new System.Drawing.Size(1488, 301);
+            this.tabPage1.Size = new System.Drawing.Size(1488, 258);
             this.tabPage1.TabIndex = 3;
             this.tabPage1.Text = "Ordenes de salida";
             // 
@@ -429,7 +461,7 @@
             this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(1488, 301);
+            this.panel1.Size = new System.Drawing.Size(1488, 258);
             this.panel1.TabIndex = 67;
             // 
             // grid_ordenes_salida
@@ -475,7 +507,7 @@
             this.grid_ordenes_salida.RowHeadersVisible = false;
             this.grid_ordenes_salida.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_ordenes_salida.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid_ordenes_salida.Size = new System.Drawing.Size(1488, 301);
+            this.grid_ordenes_salida.Size = new System.Drawing.Size(1488, 258);
             this.grid_ordenes_salida.TabIndex = 4;
             // 
             // tabPage2
@@ -483,7 +515,7 @@
             this.tabPage2.Controls.Add(this.grid_salida_vacios);
             this.tabPage2.Location = new System.Drawing.Point(4, 4);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Size = new System.Drawing.Size(1488, 301);
+            this.tabPage2.Size = new System.Drawing.Size(1488, 258);
             this.tabPage2.TabIndex = 4;
             this.tabPage2.Text = "Salida Vacios Ajenos";
             // 
@@ -531,7 +563,7 @@
             this.grid_salida_vacios.RowHeadersVisible = false;
             this.grid_salida_vacios.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_salida_vacios.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid_salida_vacios.Size = new System.Drawing.Size(1488, 301);
+            this.grid_salida_vacios.Size = new System.Drawing.Size(1488, 258);
             this.grid_salida_vacios.TabIndex = 5;
             this.grid_salida_vacios.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.grid_salida_vacios_CellClick);
             // 
@@ -541,11 +573,11 @@
             this.panelCampos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
             this.panelCampos.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.panelCampos.Controls.Add(this.metroTabControl1);
-            this.panelCampos.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panelCampos.Location = new System.Drawing.Point(10, 353);
+            this.panelCampos.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelCampos.Location = new System.Drawing.Point(0, 0);
             this.panelCampos.Name = "panelCampos";
             this.panelCampos.Padding = new System.Windows.Forms.Padding(10);
-            this.panelCampos.Size = new System.Drawing.Size(1496, 422);
+            this.panelCampos.Size = new System.Drawing.Size(1496, 457);
             this.panelCampos.TabIndex = 2;
             // 
             // metroTabControl1
@@ -557,7 +589,7 @@
             this.metroTabControl1.Location = new System.Drawing.Point(10, 10);
             this.metroTabControl1.Name = "metroTabControl1";
             this.metroTabControl1.SelectedIndex = 1;
-            this.metroTabControl1.Size = new System.Drawing.Size(1474, 400);
+            this.metroTabControl1.Size = new System.Drawing.Size(1474, 435);
             this.metroTabControl1.TabIndex = 65;
             this.metroTabControl1.UseSelectable = true;
             this.metroTabControl1.SelectedIndexChanged += new System.EventHandler(this.metroTabControl1_SelectedIndexChanged);
@@ -573,7 +605,7 @@
             this.metroTabPage4.HorizontalScrollbarSize = 10;
             this.metroTabPage4.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage4.Name = "metroTabPage4";
-            this.metroTabPage4.Size = new System.Drawing.Size(1466, 358);
+            this.metroTabPage4.Size = new System.Drawing.Size(1466, 393);
             this.metroTabPage4.TabIndex = 0;
             this.metroTabPage4.Text = "Entradas";
             this.metroTabPage4.VerticalScrollbar = true;
@@ -584,6 +616,11 @@
             // card_entrada
             // 
             this.card_entrada.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.card_entrada.Controls.Add(this.cbSugerencia);
+            this.card_entrada.Controls.Add(this.cbUbicacion);
+            this.card_entrada.Controls.Add(this.cbTamanio);
+            this.card_entrada.Controls.Add(this.cbVariedad);
+            this.card_entrada.Controls.Add(this.cbProductor);
             this.card_entrada.Controls.Add(this.btn_resumen_MP);
             this.card_entrada.Controls.Add(this.btnCancelar);
             this.card_entrada.Controls.Add(this.btnEliminar);
@@ -594,23 +631,19 @@
             this.card_entrada.Controls.Add(this.TxtPesoTaraUnidad);
             this.card_entrada.Controls.Add(this.lblpromediocajon);
             this.card_entrada.Controls.Add(this.txtPromedioCajon);
-            this.card_entrada.Controls.Add(this.cmbProductor);
             this.card_entrada.Controls.Add(this.lblFecha);
             this.card_entrada.Controls.Add(this.lblTituloDatos);
             this.card_entrada.Controls.Add(this.dtpFechaEntrada);
             this.card_entrada.Controls.Add(this.lblLote);
             this.card_entrada.Controls.Add(this.txtLote);
             this.card_entrada.Controls.Add(this.lblObservaciones);
-            this.card_entrada.Controls.Add(this.cmbSugerencia);
             this.card_entrada.Controls.Add(this.txtObservaciones);
             this.card_entrada.Controls.Add(this.lblSugerencia);
             this.card_entrada.Controls.Add(this.lblApuro);
             this.card_entrada.Controls.Add(this.lblTamanio);
             this.card_entrada.Controls.Add(this.lblUbicacion);
             this.card_entrada.Controls.Add(this.nudApuro);
-            this.card_entrada.Controls.Add(this.cmbUbicacion);
             this.card_entrada.Controls.Add(this.cmbProcedencia);
-            this.card_entrada.Controls.Add(this.cmbTamanio);
             this.card_entrada.Controls.Add(this.lblCosto);
             this.card_entrada.Controls.Add(this.cmbChofer);
             this.card_entrada.Controls.Add(this.txtCosto);
@@ -622,7 +655,6 @@
             this.card_entrada.Controls.Add(this.lblTrailer);
             this.card_entrada.Controls.Add(this.lblVariedad);
             this.card_entrada.Controls.Add(this.cmbLogo);
-            this.card_entrada.Controls.Add(this.cmbVariedad);
             this.card_entrada.Controls.Add(this.lblProductor);
             this.card_entrada.Controls.Add(this.nudEntradaCajones);
             this.card_entrada.Controls.Add(this.lblLogo);
@@ -636,6 +668,143 @@
             this.card_entrada.Padding = new System.Windows.Forms.Padding(14);
             this.card_entrada.Size = new System.Drawing.Size(1103, 344);
             this.card_entrada.TabIndex = 61;
+            // 
+            // cbSugerencia
+            // 
+            this.cbSugerencia.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cbSugerencia.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cbSugerencia.Enabled = false;
+            this.cbSugerencia.FormattingEnabled = true;
+            this.cbSugerencia.Items.AddRange(new object[] {
+            "Pelonado",
+            "Descorazonado",
+            "Polvo",
+            "Hojuela",
+            "No aplica"});
+            this.cbSugerencia.Location = new System.Drawing.Point(495, 251);
+            this.cbSugerencia.Name = "cbSugerencia";
+            this.cbSugerencia.Size = new System.Drawing.Size(158, 21);
+            this.cbSugerencia.TabIndex = 17;
+            // 
+            // cbUbicacion
+            // 
+            this.cbUbicacion.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cbUbicacion.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cbUbicacion.Enabled = false;
+            this.cbUbicacion.FormattingEnabled = true;
+            this.cbUbicacion.Location = new System.Drawing.Point(494, 218);
+            this.cbUbicacion.Name = "cbUbicacion";
+            this.cbUbicacion.Size = new System.Drawing.Size(158, 21);
+            this.cbUbicacion.TabIndex = 16;
+            // 
+            // cbTamanio
+            // 
+            this.cbTamanio.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cbTamanio.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cbTamanio.Enabled = false;
+            this.cbTamanio.FormattingEnabled = true;
+            this.cbTamanio.Items.AddRange(new object[] {
+            "CANICA",
+            "MIXTA",
+            "GRANDE",
+            "CHICA"});
+            this.cbTamanio.Location = new System.Drawing.Point(495, 155);
+            this.cbTamanio.Name = "cbTamanio";
+            this.cbTamanio.Size = new System.Drawing.Size(158, 21);
+            this.cbTamanio.TabIndex = 14;
+            // 
+            // cbVariedad
+            // 
+            this.cbVariedad.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cbVariedad.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cbVariedad.Enabled = false;
+            this.cbVariedad.FormattingEnabled = true;
+            this.cbVariedad.Location = new System.Drawing.Point(154, 218);
+            this.cbVariedad.Name = "cbVariedad";
+            this.cbVariedad.Size = new System.Drawing.Size(158, 21);
+            this.cbVariedad.TabIndex = 7;
+            // 
+            // cbProductor
+            // 
+            this.cbProductor.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cbProductor.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cbProductor.Enabled = false;
+            this.cbProductor.FormattingEnabled = true;
+            this.cbProductor.ItemHeight = 13;
+            this.cbProductor.Location = new System.Drawing.Point(154, 130);
+            this.cbProductor.Name = "cbProductor";
+            this.cbProductor.Size = new System.Drawing.Size(158, 21);
+            this.cbProductor.TabIndex = 4;
+            // 
+            // btn_resumen_MP
+            // 
+            this.btn_resumen_MP.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btn_resumen_MP.Image = global::Almacen.Properties.Resources.eye_15487838;
+            this.btn_resumen_MP.Location = new System.Drawing.Point(1048, 236);
+            this.btn_resumen_MP.Name = "btn_resumen_MP";
+            this.btn_resumen_MP.Size = new System.Drawing.Size(38, 38);
+            this.btn_resumen_MP.TabIndex = 65;
+            this.btn_resumen_MP.UseVisualStyleBackColor = true;
+            this.btn_resumen_MP.Click += new System.EventHandler(this.btn_resumen_MP_Click);
+            // 
+            // btnCancelar
+            // 
+            this.btnCancelar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnCancelar.Enabled = false;
+            this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_15617696;
+            this.btnCancelar.Location = new System.Drawing.Point(1048, 192);
+            this.btnCancelar.Name = "btnCancelar";
+            this.btnCancelar.Size = new System.Drawing.Size(38, 38);
+            this.btnCancelar.TabIndex = 25;
+            this.btnCancelar.UseVisualStyleBackColor = true;
+            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
+            // 
+            // btnEliminar
+            // 
+            this.btnEliminar.Enabled = false;
+            this.btnEliminar.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
+            this.btnEliminar.Location = new System.Drawing.Point(1048, 148);
+            this.btnEliminar.Name = "btnEliminar";
+            this.btnEliminar.Size = new System.Drawing.Size(38, 38);
+            this.btnEliminar.TabIndex = 24;
+            this.btnEliminar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnEliminar.UseVisualStyleBackColor = true;
+            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
+            // 
+            // btnEditar
+            // 
+            this.btnEditar.Enabled = false;
+            this.btnEditar.Image = global::Almacen.Properties.Resources.pencil_18292298;
+            this.btnEditar.Location = new System.Drawing.Point(1048, 104);
+            this.btnEditar.Name = "btnEditar";
+            this.btnEditar.Size = new System.Drawing.Size(38, 38);
+            this.btnEditar.TabIndex = 23;
+            this.btnEditar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnEditar.UseVisualStyleBackColor = true;
+            this.btnEditar.Click += new System.EventHandler(this.btnEditar_Click);
+            // 
+            // btnGuardar
+            // 
+            this.btnGuardar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btnGuardar.Enabled = false;
+            this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
+            this.btnGuardar.Location = new System.Drawing.Point(1048, 60);
+            this.btnGuardar.Name = "btnGuardar";
+            this.btnGuardar.Size = new System.Drawing.Size(38, 38);
+            this.btnGuardar.TabIndex = 19;
+            this.btnGuardar.UseVisualStyleBackColor = true;
+            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
+            // 
+            // btnNuevo
+            // 
+            this.btnNuevo.Image = global::Almacen.Properties.Resources.add_9055000__1_;
+            this.btnNuevo.Location = new System.Drawing.Point(1048, 17);
+            this.btnNuevo.Name = "btnNuevo";
+            this.btnNuevo.Size = new System.Drawing.Size(38, 38);
+            this.btnNuevo.TabIndex = 21;
+            this.btnNuevo.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnNuevo.UseVisualStyleBackColor = true;
+            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
             // 
             // LblPesoTaraUnidad
             // 
@@ -724,17 +893,6 @@
             this.txtPromedioCajon.TextChanged += new System.EventHandler(this.txtPromedioCajon_TextChanged);
             this.txtPromedioCajon.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtPromedioCajon_KeyPress);
             // 
-            // cmbProductor
-            // 
-            this.cmbProductor.Enabled = false;
-            this.cmbProductor.FormattingEnabled = true;
-            this.cmbProductor.ItemHeight = 23;
-            this.cmbProductor.Location = new System.Drawing.Point(154, 126);
-            this.cmbProductor.Name = "cmbProductor";
-            this.cmbProductor.Size = new System.Drawing.Size(158, 29);
-            this.cmbProductor.TabIndex = 4;
-            this.cmbProductor.UseSelectable = true;
-            // 
             // lblFecha
             // 
             this.lblFecha.AutoSize = true;
@@ -817,23 +975,6 @@
             this.lblObservaciones.Text = "Observaciones:";
             this.lblObservaciones.UseCustomBackColor = true;
             // 
-            // cmbSugerencia
-            // 
-            this.cmbSugerencia.Enabled = false;
-            this.cmbSugerencia.FormattingEnabled = true;
-            this.cmbSugerencia.ItemHeight = 23;
-            this.cmbSugerencia.Items.AddRange(new object[] {
-            "Pelonado",
-            "Descorazonado",
-            "Polvo",
-            "Hojuela",
-            "No aplica"});
-            this.cmbSugerencia.Location = new System.Drawing.Point(494, 253);
-            this.cmbSugerencia.Name = "cmbSugerencia";
-            this.cmbSugerencia.Size = new System.Drawing.Size(158, 29);
-            this.cmbSugerencia.TabIndex = 19;
-            this.cmbSugerencia.UseSelectable = true;
-            // 
             // txtObservaciones
             // 
             // 
@@ -861,7 +1002,7 @@
             this.txtObservaciones.SelectionStart = 0;
             this.txtObservaciones.ShortcutsEnabled = true;
             this.txtObservaciones.Size = new System.Drawing.Size(191, 76);
-            this.txtObservaciones.TabIndex = 20;
+            this.txtObservaciones.TabIndex = 18;
             this.txtObservaciones.UseSelectable = true;
             this.txtObservaciones.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtObservaciones.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
@@ -919,19 +1060,8 @@
             0});
             this.nudApuro.Name = "nudApuro";
             this.nudApuro.Size = new System.Drawing.Size(82, 20);
-            this.nudApuro.TabIndex = 16;
+            this.nudApuro.TabIndex = 15;
             this.nudApuro.ValueChanged += new System.EventHandler(this.nudApuro_ValueChanged);
-            // 
-            // cmbUbicacion
-            // 
-            this.cmbUbicacion.Enabled = false;
-            this.cmbUbicacion.FormattingEnabled = true;
-            this.cmbUbicacion.ItemHeight = 23;
-            this.cmbUbicacion.Location = new System.Drawing.Point(494, 218);
-            this.cmbUbicacion.Name = "cmbUbicacion";
-            this.cmbUbicacion.Size = new System.Drawing.Size(158, 29);
-            this.cmbUbicacion.TabIndex = 18;
-            this.cmbUbicacion.UseSelectable = true;
             // 
             // cmbProcedencia
             // 
@@ -939,26 +1069,10 @@
             this.cmbProcedencia.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
             this.cmbProcedencia.Enabled = false;
             this.cmbProcedencia.FormattingEnabled = true;
-            this.cmbProcedencia.Location = new System.Drawing.Point(494, 128);
+            this.cmbProcedencia.Location = new System.Drawing.Point(495, 128);
             this.cmbProcedencia.Name = "cmbProcedencia";
             this.cmbProcedencia.Size = new System.Drawing.Size(158, 21);
-            this.cmbProcedencia.TabIndex = 14;
-            // 
-            // cmbTamanio
-            // 
-            this.cmbTamanio.Enabled = false;
-            this.cmbTamanio.FormattingEnabled = true;
-            this.cmbTamanio.ItemHeight = 23;
-            this.cmbTamanio.Items.AddRange(new object[] {
-            "CANICA",
-            "MIXTA",
-            "GRANDE",
-            "CHICA"});
-            this.cmbTamanio.Location = new System.Drawing.Point(494, 155);
-            this.cmbTamanio.Name = "cmbTamanio";
-            this.cmbTamanio.Size = new System.Drawing.Size(158, 29);
-            this.cmbTamanio.TabIndex = 15;
-            this.cmbTamanio.UseSelectable = true;
+            this.cmbProcedencia.TabIndex = 13;
             // 
             // lblCosto
             // 
@@ -976,10 +1090,11 @@
             this.cmbChofer.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
             this.cmbChofer.Enabled = false;
             this.cmbChofer.FormattingEnabled = true;
+            this.cmbChofer.ItemHeight = 13;
             this.cmbChofer.Location = new System.Drawing.Point(494, 101);
             this.cmbChofer.Name = "cmbChofer";
             this.cmbChofer.Size = new System.Drawing.Size(158, 21);
-            this.cmbChofer.TabIndex = 13;
+            this.cmbChofer.TabIndex = 12;
             // 
             // txtCosto
             // 
@@ -1039,7 +1154,7 @@
             this.txtPesoPicoLargo.SelectionStart = 0;
             this.txtPesoPicoLargo.ShortcutsEnabled = true;
             this.txtPesoPicoLargo.Size = new System.Drawing.Size(109, 23);
-            this.txtPesoPicoLargo.TabIndex = 12;
+            this.txtPesoPicoLargo.TabIndex = 11;
             this.txtPesoPicoLargo.UseSelectable = true;
             this.txtPesoPicoLargo.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtPesoPicoLargo.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
@@ -1137,17 +1252,6 @@
             this.cmbLogo.Name = "cmbLogo";
             this.cmbLogo.Size = new System.Drawing.Size(158, 21);
             this.cmbLogo.TabIndex = 6;
-            // 
-            // cmbVariedad
-            // 
-            this.cmbVariedad.Enabled = false;
-            this.cmbVariedad.FormattingEnabled = true;
-            this.cmbVariedad.ItemHeight = 23;
-            this.cmbVariedad.Location = new System.Drawing.Point(154, 214);
-            this.cmbVariedad.Name = "cmbVariedad";
-            this.cmbVariedad.Size = new System.Drawing.Size(158, 29);
-            this.cmbVariedad.TabIndex = 7;
-            this.cmbVariedad.UseSelectable = true;
             // 
             // lblProductor
             // 
@@ -1444,6 +1548,8 @@
             // metroTabPage5
             // 
             this.metroTabPage5.AutoScroll = true;
+            this.metroTabPage5.Controls.Add(this.btn_edit_salida_venta_produccion);
+            this.metroTabPage5.Controls.Add(this.btn_delete_produccion_venta);
             this.metroTabPage5.Controls.Add(this.btnRegistrarRetornoVentas);
             this.metroTabPage5.Controls.Add(this.cbProductorSalida);
             this.metroTabPage5.Controls.Add(this.cmbAreaDestino);
@@ -1492,13 +1598,44 @@
             this.metroTabPage5.HorizontalScrollbarSize = 10;
             this.metroTabPage5.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage5.Name = "metroTabPage5";
-            this.metroTabPage5.Size = new System.Drawing.Size(1466, 358);
+            this.metroTabPage5.Size = new System.Drawing.Size(1466, 393);
             this.metroTabPage5.TabIndex = 1;
             this.metroTabPage5.Text = "Salidas";
             this.metroTabPage5.VerticalScrollbar = true;
             this.metroTabPage5.VerticalScrollbarBarColor = true;
             this.metroTabPage5.VerticalScrollbarHighlightOnWheel = false;
             this.metroTabPage5.VerticalScrollbarSize = 10;
+            // 
+            // btn_edit_salida_venta_produccion
+            // 
+            this.btn_edit_salida_venta_produccion.Image = global::Almacen.Properties.Resources.pencil_18292298;
+            this.btn_edit_salida_venta_produccion.Location = new System.Drawing.Point(1003, 346);
+            this.btn_edit_salida_venta_produccion.Name = "btn_edit_salida_venta_produccion";
+            this.btn_edit_salida_venta_produccion.Size = new System.Drawing.Size(38, 38);
+            this.btn_edit_salida_venta_produccion.TabIndex = 75;
+            this.btn_edit_salida_venta_produccion.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_edit_salida_venta_produccion.UseVisualStyleBackColor = true;
+            this.btn_edit_salida_venta_produccion.Click += new System.EventHandler(this.btn_edit_salida_venta_produccion_Click);
+            // 
+            // btn_delete_produccion_venta
+            // 
+            this.btn_delete_produccion_venta.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
+            this.btn_delete_produccion_venta.Location = new System.Drawing.Point(1047, 347);
+            this.btn_delete_produccion_venta.Name = "btn_delete_produccion_venta";
+            this.btn_delete_produccion_venta.Size = new System.Drawing.Size(38, 38);
+            this.btn_delete_produccion_venta.TabIndex = 74;
+            this.btn_delete_produccion_venta.UseVisualStyleBackColor = true;
+            this.btn_delete_produccion_venta.Click += new System.EventHandler(this.btn_delete_produccion_venta_Click);
+            // 
+            // btnRegistrarRetornoVentas
+            // 
+            this.btnRegistrarRetornoVentas.Image = global::Almacen.Properties.Resources.logistic_7249082;
+            this.btnRegistrarRetornoVentas.Location = new System.Drawing.Point(330, 347);
+            this.btnRegistrarRetornoVentas.Name = "btnRegistrarRetornoVentas";
+            this.btnRegistrarRetornoVentas.Size = new System.Drawing.Size(38, 38);
+            this.btnRegistrarRetornoVentas.TabIndex = 73;
+            this.btnRegistrarRetornoVentas.UseVisualStyleBackColor = true;
+            this.btnRegistrarRetornoVentas.Click += new System.EventHandler(this.btnRegistrarRetornoVentas_Click);
             // 
             // cbProductorSalida
             // 
@@ -1581,6 +1718,20 @@
             this.radioSalidaVaciosPicolargo.UseSelectable = true;
             this.radioSalidaVaciosPicolargo.CheckedChanged += new System.EventHandler(this.radioSalidaVaciosPicolargo_CheckedChanged);
             // 
+            // btn_ver_reporte_vacios
+            // 
+            this.btn_ver_reporte_vacios.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btn_ver_reporte_vacios.Image = global::Almacen.Properties.Resources.eye_15487838;
+            this.btn_ver_reporte_vacios.Location = new System.Drawing.Point(389, 347);
+            this.btn_ver_reporte_vacios.Name = "btn_ver_reporte_vacios";
+            this.btn_ver_reporte_vacios.Size = new System.Drawing.Size(85, 38);
+            this.btn_ver_reporte_vacios.TabIndex = 69;
+            this.btn_ver_reporte_vacios.Text = "Reporte Vacios";
+            this.btn_ver_reporte_vacios.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_ver_reporte_vacios.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btn_ver_reporte_vacios.UseVisualStyleBackColor = true;
+            this.btn_ver_reporte_vacios.Click += new System.EventHandler(this.btn_ver_reporte_vacios_Click);
+            // 
             // lbl_chofer
             // 
             this.lbl_chofer.AutoSize = true;
@@ -1626,6 +1777,20 @@
             this.lblTotalPesoOS.Size = new System.Drawing.Size(110, 19);
             this.lblTotalPesoOS.TabIndex = 65;
             this.lblTotalPesoOS.Text = "Peso Estimado:";
+            // 
+            // btn_reportes_salidas
+            // 
+            this.btn_reportes_salidas.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btn_reportes_salidas.Image = global::Almacen.Properties.Resources.eye_15487838;
+            this.btn_reportes_salidas.Location = new System.Drawing.Point(480, 347);
+            this.btn_reportes_salidas.Name = "btn_reportes_salidas";
+            this.btn_reportes_salidas.Size = new System.Drawing.Size(85, 38);
+            this.btn_reportes_salidas.TabIndex = 64;
+            this.btn_reportes_salidas.Text = "Reporte Salidas";
+            this.btn_reportes_salidas.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_reportes_salidas.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
+            this.btn_reportes_salidas.UseVisualStyleBackColor = true;
+            this.btn_reportes_salidas.Click += new System.EventHandler(this.btn_reportes_salidas_Click);
             // 
             // lblTituloOrdenSalida
             // 
@@ -1957,6 +2122,78 @@
             this.lblPesoNetoOS.TabIndex = 54;
             this.lblPesoNetoOS.Text = " ";
             // 
+            // btnAgregarLoteOS
+            // 
+            this.btnAgregarLoteOS.Enabled = false;
+            this.btnAgregarLoteOS.Image = global::Almacen.Properties.Resources.add_17719580;
+            this.btnAgregarLoteOS.Location = new System.Drawing.Point(146, 347);
+            this.btnAgregarLoteOS.Name = "btnAgregarLoteOS";
+            this.btnAgregarLoteOS.Size = new System.Drawing.Size(38, 38);
+            this.btnAgregarLoteOS.TabIndex = 56;
+            this.btnAgregarLoteOS.UseVisualStyleBackColor = true;
+            this.btnAgregarLoteOS.Click += new System.EventHandler(this.btnAgregarLoteOS_Click);
+            // 
+            // btnEliminarLoteOS
+            // 
+            this.btnEliminarLoteOS.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
+            this.btnEliminarLoteOS.Location = new System.Drawing.Point(56, 347);
+            this.btnEliminarLoteOS.Name = "btnEliminarLoteOS";
+            this.btnEliminarLoteOS.Size = new System.Drawing.Size(38, 38);
+            this.btnEliminarLoteOS.TabIndex = 57;
+            this.btnEliminarLoteOS.UseVisualStyleBackColor = true;
+            this.btnEliminarLoteOS.Click += new System.EventHandler(this.btnEliminarLoteOS_Click);
+            // 
+            // btnGuardarOS
+            // 
+            this.btnGuardarOS.Enabled = false;
+            this.btnGuardarOS.Image = global::Almacen.Properties.Resources.check_9055077;
+            this.btnGuardarOS.Location = new System.Drawing.Point(102, 347);
+            this.btnGuardarOS.Name = "btnGuardarOS";
+            this.btnGuardarOS.Size = new System.Drawing.Size(38, 38);
+            this.btnGuardarOS.TabIndex = 11;
+            this.btnGuardarOS.UseVisualStyleBackColor = true;
+            this.btnGuardarOS.Click += new System.EventHandler(this.btnGuardarOS_Click);
+            // 
+            // btnNuevoOS
+            // 
+            this.btnNuevoOS.Image = global::Almacen.Properties.Resources.add_9055000__1_;
+            this.btnNuevoOS.Location = new System.Drawing.Point(12, 346);
+            this.btnNuevoOS.Name = "btnNuevoOS";
+            this.btnNuevoOS.Size = new System.Drawing.Size(38, 38);
+            this.btnNuevoOS.TabIndex = 59;
+            this.btnNuevoOS.UseVisualStyleBackColor = true;
+            this.btnNuevoOS.Click += new System.EventHandler(this.btnNuevoOS_Click);
+            // 
+            // btnCancelarOS
+            // 
+            this.btnCancelarOS.Image = global::Almacen.Properties.Resources.forbidden_15617696;
+            this.btnCancelarOS.Location = new System.Drawing.Point(194, 347);
+            this.btnCancelarOS.Name = "btnCancelarOS";
+            this.btnCancelarOS.Size = new System.Drawing.Size(38, 38);
+            this.btnCancelarOS.TabIndex = 60;
+            this.btnCancelarOS.UseVisualStyleBackColor = true;
+            this.btnCancelarOS.Click += new System.EventHandler(this.btnCancelarOS_Click);
+            // 
+            // btnRefrescarOS
+            // 
+            this.btnRefrescarOS.Image = global::Almacen.Properties.Resources.arrow_9497027;
+            this.btnRefrescarOS.Location = new System.Drawing.Point(240, 347);
+            this.btnRefrescarOS.Name = "btnRefrescarOS";
+            this.btnRefrescarOS.Size = new System.Drawing.Size(38, 38);
+            this.btnRefrescarOS.TabIndex = 61;
+            this.btnRefrescarOS.UseVisualStyleBackColor = true;
+            this.btnRefrescarOS.Click += new System.EventHandler(this.btnRefrescarOS_Click);
+            // 
+            // btnCerrarOS
+            // 
+            this.btnCerrarOS.Image = global::Almacen.Properties.Resources.letter_x_16083454;
+            this.btnCerrarOS.Location = new System.Drawing.Point(286, 347);
+            this.btnCerrarOS.Name = "btnCerrarOS";
+            this.btnCerrarOS.Size = new System.Drawing.Size(38, 38);
+            this.btnCerrarOS.TabIndex = 62;
+            this.btnCerrarOS.UseVisualStyleBackColor = true;
+            this.btnCerrarOS.Click += new System.EventHandler(this.btnCerrarOS_Click);
+            // 
             // gridDetalleOrden
             // 
             this.gridDetalleOrden.AllowUserToAddRows = false;
@@ -1983,7 +2220,7 @@
             this.gridDetalleOrden.EnableHeadersVisualStyles = false;
             this.gridDetalleOrden.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.gridDetalleOrden.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
-            this.gridDetalleOrden.Location = new System.Drawing.Point(11, 268);
+            this.gridDetalleOrden.Location = new System.Drawing.Point(3, 233);
             this.gridDetalleOrden.Name = "gridDetalleOrden";
             this.gridDetalleOrden.ReadOnly = true;
             this.gridDetalleOrden.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
@@ -1998,12 +2235,14 @@
             this.gridDetalleOrden.RowHeadersVisible = false;
             this.gridDetalleOrden.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridDetalleOrden.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridDetalleOrden.Size = new System.Drawing.Size(1082, 87);
+            this.gridDetalleOrden.Size = new System.Drawing.Size(1082, 107);
             this.gridDetalleOrden.TabIndex = 63;
             // 
             // card_merma
             // 
             this.card_merma.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.card_merma.Controls.Add(this.btn_delete_merma);
+            this.card_merma.Controls.Add(this.btn_edit_salida_merma);
             this.card_merma.Controls.Add(this.btn_ver_out_scrap);
             this.card_merma.Controls.Add(this.btn_cancel_out_scrap);
             this.card_merma.Controls.Add(this.btn_save_out_scrap);
@@ -2022,8 +2261,62 @@
             this.card_merma.MouseState = MaterialSkin.MouseState.HOVER;
             this.card_merma.Name = "card_merma";
             this.card_merma.Padding = new System.Windows.Forms.Padding(14);
-            this.card_merma.Size = new System.Drawing.Size(322, 220);
+            this.card_merma.Size = new System.Drawing.Size(322, 287);
             this.card_merma.TabIndex = 62;
+            // 
+            // btn_delete_merma
+            // 
+            this.btn_delete_merma.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
+            this.btn_delete_merma.Location = new System.Drawing.Point(272, 195);
+            this.btn_delete_merma.Name = "btn_delete_merma";
+            this.btn_delete_merma.Size = new System.Drawing.Size(38, 38);
+            this.btn_delete_merma.TabIndex = 77;
+            this.btn_delete_merma.UseVisualStyleBackColor = true;
+            // 
+            // btn_edit_salida_merma
+            // 
+            this.btn_edit_salida_merma.Enabled = false;
+            this.btn_edit_salida_merma.Image = global::Almacen.Properties.Resources.pencil_18292298;
+            this.btn_edit_salida_merma.Location = new System.Drawing.Point(272, 150);
+            this.btn_edit_salida_merma.Name = "btn_edit_salida_merma";
+            this.btn_edit_salida_merma.Size = new System.Drawing.Size(38, 38);
+            this.btn_edit_salida_merma.TabIndex = 76;
+            this.btn_edit_salida_merma.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_edit_salida_merma.UseVisualStyleBackColor = true;
+            // 
+            // btn_ver_out_scrap
+            // 
+            this.btn_ver_out_scrap.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btn_ver_out_scrap.Image = global::Almacen.Properties.Resources.eye_15487838;
+            this.btn_ver_out_scrap.Location = new System.Drawing.Point(272, 239);
+            this.btn_ver_out_scrap.Name = "btn_ver_out_scrap";
+            this.btn_ver_out_scrap.Size = new System.Drawing.Size(38, 38);
+            this.btn_ver_out_scrap.TabIndex = 57;
+            this.btn_ver_out_scrap.UseVisualStyleBackColor = true;
+            this.btn_ver_out_scrap.Click += new System.EventHandler(this.btn_ver_out_scrap_Click);
+            // 
+            // btn_cancel_out_scrap
+            // 
+            this.btn_cancel_out_scrap.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btn_cancel_out_scrap.Image = global::Almacen.Properties.Resources.forbidden_15617696;
+            this.btn_cancel_out_scrap.Location = new System.Drawing.Point(272, 106);
+            this.btn_cancel_out_scrap.Name = "btn_cancel_out_scrap";
+            this.btn_cancel_out_scrap.Size = new System.Drawing.Size(38, 38);
+            this.btn_cancel_out_scrap.TabIndex = 56;
+            this.btn_cancel_out_scrap.UseVisualStyleBackColor = true;
+            this.btn_cancel_out_scrap.Click += new System.EventHandler(this.btn_cancel_out_scrap_Click);
+            // 
+            // btn_save_out_scrap
+            // 
+            this.btn_save_out_scrap.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
+            this.btn_save_out_scrap.Enabled = false;
+            this.btn_save_out_scrap.Image = global::Almacen.Properties.Resources.check_9055077;
+            this.btn_save_out_scrap.Location = new System.Drawing.Point(272, 61);
+            this.btn_save_out_scrap.Name = "btn_save_out_scrap";
+            this.btn_save_out_scrap.Size = new System.Drawing.Size(38, 38);
+            this.btn_save_out_scrap.TabIndex = 55;
+            this.btn_save_out_scrap.UseVisualStyleBackColor = true;
+            this.btn_save_out_scrap.Click += new System.EventHandler(this.btn_save_out_scrap_Click);
             // 
             // lbl_peso_PL
             // 
@@ -2113,6 +2406,17 @@
             this.lbl_cajones_merma.Text = "Cajones:*";
             this.lbl_cajones_merma.UseCustomBackColor = true;
             // 
+            // btn_new_out_scrap
+            // 
+            this.btn_new_out_scrap.Image = global::Almacen.Properties.Resources.add_9055000__1_;
+            this.btn_new_out_scrap.Location = new System.Drawing.Point(272, 17);
+            this.btn_new_out_scrap.Name = "btn_new_out_scrap";
+            this.btn_new_out_scrap.Size = new System.Drawing.Size(38, 38);
+            this.btn_new_out_scrap.TabIndex = 34;
+            this.btn_new_out_scrap.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_new_out_scrap.UseVisualStyleBackColor = true;
+            this.btn_new_out_scrap.Click += new System.EventHandler(this.btn_new_out_scrap_Click);
+            // 
             // lbl_merma
             // 
             this.lbl_merma.AutoSize = true;
@@ -2140,7 +2444,7 @@
             this.txtBuscarGrid.CustomButton.UseSelectable = true;
             this.txtBuscarGrid.CustomButton.Visible = false;
             this.txtBuscarGrid.Lines = new string[0];
-            this.txtBuscarGrid.Location = new System.Drawing.Point(370, 31);
+            this.txtBuscarGrid.Location = new System.Drawing.Point(836, 31);
             this.txtBuscarGrid.MaxLength = 32767;
             this.txtBuscarGrid.Name = "txtBuscarGrid";
             this.txtBuscarGrid.PasswordChar = '\0';
@@ -2158,230 +2462,45 @@
             this.txtBuscarGrid.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
             this.txtBuscarGrid.TextChanged += new System.EventHandler(this.txtBuscarGrid_TextChanged);
             // 
-            // btn_resumen_MP
+            // cb_columna
             // 
-            this.btn_resumen_MP.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btn_resumen_MP.Image = global::Almacen.Properties.Resources.eye_15487838;
-            this.btn_resumen_MP.Location = new System.Drawing.Point(1048, 236);
-            this.btn_resumen_MP.Name = "btn_resumen_MP";
-            this.btn_resumen_MP.Size = new System.Drawing.Size(38, 38);
-            this.btn_resumen_MP.TabIndex = 65;
-            this.btn_resumen_MP.UseVisualStyleBackColor = true;
-            this.btn_resumen_MP.Click += new System.EventHandler(this.btn_resumen_MP_Click);
+            this.cb_columna.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cb_columna.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cb_columna.FormattingEnabled = true;
+            this.cb_columna.Items.AddRange(new object[] {
+            "Pelonado",
+            "Descorazonado",
+            "Polvo",
+            "Hojuela",
+            "No aplica"});
+            this.cb_columna.Location = new System.Drawing.Point(643, 33);
+            this.cb_columna.Name = "cb_columna";
+            this.cb_columna.Size = new System.Drawing.Size(168, 21);
+            this.cb_columna.TabIndex = 71;
+            this.cb_columna.SelectedIndexChanged += new System.EventHandler(this.cb_columna_SelectedIndexChanged);
             // 
-            // btnCancelar
+            // lbl_filtro
             // 
-            this.btnCancelar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnCancelar.Enabled = false;
-            this.btnCancelar.Image = global::Almacen.Properties.Resources.forbidden_15617696;
-            this.btnCancelar.Location = new System.Drawing.Point(1048, 192);
-            this.btnCancelar.Name = "btnCancelar";
-            this.btnCancelar.Size = new System.Drawing.Size(38, 38);
-            this.btnCancelar.TabIndex = 25;
-            this.btnCancelar.UseVisualStyleBackColor = true;
-            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
+            this.lbl_filtro.AutoSize = true;
+            this.lbl_filtro.Location = new System.Drawing.Point(516, 31);
+            this.lbl_filtro.Name = "lbl_filtro";
+            this.lbl_filtro.Size = new System.Drawing.Size(121, 19);
+            this.lbl_filtro.TabIndex = 72;
+            this.lbl_filtro.Text = "Selecione Columna";
+            this.lbl_filtro.UseCustomBackColor = true;
             // 
-            // btnEliminar
+            // btnLimpiarFiltros
             // 
-            this.btnEliminar.Enabled = false;
-            this.btnEliminar.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
-            this.btnEliminar.Location = new System.Drawing.Point(1048, 148);
-            this.btnEliminar.Name = "btnEliminar";
-            this.btnEliminar.Size = new System.Drawing.Size(38, 38);
-            this.btnEliminar.TabIndex = 24;
-            this.btnEliminar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnEliminar.UseVisualStyleBackColor = true;
-            this.btnEliminar.Click += new System.EventHandler(this.btnEliminar_Click);
-            // 
-            // btnEditar
-            // 
-            this.btnEditar.Enabled = false;
-            this.btnEditar.Image = global::Almacen.Properties.Resources.pencil_18292298;
-            this.btnEditar.Location = new System.Drawing.Point(1048, 104);
-            this.btnEditar.Name = "btnEditar";
-            this.btnEditar.Size = new System.Drawing.Size(38, 38);
-            this.btnEditar.TabIndex = 23;
-            this.btnEditar.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnEditar.UseVisualStyleBackColor = true;
-            this.btnEditar.Click += new System.EventHandler(this.btnEditar_Click);
-            // 
-            // btnGuardar
-            // 
-            this.btnGuardar.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btnGuardar.Enabled = false;
-            this.btnGuardar.Image = global::Almacen.Properties.Resources.check_9055077;
-            this.btnGuardar.Location = new System.Drawing.Point(1048, 60);
-            this.btnGuardar.Name = "btnGuardar";
-            this.btnGuardar.Size = new System.Drawing.Size(38, 38);
-            this.btnGuardar.TabIndex = 22;
-            this.btnGuardar.UseVisualStyleBackColor = true;
-            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
-            // 
-            // btnNuevo
-            // 
-            this.btnNuevo.Image = global::Almacen.Properties.Resources.add_9055000__1_;
-            this.btnNuevo.Location = new System.Drawing.Point(1048, 17);
-            this.btnNuevo.Name = "btnNuevo";
-            this.btnNuevo.Size = new System.Drawing.Size(38, 38);
-            this.btnNuevo.TabIndex = 21;
-            this.btnNuevo.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnNuevo.UseVisualStyleBackColor = true;
-            this.btnNuevo.Click += new System.EventHandler(this.btnNuevo_Click);
-            // 
-            // btnRegistrarRetornoVentas
-            // 
-            this.btnRegistrarRetornoVentas.Image = global::Almacen.Properties.Resources.logistic_7249082;
-            this.btnRegistrarRetornoVentas.Location = new System.Drawing.Point(858, 209);
-            this.btnRegistrarRetornoVentas.Name = "btnRegistrarRetornoVentas";
-            this.btnRegistrarRetornoVentas.Size = new System.Drawing.Size(38, 38);
-            this.btnRegistrarRetornoVentas.TabIndex = 73;
-            this.btnRegistrarRetornoVentas.UseVisualStyleBackColor = true;
-            this.btnRegistrarRetornoVentas.Click += new System.EventHandler(this.btnRegistrarRetornoVentas_Click);
-            // 
-            // btn_ver_reporte_vacios
-            // 
-            this.btn_ver_reporte_vacios.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btn_ver_reporte_vacios.Image = global::Almacen.Properties.Resources.eye_15487838;
-            this.btn_ver_reporte_vacios.Location = new System.Drawing.Point(917, 209);
-            this.btn_ver_reporte_vacios.Name = "btn_ver_reporte_vacios";
-            this.btn_ver_reporte_vacios.Size = new System.Drawing.Size(85, 38);
-            this.btn_ver_reporte_vacios.TabIndex = 69;
-            this.btn_ver_reporte_vacios.Text = "Reporte Vacios";
-            this.btn_ver_reporte_vacios.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btn_ver_reporte_vacios.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btn_ver_reporte_vacios.UseVisualStyleBackColor = true;
-            this.btn_ver_reporte_vacios.Click += new System.EventHandler(this.btn_ver_reporte_vacios_Click);
-            // 
-            // btn_reportes_salidas
-            // 
-            this.btn_reportes_salidas.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btn_reportes_salidas.Image = global::Almacen.Properties.Resources.eye_15487838;
-            this.btn_reportes_salidas.Location = new System.Drawing.Point(1008, 209);
-            this.btn_reportes_salidas.Name = "btn_reportes_salidas";
-            this.btn_reportes_salidas.Size = new System.Drawing.Size(85, 38);
-            this.btn_reportes_salidas.TabIndex = 64;
-            this.btn_reportes_salidas.Text = "Reporte Salidas";
-            this.btn_reportes_salidas.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btn_reportes_salidas.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btn_reportes_salidas.UseVisualStyleBackColor = true;
-            this.btn_reportes_salidas.Click += new System.EventHandler(this.btn_reportes_salidas_Click);
-            // 
-            // btnAgregarLoteOS
-            // 
-            this.btnAgregarLoteOS.Enabled = false;
-            this.btnAgregarLoteOS.Image = global::Almacen.Properties.Resources.add_17719580;
-            this.btnAgregarLoteOS.Location = new System.Drawing.Point(674, 209);
-            this.btnAgregarLoteOS.Name = "btnAgregarLoteOS";
-            this.btnAgregarLoteOS.Size = new System.Drawing.Size(38, 38);
-            this.btnAgregarLoteOS.TabIndex = 56;
-            this.btnAgregarLoteOS.UseVisualStyleBackColor = true;
-            this.btnAgregarLoteOS.Click += new System.EventHandler(this.btnAgregarLoteOS_Click);
-            // 
-            // btnEliminarLoteOS
-            // 
-            this.btnEliminarLoteOS.Image = global::Almacen.Properties.Resources.trash_18292359__1_;
-            this.btnEliminarLoteOS.Location = new System.Drawing.Point(584, 209);
-            this.btnEliminarLoteOS.Name = "btnEliminarLoteOS";
-            this.btnEliminarLoteOS.Size = new System.Drawing.Size(38, 38);
-            this.btnEliminarLoteOS.TabIndex = 57;
-            this.btnEliminarLoteOS.UseVisualStyleBackColor = true;
-            this.btnEliminarLoteOS.Click += new System.EventHandler(this.btnEliminarLoteOS_Click);
-            // 
-            // btnGuardarOS
-            // 
-            this.btnGuardarOS.Enabled = false;
-            this.btnGuardarOS.Image = global::Almacen.Properties.Resources.check_9055077;
-            this.btnGuardarOS.Location = new System.Drawing.Point(630, 209);
-            this.btnGuardarOS.Name = "btnGuardarOS";
-            this.btnGuardarOS.Size = new System.Drawing.Size(38, 38);
-            this.btnGuardarOS.TabIndex = 11;
-            this.btnGuardarOS.UseVisualStyleBackColor = true;
-            this.btnGuardarOS.Click += new System.EventHandler(this.btnGuardarOS_Click);
-            // 
-            // btnNuevoOS
-            // 
-            this.btnNuevoOS.Image = global::Almacen.Properties.Resources.add_9055000__1_;
-            this.btnNuevoOS.Location = new System.Drawing.Point(540, 208);
-            this.btnNuevoOS.Name = "btnNuevoOS";
-            this.btnNuevoOS.Size = new System.Drawing.Size(38, 38);
-            this.btnNuevoOS.TabIndex = 59;
-            this.btnNuevoOS.UseVisualStyleBackColor = true;
-            this.btnNuevoOS.Click += new System.EventHandler(this.btnNuevoOS_Click);
-            // 
-            // btnCancelarOS
-            // 
-            this.btnCancelarOS.Image = global::Almacen.Properties.Resources.forbidden_15617696;
-            this.btnCancelarOS.Location = new System.Drawing.Point(722, 209);
-            this.btnCancelarOS.Name = "btnCancelarOS";
-            this.btnCancelarOS.Size = new System.Drawing.Size(38, 38);
-            this.btnCancelarOS.TabIndex = 60;
-            this.btnCancelarOS.UseVisualStyleBackColor = true;
-            this.btnCancelarOS.Click += new System.EventHandler(this.btnCancelarOS_Click);
-            // 
-            // btnRefrescarOS
-            // 
-            this.btnRefrescarOS.Image = global::Almacen.Properties.Resources.arrow_9497027;
-            this.btnRefrescarOS.Location = new System.Drawing.Point(768, 209);
-            this.btnRefrescarOS.Name = "btnRefrescarOS";
-            this.btnRefrescarOS.Size = new System.Drawing.Size(38, 38);
-            this.btnRefrescarOS.TabIndex = 61;
-            this.btnRefrescarOS.UseVisualStyleBackColor = true;
-            this.btnRefrescarOS.Click += new System.EventHandler(this.btnRefrescarOS_Click);
-            // 
-            // btnCerrarOS
-            // 
-            this.btnCerrarOS.Image = global::Almacen.Properties.Resources.letter_x_16083454;
-            this.btnCerrarOS.Location = new System.Drawing.Point(814, 209);
-            this.btnCerrarOS.Name = "btnCerrarOS";
-            this.btnCerrarOS.Size = new System.Drawing.Size(38, 38);
-            this.btnCerrarOS.TabIndex = 62;
-            this.btnCerrarOS.UseVisualStyleBackColor = true;
-            this.btnCerrarOS.Click += new System.EventHandler(this.btnCerrarOS_Click);
-            // 
-            // btn_ver_out_scrap
-            // 
-            this.btn_ver_out_scrap.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btn_ver_out_scrap.Image = global::Almacen.Properties.Resources.eye_15487838;
-            this.btn_ver_out_scrap.Location = new System.Drawing.Point(272, 153);
-            this.btn_ver_out_scrap.Name = "btn_ver_out_scrap";
-            this.btn_ver_out_scrap.Size = new System.Drawing.Size(38, 38);
-            this.btn_ver_out_scrap.TabIndex = 57;
-            this.btn_ver_out_scrap.UseVisualStyleBackColor = true;
-            this.btn_ver_out_scrap.Click += new System.EventHandler(this.btn_ver_out_scrap_Click);
-            // 
-            // btn_cancel_out_scrap
-            // 
-            this.btn_cancel_out_scrap.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btn_cancel_out_scrap.Image = global::Almacen.Properties.Resources.forbidden_15617696;
-            this.btn_cancel_out_scrap.Location = new System.Drawing.Point(272, 106);
-            this.btn_cancel_out_scrap.Name = "btn_cancel_out_scrap";
-            this.btn_cancel_out_scrap.Size = new System.Drawing.Size(38, 38);
-            this.btn_cancel_out_scrap.TabIndex = 56;
-            this.btn_cancel_out_scrap.UseVisualStyleBackColor = true;
-            this.btn_cancel_out_scrap.Click += new System.EventHandler(this.btn_cancel_out_scrap_Click);
-            // 
-            // btn_save_out_scrap
-            // 
-            this.btn_save_out_scrap.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btn_save_out_scrap.Enabled = false;
-            this.btn_save_out_scrap.Image = global::Almacen.Properties.Resources.check_9055077;
-            this.btn_save_out_scrap.Location = new System.Drawing.Point(272, 61);
-            this.btn_save_out_scrap.Name = "btn_save_out_scrap";
-            this.btn_save_out_scrap.Size = new System.Drawing.Size(38, 38);
-            this.btn_save_out_scrap.TabIndex = 55;
-            this.btn_save_out_scrap.UseVisualStyleBackColor = true;
-            this.btn_save_out_scrap.Click += new System.EventHandler(this.btn_save_out_scrap_Click);
-            // 
-            // btn_new_out_scrap
-            // 
-            this.btn_new_out_scrap.Image = global::Almacen.Properties.Resources.add_9055000__1_;
-            this.btn_new_out_scrap.Location = new System.Drawing.Point(272, 17);
-            this.btn_new_out_scrap.Name = "btn_new_out_scrap";
-            this.btn_new_out_scrap.Size = new System.Drawing.Size(38, 38);
-            this.btn_new_out_scrap.TabIndex = 34;
-            this.btn_new_out_scrap.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btn_new_out_scrap.UseVisualStyleBackColor = true;
-            this.btn_new_out_scrap.Click += new System.EventHandler(this.btn_new_out_scrap_Click);
+            this.btnLimpiarFiltros.Image = global::Almacen.Properties.Resources.funnel_603183;
+            this.btnLimpiarFiltros.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnLimpiarFiltros.Location = new System.Drawing.Point(1047, 16);
+            this.btnLimpiarFiltros.Name = "btnLimpiarFiltros";
+            this.btnLimpiarFiltros.Size = new System.Drawing.Size(88, 38);
+            this.btnLimpiarFiltros.TabIndex = 73;
+            this.btnLimpiarFiltros.Text = "LIMPIAR";
+            this.btnLimpiarFiltros.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnLimpiarFiltros.UseVisualStyleBackColor = true;
+            this.btnLimpiarFiltros.Click += new System.EventHandler(this.btnLimpiarFiltros_Click);
             // 
             // MateriaPrimaEntradaForm
             // 
@@ -2389,16 +2508,24 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoScroll = true;
             this.ClientSize = new System.Drawing.Size(1556, 865);
+            this.Controls.Add(this.btnLimpiarFiltros);
+            this.Controls.Add(this.lbl_filtro);
+            this.Controls.Add(this.cb_columna);
             this.Controls.Add(this.txtBuscarGrid);
             this.Controls.Add(this.panelPrincipal);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "MateriaPrimaEntradaForm";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "📦 Entrada de Cajones Industrial";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MateriaPrimaEntradaForm_FormClosing);
             this.Load += new System.EventHandler(this.MateriaPrimaEntradaForm_Load);
             this.Shown += new System.EventHandler(this.MateriaPrimaEntradaForm_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.MateriaPrimaEntradaForm_KeyDown);
             this.panelPrincipal.ResumeLayout(false);
+            this.splitContainerPrincipal.Panel1.ResumeLayout(false);
+            this.splitContainerPrincipal.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.splitContainerPrincipal)).EndInit();
+            this.splitContainerPrincipal.ResumeLayout(false);
             this.tab_grids.ResumeLayout(false);
             this.metroTabPage1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).EndInit();
@@ -2431,6 +2558,7 @@
             this.card_merma.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_merma)).EndInit();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
@@ -2444,6 +2572,9 @@
         private System.Windows.Forms.Panel panelPrincipal;
         private System.Windows.Forms.Panel panelCampos;
 
+        // ✅ SPLIT: SplitContainer para dividir grids y campos
+        private System.Windows.Forms.SplitContainer splitContainerPrincipal;
+
         // Título
         private MetroFramework.Controls.MetroLabel lblTituloDatos;
 
@@ -2455,7 +2586,6 @@
 
         // FILA 2 (Y=75)
         private MetroFramework.Controls.MetroLabel lblVariedad;
-        private MetroFramework.Controls.MetroComboBox cmbVariedad;
         private MetroFramework.Controls.MetroLabel lblTrailer;
         private MetroFramework.Controls.MetroTextBox txtTrailer;
         private MetroFramework.Controls.MetroLabel lblLogo;
@@ -2478,20 +2608,17 @@
 
         // FILA 5 (Y=195)
         private MetroFramework.Controls.MetroLabel lblTamanio;
-        private MetroFramework.Controls.MetroComboBox cmbTamanio;
         private MetroFramework.Controls.MetroLabel lblApuro;
         private MetroFramework.Controls.MetroLabel lblEtiqueta;
         private MetroFramework.Controls.MetroTextBox txtEtiqueta;
 
         // FILA 6 (Y=235)
         private MetroFramework.Controls.MetroLabel lblSugerencia;
-        private MetroFramework.Controls.MetroComboBox cmbSugerencia;
         private MetroFramework.Controls.MetroLabel lblChofer;
         private MetroFramework.Controls.MetroLabel lblProcedencia;
 
         // FILA 7 (Y=275)
         private MetroFramework.Controls.MetroLabel lblUbicacion;
-        private MetroFramework.Controls.MetroComboBox cmbUbicacion;
         private MetroFramework.Controls.MetroLabel lblCosto;
         private MetroFramework.Controls.MetroTextBox txtCosto;
 
@@ -2502,7 +2629,6 @@
         private System.Windows.Forms.ComboBox cmbProcedencia;
         private System.Windows.Forms.ComboBox cmbChofer;
         private System.Windows.Forms.DateTimePicker dtpFechaEntrada;
-        private MetroFramework.Controls.MetroComboBox cmbProductor;
         private MaterialSkin.Controls.MaterialCard materialCard1;
         private MetroFramework.Controls.MetroLabel lblTituloAutocalculos;
         private MaterialSkin.Controls.MaterialCard card_entrada;
@@ -2590,5 +2716,17 @@
         private System.Windows.Forms.NumericUpDown nudApuro;
         private System.Windows.Forms.ComboBox cbProductorSalida;
         private System.Windows.Forms.Button btnRegistrarRetornoVentas;
+        private System.Windows.Forms.Button btn_delete_produccion_venta;
+        private System.Windows.Forms.Button btn_edit_salida_venta_produccion;
+        private System.Windows.Forms.Button btn_delete_merma;
+        private System.Windows.Forms.Button btn_edit_salida_merma;
+        private System.Windows.Forms.ComboBox cbProductor;
+        private System.Windows.Forms.ComboBox cbVariedad;
+        private System.Windows.Forms.ComboBox cbTamanio;
+        private System.Windows.Forms.ComboBox cbUbicacion;
+        private System.Windows.Forms.ComboBox cbSugerencia;
+        private System.Windows.Forms.ComboBox cb_columna;
+        private MetroFramework.Controls.MetroLabel lbl_filtro;
+        private System.Windows.Forms.Button btnLimpiarFiltros;
     }
 }

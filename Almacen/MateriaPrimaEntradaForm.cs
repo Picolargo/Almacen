@@ -116,8 +116,8 @@ namespace Almacen
             txtEtiqueta.ReadOnly = true;
 
             dtpFechaEntrada.Value = DateTime.Now;
-            cmbTamanio.SelectedIndex = -1;
-            cmbSugerencia.SelectedIndex = -1;
+            cbTamanio.SelectedIndex = -1;
+            cbSugerencia.SelectedIndex = -1;
 
             // ✅ Configurar grid de órdenes de salida
             gridOrdenesSalida.AutoGenerateColumns = false;
@@ -145,8 +145,8 @@ namespace Almacen
             toolTip.SetToolTip(btnGuardar, "Guardar los cambios");
             toolTip.SetToolTip(btnCancelar, "Cancelar la edición");
             toolTip.SetToolTip(btnEliminar, "Eliminar la entrada (con motivo)");
-            toolTip.SetToolTip(cmbSugerencia, "Sugerencia de uso para producción");
-            toolTip.SetToolTip(cmbUbicacion, "Seleccionar ubicación");
+            toolTip.SetToolTip(cbSugerencia, "Sugerencia de uso para producción");
+            toolTip.SetToolTip(cbUbicacion, "Seleccionar ubicación");
 
             // ✅ Tooltips para órdenes de salida
             toolTip.SetToolTip(btnAgregarLoteOS, "Agregar lote seleccionado a la orden");
@@ -377,10 +377,10 @@ namespace Almacen
                     ORDER BY nombre";
 
                 DataTable dtProductores = dbHelper.ExecuteSelectQuery(queryProductores);
-                cmbProductor.DataSource = dtProductores;
-                cmbProductor.DisplayMember = "nombre";
-                cmbProductor.ValueMember = "id_productor";
-                cmbProductor.SelectedIndex = -1;
+                cbProductor.DataSource = dtProductores;
+                cbProductor.DisplayMember = "nombre";
+                cbProductor.ValueMember = "id_productor";
+                cbProductor.SelectedIndex = -1;
 
                 // ✅ Copiar la tabla para el ComboBox de SALIDA (independiente)
                 cbProductorSalida.DataSource = dtProductores.Copy();
@@ -396,10 +396,10 @@ namespace Almacen
                     ORDER BY nombre";
 
                 DataTable dtVariedades = dbHelper.ExecuteSelectQuery(queryVariedades);
-                cmbVariedad.DataSource = dtVariedades;
-                cmbVariedad.DisplayMember = "nombre";
-                cmbVariedad.ValueMember = "id_variedad";
-                cmbVariedad.SelectedIndex = -1;
+                cbVariedad.DataSource = dtVariedades;
+                cbVariedad.DisplayMember = "nombre";
+                cbVariedad.ValueMember = "id_variedad";
+                cbVariedad.SelectedIndex = -1;
 
                 // Ubicaciones
                 string queryUbicaciones = @"
@@ -410,10 +410,10 @@ namespace Almacen
                     ORDER BY u.nombre";
 
                 DataTable dtUbicaciones = dbHelper.ExecuteSelectQuery(queryUbicaciones);
-                cmbUbicacion.DataSource = dtUbicaciones;
-                cmbUbicacion.DisplayMember = "nombre";
-                cmbUbicacion.ValueMember = "id_ubicacion";
-                cmbUbicacion.SelectedIndex = -1;
+                cbUbicacion.DataSource = dtUbicaciones;
+                cbUbicacion.DisplayMember = "nombre";
+                cbUbicacion.ValueMember = "id_ubicacion";
+                cbUbicacion.SelectedIndex = -1;
 
                 // Procedencias
                 string queryProcedencias = @"
@@ -449,24 +449,21 @@ namespace Almacen
 
                 // Logos
                 string queryLogos = @"
-                    SELECT DISTINCT logo 
-                    FROM materia_prima_entrada 
-                    WHERE logo IS NOT NULL AND logo != ''
-                    ORDER BY logo";
+                    SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
 
                 DataTable dtLogos = dbHelper.ExecuteSelectQuery(queryLogos);
                 cmbLogo.DataSource = dtLogos;
                 cmbLogo.DisplayMember = "logo";
-                cmbLogo.ValueMember = "logo";
+                cmbLogo.ValueMember = "id_cajon_vacio";
                 cmbLogo.SelectedIndex = -1;
 
 
 
                 // Tamaños
-                cmbTamanio.SelectedIndex = -1;
+                cbTamanio.SelectedIndex = -1;
 
                 // Sugerencias
-                cmbSugerencia.SelectedIndex = -1;
+                cbSugerencia.SelectedIndex = -1;
             }
             catch (Exception ex)
             {
@@ -641,16 +638,14 @@ namespace Almacen
             try
             {
                 string query = @"
-                    SELECT DISTINCT logo 
-                    FROM materia_prima_entrada 
-                    WHERE logo IS NOT NULL AND logo != ''
-                    ORDER BY logo";
+                    SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
                 cmbLogo.DataSource = dt;
                 cmbLogo.DisplayMember = "logo";
-                cmbLogo.ValueMember = "logo";
+                cmbLogo.ValueMember = "id_cajon_vacio";
                 cmbLogo.SelectedIndex = -1;
+
             }
             catch { }
         }
@@ -1261,12 +1256,12 @@ namespace Almacen
 
                 DateTime fechaEntrada = dtpFechaEntrada.Value.Date;
                 string lote = txtLote.Text.Trim();
-                int idProductor = Convert.ToInt32(cmbProductor.SelectedValue);
-                int idVariedad = Convert.ToInt32(cmbVariedad.SelectedValue);
+                int idProductor = Convert.ToInt32(cbProductor.SelectedValue);
+                int idVariedad = Convert.ToInt32(cbVariedad.SelectedValue);
                 string trailer = txtTrailer.Text.Trim();
                 int entradaCajones = (int)nudEntradaCajones.Value;
                 decimal pesoPicoLargo = string.IsNullOrEmpty(txtPesoPicoLargo.Text) ? 0 : decimal.Parse(txtPesoPicoLargo.Text);
-                string tamanio = cmbTamanio.SelectedItem?.ToString();
+                string tamanio = cbTamanio.SelectedItem?.ToString();
                 int apuro = (int)nudApuro.Value;
                 string semaforo = "EN ESPERA DE ANALISIS";
 
@@ -1336,8 +1331,8 @@ namespace Almacen
                 bool logoNuevo = !string.IsNullOrEmpty(logo) && !LogoExiste(logo);
 
                 string observaciones = txtObservaciones.Text.Trim();
-                string sugerencia = cmbSugerencia.SelectedItem?.ToString();
-                string ubicacion = cmbUbicacion.SelectedItem != null ? cmbUbicacion.Text : null;
+                string sugerencia = cbSugerencia.SelectedItem?.ToString();
+                string ubicacion = cbUbicacion.SelectedItem != null ? cbUbicacion.Text : null;
                 decimal costo = 0;
                 if (!string.IsNullOrEmpty(txtCosto.Text))
                     decimal.TryParse(txtCosto.Text, out costo);
@@ -1355,7 +1350,7 @@ namespace Almacen
                     if (descontados > 0)
                     {
                         MetroMessageBox.Show(this,
-                            $"ℹ️ Se detectó retorno de cajones Picolargo.\n\n" +
+                            $"ℹ️ Se detectó retorno de cajones Picolargo por parte del productor.\n\n" +
                             $"Se descontaron {descontados} cajones del inventario de vacíos Picolargo.\n" +
                             $"Motivo: el productor trajo cajones llenos que la empresa le había prestado.",
                             "Retorno detectado", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1646,8 +1641,8 @@ namespace Almacen
                 idEntradaEdit = Convert.ToInt32(drv["id_entrada"]);
                 dtpFechaEntrada.Value = Convert.ToDateTime(drv["fecha_entrada"]);
                 txtLote.Text = drv["lote"].ToString();
-                cmbProductor.SelectedValue = Convert.ToInt32(drv["id_productor"]);
-                cmbVariedad.SelectedValue = Convert.ToInt32(drv["id_variedad"]);
+                cbProductor.SelectedValue = Convert.ToInt32(drv["id_productor"]);
+                cbVariedad.SelectedValue = Convert.ToInt32(drv["id_variedad"]);
 
                 // Cargar Procedencia por ID
                 if (drv["id_procedencia"] != DBNull.Value)
@@ -1703,10 +1698,10 @@ namespace Almacen
                     ? Convert.ToDecimal(drv["peso_tara_unidad"]).ToString("0.##")
                     : "70";
 
-                cmbTamanio.SelectedItem = drv["tamanio"]?.ToString();
+                cbTamanio.SelectedItem = drv["tamanio"]?.ToString();
                 nudApuro.Value = drv["apuro"] != DBNull.Value ? Convert.ToInt32(drv["apuro"]) : 0;
                 txtObservaciones.Text = drv["observaciones"]?.ToString() ?? "";
-                cmbSugerencia.SelectedItem = drv["sugerencia_produccion"]?.ToString();
+                cbSugerencia.SelectedItem = drv["sugerencia_produccion"]?.ToString();
 
                 // Cargar procedencia (texto de respaldo)
                 string procedenciaTexto = drv["procedencia"]?.ToString();
@@ -1719,11 +1714,11 @@ namespace Almacen
                 string ubicacion = drv["ubicacion"]?.ToString();
                 if (!string.IsNullOrEmpty(ubicacion))
                 {
-                    foreach (DataRowView item in cmbUbicacion.Items)
+                    foreach (DataRowView item in cbUbicacion.Items)
                     {
                         if (item["nombre"].ToString() == ubicacion)
                         {
-                            cmbUbicacion.SelectedItem = item;
+                            cbUbicacion.SelectedItem = item;
                             break;
                         }
                     }
@@ -1763,8 +1758,8 @@ namespace Almacen
         {
             dtpFechaEntrada.Value = DateTime.Now;
             txtLote.Clear();
-            cmbProductor.SelectedIndex = -1;
-            cmbVariedad.SelectedIndex = -1;
+            cbProductor.SelectedIndex = -1;
+            cbVariedad.SelectedIndex = -1;
             txtTrailer.Clear();
             nudEntradaCajones.Value = 0;
             txtPesoBruto.Clear();
@@ -1773,19 +1768,19 @@ namespace Almacen
             txtPesoNeto.Clear();
             txtPromedioCajon.Clear();
             txtDiferenciaKg.Clear();
-            cmbTamanio.SelectedIndex = -1;
+            cbTamanio.SelectedIndex = -1;
             nudApuro.Value = 0;
             txtEtiqueta.Clear();
             cmbChofer.SelectedIndex = -1;
             cmbChofer.Text = "";
             txtObservaciones.Clear();
-            cmbSugerencia.SelectedIndex = -1;
+            cbSugerencia.SelectedIndex = -1;
             cmbProcedencia.SelectedIndex = -1;
             cmbProcedencia.Text = "";
             txtCosto.Clear();
             cmbLogo.SelectedIndex = -1;
             cmbLogo.Text = "";
-            cmbUbicacion.SelectedIndex = -1;
+            cbUbicacion.SelectedIndex = -1;
             TxtPesoTaraUnidad.Text = "70";
 
             idEntradaEdit = 0;
@@ -1805,27 +1800,27 @@ namespace Almacen
                 return false;
             }
 
-            if (cmbProductor.SelectedIndex < 0)
+            if (cbProductor.SelectedIndex < 0)
             {
                 MetroMessageBox.Show(this, "Seleccione un productor.",
                     "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbProductor.Focus();
+                cbProductor.Focus();
                 return false;
             }
 
-            if (cmbVariedad.SelectedIndex < 0)
+            if (cbVariedad.SelectedIndex < 0)
             {
                 MetroMessageBox.Show(this, "Seleccione una variedad.",
                     "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbVariedad.Focus();
+                cbVariedad.Focus();
                 return false;
             }
 
-            if (cmbUbicacion.SelectedIndex < 0)
+            if (cbUbicacion.SelectedIndex < 0)
             {
                 MetroMessageBox.Show(this, "Seleccione una ubicación.",
                     "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbUbicacion.Focus();
+                cbUbicacion.Focus();
                 return false;
             }
 
@@ -1893,7 +1888,25 @@ namespace Almacen
             radioSalidaProduccion.Checked = true;
             // ✅ Configurar que la pestaña de Entradas esté seleccionada
             metroTabControl1.SelectedIndex = 0;
+            AjustarAlturaPaneles(); // ✅ NUEVO
+            CargarColumnasComboFiltro();
         }
+        private void AjustarAlturaPaneles()
+        {
+            int altoPantalla = Screen.FromControl(this).WorkingArea.Height;
+
+            // Para pantallas pequeñas, dar más espacio al grid
+            int alturaPanelCampos;
+            if (altoPantalla <= 768)
+                alturaPanelCampos = 320;   // Reducir de 465 a 320
+            else if (altoPantalla <= 900)
+                alturaPanelCampos = 380;
+            else
+                alturaPanelCampos = 465;   // Valor original
+
+            panelCampos.Height = alturaPanelCampos;
+        }
+
 
         // ================================================================
         // EVENTO: tab_grids_SelectedIndexChanged (Pestañas superiores)
@@ -1903,10 +1916,14 @@ namespace Almacen
             // ✅ Limpiar el filtro al cambiar de pestaña
             if (txtBuscarGrid != null && !string.IsNullOrEmpty(txtBuscarGrid.Text))
             {
-                txtBuscarGrid.TextChanged -= txtBuscarGrid_TextChanged; // evitar doble ejecución
+                txtBuscarGrid.TextChanged -= txtBuscarGrid_TextChanged;
                 txtBuscarGrid.Text = string.Empty;
                 txtBuscarGrid.TextChanged += txtBuscarGrid_TextChanged;
             }
+
+            // ✅ POBLAR EL COMBO DE COLUMNAS SEGÚN LA PESTAÑA
+            CargarColumnasComboFiltro();
+
             // ✅ Pestaña Salida Merma (índice 1)
             if (tab_grids.SelectedIndex == 1)
             {
@@ -1917,7 +1934,6 @@ namespace Almacen
             if (tab_grids.SelectedIndex == 2)
             {
                 CargarEntradasDisponiblesOS();
-                //txtFolioOS.Text = GenerarFolioOS();
             }
 
             // ✅ NUEVA Pestaña Órdenes Registradas (índice 3)
@@ -1930,7 +1946,6 @@ namespace Almacen
                 CargarSalidaVacios();
             }
         }
-
         private void CargarSalidaVacios()
         {
             try
@@ -2086,20 +2101,20 @@ namespace Almacen
             dtpFechaEntrada.Enabled = habilitar;
             txtLote.Enabled = habilitar;
             txtTrailer.Enabled = habilitar;
-            cmbProductor.Enabled = habilitar;
+            cbProductor.Enabled = habilitar;
             nudEntradaCajones.Enabled = habilitar;
             cmbLogo.Enabled = habilitar;
-            cmbVariedad.Enabled = habilitar;
+            cbVariedad.Enabled = habilitar;
             txtPromedioCajon.Enabled = habilitar;
             txtCosto.Enabled = habilitar;
             TxtPesoTaraUnidad.Enabled = habilitar;
             txtPesoPicoLargo.Enabled = habilitar;
             cmbChofer.Enabled = habilitar;
             cmbProcedencia.Enabled = habilitar;
-            cmbTamanio.Enabled = habilitar;
+            cbTamanio.Enabled = habilitar;
             nudApuro.Enabled = habilitar;
-            cmbUbicacion.Enabled = habilitar;
-            cmbSugerencia.Enabled = habilitar;
+            cbUbicacion.Enabled = habilitar;
+            cbSugerencia.Enabled = habilitar;
             txtObservaciones.Enabled = habilitar;
             btnGuardar.Enabled = habilitar;
             btnCancelar.Enabled = habilitar;
@@ -2109,8 +2124,45 @@ namespace Almacen
         {
             this.WindowState = FormWindowState.Maximized;
             this.BringToFront();
+            // ✅ Dar tiempo a que el layout se estabilice antes de ajustar el splitter
+            this.BeginInvoke(new Action(() =>
+            {
+                AjustarSplitInicial();
+            }));
         }
+        private void AjustarSplitInicial()
+        {
+            if (splitContainerPrincipal == null || splitContainerPrincipal.Height <= 0)
+                return;
 
+            // ✅ 1) Si el usuario ya guardó una preferencia, respetarla
+            if (Properties.Settings.Default.SplitterDistancia > 0)
+            {
+                int distancia = Properties.Settings.Default.SplitterDistancia;
+                int maximo = splitContainerPrincipal.Height - splitContainerPrincipal.Panel2MinSize - splitContainerPrincipal.SplitterWidth;
+
+                // Validar que la distancia guardada siga siendo válida para esta pantalla
+                if (distancia >= splitContainerPrincipal.Panel1MinSize && distancia <= maximo)
+                {
+                    splitContainerPrincipal.SplitterDistance = distancia;
+                    return;
+                }
+            }
+
+            // ✅ 2) Si no hay preferencia válida, calcular según resolución
+            int altoPantalla = Screen.FromControl(this).WorkingArea.Height;
+            int altoTotal = splitContainerPrincipal.Height;
+
+            double porcentaje;
+            if (altoPantalla <= 768)
+                porcentaje = 0.45;   // Pantallas pequeñas: más espacio al grid
+            else if (altoPantalla <= 900)
+                porcentaje = 0.42;
+            else
+                porcentaje = 0.40;   // Pantallas grandes
+
+            splitContainerPrincipal.SplitterDistance = (int)(altoTotal * porcentaje);
+        }
         private void btnNuevo_Click(object sender, EventArgs e)
         {
             LimpiarCampos();
@@ -4505,6 +4557,9 @@ namespace Almacen
             txtPesoBrutoOS.Clear();
             nudPesoTaraUnidadOS.Value = 70;
             txtObservacionesOS.Clear();
+            cmbChoferSalida.SelectedIndex = -1;
+            txtFolioOS.Text = string.Empty;
+            txtObservaciones.Text = string.Empty;
 
             // ✅ RECREAR EL DATATABLE CON TODAS LAS COLUMNAS
             dtDetalleOrden = new DataTable();
@@ -4619,6 +4674,9 @@ namespace Almacen
                 cmbAreaDestino.Visible = false;
                 lblAreaDestino.Visible = false;
                 cbProductorSalida.Visible = true;
+                nudPesoTaraUnidadOS.DecimalPlaces = 0;
+                nudPesoTaraUnidadOS.Minimum = 0;
+                nudPesoTaraUnidadOS.Value = 0;
             }
 
                 controles_Enebled(true);
@@ -4817,28 +4875,36 @@ namespace Almacen
         // ================================================================
         // BÚSQUEDA / FILTRADO GLOBAL POR PESTAÑA ACTIVA
         // ================================================================
+        // ================================================================
+        // BÚSQUEDA / FILTRADO GLOBAL POR PESTAÑA ACTIVA
+        // ================================================================
         private void txtBuscarGrid_TextChanged(object sender, EventArgs e)
         {
             try
             {
                 string filtro = txtBuscarGrid.Text.Trim();
+                string headerSeleccionado = cb_columna.SelectedItem?.ToString() ?? "Todas las columnas";
 
                 switch (tab_grids.SelectedIndex)
                 {
-                    case 0: // Entradas
-                        FiltrarGridEntradas(filtro);
+                    case 0:
+                        FiltrarGrid(dtEntradas, gridEntradas, filtro, headerSeleccionado);
                         break;
 
-                    case 1: // Salida Merma
-                        FiltrarGridSalidasMerma(filtro);
+                    case 1:
+                        FiltrarGrid(dtSalidasMermaOriginal, gridSalidasMerma, filtro, headerSeleccionado);
                         break;
 
-                    case 2: // Consulta de Órdenes (Lotes disponibles)
-                        FiltrarGridOrdenesSalida(filtro);
+                    case 2:
+                        FiltrarGrid(dtEntradasDisponiblesOS, gridOrdenesSalida, filtro, headerSeleccionado);
                         break;
 
-                    case 3: // Órdenes de Salida registradas
-                        FiltrarGridOrdenesRegistradas(filtro);
+                    case 3:
+                        FiltrarGrid(dtOrdenesSalidaRegistradasOriginal, grid_ordenes_salida, filtro, headerSeleccionado);
+                        break;
+
+                    case 4:
+                        FiltrarGrid(dtSalidaVaciosOriginal, grid_salida_vacios, filtro, headerSeleccionado);
                         break;
                 }
             }
@@ -4846,6 +4912,80 @@ namespace Almacen
             {
                 System.Diagnostics.Debug.WriteLine($"Error al filtrar: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Filtra un grid usando su DataTable, respetando la columna seleccionada.
+        /// </summary>
+        private void FiltrarGrid(DataTable dt, DataGridView grid, string filtro, string headerSeleccionado)
+        {
+            if (dt == null || grid == null) return;
+
+            // Sin filtro: restaurar el DataTable completo
+            if (string.IsNullOrEmpty(filtro))
+            {
+                grid.DataSource = dt;
+                grid.Refresh();
+                return;
+            }
+
+            string f = filtro.Replace("'", "''");
+            DataView dv = dt.DefaultView;
+
+            if (headerSeleccionado == "Todas las columnas" || string.IsNullOrEmpty(headerSeleccionado))
+            {
+                // ✅ Buscar en TODAS las columnas de texto del DataTable
+                List<string> condiciones = new List<string>();
+                foreach (DataColumn col in dt.Columns)
+                {
+                    // Solo columnas de texto/fecha/numéricas convertibles
+                    if (col.DataType == typeof(string) ||
+                        col.DataType == typeof(int) ||
+                        col.DataType == typeof(decimal) ||
+                        col.DataType == typeof(double) ||
+                        col.DataType == typeof(DateTime))
+                    {
+                        // Convertir a texto para comparar con LIKE
+                        string nombre = col.ColumnName;
+
+                        if (col.DataType == typeof(string))
+                            condiciones.Add($"{nombre} LIKE '%{f}%'");
+                        else
+                            condiciones.Add($"CONVERT({nombre}, 'System.String') LIKE '%{f}%'");
+                    }
+                }
+
+                if (condiciones.Count == 0)
+                {
+                    grid.DataSource = dt;
+                    grid.Refresh();
+                    return;
+                }
+
+                dv.RowFilter = string.Join(" OR ", condiciones);
+            }
+            else
+            {
+                // ✅ Buscar SOLO en la columna seleccionada
+                string dataProperty = ObtenerDataPropertyDesdeHeader(grid, headerSeleccionado);
+
+                if (string.IsNullOrEmpty(dataProperty) || !dt.Columns.Contains(dataProperty))
+                {
+                    grid.DataSource = dt;
+                    grid.Refresh();
+                    return;
+                }
+
+                DataColumn col = dt.Columns[dataProperty];
+
+                if (col.DataType == typeof(string))
+                    dv.RowFilter = $"{dataProperty} LIKE '%{f}%'";
+                else
+                    dv.RowFilter = $"CONVERT({dataProperty}, 'System.String') LIKE '%{f}%'";
+            }
+
+            grid.DataSource = dv;
+            grid.Refresh();
         }
         private void FiltrarGridEntradas(string filtro)
         {
@@ -5025,8 +5165,8 @@ namespace Almacen
                 lblPesoTaraUnidadOS.Visible = true;
                 nudPesoTaraUnidadOS.Visible = true;
                 nudPesoTaraUnidadOS.DecimalPlaces = 0;
-                nudPesoTaraUnidadOS.Minimum = 1;
-                nudPesoTaraUnidadOS.Value = 1;
+                nudPesoTaraUnidadOS.Minimum = 0;
+                nudPesoTaraUnidadOS.Value = 0;
 
                 // Mostrar chofer
                 lbl_chofer.Visible = true;
@@ -5169,6 +5309,286 @@ namespace Almacen
                     CargarCatalogoLogosPicolargo();
                 }
             }
+        }
+
+        private void btn_edit_salida_venta_produccion_Click(object sender, EventArgs e)
+        {
+            if (grid_ordenes_salida.SelectedRows.Count == 0)
+            {
+                MetroMessageBox.Show(this, "Seleccione una orden de salida en el grid.",
+                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var drv = (DataRowView)grid_ordenes_salida.SelectedRows[0].DataBoundItem;
+            int idOrden = Convert.ToInt32(drv["id_orden_salida"]);
+
+            using (var frm = new EditarOrdenSalidaForm(
+                idUsuarioActual, nombreUsuarioActual, connectionString, idOrden))
+            {
+                if (frm.ShowDialog(this) == DialogResult.OK)
+                {
+                    CargarOrdenesSalidaRegistradas();
+                    CargarEntradasDisponiblesOS();
+                    CargarEntradas();
+                    ActualizarGridPrincipal();
+                }
+            }
+        }
+
+        private void btn_delete_produccion_venta_Click(object sender, EventArgs e)
+        {
+            if (grid_ordenes_salida.SelectedRows.Count == 0)
+            {
+                MetroMessageBox.Show(this, "Seleccione una orden de salida en el grid.",
+                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var drv = (DataRowView)grid_ordenes_salida.SelectedRows[0].DataBoundItem;
+            int idOrden = Convert.ToInt32(drv["id_orden_salida"]);
+            string tipo = drv["tipo_salida"].ToString();
+            string folio = drv["folio"].ToString();
+
+            if (MetroMessageBox.Show(this,
+                $"¿Eliminar la orden de salida?\n\nFolio: {folio}\nTipo: {tipo}\n\n" +
+                "El inventario y los saldos se recalcularán.",
+                "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                List<(string, NpgsqlParameter[])> cmds = new List<(string, NpgsqlParameter[])>();
+
+                // 1) Si es PRODUCCION, reversar el efecto Picolargo del detalle
+                if (tipo == "PRODUCCION")
+                {
+                    string qDet = @"
+                SELECT osd.logo, osd.cantidad_cajones
+                FROM ordenes_salida_detalle osd
+                WHERE osd.id_orden_salida = @id";
+
+                    DataTable dtDet = dbHelper.ExecuteSelectQuery(qDet, new NpgsqlParameter[]
+                    {
+                new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idOrden }
+                    });
+
+                    if (dtDet != null)
+                    {
+                        foreach (DataRow r in dtDet.Rows)
+                        {
+                            string logo = r["logo"]?.ToString() ?? "";
+                            int cant = Convert.ToInt32(r["cantidad_cajones"]);
+                            if (!string.IsNullOrEmpty(logo) && logo.ToUpper().Contains("PICOLARGO") && cant > 0)
+                            {
+                                string qUpd = @"
+                            UPDATE inventario_cajones_vacios_picolargo
+                            SET cantidad = GREATEST(cantidad - @cant, 0),
+                                fecha_actualizacion = NOW(),
+                                actualizado_por = @usr
+                            WHERE UPPER(logo) = UPPER(@logo) AND activo = true";
+
+                                cmds.Add((qUpd, new NpgsqlParameter[]
+                                {
+                            new NpgsqlParameter("@cant", NpgsqlTypes.NpgsqlDbType.Integer){ Value = cant },
+                            new NpgsqlParameter("@usr",  NpgsqlTypes.NpgsqlDbType.Integer){ Value = idUsuarioActual },
+                            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar){ Value = logo }
+                                }));
+                            }
+                        }
+                    }
+                }
+
+                // 2) Borrar detalle y cabecera (hard delete)
+                cmds.Add(("DELETE FROM ordenes_salida_detalle WHERE id_orden_salida = @id",
+                    new NpgsqlParameter[] { new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idOrden } }));
+
+                cmds.Add(("DELETE FROM ordenes_salida WHERE id_orden_salida = @id",
+                    new NpgsqlParameter[] { new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idOrden } }));
+
+                if (!dbHelper.ExecuteInTransaction(cmds, out string errorTx))
+                {
+                    MetroMessageBox.Show(this, $"Error al eliminar: {errorTx}",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                MetroMessageBox.Show(this, "✅ Orden eliminada correctamente.",
+                    "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                CargarOrdenesSalidaRegistradas();
+                CargarEntradasDisponiblesOS();
+                CargarEntradas();
+                ActualizarGridPrincipal();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al eliminar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void MateriaPrimaEntradaForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            try
+            {
+                Properties.Settings.Default.SplitterDistancia = splitContainerPrincipal.SplitterDistance;
+                Properties.Settings.Default.Save();
+            }
+            catch { }
+        }
+        // ================================================================
+        // POBLAR EL COMBO DE COLUMNAS SEGÚN LA PESTAÑA ACTIVA
+        // ================================================================
+        private void CargarColumnasComboFiltro()
+        {
+            try
+            {
+                cb_columna.Items.Clear();
+                cb_columna.Items.Add("Todas las columnas"); // ✅ Opción por defecto
+
+                DataGridView grid = ObtenerGridActivo();
+                if (grid == null)
+                {
+                    cb_columna.SelectedIndex = 0;
+                    return;
+                }
+
+                // ✅ Recorrer solo columnas visibles y con DataPropertyName válido
+                foreach (DataGridViewColumn col in grid.Columns)
+                {
+                    if (!col.Visible) continue;
+                    if (string.IsNullOrEmpty(col.DataPropertyName)) continue;
+
+                    // Usar el HeaderText para que sea amigable al usuario
+                    string header = string.IsNullOrEmpty(col.HeaderText)
+                        ? col.DataPropertyName
+                        : col.HeaderText;
+
+                    // Guardar el header y el DataPropertyName en el Tag del item
+                    // usando un pequeño wrapper o simplemente el header (buscamos luego)
+                    if (!cb_columna.Items.Contains(header))
+                        cb_columna.Items.Add(header);
+                }
+
+                cb_columna.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al cargar columnas: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Devuelve el grid de la pestaña activa de tab_grids.
+        /// </summary>
+        private DataGridView ObtenerGridActivo()
+        {
+            switch (tab_grids.SelectedIndex)
+            {
+                case 0: return gridEntradas;          // Entradas
+                case 1: return gridSalidasMerma;      // Salida Merma
+                case 2: return gridOrdenesSalida;     // Consulta de Órdenes
+                case 3: return grid_ordenes_salida;   // Órdenes de salida registradas
+                case 4: return grid_salida_vacios;    // Salida Vacíos Ajenos
+                default: return null;
+            }
+        }
+
+        /// <summary>
+        /// Devuelve el DataPropertyName del grid activo a partir del HeaderText seleccionado.
+        /// </summary>
+        private string ObtenerDataPropertyDesdeHeader(DataGridView grid, string headerSeleccionado)
+        {
+            if (grid == null || string.IsNullOrEmpty(headerSeleccionado))
+                return null;
+
+            foreach (DataGridViewColumn col in grid.Columns)
+            {
+                if (!col.Visible) continue;
+                string header = string.IsNullOrEmpty(col.HeaderText)
+                    ? col.DataPropertyName
+                    : col.HeaderText;
+
+                if (header == headerSeleccionado)
+                    return col.DataPropertyName;
+            }
+            return null;
+        }
+
+        private void cb_columna_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // ✅ Reaplicar el filtro actual con la nueva columna
+            if (txtBuscarGrid != null && !string.IsNullOrEmpty(txtBuscarGrid.Text))
+            {
+                txtBuscarGrid_TextChanged(txtBuscarGrid, EventArgs.Empty);
+            }
+        }
+
+        private void btnLimpiarFiltros_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // ✅ 1) Limpiar el texto de búsqueda sin disparar el filtrado a medias
+                txtBuscarGrid.TextChanged -= txtBuscarGrid_TextChanged;
+                txtBuscarGrid.Text = string.Empty;
+                txtBuscarGrid.TextChanged += txtBuscarGrid_TextChanged;
+
+                // ✅ 2) Regresar el combo a "Todas las columnas"
+                if (cb_columna.Items.Count > 0)
+                    cb_columna.SelectedIndex = 0;
+
+                // ✅ 3) Restaurar el grid activo al DataTable completo (sin filtro)
+                RestaurarGridActivoSinFiltro();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al limpiar filtros: {ex.Message}");
+            }
+        }
+        /// <summary>
+        /// Restaura el grid de la pestaña activa a su DataTable original (sin RowFilter).
+        /// </summary>
+        private void RestaurarGridActivoSinFiltro()
+        {
+            switch (tab_grids.SelectedIndex)
+            {
+                case 0:
+                    RestaurarGrid(dtEntradas, gridEntradas);
+                    break;
+
+                case 1:
+                    RestaurarGrid(dtSalidasMermaOriginal, gridSalidasMerma);
+                    break;
+
+                case 2:
+                    RestaurarGrid(dtEntradasDisponiblesOS, gridOrdenesSalida);
+                    break;
+
+                case 3:
+                    RestaurarGrid(dtOrdenesSalidaRegistradasOriginal, grid_ordenes_salida);
+                    break;
+
+                case 4:
+                    RestaurarGrid(dtSalidaVaciosOriginal, grid_salida_vacios);
+                    break;
+            }
+        }
+        /// <summary>
+        /// Limpia el RowFilter del DataView y reasigna el DataTable al grid.
+        /// </summary>
+        private void RestaurarGrid(DataTable dt, DataGridView grid)
+        {
+            if (dt == null || grid == null) return;
+
+            // ✅ 1) Limpiar el filtro del DataView (esto es la clave)
+            dt.DefaultView.RowFilter = string.Empty;
+
+            // ✅ 2) Reasignar el DataTable al grid
+            grid.DataSource = dt;
+
+            // ✅ 3) Forzar refresco
+            grid.Refresh();
         }
     }
 }

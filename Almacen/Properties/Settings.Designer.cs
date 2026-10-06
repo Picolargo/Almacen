@@ -226,5 +226,17 @@ namespace Almacen.Properties {
                 this["FechaNotificacion_Global"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int SplitterDistancia {
+            get {
+                return ((int)(this["SplitterDistancia"]));
+            }
+            set {
+                this["SplitterDistancia"] = value;
+            }
+        }
     }
 }

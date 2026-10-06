@@ -24,7 +24,6 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
-            this.panelPrincipal = new System.Windows.Forms.Panel();
             this.panelResumen = new System.Windows.Forms.Panel();
             this.lblTituloResumen = new MetroFramework.Controls.MetroLabel();
             this.panelSemaforo = new System.Windows.Forms.Panel();
@@ -66,7 +65,6 @@
             this.btnExportarExcel = new System.Windows.Forms.Button();
             this.cbb_temporadas = new MetroFramework.Controls.MetroComboBox();
             this.btnCerrar = new System.Windows.Forms.Button();
-            this.panelPrincipal.SuspendLayout();
             this.panelResumen.SuspendLayout();
             this.panelSemaforo.SuspendLayout();
             this.panelTamanios.SuspendLayout();
@@ -84,18 +82,6 @@
             this.panelBotones.SuspendLayout();
             this.SuspendLayout();
             // 
-            // panelPrincipal
-            // 
-            this.panelPrincipal.Controls.Add(this.panelResumen);
-            this.panelPrincipal.Controls.Add(this.panelGrid);
-            this.panelPrincipal.Controls.Add(this.panelBotones);
-            this.panelPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelPrincipal.Location = new System.Drawing.Point(20, 60);
-            this.panelPrincipal.Name = "panelPrincipal";
-            this.panelPrincipal.Padding = new System.Windows.Forms.Padding(10);
-            this.panelPrincipal.Size = new System.Drawing.Size(1160, 685);
-            this.panelPrincipal.TabIndex = 0;
-            // 
             // panelResumen
             // 
             this.panelResumen.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(248)))), ((int)(((byte)(255)))));
@@ -108,9 +94,9 @@
             this.panelResumen.Controls.Add(this.lblTotal);
             this.panelResumen.Controls.Add(this.lblValorTotal);
             this.panelResumen.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelResumen.Location = new System.Drawing.Point(10, 10);
+            this.panelResumen.Location = new System.Drawing.Point(20, 60);
             this.panelResumen.Name = "panelResumen";
-            this.panelResumen.Size = new System.Drawing.Size(1140, 150);
+            this.panelResumen.Size = new System.Drawing.Size(1160, 150);
             this.panelResumen.TabIndex = 0;
             // 
             // lblTituloResumen
@@ -426,10 +412,10 @@
             // 
             this.panelGrid.Controls.Add(this.metroTabControl_grids);
             this.panelGrid.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelGrid.Location = new System.Drawing.Point(10, 10);
+            this.panelGrid.Location = new System.Drawing.Point(20, 210);
             this.panelGrid.Name = "panelGrid";
             this.panelGrid.Padding = new System.Windows.Forms.Padding(0, 5, 0, 5);
-            this.panelGrid.Size = new System.Drawing.Size(1140, 610);
+            this.panelGrid.Size = new System.Drawing.Size(1160, 548);
             this.panelGrid.TabIndex = 1;
             // 
             // metroTabControl_grids
@@ -437,11 +423,11 @@
             this.metroTabControl_grids.Controls.Add(this.tabPage1);
             this.metroTabControl_grids.Controls.Add(this.tabPage2);
             this.metroTabControl_grids.Controls.Add(this.tabPage3);
-            this.metroTabControl_grids.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.metroTabControl_grids.Location = new System.Drawing.Point(0, 156);
+            this.metroTabControl_grids.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.metroTabControl_grids.Location = new System.Drawing.Point(0, 5);
             this.metroTabControl_grids.Name = "metroTabControl_grids";
-            this.metroTabControl_grids.SelectedIndex = 0;
-            this.metroTabControl_grids.Size = new System.Drawing.Size(1140, 449);
+            this.metroTabControl_grids.SelectedIndex = 1;
+            this.metroTabControl_grids.Size = new System.Drawing.Size(1160, 538);
             this.metroTabControl_grids.TabIndex = 1;
             this.metroTabControl_grids.UseSelectable = true;
             // 
@@ -450,7 +436,7 @@
             this.tabPage1.Controls.Add(this.panel1);
             this.tabPage1.Location = new System.Drawing.Point(4, 38);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Size = new System.Drawing.Size(1132, 407);
+            this.tabPage1.Size = new System.Drawing.Size(1152, 496);
             this.tabPage1.TabIndex = 3;
             this.tabPage1.Text = "Entradas/Salidas General";
             // 
@@ -461,7 +447,7 @@
             this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(1132, 407);
+            this.panel1.Size = new System.Drawing.Size(1152, 496);
             this.panel1.TabIndex = 8;
             // 
             // gridDetalle
@@ -508,7 +494,7 @@
             this.gridDetalle.RowHeadersVisible = false;
             this.gridDetalle.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridDetalle.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridDetalle.Size = new System.Drawing.Size(1132, 407);
+            this.gridDetalle.Size = new System.Drawing.Size(1152, 496);
             this.gridDetalle.TabIndex = 1;
             // 
             // tabPage2
@@ -516,7 +502,7 @@
             this.tabPage2.Controls.Add(this.panel2);
             this.tabPage2.Location = new System.Drawing.Point(4, 38);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Size = new System.Drawing.Size(1132, 407);
+            this.tabPage2.Size = new System.Drawing.Size(1152, 496);
             this.tabPage2.TabIndex = 4;
             this.tabPage2.Text = "Resumen por Productor";
             // 
@@ -527,7 +513,7 @@
             this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel2.Location = new System.Drawing.Point(0, 0);
             this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(1132, 407);
+            this.panel2.Size = new System.Drawing.Size(1152, 496);
             this.panel2.TabIndex = 9;
             // 
             // grid_resumen
@@ -574,7 +560,7 @@
             this.grid_resumen.RowHeadersVisible = false;
             this.grid_resumen.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_resumen.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid_resumen.Size = new System.Drawing.Size(1132, 407);
+            this.grid_resumen.Size = new System.Drawing.Size(1152, 496);
             this.grid_resumen.TabIndex = 3;
             // 
             // tabPage3
@@ -651,10 +637,10 @@
             this.panelBotones.Controls.Add(this.cbb_temporadas);
             this.panelBotones.Controls.Add(this.btnCerrar);
             this.panelBotones.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panelBotones.Location = new System.Drawing.Point(10, 620);
+            this.panelBotones.Location = new System.Drawing.Point(20, 758);
             this.panelBotones.Name = "panelBotones";
             this.panelBotones.Padding = new System.Windows.Forms.Padding(10);
-            this.panelBotones.Size = new System.Drawing.Size(1140, 55);
+            this.panelBotones.Size = new System.Drawing.Size(1160, 55);
             this.panelBotones.TabIndex = 2;
             // 
             // btnExportarExcel
@@ -699,13 +685,14 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1200, 765);
-            this.Controls.Add(this.panelPrincipal);
+            this.ClientSize = new System.Drawing.Size(1200, 833);
+            this.Controls.Add(this.panelGrid);
+            this.Controls.Add(this.panelResumen);
+            this.Controls.Add(this.panelBotones);
             this.Name = "ReporteResumenFormNuevo";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "📊 Reporte Resumen de Inventario Cajones Industrial";
             this.Load += new System.EventHandler(this.ReporteResumenFormNuevo_Load);
-            this.panelPrincipal.ResumeLayout(false);
             this.panelResumen.ResumeLayout(false);
             this.panelResumen.PerformLayout();
             this.panelSemaforo.ResumeLayout(false);
@@ -731,8 +718,6 @@
         // ================================================================
         // 📌 DECLARACIÓN DE CONTROLES
         // ================================================================
-
-        private System.Windows.Forms.Panel panelPrincipal;
         private System.Windows.Forms.Panel panelResumen;
         private MetroFramework.Controls.MetroLabel lblTituloResumen;
         private System.Windows.Forms.Panel panelSemaforo;
