@@ -559,6 +559,7 @@
             this.Name = "EditarOrdenSalidaForm";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "✏️ Editar Orden de Salida";
+            this.Load += new System.EventHandler(this.EditarOrdenSalidaForm_Load);
             ((System.ComponentModel.ISupportInitialize)(this.nudPesoTaraUnidad)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradasDisponibles)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridDetalleOrden)).EndInit();

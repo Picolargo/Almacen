@@ -65,6 +65,12 @@ namespace Almacen
         private string productorVaciosSeleccionado = string.Empty;
         private string logoVaciosSeleccionado = string.Empty;
         private int cantidadDisponibleVaciosSeleccionada = 0;
+        // ================================================================
+        // RESPALDO DE SALDOS ORIGINALES (para descuento en vivo)
+        // ================================================================
+        private DataTable dtEntradasDisponiblesOS_Original;   // Respaldo de gridOrdenesSalida
+        private DataTable dtSalidaVaciosOriginal_Original;    // Respaldo de grid_salida_vacios
+
 
         // ================================================================
         // CONSTRUCTOR
@@ -91,6 +97,7 @@ namespace Almacen
             ConfigurarOrdenesSalida();
             CargarOrdenesSalidaRegistradas();
             CargarCatalogoLogosPicolargo();
+
 
             // ✅ Seleccionar pestaña de Entradas por defecto
             metroTabControl1.SelectedIndex = 0;
@@ -865,6 +872,7 @@ namespace Almacen
 
                     gridOrdenesSalida.DataSource = dtEntradasDisponiblesOS;
                     ConfigurarColumnasGridOrdenesSalida();
+                    dtEntradasDisponiblesOS_Original = dtEntradasDisponiblesOS.Copy();
                 }
                 else
                 {
@@ -1890,6 +1898,7 @@ namespace Almacen
             metroTabControl1.SelectedIndex = 0;
             AjustarAlturaPaneles(); // ✅ NUEVO
             CargarColumnasComboFiltro();
+            grid_ordenes_salida.ClearSelection();
         }
         private void AjustarAlturaPaneles()
         {
@@ -1969,6 +1978,7 @@ namespace Almacen
                     grid_salida_vacios.DataSource = dtSalidaVaciosOriginal;
                     ConfigurarColumnasGridSalidaVacios();
                     grid_salida_vacios.Columns[0].Visible = false;
+                    dtSalidaVaciosOriginal_Original = dtSalidaVaciosOriginal.Copy();
                 }
                 else
                 {
@@ -1979,6 +1989,121 @@ namespace Almacen
             {
                 MetroMessageBox.Show(this, $"Error al cargar salida de vacíos: {ex.Message}",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ================================================================
+        // RECALCULAR SALDOS EN VIVO (descuenta lo que está en el detalle)
+        // ================================================================
+        private void RecalcularSaldosEnVivo()
+        {
+            try
+            {
+                // ============================================================
+                // 1) RECALCULAR gridOrdenesSalida (PRODUCCION / VENTAS)
+                // ============================================================
+                if (dtEntradasDisponiblesOS_Original != null && dtEntradasDisponiblesOS != null)
+                {
+                    // 1a) Restaurar todos los saldos al valor original
+                    foreach (DataRow row in dtEntradasDisponiblesOS.Rows)
+                    {
+                        int idEntrada = Convert.ToInt32(row["id_entrada"]);
+
+                        // Buscar la fila en el respaldo
+                        DataRow[] origRows = dtEntradasDisponiblesOS_Original.Select($"id_entrada = {idEntrada}");
+                        if (origRows.Length > 0)
+                        {
+                            row["saldo_disponible"] = origRows[0]["saldo_disponible"];
+                        }
+                    }
+
+                    // 1b) Descontar lo que está en el detalle
+                    if (dtDetalleOrden != null)
+                    {
+                        foreach (DataRow dr in dtDetalleOrden.Rows)
+                        {
+                            // Solo descontar si NO es un vacío industrial
+                            bool esVacio = dr.Table.Columns.Contains("es_vacio_industrial") &&
+                                           dr["es_vacio_industrial"] != DBNull.Value &&
+                                           Convert.ToBoolean(dr["es_vacio_industrial"]);
+
+                            if (esVacio) continue;
+
+                            int idEntrada = Convert.ToInt32(dr["id_entrada"]);
+                            int cantidad = Convert.ToInt32(dr["cantidad_cajones"]);
+
+                            DataRow[] targetRows = dtEntradasDisponiblesOS.Select($"id_entrada = {idEntrada}");
+                            if (targetRows.Length > 0)
+                            {
+                                int saldoActual = targetRows[0]["saldo_disponible"] != DBNull.Value
+                                    ? Convert.ToInt32(targetRows[0]["saldo_disponible"]) : 0;
+
+                                int nuevoSaldo = Math.Max(0, saldoActual - cantidad);
+                                targetRows[0]["saldo_disponible"] = nuevoSaldo;
+                            }
+                        }
+                    }
+
+                    // 1c) Refrescar el grid (sin reasignar DataSource, solo Refresh)
+                    gridOrdenesSalida.Refresh();
+                }
+
+                // ============================================================
+                // 2) RECALCULAR grid_salida_vacios (VACÍOS AJENOS)
+                // ============================================================
+                if (dtSalidaVaciosOriginal_Original != null && dtSalidaVaciosOriginal != null)
+                {
+                    // 2a) Restaurar todos los saldos al valor original
+                    foreach (DataRow row in dtSalidaVaciosOriginal.Rows)
+                    {
+                        int idProductor = Convert.ToInt32(row["id_productor"]);
+                        string logo = row["logo"]?.ToString() ?? "";
+
+                        DataRow[] origRows = dtSalidaVaciosOriginal_Original.Select(
+                            $"id_productor = {idProductor} AND logo = '{logo.Replace("'", "''")}'");
+
+                        if (origRows.Length > 0)
+                        {
+                            row["cajones_disponibles"] = origRows[0]["cajones_disponibles"];
+                        }
+                    }
+
+                    // 2b) Descontar lo que está en el detalle
+                    if (dtDetalleOrden != null)
+                    {
+                        foreach (DataRow dr in dtDetalleOrden.Rows)
+                        {
+                            // Solo descontar si ES un vacío industrial
+                            bool esVacio = dr.Table.Columns.Contains("es_vacio_industrial") &&
+                                           dr["es_vacio_industrial"] != DBNull.Value &&
+                                           Convert.ToBoolean(dr["es_vacio_industrial"]);
+
+                            if (!esVacio) continue;
+
+                            int idProductor = Convert.ToInt32(dr["id_productor"]);
+                            string logo = dr["logo"]?.ToString() ?? "";
+                            int cantidad = Convert.ToInt32(dr["cantidad_cajones"]);
+
+                            DataRow[] targetRows = dtSalidaVaciosOriginal.Select(
+                                $"id_productor = {idProductor} AND logo = '{logo.Replace("'", "''")}'");
+
+                            if (targetRows.Length > 0)
+                            {
+                                int saldoActual = targetRows[0]["cajones_disponibles"] != DBNull.Value
+                                    ? Convert.ToInt32(targetRows[0]["cajones_disponibles"]) : 0;
+
+                                int nuevoSaldo = Math.Max(0, saldoActual - cantidad);
+                                targetRows[0]["cajones_disponibles"] = nuevoSaldo;
+                            }
+                        }
+                    }
+
+                    // 2c) Refrescar el grid
+                    grid_salida_vacios.Refresh();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al recalcular saldos en vivo: {ex.Message}");
             }
         }
 
@@ -2942,52 +3067,70 @@ namespace Almacen
         // ================================================================
         private void radioSalidaProduccion_CheckedChanged(object sender, EventArgs e)
         {
-            if (radioSalidaProduccion.Checked)
+            if (!radioSalidaProduccion.Checked) return;   // ✅ Solo actuar al marcar
+
+            if (!ConfirmarCambioDeModo())
             {
-                // Mostrar campos de producción
-                lblEntregadoA.Visible = true;
-                txtEntregadoA.Visible = true;
-                lblAreaDestino.Visible = true;
-                cmbAreaDestino.Visible = true;
-                // Ocultar campos de ventas
-                lblVendidoA.Visible = false;
-                txtVendidoA.Visible = false;
-                lblPesoBrutoOS.Visible = false;
-                txtPesoBrutoOS.Visible = false;
-                lblPesoTaraUnidadOS.Visible = false;
-                nudPesoTaraUnidadOS.Visible = false;
-                lbl_logo.Visible = false;
-                MultiColumnCbLogoSegundo.Visible = false;
-                cbProductorSalida.Visible = false;
-                gridDetalleOrden.Visible = true;
-                lblEntregadoA.Text = "Entregado a:*";
-                ActualizarTotalesOS();
+                // El usuario canceló → revertir la selección
+                // (volver al radio que estaba antes)
+                // Esto se maneja solo si el usuario no puede cancelar;
+                // si quieres revertir, necesitas guardar el estado anterior.
+                return;
             }
+            ResetearControlesOrdenSalida();
+            // Mostrar campos de producción
+            lblEntregadoA.Visible = true;
+            txtEntregadoA.Visible = true;
+            lblAreaDestino.Visible = true;
+            cmbAreaDestino.Visible = true;
+            // Ocultar campos de ventas
+            lblVendidoA.Visible = false;
+            txtVendidoA.Visible = false;
+            lblPesoBrutoOS.Visible = false;
+            txtPesoBrutoOS.Visible = false;
+            lblPesoTaraUnidadOS.Visible = false;
+            nudPesoTaraUnidadOS.Visible = false;
+            lbl_logo.Visible = false;
+            MultiColumnCbLogoSegundo.Visible = false;
+            cbProductorSalida.Visible = false;
+            gridDetalleOrden.Visible = true;
+            lblEntregadoA.Text = "Entregado a:*";
+            ActualizarTotalesOS();
+
+            // ✅ Restaurar cualquier label que se haya modificado
+            lblPesoTaraUnidadOS.Text = "Peso tara unidad (kg):";
+            nudPesoTaraUnidadOS.DecimalPlaces = 2;
+            nudPesoTaraUnidadOS.Minimum = 1;
+            nudPesoTaraUnidadOS.Maximum = 9999;
+            if (nudPesoTaraUnidadOS.Value == 0)
+                nudPesoTaraUnidadOS.Value = 70;
         }
 
         private void radioSalidaVentas_CheckedChanged(object sender, EventArgs e)
         {
-            if (radioSalidaVentas.Checked)
-            {
-                lbl_logo.Visible = false;
-                MultiColumnCbLogoSegundo.Visible = false;
-                lblEntregadoA.Visible = false;
-                cbProductorSalida.Visible = false;
-                txtEntregadoA.Visible = false;
-                lblAreaDestino.Visible = false;
-                cmbAreaDestino.Visible = false;
-                // Mostrar campos de ventas
-                lblVendidoA.Visible = true;
-                txtVendidoA.Visible = true;
-                lblPesoBrutoOS.Visible = true;
-                txtPesoBrutoOS.Visible = true;
-                lblPesoTaraUnidadOS.Visible = true;
-                nudPesoTaraUnidadOS.Visible = true;
-                nudPesoTaraUnidadOS.Value = 70;
-                gridDetalleOrden.Visible = true;
-                lblPesoTaraUnidadOS.Text = "Peso tara unidad (kg):";
-                ActualizarTotalesOS();
-            }
+            if (!radioSalidaVentas.Checked) return;
+
+            if (!ConfirmarCambioDeModo())
+                return;
+            ResetearControlesOrdenSalida();
+            lbl_logo.Visible = false;
+            MultiColumnCbLogoSegundo.Visible = false;
+            lblEntregadoA.Visible = false;
+            cbProductorSalida.Visible = false;
+            txtEntregadoA.Visible = false;
+            lblAreaDestino.Visible = false;
+            cmbAreaDestino.Visible = false;
+            // Mostrar campos de ventas
+            lblVendidoA.Visible = true;
+            txtVendidoA.Visible = true;
+            lblPesoBrutoOS.Visible = true;
+            txtPesoBrutoOS.Visible = true;
+            lblPesoTaraUnidadOS.Visible = true;
+            nudPesoTaraUnidadOS.Visible = true;
+            nudPesoTaraUnidadOS.Value = 70;
+            gridDetalleOrden.Visible = true;
+            lblPesoTaraUnidadOS.Text = "Peso tara unidad (kg):";
+            ActualizarTotalesOS();
         }
 
         private void AgregarLoteVacios()
@@ -3099,10 +3242,18 @@ namespace Almacen
 
             ActualizarTotalesOS();
             ActualizarVisibilidadBotonesOS();
+            RecalcularSaldosEnVivo();
         }
 
         private int MostrarInputBoxCantidadVacios(int maximo, string productor, string logo)
         {
+            if (maximo <= 0)
+            {
+                MetroMessageBox.Show(this,
+                    $"⚠️ Ya no hay cajones vacíos disponibles para {productor} / {logo}.",
+                    "Sin saldo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 0;
+            }
             using (var form = new MetroFramework.Forms.MetroForm())
             {
                 form.Text = "Cantidad de Cajones Vacíos a Entregar";
@@ -3359,7 +3510,8 @@ namespace Almacen
                 ActualizarTotalesOS();
                 ActualizarVisibilidadBotonesOS();
 
-                CargarEntradasDisponiblesOS();
+                //CargarEntradasDisponiblesOS();
+                RecalcularSaldosEnVivo();
             }
             catch (Exception ex)
             {
@@ -3373,6 +3525,13 @@ namespace Almacen
         // ================================================================
         private int MostrarInputBoxCantidadOS(int maximo, string lote, string semaforo, decimal costo, DateTime fechaEntrada)
         {
+            if (maximo <= 0)
+            {
+                MetroMessageBox.Show(this,
+                    $"⚠️ El lote {lote} ya no tiene cajones disponibles para asignar.",
+                    "Sin saldo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 0;
+            }
             using (var form = new MetroFramework.Forms.MetroForm())
             {
                 form.Text = "Cantidad de Cajones";
@@ -3545,8 +3704,9 @@ namespace Almacen
                     gridDetalleOrden.DataSource = dtDetalleOrden;
                     ActualizarTotalesOS();
                     ActualizarVisibilidadBotonesOS();
-                    CargarEntradasDisponiblesOS();
+                    //CargarEntradasDisponiblesOS();
                 }
+                RecalcularSaldosEnVivo();
             }
             catch (Exception ex)
             {
@@ -3834,6 +3994,7 @@ namespace Almacen
 
                 CargarCatalogoLogosPicolargo();
                 LimpiarCamposOS();
+                RecalcularSaldosEnVivo();
             }
             catch (Exception ex)
             {
@@ -4211,6 +4372,7 @@ namespace Almacen
                         //txtFolioOS.Text = GenerarFolioOS();
                         CargarEntradasDisponiblesOS();
                         CargarEntradas();
+                        CargarSalidaVacios();
                         // 🆕 Refrescar el grid de órdenes registradas
                         CargarOrdenesSalidaRegistradas();
                     }
@@ -4586,7 +4748,9 @@ namespace Almacen
             lblEntregadoA.Text = "Entregado a:*";
 
             CargarEntradasDisponiblesOS();
+            CargarSalidaVacios();              // ✅ NUEVO: recargar vacíos también
             ActualizarVisibilidadBotonesOS();
+            RecalcularSaldosEnVivo();          // ✅ NUEVO: por si acaso
         }
 
         // ================================================================
@@ -4782,6 +4946,7 @@ namespace Almacen
                     dtOrdenesSalidaRegistradasOriginal = dt;   // ✅ GUARDAR COPIA
                     grid_ordenes_salida.DataSource = dt;
                     ConfigurarColumnasGridOrdenesRegistradas();
+                    grid_ordenes_salida.ClearSelection();
                 }
                 else
                 {
@@ -4872,9 +5037,7 @@ namespace Almacen
             grid_ordenes_salida.MultiSelect = false;
         }
 
-        // ================================================================
-        // BÚSQUEDA / FILTRADO GLOBAL POR PESTAÑA ACTIVA
-        // ================================================================
+
         // ================================================================
         // BÚSQUEDA / FILTRADO GLOBAL POR PESTAÑA ACTIVA
         // ================================================================
@@ -5111,34 +5274,36 @@ namespace Almacen
 
         private void radioSalidaVacios_CheckedChanged(object sender, EventArgs e)
         {
-            if (radioSalidaVaciosAjenos.Checked)
-            {
-                // Ocultar campos de producción y ventas
-                lblEntregadoA.Visible = true;
-                txtEntregadoA.Visible = true;
-                lblAreaDestino.Visible = false;
-                cmbAreaDestino.Visible = false;
-                lblVendidoA.Visible = false;
-                txtVendidoA.Visible = false;
-                lblPesoBrutoOS.Visible = false;
-                txtPesoBrutoOS.Visible = false;
-                lblPesoTaraUnidadOS.Visible = false;
-                nudPesoTaraUnidadOS.Visible = false;
-                MultiColumnCbLogoSegundo.Visible = false;
-                lbl_logo.Visible = false;
-                gridDetalleOrden.Visible = true;
-                // Cambiar título del campo Entregado a:
-                lblEntregadoA.Text = "Productor:";
-                cbProductorSalida.Visible = false;
-                btnAgregarLoteOS.Visible = true;
+            if (!radioSalidaVaciosAjenos.Checked) return;
 
-                // Ir a la pestaña Salida Vacíos
-                tab_grids.SelectedIndex = 4;
-                CargarSalidaVacios();
+            if (!ConfirmarCambioDeModo())
+                return;
+            ResetearControlesOrdenSalida();
+            // Ocultar campos de producción y ventas
+            lblEntregadoA.Visible = true;
+            txtEntregadoA.Visible = true;
+            lblAreaDestino.Visible = false;
+            cmbAreaDestino.Visible = false;
+            lblVendidoA.Visible = false;
+            txtVendidoA.Visible = false;
+            lblPesoBrutoOS.Visible = false;
+            txtPesoBrutoOS.Visible = false;
+            lblPesoTaraUnidadOS.Visible = false;
+            nudPesoTaraUnidadOS.Visible = false;
+            MultiColumnCbLogoSegundo.Visible = false;
+            lbl_logo.Visible = false;
+            gridDetalleOrden.Visible = true;
+            // Cambiar título del campo Entregado a:
+            lblEntregadoA.Text = "Productor:";
+            cbProductorSalida.Visible = false;
+            btnAgregarLoteOS.Visible = true;
 
-                // Refrescar visibilidad de botones
-                ActualizarTotalesOS();
-            }
+            // Ir a la pestaña Salida Vacíos
+            tab_grids.SelectedIndex = 4;
+            CargarSalidaVacios();
+
+            // Refrescar visibilidad de botones
+            ActualizarTotalesOS();
         }
 
         private void btn_ver_reporte_vacios_Click(object sender, EventArgs e)
@@ -5150,65 +5315,92 @@ namespace Almacen
                 CargarSalidaVacios();
             }
         }
+        // ================================================================
+        // RESET VISUAL DE CONTROLES DE ORDEN DE SALIDA
+        // ================================================================
+        private void ResetearControlesOrdenSalida()
+        {
+            // Labels / controles generales
+            lblEntregadoA.Text = "Entregado a:*";
+            txtEntregadoA.ReadOnly = false;
+
+            lblPesoTaraUnidadOS.Text = "Peso tara unidad (kg):";
+            nudPesoTaraUnidadOS.DecimalPlaces = 2;
+            nudPesoTaraUnidadOS.Minimum = 1;
+            nudPesoTaraUnidadOS.Maximum = 9999;
+            if (nudPesoTaraUnidadOS.Value < 1)
+                nudPesoTaraUnidadOS.Value = 70;
+
+            // Visibilidad base
+            gridDetalleOrden.Visible = true;
+            btnAgregarLoteOS.Visible = true;
+            btnEliminarLoteOS.Visible = true;
+
+            lbl_logo.Visible = false;
+            MultiColumnCbLogoSegundo.Visible = false;
+
+            cbProductorSalida.Visible = false;
+
+            lbl_chofer.Visible = false;
+            cmbChoferSalida.Visible = false;
+
+            lblTotalCajonesOS.Visible = true;
+            lblTotalPesoOS.Visible = true;
+            lblPesoTaraTotalOS.Visible = false;
+            lblPesoNetoOS.Visible = false;
+        }
 
         private void radioSalidaVaciosPicolargo_CheckedChanged(object sender, EventArgs e)
         {
-            if (radioSalidaVaciosPicolargo.Checked)
-            {
-                // Mostrar controles específicos
-                lbl_logo.Visible = true;
-                MultiColumnCbLogoSegundo.Visible = true;
-                cbProductorSalida.Visible = true;
+            if (!radioSalidaVaciosPicolargo.Checked) return;
 
-                // Reutilizar el NumericUpDown para cantidad
-                lblPesoTaraUnidadOS.Text = "Cajones a retirar:";
-                lblPesoTaraUnidadOS.Visible = true;
-                nudPesoTaraUnidadOS.Visible = true;
-                nudPesoTaraUnidadOS.DecimalPlaces = 0;
-                nudPesoTaraUnidadOS.Minimum = 0;
-                nudPesoTaraUnidadOS.Value = 0;
+            if (!ConfirmarCambioDeModo())
+                return;
+            ResetearControlesOrdenSalida();
+            // Mostrar controles específicos
+            lbl_logo.Visible = true;
+            MultiColumnCbLogoSegundo.Visible = true;
+            cbProductorSalida.Visible = true;
 
-                // Mostrar chofer
-                lbl_chofer.Visible = true;
-                cmbChoferSalida.Visible = true;
-                cmbChoferSalida.Enabled = true;
+            // Reutilizar el NumericUpDown para cantidad
+            lblPesoTaraUnidadOS.Text = "Cajones a retirar:";
+            lblPesoTaraUnidadOS.Visible = true;
+            nudPesoTaraUnidadOS.Visible = true;
+            nudPesoTaraUnidadOS.DecimalPlaces = 0;
+            nudPesoTaraUnidadOS.Minimum = 0;
+            nudPesoTaraUnidadOS.Value = 0;
 
-                // Ocultar controles que no aplican
-                lblEntregadoA.Text = "Productor:";
-                lblEntregadoA.Visible = true;
-                txtEntregadoA.Visible = false;
-                lblAreaDestino.Visible = false;
-                cmbAreaDestino.Visible = false;
-                lblVendidoA.Visible = false;
-                txtVendidoA.Visible = false;
-                lblPesoBrutoOS.Visible = false;
-                txtPesoBrutoOS.Visible = false;
-                btnAgregarLoteOS.Visible = false;
-                gridDetalleOrden.Visible = false;
-                lblTotalCajonesOS.Visible = false;
-                lblTotalPesoOS.Visible = false;
-                lblPesoTaraTotalOS.Visible = false;
-                lblPesoNetoOS.Visible = false;
+            // Mostrar chofer
+            lbl_chofer.Visible = true;
+            cmbChoferSalida.Visible = true;
+            cmbChoferSalida.Enabled = true;
 
-                // Habilitar controles comunes
-                txtFolioOS.Enabled = true;
-                dtpFechaSalidaOS.Enabled = true;
-                txtObservacionesOS.Enabled = true;
-                btnGuardarOS.Enabled = true;
-                cmbChoferSalida.Enabled = true;
+            // Ocultar controles que no aplican
+            lblEntregadoA.Text = "Productor:";
+            lblEntregadoA.Visible = true;
+            txtEntregadoA.Visible = false;
+            lblAreaDestino.Visible = false;
+            cmbAreaDestino.Visible = false;
+            lblVendidoA.Visible = false;
+            txtVendidoA.Visible = false;
+            lblPesoBrutoOS.Visible = false;
+            txtPesoBrutoOS.Visible = false;
+            btnAgregarLoteOS.Visible = false;
+            gridDetalleOrden.Visible = false;
+            lblTotalCajonesOS.Visible = false;
+            lblTotalPesoOS.Visible = false;
+            lblPesoTaraTotalOS.Visible = false;
+            lblPesoNetoOS.Visible = false;
 
-                // Recargar el combo de logos Picolargo
-                CargarCatalogoLogosPicolargo();
-            }
-            else
-            {
-                // Restaurar el label original
-                lblPesoTaraUnidadOS.Text = "Peso tara unidad (kg):";
-                nudPesoTaraUnidadOS.DecimalPlaces = 2;
-                nudPesoTaraUnidadOS.Minimum = 1;
-                nudPesoTaraUnidadOS.Maximum = 9999;
-                nudPesoTaraUnidadOS.Value = 70;
-            }
+            // Habilitar controles comunes
+            txtFolioOS.Enabled = true;
+            dtpFechaSalidaOS.Enabled = true;
+            txtObservacionesOS.Enabled = true;
+            btnGuardarOS.Enabled = true;
+            cmbChoferSalida.Enabled = true;
+
+            // Recargar el combo de logos Picolargo
+            CargarCatalogoLogosPicolargo();
         }
 
         /// <summary>
@@ -5317,6 +5509,7 @@ namespace Almacen
             {
                 MetroMessageBox.Show(this, "Seleccione una orden de salida en el grid.",
                     "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                tab_grids.SelectedIndex = 3; // Cambiar a la pestaña de Órdenes de Salida
                 return;
             }
 
@@ -5589,6 +5782,372 @@ namespace Almacen
 
             // ✅ 3) Forzar refresco
             grid.Refresh();
+        }
+
+        // ================================================================
+        // VER SALIDAS DE VACÍOS (AJENOS Y PICOLARGO) - Editar / Eliminar
+        // ================================================================
+
+        private void btn_ver_salidas_vacios_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var frm = new SalidasVaciosRegistradasForm(
+                    idUsuarioActual,
+                    nombreUsuarioActual,
+                    connectionString))
+                {
+                    frm.ShowDialog(this);
+
+                    // ✅ Refrescar los datos locales del formulario de MP
+                    CargarCatalogoLogosPicolargo();
+                    CargarSalidaVacios();
+                    CargarOrdenesSalidaRegistradas();
+
+                    // ✅ Refrescar el grid de Adeudos Industrial en Form1
+                    Form owner = this.Owner;
+                    while (owner != null)
+                    {
+                        if (owner is Form1 form1 && !form1.IsDisposed)
+                        {
+                            form1.RecargarAdeudosIndustrial();
+                            break;
+                        }
+                        owner = owner.Owner;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this,
+                    $"Error al abrir el reporte de salidas de vacíos: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ================================================================
+        // EXPORTAR GRID A EXCEL (genérico)
+        // ================================================================
+        private void ExportarGridAExcel(DataGridView grid, string nombreArchivo, string titulo)
+        {
+            try
+            {
+                // ✅ 1. VALIDAR QUE HAYA DATOS
+                if (grid == null || grid.Rows.Count == 0)
+                {
+                    MetroMessageBox.Show(this, "No hay datos para exportar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // ✅ 2. DIÁLOGO PARA GUARDAR
+                SaveFileDialog saveFileDialog = new SaveFileDialog
+                {
+                    Filter = "Libro de Excel|*.xlsx",
+                    Title = $"Exportar {titulo}",
+                    FileName = $"{nombreArchivo}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx"
+                };
+
+                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                ExcelPackage.License.SetNonCommercialPersonal("AlmacenExport");
+
+                using (var package = new ExcelPackage())
+                {
+                    var worksheet = package.Workbook.Worksheets.Add("Reporte");
+
+                    // ===== TÍTULO =====
+                    worksheet.Cells["A1"].Value = $"📊 {titulo}";
+                    worksheet.Cells["A1:F1"].Merge = true;
+                    worksheet.Cells["A1"].Style.Font.Size = 16;
+                    worksheet.Cells["A1"].Style.Font.Bold = true;
+                    worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                    worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                    worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Row(1).Height = 35;
+
+                    // ===== SUBTÍTULO =====
+                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nombreUsuarioActual}";
+                    worksheet.Cells["A2:F2"].Merge = true;
+                    worksheet.Cells["A2"].Style.Font.Size = 10;
+                    worksheet.Cells["A2"].Style.Font.Italic = true;
+                    worksheet.Row(2).Height = 20;
+
+                    // ===== OBTENER COLUMNAS VISIBLES =====
+                    var columnasVisibles = new List<DataGridViewColumn>();
+                    foreach (DataGridViewColumn col in grid.Columns)
+                    {
+                        if (col.Visible)
+                            columnasVisibles.Add(col);
+                    }
+
+                    if (columnasVisibles.Count == 0)
+                    {
+                        MetroMessageBox.Show(this, "No hay columnas visibles para exportar.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    // ===== ENCABEZADOS =====
+                    int rowHeader = 4;
+                    for (int i = 0; i < columnasVisibles.Count; i++)
+                    {
+                        var cell = worksheet.Cells[rowHeader, i + 1];
+                        cell.Value = columnasVisibles[i].HeaderText;
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.Size = 11;
+                        cell.Style.Font.Color.SetColor(Color.White);
+                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        cell.Style.WrapText = true;
+                    }
+                    worksheet.Row(rowHeader).Height = 30;
+
+                    // ===== DATOS =====
+                    DataTable dt = null;
+                    if (grid.DataSource is DataTable dataTable)
+                        dt = dataTable;
+                    else if (grid.DataSource is DataView dataView)
+                        dt = dataView.ToTable();
+                    else if (grid.DataSource is BindingSource bs && bs.DataSource is DataTable bsTable)
+                        dt = bsTable;
+
+                    if (dt == null || dt.Rows.Count == 0)
+                    {
+                        MetroMessageBox.Show(this, "No se pudieron obtener los datos del grid.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    int rowData = rowHeader + 1;
+
+                    foreach (DataRow dataRow in dt.Rows)
+                    {
+                        for (int i = 0; i < columnasVisibles.Count; i++)
+                        {
+                            var cell = worksheet.Cells[rowData, i + 1];
+
+                            string propertyName = columnasVisibles[i].DataPropertyName;
+                            if (string.IsNullOrEmpty(propertyName))
+                                propertyName = columnasVisibles[i].Name;
+
+                            object valor = null;
+
+                            if (dt.Columns.Contains(propertyName))
+                                valor = dataRow[propertyName];
+                            else if (dt.Columns.Contains(columnasVisibles[i].Name))
+                                valor = dataRow[columnasVisibles[i].Name];
+
+                            // ===== FORMATEAR Y ESCRIBIR =====
+                            if (valor == null || valor == DBNull.Value)
+                            {
+                                cell.Value = "";
+                            }
+                            else if (valor is int intVal)
+                            {
+                                cell.Value = intVal;
+                                cell.Style.Numberformat.Format = "#,##0";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (valor is long longVal)
+                            {
+                                cell.Value = longVal;
+                                cell.Style.Numberformat.Format = "#,##0";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (valor is decimal decVal)
+                            {
+                                cell.Value = decVal;
+                                cell.Style.Numberformat.Format = "#,##0.00";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (valor is double dblVal)
+                            {
+                                cell.Value = dblVal;
+                                cell.Style.Numberformat.Format = "#,##0.00";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (valor is DateTime fecha)
+                            {
+                                cell.Value = fecha;
+                                cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else
+                            {
+                                cell.Value = valor.ToString();
+
+                                if (i == 0)
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                                else
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        }
+
+                        // ✅ RESALTAR FILA DE TOTALES
+                        string primerValor = dataRow[0]?.ToString() ?? "";
+                        if (primerValor.Contains("TOTAL GENERAL") || primerValor.Contains("Total:"))
+                        {
+                            for (int i = 0; i < columnasVisibles.Count; i++)
+                            {
+                                var cell = worksheet.Cells[rowData, i + 1];
+                                cell.Style.Font.Bold = true;
+                                cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+                                cell.Style.Font.Color.SetColor(Color.DarkBlue);
+                            }
+                        }
+
+                        rowData++;
+                    }
+
+                    // ===== AJUSTAR COLUMNAS Y CONGELAR ENCABEZADO =====
+                    worksheet.Cells.AutoFitColumns();
+                    worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                    // ===== FIRMA =====
+                    int rowFirma = rowData + 2;
+                    worksheet.Cells[$"A{rowFirma}"].Value = $"Generado por: {nombreUsuarioActual} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                    worksheet.Cells[$"A{rowFirma}:F{rowFirma}"].Merge = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Italic = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Size = 9;
+
+                    package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                }
+
+                MetroMessageBox.Show(this, $"✅ {titulo} exportado correctamente a Excel.",
+                    "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ================================================================
+        // EXPORTAR A EXCEL EL GRID DE LA PESTAÑA ACTIVA
+        // ================================================================
+        private void btnExportarExcel_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (tab_grids.SelectedIndex < 0)
+                {
+                    MetroMessageBox.Show(this, "Seleccione una pestaña válida para exportar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                switch (tab_grids.SelectedIndex)
+                {
+                    // ===== PESTAÑA 0: ENTRADAS =====
+                    case 0:
+                        if (gridEntradas.Rows.Count == 0)
+                        {
+                            MetroMessageBox.Show(this, "No hay datos en 'Entradas' para exportar.",
+                                "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return;
+                        }
+                        ExportarGridAExcel(gridEntradas, "Entradas_MP", "Entradas de Materia Prima");
+                        break;
+
+                    // ===== PESTAÑA 1: SALIDA MERMA =====
+                    case 1:
+                        if (gridSalidasMerma.Rows.Count == 0)
+                        {
+                            MetroMessageBox.Show(this, "No hay datos en 'Salida Merma' para exportar.",
+                                "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return;
+                        }
+                        ExportarGridAExcel(gridSalidasMerma, "Salidas_Merma", "Salidas de Merma");
+                        break;
+
+                    // ===== PESTAÑA 2: CONSULTA DE ÓRDENES (lotes disponibles) =====
+                    case 2:
+                        if (gridOrdenesSalida.Rows.Count == 0)
+                        {
+                            MetroMessageBox.Show(this, "No hay datos en 'Consulta de Órdenes' para exportar.",
+                                "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return;
+                        }
+                        ExportarGridAExcel(gridOrdenesSalida, "Lotes_Disponibles", "Lotes Disponibles para Salida");
+                        break;
+
+                    // ===== PESTAÑA 3: ÓRDENES DE SALIDA REGISTRADAS =====
+                    case 3:
+                        if (grid_ordenes_salida.Rows.Count == 0)
+                        {
+                            MetroMessageBox.Show(this, "No hay datos en 'Órdenes de Salida' para exportar.",
+                                "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return;
+                        }
+                        ExportarGridAExcel(grid_ordenes_salida, "Ordenes_Salida_Registradas", "Órdenes de Salida Registradas");
+                        break;
+
+                    // ===== PESTAÑA 4: SALIDA VACÍOS AJENOS =====
+                    case 4:
+                        if (grid_salida_vacios.Rows.Count == 0)
+                        {
+                            MetroMessageBox.Show(this, "No hay datos en 'Salida Vacíos Ajenos' para exportar.",
+                                "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return;
+                        }
+                        ExportarGridAExcel(grid_salida_vacios, "Salida_Vacios_Ajenos", "Saldo de Vacíos Ajenos");
+                        break;
+
+                    default:
+                        MetroMessageBox.Show(this, "Seleccione una pestaña válida para exportar.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ================================================================
+        // CONFIRMAR CAMBIO DE MODO (PRODUCCION / VENTAS / VACIOS)
+        // ================================================================
+        /// <summary>
+        /// Si hay detalle en la orden, pregunta al usuario si desea limpiarlo
+        /// antes de cambiar de modo. Devuelve true si el usuario acepta.
+        /// </summary>
+        private bool ConfirmarCambioDeModo()
+        {
+            if (dtDetalleOrden == null || dtDetalleOrden.Rows.Count == 0)
+                return true; // No hay nada que limpiar
+
+            var result = MetroMessageBox.Show(this,
+                "⚠️ Ya tiene lotes agregados al detalle.\n\n" +
+                "Si cambia de tipo de salida, el detalle se limpiará y los saldos " +
+                "en vivo se restaurarán.\n\n" +
+                "¿Desea continuar?",
+                "Cambiar tipo de salida",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (result != DialogResult.Yes)
+                return false;
+
+            // Limpiar detalle
+            dtDetalleOrden.Rows.Clear();
+            gridDetalleOrden.DataSource = dtDetalleOrden;
+            ActualizarTotalesOS();
+            ActualizarVisibilidadBotonesOS();
+
+            // Restaurar saldos en vivo
+            RecalcularSaldosEnVivo();
+
+            return true;
         }
     }
 }

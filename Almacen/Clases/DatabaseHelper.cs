@@ -917,5 +917,9 @@ namespace Almacen
                 return $"Error: {ex.Message}";
             }
         }
+        public string GetConnectionString()
+        {
+            return connectionString;
+        }
     }
 }

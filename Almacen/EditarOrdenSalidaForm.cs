@@ -25,6 +25,9 @@ namespace Almacen
         private DataTable dtDetalleOrden;
         private DataTable dtEntradasDisponiblesOS;
 
+        // Respaldo del saldo original de los lotes disponibles
+        private DataTable dtEntradasDisponiblesOS_Original;
+
         // Snapshot para calcular reversiones al guardar
         private int totalCajonesOriginal = 0;
         private decimal pesoNetoOriginal = 0;
@@ -182,6 +185,7 @@ namespace Almacen
 
                 // 7) Totales
                 ActualizarTotales();
+                RecalcularSaldosEnVivo();
             }
             catch (Exception ex)
             {
@@ -325,8 +329,73 @@ namespace Almacen
             dtEntradasDisponiblesOS = dbHelper.ExecuteSelectQuery(query);
             gridEntradasDisponibles.DataSource = dtEntradasDisponiblesOS;
             ConfigurarColumnasDisponibles();
+            if (dtEntradasDisponiblesOS != null)
+                dtEntradasDisponiblesOS_Original = dtEntradasDisponiblesOS.Copy();
         }
+        // ================================================================
+        // RECALCULAR SALDOS EN VIVO
+        // ================================================================
+        /// <summary>
+        /// Restaura los saldos originales y descuenta lo que está en el detalle.
+        /// Se llama al agregar/eliminar lotes para que el usuario vea el saldo real.
+        /// </summary>
+        private void RecalcularSaldosEnVivo()
+        {
+            try
+            {
+                if (dtEntradasDisponiblesOS_Original == null || dtEntradasDisponiblesOS == null)
+                    return;
 
+                // 1) Crear diccionario id_entrada → saldo_disponible original
+                var dictOriginal = new Dictionary<int, int>();
+                foreach (DataRow row in dtEntradasDisponiblesOS_Original.Rows)
+                {
+                    int id = Convert.ToInt32(row["id_entrada"]);
+                    int saldo = row["saldo_disponible"] != DBNull.Value
+                        ? Convert.ToInt32(row["saldo_disponible"]) : 0;
+                    dictOriginal[id] = saldo;
+                }
+
+                // 2) Acumular descuentos por id_entrada desde el detalle
+                var descuentos = new Dictionary<int, int>();
+                if (dtDetalleOrden != null)
+                {
+                    foreach (DataRow dr in dtDetalleOrden.Rows)
+                    {
+                        // Solo contar filas que tengan id_entrada (evita filas de vacíos, que no aplican aquí)
+                        if (!dr.Table.Columns.Contains("id_entrada")) continue;
+                        if (dr["id_entrada"] == DBNull.Value) continue;
+
+                        int id = Convert.ToInt32(dr["id_entrada"]);
+                        if (id <= 0) continue; // Los vacíos usan id_entrada = 0
+
+                        int cant = dr["cantidad_cajones"] != DBNull.Value
+                            ? Convert.ToInt32(dr["cantidad_cajones"]) : 0;
+
+                        if (descuentos.ContainsKey(id))
+                            descuentos[id] += cant;
+                        else
+                            descuentos[id] = cant;
+                    }
+                }
+
+                // 3) Aplicar en una sola pasada
+                foreach (DataRow row in dtEntradasDisponiblesOS.Rows)
+                {
+                    int id = Convert.ToInt32(row["id_entrada"]);
+                    int original = dictOriginal.ContainsKey(id) ? dictOriginal[id] : 0;
+                    int desc = descuentos.ContainsKey(id) ? descuentos[id] : 0;
+                    row["saldo_disponible"] = Math.Max(0, original - desc);
+                }
+
+                // 4) Refrescar el grid
+                gridEntradasDisponibles.Refresh();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al recalcular saldos en vivo: {ex.Message}");
+            }
+        }
         private void ConfigurarColumnasDisponibles()
         {
             gridEntradasDisponibles.Columns.Clear();
@@ -414,6 +483,7 @@ namespace Almacen
 
             gridDetalleOrden.DataSource = dtDetalleOrden;
             ActualizarTotales();
+            RecalcularSaldosEnVivo();
         }
 
         private void btnEliminarLote_Click(object sender, EventArgs e)
@@ -434,6 +504,7 @@ namespace Almacen
             {
                 dtDetalleOrden.Rows.RemoveAt(idx);
                 ActualizarTotales();
+                RecalcularSaldosEnVivo();
             }
         }
 
@@ -742,6 +813,11 @@ namespace Almacen
         {
             this.DialogResult = DialogResult.Cancel;
             this.Close();
+        }
+
+        private void EditarOrdenSalidaForm_Load(object sender, EventArgs e)
+        {
+            gridEntradasDisponibles.Columns[0].Visible = false;
         }
     }
 }

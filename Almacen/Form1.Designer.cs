@@ -42,15 +42,15 @@ namespace Almacen
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle10 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle13 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle14 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle15 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle16 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle17 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle18 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle19 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle20 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle21 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle13 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle14 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle15 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             this.tab_principal = new MetroFramework.Controls.MetroTabControl();
             this.metroTabPage1 = new MetroFramework.Controls.MetroTabPage();
@@ -92,7 +92,13 @@ namespace Almacen
             this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
             this.panelGridMP = new System.Windows.Forms.Panel();
             this.materialCard3 = new MaterialSkin.Controls.MaterialCard();
+            this.metroTabControl1 = new MetroFramework.Controls.MetroTabControl();
+            this.tabPage5 = new System.Windows.Forms.TabPage();
+            this.panel1 = new System.Windows.Forms.Panel();
             this.gridEntradas = new MetroFramework.Controls.MetroGrid();
+            this.tabPage4 = new System.Windows.Forms.TabPage();
+            this.panel2 = new System.Windows.Forms.Panel();
+            this.grid_Adeudos_industrial = new MetroFramework.Controls.MetroGrid();
             this.metroTabPage3 = new MetroFramework.Controls.MetroTabPage();
             this.splitContainerCalidad = new System.Windows.Forms.SplitContainer();
             this.panelGridCalidad = new System.Windows.Forms.Panel();
@@ -145,12 +151,6 @@ namespace Almacen
             this.toolStripMenuItem8 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem9 = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip = new MetroFramework.Components.MetroToolTip();
-            this.metroTabControl1 = new MetroFramework.Controls.MetroTabControl();
-            this.tabPage5 = new System.Windows.Forms.TabPage();
-            this.panel1 = new System.Windows.Forms.Panel();
-            this.tabPage4 = new System.Windows.Forms.TabPage();
-            this.panel2 = new System.Windows.Forms.Panel();
-            this.gri_Adeudos_industrial = new MetroFramework.Controls.MetroGrid();
             this.tab_principal.SuspendLayout();
             this.metroTabPage2.SuspendLayout();
             this.tap_cajones.SuspendLayout();
@@ -173,7 +173,13 @@ namespace Almacen
             this.materialCard4.SuspendLayout();
             this.panelGridMP.SuspendLayout();
             this.materialCard3.SuspendLayout();
+            this.metroTabControl1.SuspendLayout();
+            this.tabPage5.SuspendLayout();
+            this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).BeginInit();
+            this.tabPage4.SuspendLayout();
+            this.panel2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.grid_Adeudos_industrial)).BeginInit();
             this.metroTabPage3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainerCalidad)).BeginInit();
             this.splitContainerCalidad.Panel1.SuspendLayout();
@@ -186,12 +192,6 @@ namespace Almacen
             this.groupPesticidasCalidad.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridPesticidasCalidad)).BeginInit();
             this.menuStrip1.SuspendLayout();
-            this.metroTabControl1.SuspendLayout();
-            this.tabPage5.SuspendLayout();
-            this.panel1.SuspendLayout();
-            this.tabPage4.SuspendLayout();
-            this.panel2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.gri_Adeudos_industrial)).BeginInit();
             this.SuspendLayout();
             // 
             // tab_principal
@@ -430,6 +430,7 @@ namespace Almacen
             this.Grid_vacios_llenos.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
             this.Grid_vacios_llenos.Location = new System.Drawing.Point(14, 14);
             this.Grid_vacios_llenos.Name = "Grid_vacios_llenos";
+            this.Grid_vacios_llenos.ReadOnly = true;
             this.Grid_vacios_llenos.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
@@ -503,6 +504,7 @@ namespace Almacen
             this.grid_storage_type.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
             this.grid_storage_type.Location = new System.Drawing.Point(14, 14);
             this.grid_storage_type.Name = "grid_storage_type";
+            this.grid_storage_type.ReadOnly = true;
             this.grid_storage_type.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
@@ -810,6 +812,39 @@ namespace Almacen
             this.materialCard3.Size = new System.Drawing.Size(1121, 242);
             this.materialCard3.TabIndex = 10;
             // 
+            // metroTabControl1
+            // 
+            this.metroTabControl1.Alignment = System.Windows.Forms.TabAlignment.Bottom;
+            this.metroTabControl1.Controls.Add(this.tabPage5);
+            this.metroTabControl1.Controls.Add(this.tabPage4);
+            this.metroTabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.metroTabControl1.Location = new System.Drawing.Point(14, 14);
+            this.metroTabControl1.Name = "metroTabControl1";
+            this.metroTabControl1.SelectedIndex = 0;
+            this.metroTabControl1.Size = new System.Drawing.Size(1093, 214);
+            this.metroTabControl1.Style = MetroFramework.MetroColorStyle.Orange;
+            this.metroTabControl1.TabIndex = 2;
+            this.metroTabControl1.UseSelectable = true;
+            this.metroTabControl1.SelectedIndexChanged += new System.EventHandler(this.metroTabControl1_SelectedIndexChanged);
+            // 
+            // tabPage5
+            // 
+            this.tabPage5.Controls.Add(this.panel1);
+            this.tabPage5.Location = new System.Drawing.Point(4, 4);
+            this.tabPage5.Name = "tabPage5";
+            this.tabPage5.Size = new System.Drawing.Size(1085, 172);
+            this.tabPage5.TabIndex = 1;
+            this.tabPage5.Text = "Semaforo";
+            // 
+            // panel1
+            // 
+            this.panel1.Controls.Add(this.gridEntradas);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(1085, 172);
+            this.panel1.TabIndex = 4;
+            // 
             // gridEntradas
             // 
             this.gridEntradas.AllowUserToAddRows = false;
@@ -857,6 +892,71 @@ namespace Almacen
             this.gridEntradas.TabIndex = 1;
             this.gridEntradas.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.gridEntradas_CellFormatting);
             this.gridEntradas.CellPainting += new System.Windows.Forms.DataGridViewCellPaintingEventHandler(this.gridEntradas_CellPainting);
+            // 
+            // tabPage4
+            // 
+            this.tabPage4.Controls.Add(this.panel2);
+            this.tabPage4.Location = new System.Drawing.Point(4, 4);
+            this.tabPage4.Name = "tabPage4";
+            this.tabPage4.Size = new System.Drawing.Size(1085, 172);
+            this.tabPage4.TabIndex = 2;
+            this.tabPage4.Text = "Adeudos Industrial";
+            // 
+            // panel2
+            // 
+            this.panel2.Controls.Add(this.grid_Adeudos_industrial);
+            this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel2.Location = new System.Drawing.Point(0, 0);
+            this.panel2.Name = "panel2";
+            this.panel2.Size = new System.Drawing.Size(1085, 172);
+            this.panel2.TabIndex = 21;
+            // 
+            // grid_Adeudos_industrial
+            // 
+            this.grid_Adeudos_industrial.AllowUserToAddRows = false;
+            this.grid_Adeudos_industrial.AllowUserToDeleteRows = false;
+            this.grid_Adeudos_industrial.AllowUserToResizeRows = false;
+            this.grid_Adeudos_industrial.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.grid_Adeudos_industrial.BackgroundColor = System.Drawing.Color.White;
+            this.grid_Adeudos_industrial.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.grid_Adeudos_industrial.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.grid_Adeudos_industrial.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle13.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle13.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle13.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle13.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle13.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_Adeudos_industrial.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle13;
+            dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle14.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle14.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle14.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
+            dataGridViewCellStyle14.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle14.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.grid_Adeudos_industrial.DefaultCellStyle = dataGridViewCellStyle14;
+            this.grid_Adeudos_industrial.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.grid_Adeudos_industrial.EnableHeadersVisualStyles = false;
+            this.grid_Adeudos_industrial.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.grid_Adeudos_industrial.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.grid_Adeudos_industrial.Location = new System.Drawing.Point(0, 0);
+            this.grid_Adeudos_industrial.Name = "grid_Adeudos_industrial";
+            this.grid_Adeudos_industrial.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dataGridViewCellStyle15.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle15.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle15.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            dataGridViewCellStyle15.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle15.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
+            dataGridViewCellStyle15.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
+            dataGridViewCellStyle15.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.grid_Adeudos_industrial.RowHeadersDefaultCellStyle = dataGridViewCellStyle15;
+            this.grid_Adeudos_industrial.RowHeadersVisible = false;
+            this.grid_Adeudos_industrial.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.grid_Adeudos_industrial.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.grid_Adeudos_industrial.Size = new System.Drawing.Size(1085, 172);
+            this.grid_Adeudos_industrial.TabIndex = 2;
             // 
             // metroTabPage3
             // 
@@ -1615,102 +1715,6 @@ namespace Almacen
             this.toolTip.StyleManager = null;
             this.toolTip.Theme = MetroFramework.MetroThemeStyle.Light;
             // 
-            // metroTabControl1
-            // 
-            this.metroTabControl1.Alignment = System.Windows.Forms.TabAlignment.Bottom;
-            this.metroTabControl1.Controls.Add(this.tabPage5);
-            this.metroTabControl1.Controls.Add(this.tabPage4);
-            this.metroTabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.metroTabControl1.Location = new System.Drawing.Point(14, 14);
-            this.metroTabControl1.Name = "metroTabControl1";
-            this.metroTabControl1.SelectedIndex = 1;
-            this.metroTabControl1.Size = new System.Drawing.Size(1093, 214);
-            this.metroTabControl1.Style = MetroFramework.MetroColorStyle.Orange;
-            this.metroTabControl1.TabIndex = 2;
-            this.metroTabControl1.UseSelectable = true;
-            // 
-            // tabPage5
-            // 
-            this.tabPage5.Controls.Add(this.panel1);
-            this.tabPage5.Location = new System.Drawing.Point(4, 4);
-            this.tabPage5.Name = "tabPage5";
-            this.tabPage5.Size = new System.Drawing.Size(1085, 172);
-            this.tabPage5.TabIndex = 1;
-            this.tabPage5.Text = "Semaforo";
-            // 
-            // panel1
-            // 
-            this.panel1.Controls.Add(this.gridEntradas);
-            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel1.Location = new System.Drawing.Point(0, 0);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(1085, 172);
-            this.panel1.TabIndex = 4;
-            // 
-            // tabPage4
-            // 
-            this.tabPage4.Controls.Add(this.panel2);
-            this.tabPage4.Location = new System.Drawing.Point(4, 4);
-            this.tabPage4.Name = "tabPage4";
-            this.tabPage4.Size = new System.Drawing.Size(1085, 172);
-            this.tabPage4.TabIndex = 2;
-            this.tabPage4.Text = "Adeudos Industrial";
-            // 
-            // panel2
-            // 
-            this.panel2.Controls.Add(this.gri_Adeudos_industrial);
-            this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel2.Location = new System.Drawing.Point(0, 0);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(1085, 172);
-            this.panel2.TabIndex = 21;
-            // 
-            // gri_Adeudos_industrial
-            // 
-            this.gri_Adeudos_industrial.AllowUserToAddRows = false;
-            this.gri_Adeudos_industrial.AllowUserToDeleteRows = false;
-            this.gri_Adeudos_industrial.AllowUserToResizeRows = false;
-            this.gri_Adeudos_industrial.BackgroundColor = System.Drawing.Color.White;
-            this.gri_Adeudos_industrial.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.gri_Adeudos_industrial.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
-            this.gri_Adeudos_industrial.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle13.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle13.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle13.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle13.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle13.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gri_Adeudos_industrial.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle13;
-            dataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle14.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle14.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle14.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(136)))), ((int)(((byte)(136)))));
-            dataGridViewCellStyle14.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle14.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.gri_Adeudos_industrial.DefaultCellStyle = dataGridViewCellStyle14;
-            this.gri_Adeudos_industrial.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.gri_Adeudos_industrial.EnableHeadersVisualStyles = false;
-            this.gri_Adeudos_industrial.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.gri_Adeudos_industrial.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
-            this.gri_Adeudos_industrial.Location = new System.Drawing.Point(0, 0);
-            this.gri_Adeudos_industrial.Name = "gri_Adeudos_industrial";
-            this.gri_Adeudos_industrial.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle15.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle15.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
-            dataGridViewCellStyle15.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            dataGridViewCellStyle15.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle15.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
-            dataGridViewCellStyle15.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
-            dataGridViewCellStyle15.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.gri_Adeudos_industrial.RowHeadersDefaultCellStyle = dataGridViewCellStyle15;
-            this.gri_Adeudos_industrial.RowHeadersVisible = false;
-            this.gri_Adeudos_industrial.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            this.gri_Adeudos_industrial.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gri_Adeudos_industrial.Size = new System.Drawing.Size(1085, 172);
-            this.gri_Adeudos_industrial.TabIndex = 2;
-            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -1751,7 +1755,13 @@ namespace Almacen
             this.materialCard4.PerformLayout();
             this.panelGridMP.ResumeLayout(false);
             this.materialCard3.ResumeLayout(false);
+            this.metroTabControl1.ResumeLayout(false);
+            this.tabPage5.ResumeLayout(false);
+            this.panel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradas)).EndInit();
+            this.tabPage4.ResumeLayout(false);
+            this.panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.grid_Adeudos_industrial)).EndInit();
             this.metroTabPage3.ResumeLayout(false);
             this.splitContainerCalidad.Panel1.ResumeLayout(false);
             this.splitContainerCalidad.Panel2.ResumeLayout(false);
@@ -1767,12 +1777,6 @@ namespace Almacen
             ((System.ComponentModel.ISupportInitialize)(this.gridPesticidasCalidad)).EndInit();
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
-            this.metroTabControl1.ResumeLayout(false);
-            this.tabPage5.ResumeLayout(false);
-            this.panel1.ResumeLayout(false);
-            this.tabPage4.ResumeLayout(false);
-            this.panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.gri_Adeudos_industrial)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -1879,6 +1883,6 @@ namespace Almacen
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.TabPage tabPage4;
         private System.Windows.Forms.Panel panel2;
-        private MetroFramework.Controls.MetroGrid gri_Adeudos_industrial;
+        private MetroFramework.Controls.MetroGrid grid_Adeudos_industrial;
     }
 }

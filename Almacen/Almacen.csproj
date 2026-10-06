@@ -26,7 +26,7 @@
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
     <UpdateUrl>\\sv-picolargo-01\Archivos-Generales\Publica\1.Sistemas\10. Instalador Almacen\</UpdateUrl>
-    <ApplicationRevision>74</ApplicationRevision>
+    <ApplicationRevision>79</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -284,6 +284,12 @@
     <Compile Include="EditarOrdenSalidaForm.Designer.cs">
       <DependentUpon>EditarOrdenSalidaForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="EditarSalidaVaciosForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EditarSalidaVaciosForm.Designer.cs">
+      <DependentUpon>EditarSalidaVaciosForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -346,6 +352,12 @@
     </Compile>
     <Compile Include="SalidasMermaForm.Designer.cs">
       <DependentUpon>SalidasMermaForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SalidasVaciosRegistradasForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SalidasVaciosRegistradasForm.Designer.cs">
+      <DependentUpon>SalidasVaciosRegistradasForm.cs</DependentUpon>
     </Compile>
     <Compile Include="ServicioInventarioAutomatico.cs">
       <SubType>Form</SubType>
@@ -432,6 +444,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="SalidasMermaForm.resx">
       <DependentUpon>SalidasMermaForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SalidasVaciosRegistradasForm.resx">
+      <DependentUpon>SalidasVaciosRegistradasForm.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="Almacen_TemporaryKey.pfx" />
     <None Include="packages.config" />

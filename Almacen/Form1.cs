@@ -69,6 +69,7 @@ namespace Almacen
                 CargarEntradas_MP();
                 ConfigurarTemaPersonalizadoAvanzado();
                 CargarResumenMovimientosCajones();
+                CargarAdeudosIndustrial();
             }
             else if (nivel_var == "Calidad")
             {
@@ -667,6 +668,7 @@ namespace Almacen
             {
                 CargarResumenCajones();
                 CargarResumenStorageType();
+                CargarAdeudosIndustrial();
                 gridEntradas.ClearSelection();
                 tab_principal.TabPages.RemoveAt(2);
                 dbHelper.RecalcularInventarioSaldos();
@@ -875,198 +877,496 @@ namespace Almacen
 
         private void btnExportarExcel_MP_Click(object sender, EventArgs e)
         {
-            if (gridEntradas.Rows.Count == 0)
-            {
-                MetroMessageBox.Show(this, "No hay datos para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
             try
             {
-                SaveFileDialog saveFileDialog = new SaveFileDialog();
-                saveFileDialog.Filter = "Libro de Excel|*.xlsx";
-                saveFileDialog.Title = "Exportar Inventario de Materia Prima Industrial";
-                saveFileDialog.FileName = $"Cajones_Semaforo_Industrial_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
-
-                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                // ===== DECIDIR QUÉ EXPORTAR SEGÚN LA PESTAÑA ACTIVA =====
+                if (metroTabControl1.SelectedTab == tabPage4)
                 {
-                    ExcelPackage.License.SetNonCommercialPersonal("InventarioIndtustrial");
-
-                    using (var package = new ExcelPackage())
+                    // ===== PESTAÑA "ADEUDOS INDUSTRIAL" =====
+                    if (grid_Adeudos_industrial.Rows.Count == 0 ||
+                        (grid_Adeudos_industrial.Rows.Count == 1 &&
+                         grid_Adeudos_industrial.Rows[0].Cells["productor"].Value?.ToString()?.Contains("Sin adeudos") == true))
                     {
-                        var worksheet = package.Workbook.Worksheets.Add("Inventario de Materia Prima Industrial");
-
-                        worksheet.Cells["A1"].Value = "📦 CAJONES DISPONIBLES POR PRODUCTOR";
-                        worksheet.Cells["A1:F1"].Merge = true;
-                        worksheet.Cells["A1"].Style.Font.Size = 18;
-                        worksheet.Cells["A1"].Style.Font.Bold = true;
-                        worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
-                        worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                        worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
-                        worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                        worksheet.Row(1).Height = 35;
-
-                        string filtros = "Todos los registros (restante > 0)";
-                        if (!string.IsNullOrWhiteSpace(txtBuscar_MP.Text))
-                            filtros = $"Búsqueda: {txtBuscar_MP.Text}";
-
-                        if (check_rango_fechas_mp.Checked)
-                            filtros += $" | Fechas: {dt_inicio_MP.Value:dd/MM/yyyy} - {dt_final_MP.Value:dd/MM/yyyy}";
-
-                        worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Filtros aplicados: {filtros}";
-                        worksheet.Cells["A2:F2"].Merge = true;
-                        worksheet.Cells["A2"].Style.Font.Size = 10;
-                        worksheet.Cells["A2"].Style.Font.Italic = true;
-                        worksheet.Row(2).Height = 20;
-
-                        int rowHeader = 4;
-                        string[] headers = { "Productor", "Lote", "Cajones Disponibles", "Semáforo", "Recomendación de Uso", "Fecha Entrada" };
-                        string[] columnNames = { "productor", "lote", "restante", "semaforo", "sugerencia_produccion", "fecha_entrada" };
-
-                        for (int i = 0; i < headers.Length; i++)
-                        {
-                            var cell = worksheet.Cells[rowHeader, i + 1];
-                            cell.Value = headers[i];
-                            cell.Style.Font.Bold = true;
-                            cell.Style.Font.Size = 11;
-                            cell.Style.Font.Color.SetColor(Color.White);
-                            cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                            cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
-                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
-                        }
-                        worksheet.Row(rowHeader).Height = 25;
-
-                        int rowData = rowHeader + 1;
-                        int totalRestante = 0;
-
-                        DataTable dt = (DataTable)gridEntradas.DataSource;
-
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            string productor = row["productor"]?.ToString() ?? "";
-                            if (productor.Contains("📭 Sin cajones disponibles"))
-                                continue;
-
-                            for (int i = 0; i < columnNames.Length; i++)
-                            {
-                                var cell = worksheet.Cells[rowData, i + 1];
-                                object value = row[columnNames[i]];
-
-                                if (columnNames[i] == "fecha_entrada")
-                                {
-                                    if (value != DBNull.Value && value != null)
-                                    {
-                                        if (DateTime.TryParse(value.ToString(), out DateTime fecha))
-                                        {
-                                            cell.Value = fecha;
-                                            cell.Style.Numberformat.Format = "dd/MM/yyyy";
-                                        }
-                                        else
-                                        {
-                                            cell.Value = value.ToString();
-                                        }
-                                    }
-                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                                }
-                                else if (columnNames[i] == "restante")
-                                {
-                                    if (value != DBNull.Value && value != null)
-                                    {
-                                        int cajones = Convert.ToInt32(value);
-                                        cell.Value = cajones;
-                                        cell.Style.Numberformat.Format = "#,##0";
-                                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                                        cell.Style.Font.Bold = true;
-                                        totalRestante += cajones;
-                                    }
-                                }
-                                else if (columnNames[i] == "semaforo")
-                                {
-                                    string semaforo = value?.ToString()?.ToUpper() ?? "";
-                                    cell.Value = value?.ToString() ?? "";
-                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-
-                                    // ✅ MODIFICADO: ELIMINADO NARANJA, AGREGADO SIN ANÁLISIS
-                                    if (semaforo.Contains("ROJO"))
-                                    {
-                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 200, 200));
-                                        cell.Style.Font.Color.SetColor(Color.DarkRed);
-                                        cell.Style.Font.Bold = true;
-                                    }
-                                    else if (semaforo.Contains("SIN ANÁLISIS"))
-                                    {
-                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(220, 220, 220));
-                                        cell.Style.Font.Color.SetColor(Color.Gray);
-                                        cell.Style.Font.Italic = true;
-                                    }
-                                    // ❌ ELIMINADO: BLOQUE NARANJA
-                                    // else if (semaforo.Contains("NARANJA")) { ... }
-                                    else if (semaforo.Contains("AMARILLO"))
-                                    {
-                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
-                                        cell.Style.Font.Color.SetColor(Color.FromArgb(184, 134, 11));
-                                    }
-                                    else if (semaforo.Contains("EN ESPERA") || semaforo.Contains("ESPERA"))
-                                    {
-                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(200, 200, 255));
-                                        cell.Style.Font.Color.SetColor(Color.DarkBlue);
-                                        cell.Style.Font.Italic = true;
-                                    }
-                                    else // Verde
-                                    {
-                                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(200, 255, 200));
-                                        cell.Style.Font.Color.SetColor(Color.DarkGreen);
-                                        cell.Style.Font.Bold = true;
-                                    }
-                                }
-                                else
-                                {
-                                    cell.Value = value?.ToString() ?? "";
-                                    cell.Style.HorizontalAlignment = (i == 2) ? ExcelHorizontalAlignment.Center : ExcelHorizontalAlignment.Left;
-                                }
-
-                                cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
-                            }
-
-                            rowData++;
-                        }
-
-                        int rowFooter = rowData + 2;
-                        worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN GENERAL";
-                        worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
-                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
-                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 14;
-                        worksheet.Cells[$"A{rowFooter}"].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                        worksheet.Cells[$"A{rowFooter}"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 235, 156));
-
-                        rowFooter++;
-                        worksheet.Cells[$"A{rowFooter}"].Value = $"Total cajones disponibles: {totalRestante:N0}";
-                        worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
-                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
-                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 12;
-                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Color.SetColor(Color.DarkGreen);
-
-                        rowFooter++;
-                        worksheet.Cells[$"A{rowFooter}"].Value = $"Generado por: {nom_empledo} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
-                        worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
-                        worksheet.Cells[$"A{rowFooter}"].Style.Font.Italic = true;
-
-                        worksheet.Cells.AutoFitColumns();
-                        package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                        MetroMessageBox.Show(this, "No hay datos en 'Adeudos Industrial' para exportar.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
                     }
 
-                    MetroMessageBox.Show(this, "✅ Inventario exportado correctamente a Excel.", "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ExportarAdeudosIndustrialAExcel();
+                    return;
                 }
+
+                if (metroTabControl1.SelectedTab == tabPage5)
+                {
+                    // ===== PESTAÑA "SEMAFORO" =====
+                    if (gridEntradas.Rows.Count == 0)
+                    {
+                        MetroMessageBox.Show(this, "No hay datos en 'Semáforo' para exportar.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    // Reutilizamos el exportador existente de Materia Prima
+                    // pero SIN los filtros de fecha, porque gridEntradas ya tiene los filtros aplicados en el DataSource.
+                    ExportarGridEntradasSemaforoAExcel();
+                    return;
+                }
+
+                MetroMessageBox.Show(this, "Seleccione una pestaña válida para exportar.",
+                    "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MetroMessageBox.Show(this, $"Error al exportar: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ===== EXPORTAR ADEUDOS INDUSTRIAL A EXCEL =====
+        // ===== EXPORTAR ADEUDOS INDUSTRIAL A EXCEL =====
+        private void ExportarAdeudosIndustrialAExcel()
+        {
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog
+                {
+                    Filter = "Libro de Excel|*.xlsx",
+                    Title = "Exportar Adeudos Industrial",
+                    FileName = $"Adeudos_Industrial_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx"
+                };
+
+                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                ExcelPackage.License.SetNonCommercialPersonal("AdeudosIndustrial");
+
+                using (var package = new ExcelPackage())
+                {
+                    var worksheet = package.Workbook.Worksheets.Add("Adeudos Industrial");
+
+                    // ============================================================
+                    // TÍTULO
+                    // ============================================================
+                    worksheet.Cells["A1"].Value = "📦 ADEUDOS DE CAJONES POR PRODUCTOR";
+                    worksheet.Cells["A1:C1"].Merge = true;
+                    worksheet.Cells["A1"].Style.Font.Size = 18;
+                    worksheet.Cells["A1"].Style.Font.Bold = true;
+                    worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                    worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                    worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells["A1"].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    worksheet.Row(1).Height = 35;
+
+                    // ============================================================
+                    // SUBTÍTULO
+                    // ============================================================
+                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nom_empledo}";
+                    worksheet.Cells["A2:C2"].Merge = true;
+                    worksheet.Cells["A2"].Style.Font.Size = 10;
+                    worksheet.Cells["A2"].Style.Font.Italic = true;
+                    worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Row(2).Height = 20;
+
+                    // ============================================================
+                    // ENCABEZADOS
+                    // ============================================================
+                    int rowHeader = 4;
+                    string[] headers = {
+                "Productor",
+                "Cajones Ajenos (Les Debemos)",
+                "Cajones Picolargo (Nos Deben)"
+            };
+
+                    for (int i = 0; i < headers.Length; i++)
+                    {
+                        var cell = worksheet.Cells[rowHeader, i + 1];
+                        cell.Value = headers[i];
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.Size = 11;
+                        cell.Style.Font.Color.SetColor(Color.White);
+                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        cell.Style.WrapText = true;
+                    }
+                    worksheet.Row(rowHeader).Height = 35;
+
+                    // ============================================================
+                    // DATOS
+                    // ============================================================
+                    DataTable dt = null;
+                    if (grid_Adeudos_industrial.DataSource is DataTable dataTable)
+                        dt = dataTable;
+                    else if (grid_Adeudos_industrial.DataSource is DataView dataView)
+                        dt = dataView.ToTable();
+                    else if (grid_Adeudos_industrial.DataSource is BindingSource bs && bs.DataSource is DataTable bsTable)
+                        dt = bsTable;
+
+                    if (dt == null || dt.Rows.Count == 0)
+                    {
+                        MetroMessageBox.Show(this, "No se pudieron obtener los datos del grid.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    int rowData = rowHeader + 1;
+                    int totalAjenos = 0;
+                    int totalPicolargo = 0;
+
+                    foreach (DataRow dataRow in dt.Rows)
+                    {
+                        string productor = dataRow["productor"]?.ToString() ?? "";
+
+                        // Omitir la fila de "Sin adeudos"
+                        if (productor.Contains("📭 Sin adeudos"))
+                            continue;
+
+                        int cajonesAjenos = dataRow["Cajones ajenos"] != DBNull.Value
+                            ? Convert.ToInt32(dataRow["Cajones ajenos"]) : 0;
+                        int cajonesPicolargo = dataRow["Cajones Picolargo"] != DBNull.Value
+                            ? Convert.ToInt32(dataRow["Cajones Picolargo"]) : 0;
+
+                        // Columna 1: Productor
+                        worksheet.Cells[rowData, 1].Value = productor;
+                        worksheet.Cells[rowData, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                        worksheet.Cells[rowData, 1].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+
+                        // Columna 2: Cajones ajenos
+                        var cellAjenos = worksheet.Cells[rowData, 2];
+                        cellAjenos.Value = cajonesAjenos;
+                        cellAjenos.Style.Numberformat.Format = "#,##0";
+                        cellAjenos.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellAjenos.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+
+                        if (cajonesAjenos < 0)
+                        {
+                            cellAjenos.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cellAjenos.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 220, 220));
+                            cellAjenos.Style.Font.Color.SetColor(Color.DarkRed);
+                        }
+                        else if (cajonesAjenos > 0)
+                        {
+                            cellAjenos.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cellAjenos.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(220, 255, 220));
+                            cellAjenos.Style.Font.Color.SetColor(Color.DarkGreen);
+                        }
+
+                        // Columna 3: Cajones Picolargo
+                        var cellPicolargo = worksheet.Cells[rowData, 3];
+                        cellPicolargo.Value = cajonesPicolargo;
+                        cellPicolargo.Style.Numberformat.Format = "#,##0";
+                        cellPicolargo.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellPicolargo.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+
+                        if (cajonesPicolargo < 0)
+                        {
+                            cellPicolargo.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cellPicolargo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 220, 220));
+                            cellPicolargo.Style.Font.Color.SetColor(Color.DarkRed);
+                        }
+                        else if (cajonesPicolargo > 0)
+                        {
+                            cellPicolargo.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            cellPicolargo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 240, 240));
+                            cellPicolargo.Style.Font.Color.SetColor(Color.FromArgb(184, 50, 50));
+                        }
+
+                        // Bordes
+                        for (int i = 1; i <= 3; i++)
+                            worksheet.Cells[rowData, i].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        totalAjenos += cajonesAjenos;
+                        totalPicolargo += cajonesPicolargo;
+                        rowData++;
+                    }
+
+                    // ============================================================
+                    // FILA DE TOTALES
+                    // ============================================================
+                    worksheet.Cells[rowData, 1].Value = "📊 TOTAL GENERAL";
+                    worksheet.Cells[rowData, 2].Value = totalAjenos;
+                    worksheet.Cells[rowData, 3].Value = totalPicolargo;
+
+                    for (int i = 1; i <= 3; i++)
+                    {
+                        var cell = worksheet.Cells[rowData, i];
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+                        cell.Style.Font.Color.SetColor(Color.DarkBlue);
+                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+
+                        if (i > 1)
+                            cell.Style.Numberformat.Format = "#,##0";
+
+                        cell.Style.HorizontalAlignment = i == 1
+                            ? ExcelHorizontalAlignment.Left
+                            : ExcelHorizontalAlignment.Center;
+                    }
+
+                    // ============================================================
+                    // FIRMA
+                    // ============================================================
+                    int rowFirma = rowData + 2;
+                    worksheet.Cells[$"A{rowFirma}"].Value = $"Generado por: {nom_empledo} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                    worksheet.Cells[$"A{rowFirma}:C{rowFirma}"].Merge = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Italic = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Size = 9;
+
+                    // ============================================================
+                    // ✅ AJUSTE DE ANCHO DE COLUMNAS
+                    // ============================================================
+                    // 1) Desactivar WrapText temporalmente para que AutoFit mida bien
+                    for (int col = 1; col <= 3; col++)
+                    {
+                        worksheet.Cells[rowHeader, col].Style.WrapText = false;
+                    }
+
+                    // 2) AutoFit global
+                    worksheet.Cells.AutoFitColumns();
+
+                    // 3) Forzar ancho mínimo para que los encabezados se vean completos
+                    //    (medido en "caracteres" aproximados)
+                    worksheet.Column(1).Width = Math.Max(worksheet.Column(1).Width, 25);  // Productor
+                    worksheet.Column(2).Width = Math.Max(worksheet.Column(2).Width, 34);  // Cajones Ajenos (Les Debemos)
+                    worksheet.Column(3).Width = Math.Max(worksheet.Column(3).Width, 34);  // Cajones Picolargo (Nos Deben)
+
+                    // 4) Restaurar WrapText en el encabezado (por si quieres que se parta en 2 líneas si es muy largo)
+                    for (int col = 1; col <= 3; col++)
+                    {
+                        worksheet.Cells[rowHeader, col].Style.WrapText = true;
+                    }
+
+                    // ============================================================
+                    // CONGELAR ENCABEZADO Y GUARDAR
+                    // ============================================================
+                    worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                    package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                }
+
+                MetroMessageBox.Show(this, "✅ Adeudos Industrial exportados correctamente a Excel.",
+                    "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar adeudos: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ===== EXPORTAR GRID DE SEMÁFORO A EXCEL (con filtros ya aplicados en el DataSource) =====
+        private void ExportarGridEntradasSemaforoAExcel()
+        {
+            try
+            {
+                SaveFileDialog saveFileDialog = new SaveFileDialog
+                {
+                    Filter = "Libro de Excel|*.xlsx",
+                    Title = "Exportar Inventario de Materia Prima Industrial",
+                    FileName = $"Cajones_Semaforo_Industrial_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx"
+                };
+
+                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                ExcelPackage.License.SetNonCommercialPersonal("InventarioIndustrial");
+
+                using (var package = new ExcelPackage())
+                {
+                    var worksheet = package.Workbook.Worksheets.Add("Inventario de Materia Prima Industrial");
+
+                    // ===== TÍTULO =====
+                    worksheet.Cells["A1"].Value = "📦 CAJONES DISPONIBLES POR PRODUCTOR";
+                    worksheet.Cells["A1:F1"].Merge = true;
+                    worksheet.Cells["A1"].Style.Font.Size = 18;
+                    worksheet.Cells["A1"].Style.Font.Bold = true;
+                    worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                    worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                    worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Row(1).Height = 35;
+
+                    // ===== SUBTÍTULO =====
+                    string filtros = "Todos los registros (restante > 0)";
+                    if (!string.IsNullOrWhiteSpace(txtBuscar_MP.Text))
+                        filtros = $"Búsqueda: {txtBuscar_MP.Text}";
+                    if (check_rango_fechas_mp.Checked)
+                        filtros += $" | Fechas: {dt_inicio_MP.Value:dd/MM/yyyy} - {dt_final_MP.Value:dd/MM/yyyy}";
+
+                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Filtros aplicados: {filtros}";
+                    worksheet.Cells["A2:F2"].Merge = true;
+                    worksheet.Cells["A2"].Style.Font.Size = 10;
+                    worksheet.Cells["A2"].Style.Font.Italic = true;
+                    worksheet.Row(2).Height = 20;
+
+                    // ===== ENCABEZADOS =====
+                    int rowHeader = 4;
+                    string[] headers = { "Productor", "Lote", "Cajones Disponibles", "Semáforo", "Recomendación de Uso", "Fecha Entrada" };
+                    string[] columnNames = { "productor", "lote", "restante", "semaforo", "sugerencia_produccion", "fecha_entrada" };
+
+                    for (int i = 0; i < headers.Length; i++)
+                    {
+                        var cell = worksheet.Cells[rowHeader, i + 1];
+                        cell.Value = headers[i];
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.Size = 11;
+                        cell.Style.Font.Color.SetColor(Color.White);
+                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                    }
+                    worksheet.Row(rowHeader).Height = 25;
+
+                    // ===== DATOS (desde el DataSource, no desde las celdas del grid) =====
+                    DataTable dt = null;
+                    if (gridEntradas.DataSource is DataTable dataTable)
+                        dt = dataTable;
+                    else if (gridEntradas.DataSource is DataView dataView)
+                        dt = dataView.ToTable();
+                    else if (gridEntradas.DataSource is BindingSource bs && bs.DataSource is DataTable bsTable)
+                        dt = bsTable;
+
+                    if (dt == null || dt.Rows.Count == 0)
+                    {
+                        MetroMessageBox.Show(this, "No se pudieron obtener los datos del grid.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    int rowData = rowHeader + 1;
+                    int totalRestante = 0;
+
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        string productor = row["productor"]?.ToString() ?? "";
+                        if (productor.Contains("📭 Sin cajones disponibles"))
+                            continue;
+
+                        for (int i = 0; i < columnNames.Length; i++)
+                        {
+                            var cell = worksheet.Cells[rowData, i + 1];
+                            object value = dt.Columns.Contains(columnNames[i]) ? row[columnNames[i]] : null;
+
+                            if (columnNames[i] == "fecha_entrada")
+                            {
+                                if (value != DBNull.Value && value != null)
+                                {
+                                    if (DateTime.TryParse(value.ToString(), out DateTime fecha))
+                                    {
+                                        cell.Value = fecha;
+                                        cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                    }
+                                    else
+                                    {
+                                        cell.Value = value.ToString();
+                                    }
+                                }
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            }
+                            else if (columnNames[i] == "restante")
+                            {
+                                if (value != DBNull.Value && value != null)
+                                {
+                                    int cajones = Convert.ToInt32(value);
+                                    cell.Value = cajones;
+                                    cell.Style.Numberformat.Format = "#,##0";
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                                    cell.Style.Font.Bold = true;
+                                    totalRestante += cajones;
+                                }
+                            }
+                            else if (columnNames[i] == "semaforo")
+                            {
+                                string semaforo = value?.ToString()?.ToUpper() ?? "";
+                                cell.Value = value?.ToString() ?? "";
+                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+                                if (semaforo.Contains("ROJO"))
+                                {
+                                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 200, 200));
+                                    cell.Style.Font.Color.SetColor(Color.DarkRed);
+                                    cell.Style.Font.Bold = true;
+                                }
+                                else if (semaforo.Contains("SIN ANÁLISIS"))
+                                {
+                                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(220, 220, 220));
+                                    cell.Style.Font.Color.SetColor(Color.Gray);
+                                    cell.Style.Font.Italic = true;
+                                }
+                                else if (semaforo.Contains("AMARILLO"))
+                                {
+                                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+                                    cell.Style.Font.Color.SetColor(Color.FromArgb(184, 134, 11));
+                                }
+                                else if (semaforo.Contains("EN ESPERA") || semaforo.Contains("ESPERA"))
+                                {
+                                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(200, 200, 255));
+                                    cell.Style.Font.Color.SetColor(Color.DarkBlue);
+                                    cell.Style.Font.Italic = true;
+                                }
+                                else // Verde
+                                {
+                                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(200, 255, 200));
+                                    cell.Style.Font.Color.SetColor(Color.DarkGreen);
+                                    cell.Style.Font.Bold = true;
+                                }
+                            }
+                            else
+                            {
+                                cell.Value = value?.ToString() ?? "";
+                                cell.Style.HorizontalAlignment = (i == 2)
+                                    ? ExcelHorizontalAlignment.Center
+                                    : ExcelHorizontalAlignment.Left;
+                            }
+
+                            cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        }
+                        rowData++;
+                    }
+
+                    // ===== RESUMEN =====
+                    int rowFooter = rowData + 2;
+                    worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN GENERAL";
+                    worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
+                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
+                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 14;
+                    worksheet.Cells[$"A{rowFooter}"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells[$"A{rowFooter}"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 235, 156));
+
+                    rowFooter++;
+                    worksheet.Cells[$"A{rowFooter}"].Value = $"Total cajones disponibles: {totalRestante:N0}";
+                    worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
+                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
+                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 12;
+                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Color.SetColor(Color.DarkGreen);
+
+                    rowFooter++;
+                    worksheet.Cells[$"A{rowFooter}"].Value = $"Generado por: {nom_empledo} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                    worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
+                    worksheet.Cells[$"A{rowFooter}"].Style.Font.Italic = true;
+
+                    worksheet.Cells.AutoFitColumns();
+                    worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                    package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                }
+
+                MetroMessageBox.Show(this, "✅ Inventario de Semáforo exportado correctamente a Excel.",
+                    "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al exportar semáforo: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1453,107 +1753,150 @@ namespace Almacen
 
             gridCalidad.Columns.Clear();
 
-            // ✅ ID - OCULTA pero existe
+            // ============================================================
+            // COLUMNAS OCULTAS (necesarias para la lógica interna)
+            // ============================================================
+
+            // id_calidad — el representante del lote
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "id_calidad",
                 HeaderText = "ID Calidad",
                 DataPropertyName = "id_calidad",
-                Visible = false  // ← OCULTA pero EXISTE en el grid
+                Visible = false
             });
 
+            // id_entrada — el representante del lote
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "id_entrada",
-                HeaderText = "ID",
+                HeaderText = "ID Entrada",
                 DataPropertyName = "id_entrada",
                 Visible = false
             });
 
+            // ids_entrada_lote — array con TODOS los id_entrada del lote
+            // (se usa para guardar por lote)
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = "fecha_entrada",
-                HeaderText = "Fecha Entrada",
-                DataPropertyName = "fecha_entrada",
-                DefaultCellStyle = { Format = "dd/MM/yyyy", Alignment = DataGridViewContentAlignment.MiddleCenter }
+                Name = "ids_entrada_lote",
+                HeaderText = "IDs Entrada Lote",
+                DataPropertyName = "ids_entrada_lote",
+                Visible = false
             });
 
+            // num_entradas — cuántas entradas tiene el lote
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
-                Name = "entrada_cajones",
-                HeaderText = "Cajones",
-                DataPropertyName = "entrada_cajones",
-                DefaultCellStyle = { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleCenter }
+                Name = "num_entradas",
+                HeaderText = "N Entradas",
+                DataPropertyName = "num_entradas",
+                Visible = false
             });
 
+            // ============================================================
+            // COLUMNAS VISIBLES
+            // ============================================================
+
+            // Lote (columna principal ahora)
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "lote",
                 HeaderText = "Lote",
                 DataPropertyName = "lote",
+                FillWeight = 12,
                 DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
+            // Fecha Entrada
+            gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "fecha_entrada",
+                HeaderText = "Fecha Entrada",
+                DataPropertyName = "fecha_entrada",
+                FillWeight = 10,
+                DefaultCellStyle = { Format = "dd/MM/yyyy", Alignment = DataGridViewContentAlignment.MiddleCenter }
+            });
+
+            // Cajones
+            gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "entrada_cajones",
+                HeaderText = "Cajones",
+                DataPropertyName = "entrada_cajones",
+                FillWeight = 8,
+                DefaultCellStyle = { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleCenter }
+            });
+
+            // Productor
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "productor",
                 HeaderText = "Productor",
                 DataPropertyName = "productor",
+                FillWeight = 18,
                 DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleLeft }
             });
 
+            // Semáforo
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "semaforo",
                 HeaderText = "Semáforo",
                 DataPropertyName = "semaforo",
+                FillWeight = 12,
                 DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
+            // Destino
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "destino",
                 HeaderText = "Destino",
                 DataPropertyName = "destino",
+                FillWeight = 10,
                 DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
+            // Fecha Envío Muestra
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "fecha_envio_muestra",
                 HeaderText = "Fecha Envío",
                 DataPropertyName = "fecha_envio_muestra",
+                FillWeight = 10,
                 DefaultCellStyle = { Format = "dd/MM/yyyy", Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
+            // SE
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "se",
                 HeaderText = "SE",
-                DataPropertyName = "se"
+                DataPropertyName = "se",
+                FillWeight = 10,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
+            // Resultado
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "resultado",
                 HeaderText = "Resultado",
-                DataPropertyName = "resultado"
+                DataPropertyName = "resultado",
+                FillWeight = 12,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
+            // Observaciones
             gridCalidad.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "observaciones",
                 HeaderText = "Observaciones",
-                DataPropertyName = "observaciones"
+                DataPropertyName = "observaciones",
+                FillWeight = 18,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleLeft }
             });
-
-            //gridCalidad.Columns["semaforo"].FillWeight = 12;
-            //gridCalidad.Columns["fecha_entrada"].FillWeight = 10;
-            //gridCalidad.Columns["entrada_cajones"].FillWeight = 8;
-            //gridCalidad.Columns["lote"].FillWeight = 8;
-            //gridCalidad.Columns["productor"].FillWeight = 15;
-            //gridCalidad.Columns["destino"].FillWeight = 10;
-            //gridCalidad.Columns["fecha_envio_muestra"].FillWeight = 10;
 
             gridCalidad.ColumnHeadersHeight = 45;
         }
@@ -1563,42 +1906,93 @@ namespace Almacen
             try
             {
                 string query = @"
-            SELECT 
-                m.id_entrada,
-                m.fecha_entrada,
-                m.entrada_cajones,
-                m.lote,
-                p.nombre AS productor,
-                COALESCE(cr.semaforo, m.semaforo, 'EN ESPERA DE ANALISIS') AS semaforo,
-                cr.id_calidad,
-                cr.destino,
-                cr.fecha_envio_muestra,
-                cr.se,
-                cr.resultado,
-                cr.observaciones,
-                cr.created_at AS calidad_created_at,
-                cr.updated_at AS calidad_updated_at,
-                -- ✅ AGREGAR LA COLUMNA PESTICIDAS
-                (SELECT json_agg(json_build_object(
-                    'id_pesticida', cp.id_pesticida,
-                    'nombre', cp.nombre,
-                    'limite_mexico', cp.limite_mexico,
-                    'limite_usa', cp.limite_usa,
-                    'resultado', cp.resultado,
-                    'tipo_pesticida', cp.tipo_pesticida
-                )) FROM calidad_pesticidas cp WHERE cp.id_calidad = cr.id_calidad) AS pesticidas
-            FROM materia_prima_entrada m
-            INNER JOIN cat_productores p ON m.id_productor = p.id_productor
-            LEFT JOIN calidad_registros cr ON m.id_entrada = cr.id_entrada
-            WHERE m.eliminado_por IS NULL
-              AND m.entrada_cajones > 0
-            ORDER BY m.fecha_entrada DESC, m.id_entrada DESC";
+WITH entradas_por_lote AS (
+    SELECT
+        m.lote,
+        m.id_entrada,
+        m.fecha_entrada,
+        m.entrada_cajones,
+        m.id_productor,
+        p.nombre AS productor,
+        cr.id_calidad,
+        COALESCE(cr.semaforo, m.semaforo, 'EN ESPERA DE ANALISIS') AS semaforo,
+        cr.destino,
+        cr.fecha_envio_muestra,
+        cr.fecha_llegada,
+        cr.se,
+        cr.resultado,
+        cr.observaciones,
+        cr.created_at AS calidad_created_at,
+        cr.updated_at AS calidad_updated_at,
+        (SELECT json_agg(json_build_object(
+            'id_pesticida', cp.id_pesticida,
+            'nombre', cp.nombre,
+            'limite_mexico', cp.limite_mexico,
+            'limite_usa', cp.limite_usa,
+            'resultado', cp.resultado,
+            'tipo_pesticida', cp.tipo_pesticida
+        )) FROM calidad_pesticidas cp WHERE cp.id_calidad = cr.id_calidad) AS pesticidas,
+        CASE
+            WHEN UPPER(COALESCE(p.nombre, '')) LIKE '%PICOLARGO%' THEN 1
+            ELSE 0
+        END AS prioridad_productor,
+        CASE WHEN cr.id_calidad IS NOT NULL THEN 0 ELSE 1 END AS prioridad_calidad
+    FROM public.materia_prima_entrada m
+    INNER JOIN public.cat_productores p ON m.id_productor = p.id_productor
+    LEFT JOIN public.calidad_registros cr ON m.id_entrada = cr.id_entrada
+    WHERE m.eliminado_por IS NULL
+      AND m.entrada_cajones > 0
+      AND m.lote IS NOT NULL
+),
+lote_resumen AS (
+    SELECT
+        lote,
+        SUM(entrada_cajones) AS entrada_cajones,
+        MAX(fecha_entrada) AS fecha_entrada,
+        (ARRAY_AGG(id_entrada ORDER BY prioridad_calidad, id_entrada DESC))[1] AS id_entrada,
+        (ARRAY_AGG(id_calidad ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS id_calidad,
+        (ARRAY_AGG(productor ORDER BY prioridad_productor, id_entrada DESC))[1] AS productor,
+        (ARRAY_AGG(semaforo ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS semaforo,
+        (ARRAY_AGG(destino ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS destino,
+        (ARRAY_AGG(fecha_envio_muestra ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS fecha_envio_muestra,
+        (ARRAY_AGG(fecha_llegada ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS fecha_llegada,
+        (ARRAY_AGG(se ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS se,
+        (ARRAY_AGG(resultado ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS resultado,
+        (ARRAY_AGG(observaciones ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS observaciones,
+        (ARRAY_AGG(calidad_created_at ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS calidad_created_at,
+        (ARRAY_AGG(calidad_updated_at ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS calidad_updated_at,
+        (ARRAY_AGG(pesticidas ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS pesticidas,
+        ARRAY_AGG(id_entrada) AS ids_entrada_lote,
+        COUNT(*) AS num_entradas
+    FROM entradas_por_lote
+    GROUP BY lote
+)
+SELECT
+    lote,
+    entrada_cajones,
+    fecha_entrada,
+    id_entrada,
+    id_calidad,
+    productor,
+    semaforo,
+    destino,
+    fecha_envio_muestra,
+    fecha_llegada,
+    se,
+    resultado,
+    observaciones,
+    calidad_created_at,
+    calidad_updated_at,
+    pesticidas,
+    ids_entrada_lote,
+    num_entradas
+FROM lote_resumen
+ORDER BY fecha_entrada DESC, lote DESC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
                 if (dt != null && dt.Rows.Count > 0)
                 {
-                    // ✅ Verificar que la columna pesticidas exista, si no, agregarla
                     if (!dt.Columns.Contains("pesticidas"))
                     {
                         dt.Columns.Add("pesticidas", typeof(string));
@@ -1611,13 +2005,12 @@ namespace Almacen
                     dtCalidad = dt;
                     gridCalidad.DataSource = dtCalidad;
 
-                    // Actualizar contador
                     int totalCajones = 0;
                     foreach (DataRow row in dtCalidad.Rows)
                     {
                         totalCajones += Convert.ToInt32(row["entrada_cajones"]);
                     }
-                    lblTotalCalidad.Text = $"Total: {dtCalidad.Rows.Count} lotes | {totalCajones:N0} cajones";
+                    lblTotalCalidad.Text = "Total: " + dtCalidad.Rows.Count + " lotes | " + totalCajones.ToString("N0") + " cajones";
                 }
                 else
                 {
@@ -1628,7 +2021,7 @@ namespace Almacen
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al cargar datos de calidad: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MetroMessageBox.Show(this, "Error al cargar datos de calidad: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1736,20 +2129,20 @@ namespace Almacen
             if (e.RowIndex < 0) return;
 
             DataGridViewRow row = gridCalidad.Rows[e.RowIndex];
-            if (row.Cells["id_entrada"].Value == null) return;
+
+            if (row.Cells["id_entrada"].Value == null || row.Cells["id_entrada"].Value == DBNull.Value)
+            {
+                currentIdEntradaCalidad = -1;
+                currentIdCalidad = -1;
+                return;
+            }
 
             currentIdEntradaCalidad = Convert.ToInt32(row.Cells["id_entrada"].Value);
 
-            // ✅ Verificar si la columna id_calidad existe antes de acceder
-            if (gridCalidad.Columns.Contains("id_calidad"))
-            {
-                currentIdCalidad = row.Cells["id_calidad"].Value != DBNull.Value ?
-                    Convert.ToInt32(row.Cells["id_calidad"].Value) : -1;
-            }
+            if (gridCalidad.Columns.Contains("id_calidad") && row.Cells["id_calidad"].Value != DBNull.Value)
+                currentIdCalidad = Convert.ToInt32(row.Cells["id_calidad"].Value);
             else
-            {
                 currentIdCalidad = -1;
-            }
 
             CargarDatosEnControlesCalidad(row);
         }
@@ -1980,7 +2373,6 @@ namespace Almacen
                     return;
                 }
 
-                // ✅ VALIDAR QUE EL USUARIO SEA VÁLIDO
                 if (ID_usuario_var <= 0)
                 {
                     MetroMessageBox.Show(this, "⚠️ Usuario no válido. No se puede guardar.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -1988,186 +2380,117 @@ namespace Almacen
                 }
 
                 // ============================================================
-                // ✅ VALIDAR FECHA DE LLEGADA (OPCIONAL)
+                // 1) Obtener la lista de id_entrada del lote seleccionado
                 // ============================================================
-                DateTime? fechaLlegada = null;
+                int[] idsEntradaLote = ObtenerIdsEntradaDelLoteSeleccionado();
 
-                if (chk_llegada_muestra.Checked)
+                if (idsEntradaLote == null || idsEntradaLote.Length == 0)
                 {
-                    fechaLlegada = dtpFechaLlegadaCalidad.Value.Date;
-                }
-                // Si no está checked, fechaLlegada queda NULL
-
-                bool isUpdate = currentIdCalidad > 0;
-                string mensajeExito = isUpdate ? "✅ Datos actualizados correctamente." : "✅ Datos guardados correctamente.";
-
-                // ============================================================
-                // CONSTRUIR QUERIES Y PARÁMETROS
-                // ============================================================
-
-                string queryCalidad;
-                NpgsqlParameter[] paramsCalidad;
-
-                if (isUpdate)
-                {
-                    queryCalidad = @"
-                UPDATE calidad_registros
-                SET 
-                    destino = @destino,
-                    fecha_envio_muestra = @fechaEnvio,
-                    fecha_llegada = @fechaLlegada,
-                    se = @se,
-                    resultado = @resultado,
-                    observaciones = @observaciones,
-                    semaforo = @semaforo,
-                    updated_by = @usuario,
-                    updated_at = NOW()
-                WHERE id_calidad = @idCalidad
-                RETURNING id_calidad";
-
-                    paramsCalidad = new NpgsqlParameter[]
-                    {
-                new NpgsqlParameter("@idCalidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdCalidad },
-                new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text },
-                new NpgsqlParameter("@fechaEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date },
-                new NpgsqlParameter("@fechaLlegada", NpgsqlTypes.NpgsqlDbType.Date)
-                {
-                    Value = fechaLlegada.HasValue ? (object)fechaLlegada.Value : DBNull.Value
-                },
-                new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtSECalidad.Text) ? DBNull.Value : (object)txtSECalidad.Text },
-                new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? DBNull.Value : (object)txtResultadoCalidad.Text },
-                new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? DBNull.Value : (object)txtObservacionesCalidad.Text },
-                new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
-                new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var }
-                    };
-                }
-                else
-                {
-                    queryCalidad = @"
-                INSERT INTO calidad_registros (
-                    id_entrada,
-                    destino,
-                    fecha_envio_muestra,
-                    fecha_llegada,
-                    se,
-                    resultado,
-                    observaciones,
-                    semaforo,
-                    created_by,
-                    updated_by
-                ) VALUES (
-                    @idEntrada,
-                    @destino,
-                    @fechaEnvio,
-                    @fechaLlegada,
-                    @se,
-                    @resultado,
-                    @observaciones,
-                    @semaforo,
-                    @usuario,
-                    @usuario
-                ) RETURNING id_calidad";
-
-                    paramsCalidad = new NpgsqlParameter[]
-                    {
-                new NpgsqlParameter("@idEntrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdEntradaCalidad },
-                new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text },
-                new NpgsqlParameter("@fechaEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date },
-                new NpgsqlParameter("@fechaLlegada", NpgsqlTypes.NpgsqlDbType.Date)
-                {
-                    Value = fechaLlegada.HasValue ? (object)fechaLlegada.Value : DBNull.Value
-                },
-                new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtSECalidad.Text) ? DBNull.Value : (object)txtSECalidad.Text },
-                new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? DBNull.Value : (object)txtResultadoCalidad.Text },
-                new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? DBNull.Value : (object)txtObservacionesCalidad.Text },
-                new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
-                new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var }
-                    };
+                    // Fallback: solo la entrada representante
+                    idsEntradaLote = new int[] { currentIdEntradaCalidad };
                 }
 
-                // ✅ Query 2: Sincronizar semáforo en materia_prima_entrada
-                string queryEntrada = @"
-            UPDATE materia_prima_entrada
-            SET semaforo = @semaforo,
-                editado_por = @usuario,
-                fecha_edicion = NOW()
-            WHERE id_entrada = @idEntrada";
-
-                NpgsqlParameter[] paramsEntrada = new NpgsqlParameter[]
-                {
-            new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
-            new NpgsqlParameter("@usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var },
-            new NpgsqlParameter("@idEntrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdEntradaCalidad }
-                };
+                // ============================================================
+                // 2) Validar fecha de llegada
+                // ============================================================
+                DateTime? fechaLlegada = chk_llegada_muestra.Checked
+                    ? (DateTime?)dtpFechaLlegadaCalidad.Value.Date
+                    : null;
 
                 // ============================================================
-                // EJECUTAR EN TRANSACCIÓN
+                // 3) Llamar a la función SQL que guarda por lote
                 // ============================================================
+                int entradasGuardadas = 0;
 
                 using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
                 {
                     connection.Open();
-                    using (NpgsqlTransaction transaction = connection.BeginTransaction())
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(
+                        "SELECT public.guardar_calidad_por_lote(@ids, @idRef, @semaforo, @destino, @fEnvio, @fLlegada, @se, @resultado, @obs, @usr)",
+                        connection))
                     {
-                        try
+                        cmd.Parameters.Add(new NpgsqlParameter("@ids", NpgsqlTypes.NpgsqlDbType.Array | NpgsqlTypes.NpgsqlDbType.Integer) { Value = idsEntradaLote });
+                        cmd.Parameters.Add(new NpgsqlParameter("@idRef", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdCalidad > 0 ? (object)currentIdCalidad : DBNull.Value });
+                        cmd.Parameters.Add(new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo });
+                        cmd.Parameters.Add(new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text });
+                        cmd.Parameters.Add(new NpgsqlParameter("@fEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date });
+                        cmd.Parameters.Add(new NpgsqlParameter("@fLlegada", NpgsqlTypes.NpgsqlDbType.Date)
                         {
-                            // 1. INSERT/UPDATE en calidad_registros
-                            int newIdCalidad = -1;
-                            using (NpgsqlCommand cmd = new NpgsqlCommand(queryCalidad, connection, transaction))
-                            {
-                                cmd.Parameters.AddRange(paramsCalidad);
-                                object result = cmd.ExecuteScalar();
-                                if (result != null)
-                                {
-                                    newIdCalidad = Convert.ToInt32(result);
-                                    if (!isUpdate)
-                                    {
-                                        currentIdCalidad = newIdCalidad;
-                                    }
-                                }
-                            }
-
-                            // 2. UPDATE en materia_prima_entrada (sincronizar semáforo)
-                            using (NpgsqlCommand cmd = new NpgsqlCommand(queryEntrada, connection, transaction))
-                            {
-                                cmd.Parameters.AddRange(paramsEntrada);
-                                int rowsAffected = cmd.ExecuteNonQuery();
-
-                                if (rowsAffected == 0)
-                                {
-                                    throw new Exception("No se pudo actualizar el semáforo en materia_prima_entrada. Verifique que el ID de entrada exista.");
-                                }
-                            }
-
-                            // 3. CONFIRMAR TRANSACCIÓN
-                            transaction.Commit();
-
-                            // ============================================================
-                            // 4. MENSAJE DE ÉXITO
-                            // ============================================================
-                            MetroMessageBox.Show(this, mensajeExito, "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                            // 5. HABILITAR BOTONES
-                            btnGuardarPesticidaCalidad.Enabled = true;
-                            btnEliminarPesticidaCalidad.Enabled = true;
-
-                            // 6. RECARGAR DATOS
-                            CargarDatosCalidad();
-                            SeleccionarFilaCalidadPorId(currentIdEntradaCalidad);
-                            CargarEntradas_MP();
-                        }
-                        catch (Exception ex)
+                            Value = fechaLlegada.HasValue ? (object)fechaLlegada.Value : DBNull.Value
+                        });
+                        cmd.Parameters.Add(new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar)
                         {
-                            transaction.Rollback();
-                            MetroMessageBox.Show(this, $"❌ Error al guardar: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
+                            Value = string.IsNullOrEmpty(txtSECalidad.Text) ? (object)DBNull.Value : txtSECalidad.Text
+                        });
+                        cmd.Parameters.Add(new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar)
+                        {
+                            Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? (object)DBNull.Value : txtResultadoCalidad.Text
+                        });
+                        cmd.Parameters.Add(new NpgsqlParameter("@obs", NpgsqlTypes.NpgsqlDbType.Text)
+                        {
+                            Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? (object)DBNull.Value : txtObservacionesCalidad.Text
+                        });
+                        cmd.Parameters.Add(new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var });
+
+                        object result = cmd.ExecuteScalar();
+                        entradasGuardadas = result != null ? Convert.ToInt32(result) : 0;
                     }
                 }
+
+                // ============================================================
+                // 4) Mensaje de éxito
+                // ============================================================
+                MetroMessageBox.Show(this,
+                    $"✅ Datos guardados y sincronizados por lote.\n\n" +
+                    $"📦 Lote: {ObtenerLoteSeleccionado()}\n" +
+                    $"🔗 {entradasGuardadas} entrada(s) actualizada(s) en calidad_registros y materia_prima_entrada.",
+                    "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                // 5) Recargar
+                CargarDatosCalidad();
+                CargarEntradas_MP();
             }
             catch (Exception ex)
             {
                 MetroMessageBox.Show(this, $"Error al guardar: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+        /// <summary>
+        /// Devuelve el array de id_entrada que pertenecen al lote seleccionado actualmente.
+        /// </summary>
+        private int[] ObtenerIdsEntradaDelLoteSeleccionado()
+        {
+            if (gridCalidad.CurrentRow == null) return null;
+
+            object valor = gridCalidad.CurrentRow.Cells["ids_entrada_lote"].Value;
+
+            if (valor == null || valor == DBNull.Value) return null;
+
+            // Npgsql devuelve arrays como int[]
+            if (valor is int[] arr) return arr;
+
+            // Fallback: si viene como List<int>
+            if (valor is List<int> lista) return lista.ToArray();
+
+            // Fallback: si viene como string "1,2,3"
+            if (valor is string s)
+            {
+                return s.Split(',')
+                        .Select(x => int.TryParse(x.Trim(), out int n) ? n : 0)
+                        .Where(n => n > 0)
+                        .ToArray();
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Devuelve el lote de la fila seleccionada.
+        /// </summary>
+        private string ObtenerLoteSeleccionado()
+        {
+            if (gridCalidad.CurrentRow == null) return "";
+            return gridCalidad.CurrentRow.Cells["lote"].Value?.ToString() ?? "";
         }
 
         private void SeleccionarFilaCalidadPorId(int idEntrada)
@@ -2231,7 +2554,8 @@ namespace Almacen
                         if (result > 0)
                         {
                             CargarPesticidasCalidad(currentIdCalidad);
-                            MetroMessageBox.Show(this, "✅ Pesticida agregado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            PropagarPesticidasPorLote(); // ← NUEVO
+                            MetroMessageBox.Show(this, "✅ Pesticida agregado y sincronizado por lote.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         }
                     }
                     catch (Exception ex)
@@ -2287,8 +2611,9 @@ namespace Almacen
 
                 if (registrosActualizados > 0)
                 {
-                    MetroMessageBox.Show(this, $"✅ {registrosActualizados} pesticida(s) actualizado(s) correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     CargarPesticidasCalidad(currentIdCalidad);
+                    PropagarPesticidasPorLote(); // ← NUEVO
+                    MetroMessageBox.Show(this, $"✅ {registrosActualizados} pesticida(s) actualizado(s) y sincronizado(s) por lote.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
@@ -2326,14 +2651,41 @@ namespace Almacen
 
                     if (dbHelper.ExecuteNonQuery(query, parameters) > 0)
                     {
-                        MetroMessageBox.Show(this, "✅ Pesticida eliminado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         CargarPesticidasCalidad(currentIdCalidad);
+                        PropagarPesticidasPorLote(); // ← NUEVO
+                        MetroMessageBox.Show(this, "✅ Pesticida eliminado y sincronizado por lote.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                 }
                 catch (Exception ex)
                 {
                     MetroMessageBox.Show(this, $"Error al eliminar pesticida: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
+            }
+        }
+        private void PropagarPesticidasPorLote()
+        {
+            if (currentIdEntradaCalidad <= 0) return;
+
+            try
+            {
+                using (NpgsqlConnection conn = new NpgsqlConnection(connectionString))
+                {
+                    conn.Open();
+                    using (NpgsqlCommand cmd = new NpgsqlCommand(
+                        "SELECT public.propagar_pesticidas_por_lote(@idEntrada, @usr)",
+                        conn))
+                    {
+                        cmd.Parameters.Add(new NpgsqlParameter("@idEntrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdEntradaCalidad });
+                        cmd.Parameters.Add(new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var });
+                        cmd.ExecuteScalar();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this,
+                    $"⚠️ Error al propagar pesticidas por lote: {ex.Message}",
+                    "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -2980,6 +3332,126 @@ namespace Almacen
         {
             if (checkFiltrarProductorCalidad.Checked)
                 AplicarFiltrosCalidad();
+        }
+        // ===== CARGAR ADEUDOS INDUSTRIAL (v_adeudo_cajones_por_productor) =====
+        public void CargarAdeudosIndustrial()
+        {
+            try
+            {
+                string query = @"SELECT * FROM v_adeudo_cajones_por_productor";
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                if (dt != null && dt.Rows.Count > 0)
+                {
+                    grid_Adeudos_industrial.DataSource = dt;
+                    ConfigurarGridAdeudosIndustrial();
+                    grid_Adeudos_industrial.Columns[0].Visible = false;
+                    // Contador informativo (opcional, se muestra en el label si quieres reutilizarlo)
+                    int totalProductores = dt.Rows.Count;
+                    // Aquí no hay un label específico, pero puedes dejar el lblTotalRegistros como está
+                    // para la pestaña de Semaforo, o crear uno nuevo para Adeudos.
+                }
+                else
+                {
+                    // DataTable vacío con la misma estructura para que no falle el grid
+                    DataTable emptyDt = new DataTable();
+                    emptyDt.Columns.Add("id_productor", typeof(int));
+                    emptyDt.Columns.Add("productor", typeof(string));
+                    emptyDt.Columns.Add("Cajones ajenos", typeof(int));
+                    emptyDt.Columns.Add("Cajones Picolargo", typeof(int));
+
+                    DataRow emptyRow = emptyDt.NewRow();
+                    emptyRow["id_productor"] = 0;
+                    emptyRow["productor"] = "📭 Sin adeudos registrados";
+                    emptyRow["Cajones ajenos"] = 0;
+                    emptyRow["Cajones Picolargo"] = 0;
+                    emptyDt.Rows.Add(emptyRow);
+
+                    grid_Adeudos_industrial.DataSource = emptyDt;
+                    ConfigurarGridAdeudosIndustrial();
+                }
+
+                grid_Adeudos_industrial.ClearSelection();
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this, $"Error al cargar adeudos industrial: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        // ===== CONFIGURAR GRID ADEUDOS INDUSTRIAL =====
+        private void ConfigurarGridAdeudosIndustrial()
+        {
+            if (grid_Adeudos_industrial.DataSource == null) return;
+
+            grid_Adeudos_industrial.AutoGenerateColumns = false;
+            grid_Adeudos_industrial.Columns.Clear();
+
+            // ID (oculto)
+            grid_Adeudos_industrial.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "id_productor",
+                HeaderText = "ID",
+                DataPropertyName = "id_productor",
+                Visible = false
+            });
+
+            // Productor
+            grid_Adeudos_industrial.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "productor",
+                HeaderText = "Productor",
+                DataPropertyName = "productor",
+                FillWeight = 50,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleLeft }
+            });
+
+            // Cajones ajenos
+            grid_Adeudos_industrial.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Cajones ajenos",
+                HeaderText = "Cajones Ajenos (Les Debemos)",
+                DataPropertyName = "Cajones ajenos",
+                FillWeight = 25,
+                DefaultCellStyle =
+        {
+            Alignment = DataGridViewContentAlignment.MiddleCenter,
+            Format = "N0",
+            BackColor = Color.FromArgb(240, 255, 240)  // Verde claro
+        }
+            });
+
+            // Cajones Picolargo
+            grid_Adeudos_industrial.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "Cajones Picolargo",
+                HeaderText = "Cajones Picolargo (Nos Deben)",
+                DataPropertyName = "Cajones Picolargo",
+                FillWeight = 25,
+                DefaultCellStyle =
+        {
+            Alignment = DataGridViewContentAlignment.MiddleCenter,
+            Format = "N0",
+            BackColor = Color.FromArgb(255, 240, 240)  // Rojo claro
+        }
+            });
+
+            grid_Adeudos_industrial.ColumnHeadersHeight = 45;
+            grid_Adeudos_industrial.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+        }
+
+        private void metroTabControl1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // Cuando el usuario cambia a la pestaña "Adeudos Industrial", recargar
+            if (metroTabControl1.SelectedTab == tabPage4)
+            {
+                CargarAdeudosIndustrial();
+            }
+        }
+        public void RecargarAdeudosIndustrial()
+        {
+            CargarAdeudosIndustrial();
         }
     }
 }
