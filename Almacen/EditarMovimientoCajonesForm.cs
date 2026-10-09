@@ -105,6 +105,20 @@ namespace Almacen
             cmbTipoCarga.Items.Clear();
             cmbTipoCarga.Items.Add("LLENOS");
             cmbTipoCarga.Items.Add("VACIOS");
+
+            // Ubicaciones
+            string queryUbicaciones = @"
+                    SELECT u.id_ubicacion, u.nombre, u.tipo, tu.nombre AS tipo_nombre
+                    FROM cat_ubicaciones u
+                    JOIN cat_tipos_ubicacion tu ON u.tipo = tu.id_tipo_ubicacion
+                    WHERE u.activo = true
+                    ORDER BY u.nombre";
+
+            DataTable dtUbicaciones = dbHelper.ExecuteSelectQuery(queryUbicaciones);
+            cmbUbicacion.DataSource = dtUbicaciones;
+            cmbUbicacion.DisplayMember = "nombre";
+            cmbUbicacion.ValueMember = "id_ubicacion";
+            cmbUbicacion.SelectedIndex = -1;
         }
 
         // ================================================================
@@ -165,7 +179,7 @@ namespace Almacen
             }
             cmbTipoAlmacenamiento.SelectedItem = dr["tipo_almacenamiento"]?.ToString();
             cmbVariedad.SelectedValue = dr["id_variedad"] != DBNull.Value ? Convert.ToInt32(dr["id_variedad"]) : (object)null;
-            txtUbicacion.Text = dr["ubicacion"]?.ToString() ?? "";
+            cmbUbicacion.Text = dr["ubicacion"]?.ToString() ?? "";
             cmbChofer.Text = dr["chofer"]?.ToString() ?? "";
             txtDestino.Text = dr["destino"]?.ToString() ?? "";
             txtProcedencia.Text = dr["procedencia"]?.ToString() ?? "";
@@ -396,7 +410,7 @@ namespace Almacen
                 {
                     cmbVariedad.Enabled = false;
                     cmbTipoAlmacenamiento.Enabled = false;
-                    txtUbicacion.Enabled = false;
+                    cmbUbicacion.Enabled = false;
                 }
 
                 // La cantidad de salida siempre se puede editar
@@ -553,7 +567,7 @@ namespace Almacen
                     new NpgsqlParameter("@tipo_movimiento", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = esEntrada ? "ENTRADA" : "SALIDA" },
                     new NpgsqlParameter("@registrado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
                     new NpgsqlParameter("@es_prestamo", NpgsqlTypes.NpgsqlDbType.Boolean) { Value = !string.IsNullOrWhiteSpace(CbLogoEntrada.Text) && CbLogoEntrada.Text.ToUpper().Contains("PICOLARGO") },
-                    new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(txtUbicacion.Text) ? (object)DBNull.Value : txtUbicacion.Text.Trim() }
+                    new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(cmbUbicacion.Text) ? (object)DBNull.Value : cmbUbicacion.Text.Trim() }
                 };
 
                 DataTable dtResult = dbHelper.ExecuteSelectQuery(query, parameters);

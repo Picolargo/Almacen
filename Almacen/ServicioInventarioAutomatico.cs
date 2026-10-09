@@ -272,41 +272,29 @@ namespace Almacen
                 }
 
                 // ================================================================
-                // 📊 REPORTE 1: CAJONES DE REFRIGERACIÓN RENTADA
-                // ================================================================
-                // ================================================================
-                // 📊 REPORTE 1: MOVIMIENTOS DE CAJONES (formato grid)
+                // 📊 REPORTE 1: ORDEN DE PRODUCTORES POR CÁMARAS Y ESTIBADO
                 // ================================================================
                 string queryCajones = @"
-SELECT 
-    id_inventario,
-    fecha,
-    folio,
-    productor,
-    id_productor,
-    id_variedad,
-    variedad,
-    logo,
-    tipo_almacenamiento,
-    tipo_movimiento,
-    entrada,
-    salida,
-    tipo_carga,
-    tipo_cajon,
-    movimiento_descripcion,
-    CASE 
-        WHEN tipo_movimiento = 'ENTRADA' THEN entrada
-        ELSE salida
-    END AS cantidad,
-    destino,
-    procedencia,
-    chofer,
-    observaciones,
-    fecha_registro,
-    folio_origen,
-    id_entrada_origen
-FROM v_movimientos_cajones
-ORDER BY fecha DESC, id_inventario DESC";
+            SELECT
+                COALESCE(NULLIF(TRIM(ve.ubicacion), ''), 'SIN UBICACIÓN') AS ubicacion,
+                ve.productor,
+                SUM(ve.saldo_disponible)::integer AS cajones,
+                COALESCE(NULLIF(TRIM(ve.variedad), ''), 'N/A') AS variedad,
+                COALESCE(NULLIF(TRIM(ve.tipo_almacenamiento), ''), 'CONVENCIONAL') AS tipo_refrigeracion,
+                MIN(ve.fecha) AS fecha_inicio,
+                MAX(ve.fecha) AS fecha_fin
+            FROM v_entradas_disponibles ve
+            WHERE ve.saldo_disponible > 0
+            GROUP BY
+                COALESCE(NULLIF(TRIM(ve.ubicacion), ''), 'SIN UBICACIÓN'),
+                ve.productor,
+                COALESCE(NULLIF(TRIM(ve.variedad), ''), 'N/A'),
+                COALESCE(NULLIF(TRIM(ve.tipo_almacenamiento), ''), 'CONVENCIONAL')
+            HAVING SUM(ve.saldo_disponible) > 0
+            ORDER BY
+                ubicacion ASC,
+                ve.productor ASC,
+                variedad ASC";
 
                 DataTable dtCajones = dbHelper.ExecuteSelectQuery(queryCajones);
 

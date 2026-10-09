@@ -566,7 +566,7 @@ namespace Almacen
         }
 
         // ================================================================
-        // CARGA DE MOVIMIENTOS (ACTUALIZADO)
+        // CARGA DE MOVIMIENTOS DE CAJONES DE REFRIGERACION RENTADA ENTRADAS Y SALIDAS
         // ================================================================
 
         private void CargarInventario()
@@ -837,7 +837,7 @@ namespace Almacen
             new NpgsqlParameter("@entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidad },
             new NpgsqlParameter("@tipo_carga", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = tipoEntrada },
             new NpgsqlParameter("@es_prestamo", NpgsqlTypes.NpgsqlDbType.Boolean) { Value = esPrestamo },
-            new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = ubicacion } // ✅ NUEVO
+            new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = ubicacion }
                 };
 
                 int filasAfectadas = dbHelper.ExecuteNonQuery(queryInventario, parameters);
@@ -1333,6 +1333,13 @@ namespace Almacen
                     cmbVariedadEntrada.Focus();
                     return false;
                 }
+                if (cmbUbicacion.SelectedIndex < 0 || string.IsNullOrWhiteSpace(cmbUbicacion.Text))
+                {
+                    MetroMessageBox.Show(this, "Seleccione una ubicación.",
+                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    cmbUbicacion.Focus();
+                    return false;
+                }
             }
 
             if (string.IsNullOrWhiteSpace(CbLogoEntrada.Text))
@@ -1366,6 +1373,7 @@ namespace Almacen
         {
             string tipoSalida = cmbTipoSalida.SelectedItem?.ToString() ?? "";
 
+            // ✅ 1. Tipo de salida obligatorio
             if (string.IsNullOrEmpty(tipoSalida))
             {
                 MetroMessageBox.Show(this, "Seleccione el tipo de salida (LLENOS o VACIOS).",
@@ -1374,6 +1382,7 @@ namespace Almacen
                 return false;
             }
 
+            // ✅ 2. Folio obligatorio
             if (string.IsNullOrWhiteSpace(txtFolioSalida.Text))
             {
                 MetroMessageBox.Show(this, "El folio de salida es obligatorio.",
@@ -1382,6 +1391,7 @@ namespace Almacen
                 return false;
             }
 
+            // ✅ 3. Cantidad > 0
             if (nudCantidadSalida.Value <= 0)
             {
                 MetroMessageBox.Show(this, "La cantidad de salida debe ser mayor a 0.",
@@ -1390,6 +1400,7 @@ namespace Almacen
                 return false;
             }
 
+            // ✅ 4. Chofer obligatorio (selección o texto libre)
             if (cbChoferSalida.SelectedIndex < 0 && string.IsNullOrWhiteSpace(cbChoferSalida.Text))
             {
                 MetroMessageBox.Show(this, "Seleccione o ingrese un chofer para la salida.",
@@ -1398,10 +1409,9 @@ namespace Almacen
                 return false;
             }
 
-            // Validación específica para VACIOS
+            // ✅ 5. Validaciones específicas para VACIOS
             if (tipoSalida == "VACIOS")
             {
-                // ✅ VALIDAR PRODUCTOR PARA VACIOS
                 if (cbProductorSalida.SelectedIndex < 0)
                 {
                     MetroMessageBox.Show(this, "Seleccione un productor para la salida de cajones vacíos.",
@@ -1410,16 +1420,40 @@ namespace Almacen
                     return false;
                 }
 
-                if (MultiColumnCbLogoSegundo.SelectedIndex < 0)
+                if (MultiColumnCbLogoSegundo.SelectedIndex < 0 ||
+                    string.IsNullOrWhiteSpace(MultiColumnCbLogoSegundo.Text))
                 {
                     MetroMessageBox.Show(this, "Seleccione un logo del catálogo de cajones vacíos.",
                         "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     MultiColumnCbLogoSegundo.Focus();
                     return false;
                 }
+
+                // ✅ NUEVO: validar que haya stock disponible para ese logo
+                int cantidadDisponible = ObtenerCantidadDisponibleLogoVacio(MultiColumnCbLogoSegundo.Text);
+                if (cantidadDisponible <= 0)
+                {
+                    MetroMessageBox.Show(this,
+                        $"❌ El logo '{MultiColumnCbLogoSegundo.Text}' no tiene cajones vacíos disponibles.",
+                        "Sin stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MultiColumnCbLogoSegundo.Focus();
+                    return false;
+                }
+
+                if ((int)nudCantidadSalida.Value > cantidadDisponible)
+                {
+                    MetroMessageBox.Show(this,
+                        $"❌ No hay suficientes cajones vacíos disponibles.\n\n" +
+                        $"📦 Disponibles: {cantidadDisponible}\n" +
+                        $"📋 Solicitados: {(int)nudCantidadSalida.Value}\n\n" +
+                        $"Logo: {MultiColumnCbLogoSegundo.Text}",
+                        "Inventario Insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    nudCantidadSalida.Focus();
+                    return false;
+                }
             }
 
-            // Validación específica para LLENOS
+            // ✅ 6. Validaciones específicas para LLENOS
             if (tipoSalida == "LLENOS")
             {
                 if (entradaOrigenSeleccionada == null)
@@ -1430,9 +1464,51 @@ namespace Almacen
                         "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return false;
                 }
+
+                // ✅ NUEVO: validar que la cantidad no supere el saldo disponible
+                if ((int)nudCantidadSalida.Value > saldoDisponible_global)
+                {
+                    MetroMessageBox.Show(this,
+                        $"❌ No hay suficientes cajones LLENOS disponibles.\n\n" +
+                        $"📦 Disponibles: {saldoDisponible_global}\n" +
+                        $"📋 Solicitados: {(int)nudCantidadSalida.Value}",
+                        "Inventario Insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    nudCantidadSalida.Focus();
+                    return false;
+                }
             }
 
+            // ✅ txtObservacionesSalida NO se valida (es opcional)
+
             return true;
+        }
+        /// <summary>
+        /// Devuelve la cantidad disponible de cajones vacíos para un logo dado,
+        /// buscando primero en SelectedItem y luego en el DataSource.
+        /// </summary>
+        private int ObtenerCantidadDisponibleLogoVacio(string logo)
+        {
+            if (string.IsNullOrWhiteSpace(logo)) return 0;
+
+            // 1) Intentar con SelectedItem (DataRowView)
+            DataRowView drv = MultiColumnCbLogoSegundo.SelectedItem as DataRowView;
+            if (drv != null && drv.Row.Table.Columns.Contains("cantidad") && drv["cantidad"] != DBNull.Value)
+            {
+                return Convert.ToInt32(drv["cantidad"]);
+            }
+
+            // 2) Fallback: buscar en el DataSource por el texto del logo
+            DataTable dt = MultiColumnCbLogoSegundo.DataSource as DataTable;
+            if (dt != null && dt.Rows.Count > 0)
+            {
+                DataRow[] rows = dt.Select($"logo = '{logo.Replace("'", "''")}'");
+                if (rows.Length > 0 && rows[0]["cantidad"] != DBNull.Value)
+                {
+                    return Convert.ToInt32(rows[0]["cantidad"]);
+                }
+            }
+
+            return 0;
         }
 
         // ================================================================
@@ -2093,7 +2169,7 @@ namespace Almacen
         {
             try
             {
-                // ===== 1. CONSULTA SQL =====
+                // ===== 1. CONSULTA SQL DE Resumen_Cajones_Productor_Ubicacion 
                 string query = @"
             SELECT 
                 vr.productor,
@@ -2352,5 +2428,320 @@ namespace Almacen
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        private void btn_excel_camaras_estibado_Click(object sender, EventArgs e)
+        {
+            ExportarCamarasEstibado();
+        }
+        private void ExportarCamarasEstibado()
+        {
+            try
+            {
+                // ============================================================
+                // 1) CONSULTA SQL DE REPORTE Productores_Camaras_Estibado DE REFRIGERACION RENTADA
+                //    Agrupa por: Ubicación (cámara) + Productor + Variedad + Tipo Refrigeración
+                //    Suma el saldo disponible de las entradas tipo_carga = LLENOS
+                //    Toma MIN(fecha) y MAX(fecha) para INICIO y FIN
+                // ============================================================
+                string query = @"
+            SELECT
+                COALESCE(NULLIF(TRIM(ve.ubicacion), ''), 'SIN UBICACIÓN') AS ubicacion,
+                ve.productor,
+                SUM(ve.saldo_disponible)::integer AS cajones,
+                COALESCE(NULLIF(TRIM(ve.variedad), ''), 'N/A') AS variedad,
+                COALESCE(NULLIF(TRIM(ve.tipo_almacenamiento), ''), 'CONVENCIONAL') AS tipo_refrigeracion,
+                MIN(ve.fecha) AS fecha_inicio,
+                MAX(ve.fecha) AS fecha_fin
+            FROM v_entradas_disponibles ve
+            WHERE ve.saldo_disponible > 0
+            GROUP BY
+                COALESCE(NULLIF(TRIM(ve.ubicacion), ''), 'SIN UBICACIÓN'),
+                ve.productor,
+                COALESCE(NULLIF(TRIM(ve.variedad), ''), 'N/A'),
+                COALESCE(NULLIF(TRIM(ve.tipo_almacenamiento), ''), 'CONVENCIONAL')
+            HAVING SUM(ve.saldo_disponible) > 0
+            ORDER BY
+                ubicacion ASC,
+                ve.productor ASC,
+                variedad ASC";
+
+                DataTable dt = dbHelper.ExecuteSelectQuery(query);
+
+                if (dt == null || dt.Rows.Count == 0)
+                {
+                    MetroMessageBox.Show(this,
+                        "No hay datos de cajones LLENOS con saldo disponible para exportar.",
+                        "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // ============================================================
+                // 2) DIÁLOGO PARA GUARDAR
+                // ============================================================
+                SaveFileDialog saveFileDialog = new SaveFileDialog
+                {
+                    Filter = "Libro de Excel|*.xlsx",
+                    Title = "Exportar Orden de Productores por Cámaras y Estibado",
+                    FileName = $"Orden_Productores_Camaras_Estibado_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx"
+                };
+
+                if (saveFileDialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                ExcelPackage.License.SetNonCommercialPersonal("Orden_Camaras_Estibado");
+
+                using (var package = new ExcelPackage())
+                {
+                    var worksheet = package.Workbook.Worksheets.Add("PRODUCTORES");
+
+                    // ============================================================
+                    // 3) TÍTULO PRINCIPAL
+                    // ============================================================
+                    worksheet.Cells["A1:G1"].Merge = true;
+                    worksheet.Cells["A1"].Value = "📦 ORDEN DE PRODUCTORES POR CÁMARAS Y ESTIBADO";
+                    worksheet.Cells["A1"].Style.Font.Size = 16;
+                    worksheet.Cells["A1"].Style.Font.Bold = true;
+                    worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                    worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
+                    worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells["A1"].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    worksheet.Row(1).Height = 35;
+
+                    // ============================================================
+                    // 4) SUBTÍTULO
+                    // ============================================================
+                    worksheet.Cells["A2:G2"].Merge = true;
+                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nombreUsuarioActual}";
+                    worksheet.Cells["A2"].Style.Font.Size = 10;
+                    worksheet.Cells["A2"].Style.Font.Italic = true;
+                    worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Row(2).Height = 20;
+
+                    // ============================================================
+                    // 5) ENCABEZADOS (fila 4)
+                    // ============================================================
+                    int rowHeader = 4;
+                    string[] headers = {
+                "Ubicación",
+                "PRODUCTORES",
+                "CANT. DE CAJONES",
+                "VARIEDAD",
+                "TIPO DE REFRIGERACION",
+                "INICIO",
+                "FIN"
+            };
+
+                    for (int i = 0; i < headers.Length; i++)
+                    {
+                        var cell = worksheet.Cells[rowHeader, i + 1];
+                        cell.Value = headers[i];
+                        cell.Style.Font.Bold = true;
+                        cell.Style.Font.Size = 11;
+                        cell.Style.Font.Color.SetColor(Color.White);
+                        cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
+                        cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        cell.Style.WrapText = true;
+                    }
+                    worksheet.Row(rowHeader).Height = 30;
+
+                    // ============================================================
+                    // 6) DATOS
+                    // ============================================================
+                    int rowData = rowHeader + 1;
+                    int totalCajones = 0;
+                    string ubicacionActual = null;
+                    int filaInicioBloque = rowData;
+
+                    // Paleta de colores para alternar bloques de cámara
+                    Color[] coloresBloque = new Color[]
+                    {
+                Color.FromArgb(230, 245, 255),  // azul muy claro
+                Color.FromArgb(240, 255, 240),  // verde muy claro
+                Color.FromArgb(255, 250, 230),  // amarillo muy claro
+                Color.FromArgb(250, 240, 255)   // lila muy claro
+                    };
+                    int colorIndex = 0;
+                    Color colorActual = coloresBloque[colorIndex];
+
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        string ubicacion = row["ubicacion"]?.ToString() ?? "SIN UBICACIÓN";
+                        string productor = row["productor"]?.ToString() ?? "";
+                        int cajones = row["cajones"] != DBNull.Value ? Convert.ToInt32(row["cajones"]) : 0;
+                        string variedad = row["variedad"]?.ToString() ?? "N/A";
+                        string tipoRefri = row["tipo_refrigeracion"]?.ToString() ?? "CONVENCIONAL";
+                        DateTime? fechaInicio = row["fecha_inicio"] != DBNull.Value
+                            ? Convert.ToDateTime(row["fecha_inicio"]) : (DateTime?)null;
+                        DateTime? fechaFin = row["fecha_fin"] != DBNull.Value
+                            ? Convert.ToDateTime(row["fecha_fin"]) : (DateTime?)null;
+
+                        // Detectar cambio de cámara para alternar color
+                        if (ubicacionActual != null && ubicacion != ubicacionActual)
+                        {
+                            colorIndex = (colorIndex + 1) % coloresBloque.Length;
+                            colorActual = coloresBloque[colorIndex];
+                        }
+                        ubicacionActual = ubicacion;
+
+                        totalCajones += cajones;
+
+                        // --- Columna 1: Ubicación ---
+                        var cellUbic = worksheet.Cells[rowData, 1];
+                        cellUbic.Value = ubicacion;
+                        cellUbic.Style.Font.Bold = true;
+                        cellUbic.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellUbic.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellUbic.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellUbic.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellUbic.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // --- Columna 2: Productor ---
+                        var cellProd = worksheet.Cells[rowData, 2];
+                        cellProd.Value = productor;
+                        cellProd.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                        cellProd.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellProd.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellProd.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellProd.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // --- Columna 3: Cantidad de cajones ---
+                        var cellCant = worksheet.Cells[rowData, 3];
+                        cellCant.Value = cajones;
+                        cellCant.Style.Numberformat.Format = "#,##0";
+                        cellCant.Style.Font.Bold = true;
+                        cellCant.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellCant.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellCant.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellCant.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellCant.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // --- Columna 4: Variedad ---
+                        var cellVar = worksheet.Cells[rowData, 4];
+                        cellVar.Value = variedad;
+                        cellVar.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellVar.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellVar.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellVar.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellVar.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // --- Columna 5: Tipo de refrigeración ---
+                        var cellTipo = worksheet.Cells[rowData, 5];
+                        cellTipo.Value = tipoRefri;
+                        cellTipo.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellTipo.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellTipo.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellTipo.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellTipo.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // --- Columna 6: INICIO ---
+                        var cellIni = worksheet.Cells[rowData, 6];
+                        if (fechaInicio.HasValue)
+                        {
+                            cellIni.Value = fechaInicio.Value;
+                            cellIni.Style.Numberformat.Format = "dd/MM/yyyy";
+                        }
+                        cellIni.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellIni.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellIni.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellIni.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellIni.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // --- Columna 7: FIN ---
+                        var cellFin = worksheet.Cells[rowData, 7];
+                        if (fechaFin.HasValue)
+                        {
+                            cellFin.Value = fechaFin.Value;
+                            cellFin.Style.Numberformat.Format = "dd/MM/yyyy";
+                        }
+                        cellFin.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellFin.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellFin.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellFin.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellFin.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        rowData++;
+                    }
+
+                    // ============================================================
+                    // 7) FILA DE TOTALES
+                    // ============================================================
+                    rowData++; // Fila en blanco
+
+                    worksheet.Cells[rowData, 1].Value = "TOTAL GENERAL";
+                    worksheet.Cells[rowData, 1].Style.Font.Bold = true;
+                    worksheet.Cells[rowData, 1].Style.Font.Size = 12;
+
+                    worksheet.Cells[rowData, 2].Value = $"Registros: {dt.Rows.Count}";
+                    worksheet.Cells[rowData, 2].Style.Font.Bold = true;
+
+                    worksheet.Cells[rowData, 3].Value = totalCajones;
+                    worksheet.Cells[rowData, 3].Style.Font.Bold = true;
+                    worksheet.Cells[rowData, 3].Style.Font.Size = 12;
+                    worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
+                    worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells[rowData, 3].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells[rowData, 3].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+
+                    worksheet.Cells[rowData, 4].Value = "";
+                    worksheet.Cells[rowData, 5].Value = "";
+                    worksheet.Cells[rowData, 6].Value = "";
+                    worksheet.Cells[rowData, 7].Value = "";
+
+                    for (int col = 1; col <= 7; col++)
+                    {
+                        worksheet.Cells[rowData, col].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        worksheet.Cells[rowData, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        if (col != 3)
+                        {
+                            worksheet.Cells[rowData, col].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+                        }
+                        worksheet.Cells[rowData, col].Style.Font.Color.SetColor(Color.DarkBlue);
+                    }
+
+                    // ============================================================
+                    // 8) AJUSTES DE ANCHO Y FORMATO FINAL
+                    // ============================================================
+                    worksheet.Column(1).Width = 16; // Ubicación
+                    worksheet.Column(2).Width = 32; // Productor
+                    worksheet.Column(3).Width = 18; // Cajones
+                    worksheet.Column(4).Width = 16; // Variedad
+                    worksheet.Column(5).Width = 22; // Tipo refrigeración
+                    worksheet.Column(6).Width = 14; // Inicio
+                    worksheet.Column(7).Width = 14; // Fin
+
+                    // Congelar encabezado
+                    worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                    // Firma al pie
+                    int rowFirma = rowData + 2;
+                    worksheet.Cells[$"A{rowFirma}"].Value =
+                        $"Generado por: {nombreUsuarioActual} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                    worksheet.Cells[$"A{rowFirma}:G{rowFirma}"].Merge = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Italic = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Size = 9;
+
+                    // ============================================================
+                    // 9) GUARDAR
+                    // ============================================================
+                    package.SaveAs(new FileInfo(saveFileDialog.FileName));
+                }
+
+                MetroMessageBox.Show(this,
+                    "✅ Reporte 'Orden de Productores por Cámaras y Estibado' exportado correctamente.",
+                    "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this,
+                    $"Error al exportar orden por cámaras: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
+
 }

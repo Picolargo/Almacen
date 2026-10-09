@@ -1080,7 +1080,7 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                     }
                 }
 
-                // ===== 2. CONSULTA SQL CORREGIDA =====
+                // ===== 2. CONSULTA cajones de entrada y salida de refrigeracion industrial =====
                 string query = $@"
             SELECT 
     m.lote,

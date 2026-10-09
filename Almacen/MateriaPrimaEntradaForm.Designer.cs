@@ -147,7 +147,9 @@
             this.txtBuscarGrid = new MetroFramework.Controls.MetroTextBox();
             this.cb_columna = new System.Windows.Forms.ComboBox();
             this.lbl_filtro = new MetroFramework.Controls.MetroLabel();
+            this.btnExportarExcel = new System.Windows.Forms.Button();
             this.btnLimpiarFiltros = new System.Windows.Forms.Button();
+            this.btnRegistrarEntradaVacios = new System.Windows.Forms.Button();
             this.btn_resumen_MP = new System.Windows.Forms.Button();
             this.btnCancelar = new System.Windows.Forms.Button();
             this.btnEliminar = new System.Windows.Forms.Button();
@@ -173,7 +175,6 @@
             this.btn_cancel_out_scrap = new System.Windows.Forms.Button();
             this.btn_save_out_scrap = new System.Windows.Forms.Button();
             this.btn_new_out_scrap = new System.Windows.Forms.Button();
-            this.btnExportarExcel = new System.Windows.Forms.Button();
             this.panelPrincipal.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainerPrincipal)).BeginInit();
             this.splitContainerPrincipal.Panel1.SuspendLayout();
@@ -590,7 +591,7 @@
             this.metroTabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.metroTabControl1.Location = new System.Drawing.Point(10, 10);
             this.metroTabControl1.Name = "metroTabControl1";
-            this.metroTabControl1.SelectedIndex = 1;
+            this.metroTabControl1.SelectedIndex = 0;
             this.metroTabControl1.Size = new System.Drawing.Size(1474, 435);
             this.metroTabControl1.TabIndex = 65;
             this.metroTabControl1.UseSelectable = true;
@@ -618,6 +619,7 @@
             // card_entrada
             // 
             this.card_entrada.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.card_entrada.Controls.Add(this.btnRegistrarEntradaVacios);
             this.card_entrada.Controls.Add(this.cbSugerencia);
             this.card_entrada.Controls.Add(this.cbUbicacion);
             this.card_entrada.Controls.Add(this.cbTamanio);
@@ -1480,21 +1482,15 @@
             // metroTabPage5
             // 
             this.metroTabPage5.AutoScroll = true;
-            this.metroTabPage5.Controls.Add(this.btn_ver_salidas_vacios);
-            this.metroTabPage5.Controls.Add(this.btn_edit_salida_venta_produccion);
-            this.metroTabPage5.Controls.Add(this.btn_delete_produccion_venta);
-            this.metroTabPage5.Controls.Add(this.btnRegistrarRetornoVentas);
             this.metroTabPage5.Controls.Add(this.cbProductorSalida);
             this.metroTabPage5.Controls.Add(this.cmbAreaDestino);
             this.metroTabPage5.Controls.Add(this.lbl_logo);
             this.metroTabPage5.Controls.Add(this.MultiColumnCbLogoSegundo);
             this.metroTabPage5.Controls.Add(this.radioSalidaVaciosPicolargo);
-            this.metroTabPage5.Controls.Add(this.btn_ver_reporte_vacios);
             this.metroTabPage5.Controls.Add(this.lbl_chofer);
             this.metroTabPage5.Controls.Add(this.cmbChoferSalida);
             this.metroTabPage5.Controls.Add(this.radioSalidaVaciosAjenos);
             this.metroTabPage5.Controls.Add(this.lblTotalPesoOS);
-            this.metroTabPage5.Controls.Add(this.btn_reportes_salidas);
             this.metroTabPage5.Controls.Add(this.lblTituloOrdenSalida);
             this.metroTabPage5.Controls.Add(this.radioSalidaProduccion);
             this.metroTabPage5.Controls.Add(this.radioSalidaVentas);
@@ -1516,6 +1512,14 @@
             this.metroTabPage5.Controls.Add(this.lblTotalCajonesOS);
             this.metroTabPage5.Controls.Add(this.lblPesoTaraTotalOS);
             this.metroTabPage5.Controls.Add(this.lblPesoNetoOS);
+            this.metroTabPage5.Controls.Add(this.gridDetalleOrden);
+            this.metroTabPage5.Controls.Add(this.card_merma);
+            this.metroTabPage5.Controls.Add(this.btn_ver_salidas_vacios);
+            this.metroTabPage5.Controls.Add(this.btn_edit_salida_venta_produccion);
+            this.metroTabPage5.Controls.Add(this.btn_delete_produccion_venta);
+            this.metroTabPage5.Controls.Add(this.btnRegistrarRetornoVentas);
+            this.metroTabPage5.Controls.Add(this.btn_ver_reporte_vacios);
+            this.metroTabPage5.Controls.Add(this.btn_reportes_salidas);
             this.metroTabPage5.Controls.Add(this.btnAgregarLoteOS);
             this.metroTabPage5.Controls.Add(this.btnEliminarLoteOS);
             this.metroTabPage5.Controls.Add(this.btnGuardarOS);
@@ -1523,8 +1527,6 @@
             this.metroTabPage5.Controls.Add(this.btnCancelarOS);
             this.metroTabPage5.Controls.Add(this.btnRefrescarOS);
             this.metroTabPage5.Controls.Add(this.btnCerrarOS);
-            this.metroTabPage5.Controls.Add(this.gridDetalleOrden);
-            this.metroTabPage5.Controls.Add(this.card_merma);
             this.metroTabPage5.HorizontalScrollbar = true;
             this.metroTabPage5.HorizontalScrollbarBarColor = true;
             this.metroTabPage5.HorizontalScrollbarHighlightOnWheel = false;
@@ -2226,6 +2228,19 @@
             this.lbl_filtro.Text = "Selecione Columna";
             this.lbl_filtro.UseCustomBackColor = true;
             // 
+            // btnExportarExcel
+            // 
+            this.btnExportarExcel.Image = global::Almacen.Properties.Resources.file_14969617;
+            this.btnExportarExcel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnExportarExcel.Location = new System.Drawing.Point(1154, 18);
+            this.btnExportarExcel.Name = "btnExportarExcel";
+            this.btnExportarExcel.Size = new System.Drawing.Size(137, 36);
+            this.btnExportarExcel.TabIndex = 74;
+            this.btnExportarExcel.Text = "EXPORTAR EXCEL";
+            this.btnExportarExcel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnExportarExcel.UseVisualStyleBackColor = true;
+            this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
+            // 
             // btnLimpiarFiltros
             // 
             this.btnLimpiarFiltros.Image = global::Almacen.Properties.Resources.funnel_603183;
@@ -2238,6 +2253,17 @@
             this.btnLimpiarFiltros.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.btnLimpiarFiltros.UseVisualStyleBackColor = true;
             this.btnLimpiarFiltros.Click += new System.EventHandler(this.btnLimpiarFiltros_Click);
+            // 
+            // btnRegistrarEntradaVacios
+            // 
+            this.btnRegistrarEntradaVacios.Image = global::Almacen.Properties.Resources.edit_2921222;
+            this.btnRegistrarEntradaVacios.Location = new System.Drawing.Point(1048, 280);
+            this.btnRegistrarEntradaVacios.Name = "btnRegistrarEntradaVacios";
+            this.btnRegistrarEntradaVacios.Size = new System.Drawing.Size(38, 38);
+            this.btnRegistrarEntradaVacios.TabIndex = 66;
+            this.btnRegistrarEntradaVacios.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btnRegistrarEntradaVacios.UseVisualStyleBackColor = true;
+            this.btnRegistrarEntradaVacios.Click += new System.EventHandler(this.btnRegistrarEntradaVacios_Click);
             // 
             // btn_resumen_MP
             // 
@@ -2519,19 +2545,6 @@
             this.btn_new_out_scrap.UseVisualStyleBackColor = true;
             this.btn_new_out_scrap.Click += new System.EventHandler(this.btn_new_out_scrap_Click);
             // 
-            // btnExportarExcel
-            // 
-            this.btnExportarExcel.Image = global::Almacen.Properties.Resources.file_14969617;
-            this.btnExportarExcel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnExportarExcel.Location = new System.Drawing.Point(1154, 18);
-            this.btnExportarExcel.Name = "btnExportarExcel";
-            this.btnExportarExcel.Size = new System.Drawing.Size(137, 36);
-            this.btnExportarExcel.TabIndex = 74;
-            this.btnExportarExcel.Text = "EXPORTAR EXCEL";
-            this.btnExportarExcel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnExportarExcel.UseVisualStyleBackColor = true;
-            this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
-            // 
             // MateriaPrimaEntradaForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -2761,5 +2774,6 @@
         private System.Windows.Forms.Button btnLimpiarFiltros;
         private System.Windows.Forms.Button btn_ver_salidas_vacios;
         private System.Windows.Forms.Button btnExportarExcel;
+        private System.Windows.Forms.Button btnRegistrarEntradaVacios;
     }
 }

@@ -26,7 +26,7 @@
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
     <UpdateUrl>\\sv-picolargo-01\Archivos-Generales\Publica\1.Sistemas\10. Instalador Almacen\</UpdateUrl>
-    <ApplicationRevision>79</ApplicationRevision>
+    <ApplicationRevision>88</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <CreateDesktopShortcut>true</CreateDesktopShortcut>
@@ -290,6 +290,18 @@
     <Compile Include="EditarSalidaVaciosForm.Designer.cs">
       <DependentUpon>EditarSalidaVaciosForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="EntradaVaciosPicolargoEditForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EntradaVaciosPicolargoEditForm.Designer.cs">
+      <DependentUpon>EntradaVaciosPicolargoEditForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="EntradaVaciosPicolargoForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EntradaVaciosPicolargoForm.Designer.cs">
+      <DependentUpon>EntradaVaciosPicolargoForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -335,6 +347,7 @@
     <Compile Include="RegistrarRetornoVentasForm.Designer.cs">
       <DependentUpon>RegistrarRetornoVentasForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Clases\ReporteDefinicion.cs" />
     <Compile Include="ReporteResumenFormNuevo.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -346,6 +359,12 @@
     </Compile>
     <Compile Include="ReporteSalidasVaciosForm.Designer.cs">
       <DependentUpon>ReporteSalidasVaciosForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ReportesNivelForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReportesNivelForm.Designer.cs">
+      <DependentUpon>ReportesNivelForm.cs</DependentUpon>
     </Compile>
     <Compile Include="SalidasMermaForm.cs">
       <SubType>Form</SubType>
@@ -416,6 +435,12 @@
     <EmbeddedResource Include="EditarOrdenSalidaForm.resx">
       <DependentUpon>EditarOrdenSalidaForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="EntradaVaciosPicolargoEditForm.resx">
+      <DependentUpon>EntradaVaciosPicolargoEditForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="EntradaVaciosPicolargoForm.resx">
+      <DependentUpon>EntradaVaciosPicolargoForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
@@ -441,6 +466,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="ReporteResumenFormNuevo.resx">
       <DependentUpon>ReporteResumenFormNuevo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReportesNivelForm.resx">
+      <DependentUpon>ReportesNivelForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="SalidasMermaForm.resx">
       <DependentUpon>SalidasMermaForm.cs</DependentUpon>
@@ -601,6 +629,7 @@
     <Content Include="d90db7d8-90c0-4fff-8b50-0434eb18e4f1-removebg-preview.ico" />
     <Content Include="icono.ico" />
     <Content Include="iconoalmacen2.ico" />
+    <None Include="Resources\edit_2921222.png" />
     <None Include="Resources\logistic_7249082.png" />
     <None Include="Resources\add_17719580.png" />
     <None Include="Resources\arrow_9497027.png" />

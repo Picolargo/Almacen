@@ -31,7 +31,6 @@
             this.lblVariedad = new MetroFramework.Controls.MetroLabel();
             this.cmbVariedad = new MetroFramework.Controls.MetroComboBox();
             this.lblUbicacion = new MetroFramework.Controls.MetroLabel();
-            this.txtUbicacion = new MetroFramework.Controls.MetroTextBox();
             this.lblChofer = new MetroFramework.Controls.MetroLabel();
             this.cmbChofer = new MetroFramework.Controls.MetroComboBox();
             this.lblDestino = new MetroFramework.Controls.MetroLabel();
@@ -49,6 +48,7 @@
             this.btnGuardar = new System.Windows.Forms.Button();
             this.btnCancelar = new System.Windows.Forms.Button();
             this.CbLogoEntrada = new System.Windows.Forms.ComboBox();
+            this.cmbUbicacion = new System.Windows.Forms.ComboBox();
             ((System.ComponentModel.ISupportInitialize)(this.nudEntrada)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.nudSalida)).BeginInit();
             this.SuspendLayout();
@@ -222,38 +222,6 @@
             this.lblUbicacion.Size = new System.Drawing.Size(69, 19);
             this.lblUbicacion.TabIndex = 14;
             this.lblUbicacion.Text = "Ubicación:";
-            // 
-            // txtUbicacion
-            // 
-            // 
-            // 
-            // 
-            this.txtUbicacion.CustomButton.Image = null;
-            this.txtUbicacion.CustomButton.Location = new System.Drawing.Point(178, 1);
-            this.txtUbicacion.CustomButton.Name = "";
-            this.txtUbicacion.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtUbicacion.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtUbicacion.CustomButton.TabIndex = 1;
-            this.txtUbicacion.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtUbicacion.CustomButton.UseSelectable = true;
-            this.txtUbicacion.CustomButton.Visible = false;
-            this.txtUbicacion.Lines = new string[0];
-            this.txtUbicacion.Location = new System.Drawing.Point(23, 341);
-            this.txtUbicacion.MaxLength = 32767;
-            this.txtUbicacion.Name = "txtUbicacion";
-            this.txtUbicacion.PasswordChar = '\0';
-            this.txtUbicacion.PromptText = "Ubicación";
-            this.txtUbicacion.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtUbicacion.SelectedText = "";
-            this.txtUbicacion.SelectionLength = 0;
-            this.txtUbicacion.SelectionStart = 0;
-            this.txtUbicacion.ShortcutsEnabled = true;
-            this.txtUbicacion.Size = new System.Drawing.Size(200, 23);
-            this.txtUbicacion.TabIndex = 15;
-            this.txtUbicacion.UseSelectable = true;
-            this.txtUbicacion.WaterMark = "Ubicación";
-            this.txtUbicacion.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtUbicacion.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
             // 
             // lblChofer
             // 
@@ -506,11 +474,26 @@
             this.CbLogoEntrada.Size = new System.Drawing.Size(200, 21);
             this.CbLogoEntrada.TabIndex = 32;
             // 
+            // cmbUbicacion
+            // 
+            this.cmbUbicacion.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
+            this.cmbUbicacion.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
+            this.cmbUbicacion.FormattingEnabled = true;
+            this.cmbUbicacion.Items.AddRange(new object[] {
+            "Cuauhtemoc",
+            "Chihuahua",
+            "Guerrero"});
+            this.cmbUbicacion.Location = new System.Drawing.Point(23, 349);
+            this.cmbUbicacion.Name = "cmbUbicacion";
+            this.cmbUbicacion.Size = new System.Drawing.Size(180, 21);
+            this.cmbUbicacion.TabIndex = 34;
+            // 
             // EditarMovimientoCajonesForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(832, 667);
+            this.Controls.Add(this.cmbUbicacion);
             this.Controls.Add(this.CbLogoEntrada);
             this.Controls.Add(this.btnCancelar);
             this.Controls.Add(this.btnGuardar);
@@ -528,7 +511,6 @@
             this.Controls.Add(this.lblDestino);
             this.Controls.Add(this.cmbChofer);
             this.Controls.Add(this.lblChofer);
-            this.Controls.Add(this.txtUbicacion);
             this.Controls.Add(this.lblUbicacion);
             this.Controls.Add(this.cmbVariedad);
             this.Controls.Add(this.lblVariedad);
@@ -574,7 +556,6 @@
         private MetroFramework.Controls.MetroLabel lblVariedad;
         private MetroFramework.Controls.MetroComboBox cmbVariedad;
         private MetroFramework.Controls.MetroLabel lblUbicacion;
-        private MetroFramework.Controls.MetroTextBox txtUbicacion;
         private MetroFramework.Controls.MetroLabel lblChofer;
         private MetroFramework.Controls.MetroComboBox cmbChofer;
         private MetroFramework.Controls.MetroLabel lblDestino;
@@ -592,5 +573,6 @@
         private System.Windows.Forms.Button btnGuardar;
         private System.Windows.Forms.Button btnCancelar;
         private System.Windows.Forms.ComboBox CbLogoEntrada;
+        private System.Windows.Forms.ComboBox cmbUbicacion;
     }
 }

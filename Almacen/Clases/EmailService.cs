@@ -6,6 +6,7 @@ using System.Data;
 using System.IO;
 using System.Net.Mail;
 using System.Windows.Forms;
+using Color = System.Drawing.Color;
 
 namespace Almacen
 {
@@ -150,7 +151,7 @@ namespace Almacen
     <hr>
     <p><b>📊 Reportes adjuntos:</b></p>
     <ul>
-        <li>📋 <b>Inventario de Cajones - Movimientos</b> - {dtResumen.Rows.Count} registros</li>
+        <li>📋 <b>Orden de Productores por Cámaras y Estibado</b> - {dtResumen.Rows.Count} registros</li>
         <li>📦 <b>Inventario Industrial de Cajones Disponibles</b> - {(hayDisponibles ? (dtDisponiblesFiltrado?.Rows.Count ?? 0) : 0)} registros</li>
     </ul>
     <hr>
@@ -170,7 +171,7 @@ namespace Almacen
                 {
                     LogMessage($"[INFO] Adjuntando Excel Refrigeración: {excelCajones.Length / 1024} KB");
                     msCajones = new MemoryStream(excelCajones);
-                    Attachment attachment1 = new Attachment(msCajones, $"Inventario_Refrigeracion_Rentada_{fecha:yyyyMMdd_HHmmss}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                    Attachment attachment1 = new Attachment(msCajones, $"Orden_Productores_Camaras_Estibado_{fecha:yyyyMMdd_HHmmss}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                     correo.Attachments.Add(attachment1);
                 }
 
@@ -267,8 +268,9 @@ namespace Almacen
         }
 
         // ================================================================
-        // ✅ GENERAR EXCEL DE INVENTARIO DE CAJONES (MOVIMIENTOS)
-        //    Mismo formato que ExportarExcel() de InventarioCajonesForm
+        // ✅ GENERAR EXCEL: ORDEN DE PRODUCTORES POR CÁMARAS Y ESTIBADO
+        //    Columnas esperadas en dt: ubicacion, productor, cajones,
+        //    variedad, tipo_refrigeracion, fecha_inicio, fecha_fin
         // ================================================================
         private byte[] GenerarExcelResumenEnMemoria(DataTable dt, DateTime fecha)
         {
@@ -281,108 +283,223 @@ namespace Almacen
 
             using (var package = new ExcelPackage())
             {
-                var worksheet = package.Workbook.Worksheets.Add("INVENTARIO");
+                var worksheet = package.Workbook.Worksheets.Add("PRODUCTORES");
 
-                // ===== TÍTULO =====
-                worksheet.Cells["A1"].Value = "📦 INVENTARIO DE CAJONES DE REFRIGERACIÓN RENTADA";
-                worksheet.Cells["A1:P1"].Merge = true;
+                // ============================================================
+                // TÍTULO PRINCIPAL
+                // ============================================================
+                worksheet.Cells["A1:G1"].Merge = true;
+                worksheet.Cells["A1"].Value = "📦 ORDEN DE PRODUCTORES POR CÁMARAS Y ESTIBADO";
                 worksheet.Cells["A1"].Style.Font.Size = 16;
                 worksheet.Cells["A1"].Style.Font.Bold = true;
+                worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
                 worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                worksheet.Row(1).Height = 25;
+                worksheet.Cells["A1"].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                worksheet.Row(1).Height = 35;
 
-                // ===== SUBTÍTULO CON FECHA =====
-                worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Temporada {fecha.Year}";
-                worksheet.Cells["A2:P2"].Merge = true;
+                // ============================================================
+                // SUBTÍTULO
+                // ============================================================
+                worksheet.Cells["A2:G2"].Merge = true;
+                worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: Sistema Automático";
                 worksheet.Cells["A2"].Style.Font.Size = 10;
                 worksheet.Cells["A2"].Style.Font.Italic = true;
-                worksheet.Row(2).Height = 18;
+                worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                worksheet.Row(2).Height = 20;
 
-                // ===== ENCABEZADOS =====
+                // ============================================================
+                // ENCABEZADOS (fila 4)
+                // ============================================================
+                int rowHeader = 4;
                 string[] headers = {
-            "Fecha", "Folio", "Productor", "Variedad", "Logo", "Tipo",
-            "Tipo Carga", "Movimiento", "Cantidad", "Tipo Cajón",
-            "Destino", "Procedencia", "Chofer", "Observaciones", "Registro"
-        };
+                    "Ubicación",
+                    "PRODUCTORES",
+                    "CANT. DE CAJONES",
+                    "VARIEDAD",
+                    "TIPO DE REFRIGERACION",
+                    "INICIO",
+                    "FIN"
+                };
 
-                string[] properties = {
-            "fecha", "folio", "productor", "variedad", "logo", "tipo_almacenamiento",
-            "tipo_carga", "movimiento_descripcion", "cantidad", "tipo_cajon",
-            "destino", "procedencia", "chofer", "observaciones", "fecha_registro"
-        };
-
-                int rowHeader = 3;
                 for (int i = 0; i < headers.Length; i++)
                 {
                     var cell = worksheet.Cells[rowHeader, i + 1];
                     cell.Value = headers[i];
                     cell.Style.Font.Bold = true;
                     cell.Style.Font.Size = 11;
-                    cell.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    cell.Style.Font.Color.SetColor(Color.White);
                     cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 102, 178));
+                    cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
                     cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
                     cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
                     cell.Style.WrapText = true;
                 }
                 worksheet.Row(rowHeader).Height = 30;
 
-                // ===== DATOS =====
+                // ============================================================
+                // DATOS
+                // ============================================================
                 int rowData = rowHeader + 1;
+                int totalCajones = 0;
+                string ubicacionActual = null;
+
+                Color[] coloresBloque = new Color[]
+                {
+                    Color.FromArgb(230, 245, 255),  // azul muy claro
+                    Color.FromArgb(240, 255, 240),  // verde muy claro
+                    Color.FromArgb(255, 250, 230),  // amarillo muy claro
+                    Color.FromArgb(250, 240, 255)   // lila muy claro
+                };
+                int colorIndex = 0;
+                Color colorActual = coloresBloque[colorIndex];
 
                 foreach (DataRow row in dt.Rows)
                 {
-                    for (int i = 0; i < properties.Length; i++)
+                    string ubicacion = row["ubicacion"]?.ToString() ?? "SIN UBICACIÓN";
+                    string productor = row["productor"]?.ToString() ?? "";
+                    int cajones = row["cajones"] != DBNull.Value ? Convert.ToInt32(row["cajones"]) : 0;
+                    string variedad = row["variedad"]?.ToString() ?? "N/A";
+                    string tipoRefri = row["tipo_refrigeracion"]?.ToString() ?? "CONVENCIONAL";
+                    DateTime? fechaInicio = row["fecha_inicio"] != DBNull.Value
+                        ? Convert.ToDateTime(row["fecha_inicio"]) : (DateTime?)null;
+                    DateTime? fechaFin = row["fecha_fin"] != DBNull.Value
+                        ? Convert.ToDateTime(row["fecha_fin"]) : (DateTime?)null;
+
+                    // Cambio de cámara → alternar color
+                    if (ubicacionActual != null && ubicacion != ubicacionActual)
                     {
-                        // ✅ Validar que la columna exista en el DataTable
-                        if (!dt.Columns.Contains(properties[i]))
-                        {
-                            worksheet.Cells[rowData, i + 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
-                            continue;
-                        }
-
-                        var cell = worksheet.Cells[rowData, i + 1];
-                        object value = row[properties[i]];
-
-                        if (value != null && value != DBNull.Value)
-                        {
-                            // ✅ COLUMNA FECHA (índice 0)
-                            if (i == 0 && value is DateTime)
-                            {
-                                cell.Value = Convert.ToDateTime(value);
-                                cell.Style.Numberformat.Format = "dd/MM/yyyy";
-                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                            }
-                            // ✅ COLUMNA REGISTRO (índice 14) - Fecha y hora
-                            else if (i == 14 && value is DateTime)
-                            {
-                                cell.Value = Convert.ToDateTime(value);
-                                cell.Style.Numberformat.Format = "dd/MM/yyyy HH:mm";
-                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                            }
-                            // ✅ COLUMNA CANTIDAD (índice 8) - Número
-                            else if (i == 8 && (value is int || value is decimal || value is long || value is short))
-                            {
-                                cell.Value = value;
-                                cell.Style.Numberformat.Format = "#,##0";
-                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                            }
-                            // ✅ OTRAS COLUMNAS
-                            else
-                            {
-                                cell.Value = value.ToString();
-                            }
-                        }
-                        cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        colorIndex = (colorIndex + 1) % coloresBloque.Length;
+                        colorActual = coloresBloque[colorIndex];
                     }
+                    ubicacionActual = ubicacion;
+
+                    totalCajones += cajones;
+
+                    // Col 1: Ubicación
+                    var cellUbic = worksheet.Cells[rowData, 1];
+                    cellUbic.Value = ubicacion;
+                    cellUbic.Style.Font.Bold = true;
+                    cellUbic.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    cellUbic.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    cellUbic.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cellUbic.Style.Fill.BackgroundColor.SetColor(colorActual);
+                    cellUbic.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Col 2: Productor
+                    var cellProd = worksheet.Cells[rowData, 2];
+                    cellProd.Value = productor;
+                    cellProd.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                    cellProd.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    cellProd.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cellProd.Style.Fill.BackgroundColor.SetColor(colorActual);
+                    cellProd.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Col 3: Cantidad de cajones
+                    var cellCant = worksheet.Cells[rowData, 3];
+                    cellCant.Value = cajones;
+                    cellCant.Style.Numberformat.Format = "#,##0";
+                    cellCant.Style.Font.Bold = true;
+                    cellCant.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    cellCant.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    cellCant.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cellCant.Style.Fill.BackgroundColor.SetColor(colorActual);
+                    cellCant.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Col 4: Variedad
+                    var cellVar = worksheet.Cells[rowData, 4];
+                    cellVar.Value = variedad;
+                    cellVar.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    cellVar.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    cellVar.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cellVar.Style.Fill.BackgroundColor.SetColor(colorActual);
+                    cellVar.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Col 5: Tipo de refrigeración
+                    var cellTipo = worksheet.Cells[rowData, 5];
+                    cellTipo.Value = tipoRefri;
+                    cellTipo.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    cellTipo.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    cellTipo.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cellTipo.Style.Fill.BackgroundColor.SetColor(colorActual);
+                    cellTipo.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Col 6: INICIO
+                    var cellIni = worksheet.Cells[rowData, 6];
+                    if (fechaInicio.HasValue)
+                    {
+                        cellIni.Value = fechaInicio.Value;
+                        cellIni.Style.Numberformat.Format = "dd/MM/yyyy";
+                    }
+                    cellIni.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    cellIni.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    cellIni.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cellIni.Style.Fill.BackgroundColor.SetColor(colorActual);
+                    cellIni.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                    // Col 7: FIN
+                    var cellFin = worksheet.Cells[rowData, 7];
+                    if (fechaFin.HasValue)
+                    {
+                        cellFin.Value = fechaFin.Value;
+                        cellFin.Style.Numberformat.Format = "dd/MM/yyyy";
+                    }
+                    cellFin.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    cellFin.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                    cellFin.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cellFin.Style.Fill.BackgroundColor.SetColor(colorActual);
+                    cellFin.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
                     rowData++;
                 }
 
-                // ===== AJUSTAR COLUMNAS =====
-                worksheet.Cells.AutoFitColumns();
+                // ============================================================
+                // FILA DE TOTALES
+                // ============================================================
+                rowData++; // Fila en blanco
 
-                // ===== CONGELAR PANEL =====
+                worksheet.Cells[rowData, 1].Value = "TOTAL GENERAL";
+                worksheet.Cells[rowData, 1].Style.Font.Size = 12;
+
+                worksheet.Cells[rowData, 2].Value = $"Registros: {dt.Rows.Count}";
+
+                worksheet.Cells[rowData, 3].Value = totalCajones;
+                worksheet.Cells[rowData, 3].Style.Font.Size = 12;
+                worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
+                worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+                for (int col = 1; col <= 7; col++)
+                {
+                    worksheet.Cells[rowData, col].Style.Font.Bold = true;
+                    worksheet.Cells[rowData, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                    worksheet.Cells[rowData, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    worksheet.Cells[rowData, col].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
+                    worksheet.Cells[rowData, col].Style.Font.Color.SetColor(Color.DarkBlue);
+                }
+
+                // ============================================================
+                // ANCHOS Y FORMATO FINAL
+                // ============================================================
+                worksheet.Column(1).Width = 16; // Ubicación
+                worksheet.Column(2).Width = 32; // Productor
+                worksheet.Column(3).Width = 18; // Cajones
+                worksheet.Column(4).Width = 16; // Variedad
+                worksheet.Column(5).Width = 22; // Tipo refrigeración
+                worksheet.Column(6).Width = 14; // Inicio
+                worksheet.Column(7).Width = 14; // Fin
+
+                // Congelar encabezado
                 worksheet.View.FreezePanes(rowHeader + 1, 1);
+
+                // Firma al pie
+                int rowFirma = rowData + 2;
+                worksheet.Cells[$"A{rowFirma}"].Value =
+                    $"Generado por: Sistema Automático | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                worksheet.Cells[$"A{rowFirma}:G{rowFirma}"].Merge = true;
+                worksheet.Cells[$"A{rowFirma}"].Style.Font.Italic = true;
+                worksheet.Cells[$"A{rowFirma}"].Style.Font.Size = 9;
 
                 return package.GetAsByteArray();
             }

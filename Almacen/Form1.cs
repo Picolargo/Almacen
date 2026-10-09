@@ -33,6 +33,7 @@ namespace Almacen
         private DatabaseHelper dbHelper;
         private DataTable dtEntradas;
         private DataTable dtCalidad;
+        private DataTable dtAdeudosIndustrialBase;
         private readonly MaterialSkinManager materialSkinManager;
 
         // Variables para Calidad
@@ -137,21 +138,40 @@ namespace Almacen
         }
 
         // ===== MÉTODO PARA CARGAR REPORTE POR TIPO DE ALMACENAMIENTO =====
+        // ===== MÉTODO PARA CARGAR REPORTE POR TIPO DE ALMACENAMIENTO =====
         public void CargarResumenStorageType()
         {
             try
             {
+                // ✅ NUEVA CONSULTA: agrupa por productor + tipo_almacenamiento,
+                //    y calcula el saldo real desde inventario_cajones.
+                //    Solo cuenta cajones LLENOS de tipo ENTRADA-SALIDA (no préstamos Picolargo).
                 string query = @"
-                    SELECT 
-                        p.nombre AS productor,
-                        COALESCE(s.tipo_almacenamiento, 'SIN ESPECIFICAR') AS tipo_almacenamiento,
-                        SUM(s.cajones_llenos + s.cajones_vacios) AS total_cajones
-                    FROM inventario_saldos s
-                    INNER JOIN cat_productores p ON s.id_productor = p.id_productor
-                    WHERE p.activo = TRUE
-                      AND (s.cajones_llenos > 0 OR s.cajones_vacios > 0)
-                    GROUP BY p.id_productor, p.nombre, s.tipo_almacenamiento
-                    ORDER BY p.nombre, s.tipo_almacenamiento";
+            SELECT 
+                p.nombre AS productor,
+                COALESCE(NULLIF(TRIM(ic.tipo_almacenamiento), ''), 'SIN ESPECIFICAR') AS tipo_almacenamiento,
+                SUM(
+                    CASE 
+                        WHEN ic.tipo_movimiento = 'ENTRADA' THEN ic.entrada
+                        WHEN ic.tipo_movimiento = 'SALIDA'  THEN -ic.salida
+                        ELSE 0
+                    END
+                )::integer AS total_cajones
+            FROM inventario_cajones ic
+            INNER JOIN cat_productores p ON ic.id_productor = p.id_productor
+            WHERE p.activo = TRUE
+              AND ic.tipo_carga = 'LLENOS'
+              AND UPPER(COALESCE(ic.logo, '')) NOT LIKE '%PICOLARGO%'
+            GROUP BY p.id_productor, p.nombre, 
+                     COALESCE(NULLIF(TRIM(ic.tipo_almacenamiento), ''), 'SIN ESPECIFICAR')
+            HAVING SUM(
+                    CASE 
+                        WHEN ic.tipo_movimiento = 'ENTRADA' THEN ic.entrada
+                        WHEN ic.tipo_movimiento = 'SALIDA'  THEN -ic.salida
+                        ELSE 0
+                    END
+                ) > 0
+            ORDER BY p.nombre, tipo_almacenamiento";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
@@ -921,8 +941,6 @@ namespace Almacen
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-        // ===== EXPORTAR ADEUDOS INDUSTRIAL A EXCEL =====
-        // ===== EXPORTAR ADEUDOS INDUSTRIAL A EXCEL =====
         private void ExportarAdeudosIndustrialAExcel()
         {
             try
@@ -946,8 +964,8 @@ namespace Almacen
                     // ============================================================
                     // TÍTULO
                     // ============================================================
-                    worksheet.Cells["A1"].Value = "📦 ADEUDOS DE CAJONES POR PRODUCTOR";
-                    worksheet.Cells["A1:C1"].Merge = true;
+                    worksheet.Cells["A1"].Value = "📦 ADEUDOS DE CAJONES POR PRODUCTOR Y LOGO";
+                    worksheet.Cells["A1:D1"].Merge = true;
                     worksheet.Cells["A1"].Style.Font.Size = 18;
                     worksheet.Cells["A1"].Style.Font.Bold = true;
                     worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
@@ -961,18 +979,19 @@ namespace Almacen
                     // SUBTÍTULO
                     // ============================================================
                     worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nom_empledo}";
-                    worksheet.Cells["A2:C2"].Merge = true;
+                    worksheet.Cells["A2:D2"].Merge = true;
                     worksheet.Cells["A2"].Style.Font.Size = 10;
                     worksheet.Cells["A2"].Style.Font.Italic = true;
                     worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Row(2).Height = 20;
 
                     // ============================================================
-                    // ENCABEZADOS
+                    // ENCABEZADOS (4 columnas: Productor, Logo, Ajenos, Picolargo)
                     // ============================================================
                     int rowHeader = 4;
                     string[] headers = {
                 "Productor",
+                "Logo",
                 "Cajones Ajenos (Les Debemos)",
                 "Cajones Picolargo (Nos Deben)"
             };
@@ -1023,6 +1042,7 @@ namespace Almacen
                         if (productor.Contains("📭 Sin adeudos"))
                             continue;
 
+                        string logo = dataRow["logo"]?.ToString() ?? "";
                         int cajonesAjenos = dataRow["Cajones ajenos"] != DBNull.Value
                             ? Convert.ToInt32(dataRow["Cajones ajenos"]) : 0;
                         int cajonesPicolargo = dataRow["Cajones Picolargo"] != DBNull.Value
@@ -1033,40 +1053,33 @@ namespace Almacen
                         worksheet.Cells[rowData, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
                         worksheet.Cells[rowData, 1].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
 
-                        // Columna 2: Cajones ajenos
-                        var cellAjenos = worksheet.Cells[rowData, 2];
+                        // Columna 2: Logo
+                        worksheet.Cells[rowData, 2].Value = logo;
+                        worksheet.Cells[rowData, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        worksheet.Cells[rowData, 2].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+
+                        // Columna 3: Cajones ajenos (verde)
+                        var cellAjenos = worksheet.Cells[rowData, 3];
                         cellAjenos.Value = cajonesAjenos;
                         cellAjenos.Style.Numberformat.Format = "#,##0";
                         cellAjenos.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                         cellAjenos.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
 
-                        if (cajonesAjenos < 0)
-                        {
-                            cellAjenos.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                            cellAjenos.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 220, 220));
-                            cellAjenos.Style.Font.Color.SetColor(Color.DarkRed);
-                        }
-                        else if (cajonesAjenos > 0)
+                        if (cajonesAjenos > 0)
                         {
                             cellAjenos.Style.Fill.PatternType = ExcelFillStyle.Solid;
                             cellAjenos.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(220, 255, 220));
                             cellAjenos.Style.Font.Color.SetColor(Color.DarkGreen);
                         }
 
-                        // Columna 3: Cajones Picolargo
-                        var cellPicolargo = worksheet.Cells[rowData, 3];
+                        // Columna 4: Cajones Picolargo (rojo)
+                        var cellPicolargo = worksheet.Cells[rowData, 4];
                         cellPicolargo.Value = cajonesPicolargo;
                         cellPicolargo.Style.Numberformat.Format = "#,##0";
                         cellPicolargo.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                         cellPicolargo.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
 
-                        if (cajonesPicolargo < 0)
-                        {
-                            cellPicolargo.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                            cellPicolargo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 220, 220));
-                            cellPicolargo.Style.Font.Color.SetColor(Color.DarkRed);
-                        }
-                        else if (cajonesPicolargo > 0)
+                        if (cajonesPicolargo > 0)
                         {
                             cellPicolargo.Style.Fill.PatternType = ExcelFillStyle.Solid;
                             cellPicolargo.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 240, 240));
@@ -1074,7 +1087,7 @@ namespace Almacen
                         }
 
                         // Bordes
-                        for (int i = 1; i <= 3; i++)
+                        for (int i = 1; i <= 4; i++)
                             worksheet.Cells[rowData, i].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                         totalAjenos += cajonesAjenos;
@@ -1086,10 +1099,11 @@ namespace Almacen
                     // FILA DE TOTALES
                     // ============================================================
                     worksheet.Cells[rowData, 1].Value = "📊 TOTAL GENERAL";
-                    worksheet.Cells[rowData, 2].Value = totalAjenos;
-                    worksheet.Cells[rowData, 3].Value = totalPicolargo;
+                    worksheet.Cells[rowData, 2].Value = "";
+                    worksheet.Cells[rowData, 3].Value = totalAjenos;
+                    worksheet.Cells[rowData, 4].Value = totalPicolargo;
 
-                    for (int i = 1; i <= 3; i++)
+                    for (int i = 1; i <= 4; i++)
                     {
                         var cell = worksheet.Cells[rowData, i];
                         cell.Style.Font.Bold = true;
@@ -1099,12 +1113,15 @@ namespace Almacen
                         cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
                         cell.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
 
-                        if (i > 1)
+                        if (i >= 3)
+                        {
                             cell.Style.Numberformat.Format = "#,##0";
-
-                        cell.Style.HorizontalAlignment = i == 1
-                            ? ExcelHorizontalAlignment.Left
-                            : ExcelHorizontalAlignment.Center;
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        }
+                        else
+                        {
+                            cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                        }
                     }
 
                     // ============================================================
@@ -1112,37 +1129,26 @@ namespace Almacen
                     // ============================================================
                     int rowFirma = rowData + 2;
                     worksheet.Cells[$"A{rowFirma}"].Value = $"Generado por: {nom_empledo} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
-                    worksheet.Cells[$"A{rowFirma}:C{rowFirma}"].Merge = true;
+                    worksheet.Cells[$"A{rowFirma}:D{rowFirma}"].Merge = true;
                     worksheet.Cells[$"A{rowFirma}"].Style.Font.Italic = true;
                     worksheet.Cells[$"A{rowFirma}"].Style.Font.Size = 9;
 
                     // ============================================================
-                    // ✅ AJUSTE DE ANCHO DE COLUMNAS
+                    // AJUSTE DE ANCHO DE COLUMNAS
                     // ============================================================
-                    // 1) Desactivar WrapText temporalmente para que AutoFit mida bien
-                    for (int col = 1; col <= 3; col++)
-                    {
+                    for (int col = 1; col <= 4; col++)
                         worksheet.Cells[rowHeader, col].Style.WrapText = false;
-                    }
 
-                    // 2) AutoFit global
                     worksheet.Cells.AutoFitColumns();
 
-                    // 3) Forzar ancho mínimo para que los encabezados se vean completos
-                    //    (medido en "caracteres" aproximados)
-                    worksheet.Column(1).Width = Math.Max(worksheet.Column(1).Width, 25);  // Productor
-                    worksheet.Column(2).Width = Math.Max(worksheet.Column(2).Width, 34);  // Cajones Ajenos (Les Debemos)
-                    worksheet.Column(3).Width = Math.Max(worksheet.Column(3).Width, 34);  // Cajones Picolargo (Nos Deben)
+                    worksheet.Column(1).Width = Math.Max(worksheet.Column(1).Width, 28); // Productor
+                    worksheet.Column(2).Width = Math.Max(worksheet.Column(2).Width, 22); // Logo
+                    worksheet.Column(3).Width = Math.Max(worksheet.Column(3).Width, 34); // Ajenos
+                    worksheet.Column(4).Width = Math.Max(worksheet.Column(4).Width, 34); // Picolargo
 
-                    // 4) Restaurar WrapText en el encabezado (por si quieres que se parta en 2 líneas si es muy largo)
-                    for (int col = 1; col <= 3; col++)
-                    {
+                    for (int col = 1; col <= 4; col++)
                         worksheet.Cells[rowHeader, col].Style.WrapText = true;
-                    }
 
-                    // ============================================================
-                    // CONGELAR ENCABEZADO Y GUARDAR
-                    // ============================================================
                     worksheet.View.FreezePanes(rowHeader + 1, 1);
 
                     package.SaveAs(new FileInfo(saveFileDialog.FileName));
@@ -3333,43 +3339,50 @@ ORDER BY fecha_entrada DESC, lote DESC";
             if (checkFiltrarProductorCalidad.Checked)
                 AplicarFiltrosCalidad();
         }
-        // ===== CARGAR ADEUDOS INDUSTRIAL (v_adeudo_cajones_por_productor) =====
+        // ===== CARGAR ADEUDOS INDUSTRIAL (v_adeudo_cajones_industrial_por_logo) =====
         public void CargarAdeudosIndustrial()
         {
             try
             {
-                string query = @"SELECT * FROM v_adeudo_cajones_por_productor";
+                string query = @"
+            SELECT 
+                id_productor,
+                productor,
+                logo,
+                ""Cajones Picolargo"" AS ""Cajones Picolargo"",
+                ""Cajones ajenos""    AS ""Cajones ajenos""
+            FROM public.v_adeudo_cajones_industrial_por_logo
+            ORDER BY productor ASC, logo ASC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
-                if (dt != null && dt.Rows.Count > 0)
-                {
-                    grid_Adeudos_industrial.DataSource = dt;
-                    ConfigurarGridAdeudosIndustrial();
-                    grid_Adeudos_industrial.Columns[0].Visible = false;
-                    // Contador informativo (opcional, se muestra en el label si quieres reutilizarlo)
-                    int totalProductores = dt.Rows.Count;
-                    // Aquí no hay un label específico, pero puedes dejar el lblTotalRegistros como está
-                    // para la pestaña de Semaforo, o crear uno nuevo para Adeudos.
-                }
-                else
-                {
-                    // DataTable vacío con la misma estructura para que no falle el grid
-                    DataTable emptyDt = new DataTable();
-                    emptyDt.Columns.Add("id_productor", typeof(int));
-                    emptyDt.Columns.Add("productor", typeof(string));
-                    emptyDt.Columns.Add("Cajones ajenos", typeof(int));
-                    emptyDt.Columns.Add("Cajones Picolargo", typeof(int));
+                // ✅ Guardamos la copia base SIEMPRE (incluso si viene vacía)
+                dtAdeudosIndustrialBase = dt ?? CrearDataTableAdeudosVacio();
 
-                    DataRow emptyRow = emptyDt.NewRow();
+                if (dtAdeudosIndustrialBase.Rows.Count == 0)
+                {
+                    // Si no hay datos, agregamos la fila de "Sin adeudos"
+                    DataRow emptyRow = dtAdeudosIndustrialBase.NewRow();
                     emptyRow["id_productor"] = 0;
                     emptyRow["productor"] = "📭 Sin adeudos registrados";
-                    emptyRow["Cajones ajenos"] = 0;
+                    emptyRow["logo"] = "";
                     emptyRow["Cajones Picolargo"] = 0;
-                    emptyDt.Rows.Add(emptyRow);
+                    emptyRow["Cajones ajenos"] = 0;
+                    dtAdeudosIndustrialBase.Rows.Add(emptyRow);
+                }
 
-                    grid_Adeudos_industrial.DataSource = emptyDt;
-                    ConfigurarGridAdeudosIndustrial();
+                // ✅ Asignamos una COPIA al grid (no la base directamente)
+                grid_Adeudos_industrial.DataSource = dtAdeudosIndustrialBase.Copy();
+                ConfigurarGridAdeudosIndustrial();
+
+                if (grid_Adeudos_industrial.Columns.Contains("id_productor"))
+                    grid_Adeudos_industrial.Columns["id_productor"].Visible = false;
+
+                // ✅ Reaplicar el filtro actual si hay texto en el buscador
+                if (!string.IsNullOrWhiteSpace(txtBuscar_MP.Text) &&
+                    metroTabControl1.SelectedTab == tabPage4)
+                {
+                    FiltrarGridAdeudosIndustrial(txtBuscar_MP.Text.Trim());
                 }
 
                 grid_Adeudos_industrial.ClearSelection();
@@ -3380,10 +3393,31 @@ ORDER BY fecha_entrada DESC, lote DESC";
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        // ✅ Helper para crear el DataTable vacío con la estructura correcta
+        private DataTable CrearDataTableAdeudosVacio()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("id_productor", typeof(int));
+            dt.Columns.Add("productor", typeof(string));
+            dt.Columns.Add("logo", typeof(string));
+            dt.Columns.Add("Cajones Picolargo", typeof(int));
+            dt.Columns.Add("Cajones ajenos", typeof(int));
+            return dt;
+        }
         // ===== CONFIGURAR GRID ADEUDOS INDUSTRIAL =====
         private void ConfigurarGridAdeudosIndustrial()
         {
             if (grid_Adeudos_industrial.DataSource == null) return;
+
+            // ✅ Si ya está configurado, NO volver a borrar columnas
+            if (grid_Adeudos_industrial.Columns.Contains("productor") &&
+                grid_Adeudos_industrial.Columns.Contains("logo") &&
+                grid_Adeudos_industrial.Columns.Contains("Cajones Picolargo") &&
+                grid_Adeudos_industrial.Columns.Contains("Cajones ajenos"))
+            {
+                return;
+            }
 
             grid_Adeudos_industrial.AutoGenerateColumns = false;
             grid_Adeudos_industrial.Columns.Clear();
@@ -3403,8 +3437,18 @@ ORDER BY fecha_entrada DESC, lote DESC";
                 Name = "productor",
                 HeaderText = "Productor",
                 DataPropertyName = "productor",
-                FillWeight = 50,
+                FillWeight = 30,
                 DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleLeft }
+            });
+
+            // Logo
+            grid_Adeudos_industrial.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                Name = "logo",
+                HeaderText = "Logo",
+                DataPropertyName = "logo",
+                FillWeight = 20,
+                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
             });
 
             // Cajones ajenos
@@ -3418,7 +3462,7 @@ ORDER BY fecha_entrada DESC, lote DESC";
         {
             Alignment = DataGridViewContentAlignment.MiddleCenter,
             Format = "N0",
-            BackColor = Color.FromArgb(240, 255, 240)  // Verde claro
+            BackColor = Color.FromArgb(240, 255, 240)
         }
             });
 
@@ -3433,7 +3477,7 @@ ORDER BY fecha_entrada DESC, lote DESC";
         {
             Alignment = DataGridViewContentAlignment.MiddleCenter,
             Format = "N0",
-            BackColor = Color.FromArgb(255, 240, 240)  // Rojo claro
+            BackColor = Color.FromArgb(255, 240, 240)
         }
             });
 
@@ -3443,15 +3487,133 @@ ORDER BY fecha_entrada DESC, lote DESC";
 
         private void metroTabControl1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            // Cuando el usuario cambia a la pestaña "Adeudos Industrial", recargar
-            if (metroTabControl1.SelectedTab == tabPage4)
+            if (txtBuscar_MP != null)
             {
+                txtBuscar_MP.TextChanged -= txtBuscar_MP_TextChanged;
+                txtBuscar_MP.Text = string.Empty;
+                txtBuscar_MP.TextChanged += txtBuscar_MP_TextChanged;
+            }
+
+            if (metroTabControl1.SelectedTab == tabPage5)
+            {
+                check_rango_fechas_mp.Visible = true;
+                dt_inicio_MP.Visible = true;
+                dt_final_MP.Visible = true;
+                lbl_date_inicio_mp.Visible = true;
+                lbl_date_final_mp.Visible = true;
+                lblTotalRegistros.Visible = true;
+                CargarEntradas_MP();
+            }
+            else if (metroTabControl1.SelectedTab == tabPage4)
+            {
+                //hacer invisible el filtro fecha
+                check_rango_fechas_mp.Visible = false;
+                dt_inicio_MP.Visible = false;
+                dt_final_MP.Visible = false;
+                lbl_date_inicio_mp.Visible = false;
+                lbl_date_final_mp.Visible = false;
+                lblTotalRegistros.Visible = false;
                 CargarAdeudosIndustrial();
             }
         }
         public void RecargarAdeudosIndustrial()
         {
             CargarAdeudosIndustrial();
+        }
+
+        // ===== FILTRO EN VIVO SOBRE EL GRID ACTIVO (Semaforo o Adeudos Industrial) =====
+        private void txtBuscar_MP_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                string filtro = txtBuscar_MP.Text.Trim();
+
+                // ✅ Decidir sobre qué grid aplicar el filtro
+                if (metroTabControl1.SelectedTab == tabPage5)
+                {
+                    // Semaforo → filtra sobre gridEntradas
+                    FiltrarGridEntradas_MP(filtro);
+                }
+                else if (metroTabControl1.SelectedTab == tabPage4)
+                {
+                    // Adeudos Industrial → filtra sobre grid_Adeudos_industrial
+                    FiltrarGridAdeudosIndustrial(filtro);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al filtrar: {ex.Message}");
+            }
+        }
+
+        // ===== FILTRAR GRID DE ENTADAS (Semaforo) =====
+        private void FiltrarGridEntradas_MP(string filtro)
+        {
+            if (dtEntradas == null) return;
+
+            DataView dv = dtEntradas.DefaultView;
+
+            if (string.IsNullOrEmpty(filtro))
+            {
+                dv.RowFilter = "";
+            }
+            else
+            {
+                string f = filtro.Replace("'", "''");
+                dv.RowFilter = $@"
+            productor LIKE '%{f}%' OR
+            lote LIKE '%{f}%' OR
+            semaforo LIKE '%{f}%' OR
+            sugerencia_produccion LIKE '%{f}%' OR
+            CONVERT(restante, 'System.String') LIKE '%{f}%'";
+            }
+
+            gridEntradas.DataSource = dv;
+            gridEntradas.Refresh();
+
+            if (lblTotalRegistros != null)
+            {
+                int totalCajonesVisible = 0;
+                foreach (DataRowView drv in dv)
+                {
+                    totalCajonesVisible += drv["restante"] != DBNull.Value
+                        ? Convert.ToInt32(drv["restante"]) : 0;
+                }
+                lblTotalRegistros.Text = $"📊 Total cajones disponibles: {totalCajonesVisible:N0}";
+            }
+        }
+
+        // ===== FILTRAR GRID DE ADEUDOS INDUSTRIAL =====
+        private void FiltrarGridAdeudosIndustrial(string filtro)
+        {
+            // ✅ Usar la copia base, NO el DataSource actual del grid
+            if (dtAdeudosIndustrialBase == null) return;
+
+            DataView dv = dtAdeudosIndustrialBase.DefaultView;
+
+            if (string.IsNullOrWhiteSpace(filtro))
+            {
+                dv.RowFilter = "";
+            }
+            else
+            {
+                string f = filtro.Replace("'", "''");
+                dv.RowFilter = $@"
+            productor LIKE '%{f}%' OR
+            logo LIKE '%{f}%' OR
+            CONVERT([Cajones Picolargo], 'System.String') LIKE '%{f}%' OR
+            CONVERT([Cajones ajenos], 'System.String') LIKE '%{f}%'";
+            }
+
+            // ✅ Asignar el DataView al grid (conserva el filtro)
+            grid_Adeudos_industrial.DataSource = dv;
+
+            // ✅ Reaplicar formato de columnas (por si el DataView cambió)
+            if (!grid_Adeudos_industrial.Columns.Contains("id_productor"))
+                ConfigurarGridAdeudosIndustrial();
+
+            if (grid_Adeudos_industrial.Columns.Contains("id_productor"))
+                grid_Adeudos_industrial.Columns["id_productor"].Visible = false;
         }
     }
 }

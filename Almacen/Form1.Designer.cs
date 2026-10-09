@@ -756,6 +756,7 @@ namespace Almacen
             this.txtBuscar_MP.UseSelectable = true;
             this.txtBuscar_MP.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
             this.txtBuscar_MP.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtBuscar_MP.TextChanged += new System.EventHandler(this.txtBuscar_MP_TextChanged);
             this.txtBuscar_MP.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtBuscar_MP_KeyPress);
             // 
             // btnFiltrar_MP
@@ -876,6 +877,7 @@ namespace Almacen
             this.gridEntradas.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
             this.gridEntradas.Location = new System.Drawing.Point(0, 0);
             this.gridEntradas.Name = "gridEntradas";
+            this.gridEntradas.ReadOnly = true;
             this.gridEntradas.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle12.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
@@ -943,6 +945,7 @@ namespace Almacen
             this.grid_Adeudos_industrial.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
             this.grid_Adeudos_industrial.Location = new System.Drawing.Point(0, 0);
             this.grid_Adeudos_industrial.Name = "grid_Adeudos_industrial";
+            this.grid_Adeudos_industrial.ReadOnly = true;
             this.grid_Adeudos_industrial.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle15.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle15.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
@@ -1657,7 +1660,7 @@ namespace Almacen
             // 
             this.toolStripMenuItem3.Image = global::Almacen.Properties.Resources.farmer_3673377;
             this.toolStripMenuItem3.Name = "toolStripMenuItem3";
-            this.toolStripMenuItem3.Size = new System.Drawing.Size(189, 22);
+            this.toolStripMenuItem3.Size = new System.Drawing.Size(169, 22);
             this.toolStripMenuItem3.Text = "Productores";
             this.toolStripMenuItem3.Click += new System.EventHandler(this.toolStripMenuItem3_Click);
             // 
@@ -1665,7 +1668,7 @@ namespace Almacen
             // 
             this.toolStripMenuItem4.Image = global::Almacen.Properties.Resources.apple_273405;
             this.toolStripMenuItem4.Name = "toolStripMenuItem4";
-            this.toolStripMenuItem4.Size = new System.Drawing.Size(189, 22);
+            this.toolStripMenuItem4.Size = new System.Drawing.Size(169, 22);
             this.toolStripMenuItem4.Text = "Variedades";
             this.toolStripMenuItem4.Click += new System.EventHandler(this.toolStripMenuItem4_Click);
             // 
@@ -1673,7 +1676,7 @@ namespace Almacen
             // 
             this.toolStripMenuItem5.Image = global::Almacen.Properties.Resources.frontal_truck_45882;
             this.toolStripMenuItem5.Name = "toolStripMenuItem5";
-            this.toolStripMenuItem5.Size = new System.Drawing.Size(189, 22);
+            this.toolStripMenuItem5.Size = new System.Drawing.Size(169, 22);
             this.toolStripMenuItem5.Text = "Motivos de salida";
             this.toolStripMenuItem5.Click += new System.EventHandler(this.toolStripMenuItem5_Click);
             // 
@@ -1681,7 +1684,7 @@ namespace Almacen
             // 
             this.toolStripMenuItem6.Image = global::Almacen.Properties.Resources.map_4550214;
             this.toolStripMenuItem6.Name = "toolStripMenuItem6";
-            this.toolStripMenuItem6.Size = new System.Drawing.Size(189, 22);
+            this.toolStripMenuItem6.Size = new System.Drawing.Size(169, 22);
             this.toolStripMenuItem6.Text = "Procedencia";
             this.toolStripMenuItem6.Click += new System.EventHandler(this.toolStripMenuItem6_Click);
             // 
@@ -1689,7 +1692,7 @@ namespace Almacen
             // 
             this.toolStripMenuItem7.Image = global::Almacen.Properties.Resources.steering_wheel_8268708;
             this.toolStripMenuItem7.Name = "toolStripMenuItem7";
-            this.toolStripMenuItem7.Size = new System.Drawing.Size(189, 22);
+            this.toolStripMenuItem7.Size = new System.Drawing.Size(169, 22);
             this.toolStripMenuItem7.Text = "Choferes";
             this.toolStripMenuItem7.Click += new System.EventHandler(this.toolStripMenuItem7_Click);
             // 
@@ -1697,15 +1700,15 @@ namespace Almacen
             // 
             this.toolStripMenuItem8.Image = global::Almacen.Properties.Resources.open_box_4240608;
             this.toolStripMenuItem8.Name = "toolStripMenuItem8";
-            this.toolStripMenuItem8.Size = new System.Drawing.Size(189, 22);
-            this.toolStripMenuItem8.Text = "Cajones Refrigeración";
+            this.toolStripMenuItem8.Size = new System.Drawing.Size(169, 22);
+            this.toolStripMenuItem8.Text = "Cajones Picolargo";
             this.toolStripMenuItem8.Click += new System.EventHandler(this.toolStripMenuItem8_Click);
             // 
             // toolStripMenuItem9
             // 
             this.toolStripMenuItem9.Image = global::Almacen.Properties.Resources.map_4550214;
             this.toolStripMenuItem9.Name = "toolStripMenuItem9";
-            this.toolStripMenuItem9.Size = new System.Drawing.Size(189, 22);
+            this.toolStripMenuItem9.Size = new System.Drawing.Size(169, 22);
             this.toolStripMenuItem9.Text = "Áreas";
             this.toolStripMenuItem9.Click += new System.EventHandler(this.toolStripMenuItem9_Click);
             // 

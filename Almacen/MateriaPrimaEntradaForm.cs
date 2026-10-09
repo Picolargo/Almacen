@@ -1734,6 +1734,7 @@ namespace Almacen
 
                 // Cargar logo
                 string logo = drv["logo"]?.ToString();
+                cmbLogo.Text = logo;
                 if (!string.IsNullOrEmpty(logo))
                 {
                     foreach (DataRowView item in cmbLogo.Items)
@@ -6148,6 +6149,33 @@ namespace Almacen
             RecalcularSaldosEnVivo();
 
             return true;
+        }
+
+        private void btnRegistrarEntradaVacios_Click(object sender, EventArgs e)
+        {
+            using (var frm = new EntradaVaciosPicolargoForm(
+                idUsuarioActual, nombreUsuarioActual, connectionString))
+            {
+                if (frm.ShowDialog(this) == DialogResult.OK)
+                {
+                    // Refrescar catálogos y grids que dependan de cajones Picolargo
+                    CargarCatalogoLogosPicolargo();
+                    CargarSalidaVacios();
+                    CargarOrdenesSalidaRegistradas();
+
+                    // Refrescar el Form1 (adeudos industriales)
+                    Form owner = this.Owner;
+                    while (owner != null)
+                    {
+                        if (owner is Form1 form1 && !form1.IsDisposed)
+                        {
+                            form1.RecargarAdeudosIndustrial();
+                            break;
+                        }
+                        owner = owner.Owner;
+                    }
+                }
+            }
         }
     }
 }

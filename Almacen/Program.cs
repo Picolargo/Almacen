@@ -62,17 +62,26 @@ namespace Almacen
                             string connString = loginForm.ConnectionString;
                             string connEmpleadoString = loginForm.ConnectionEmpleadoString;
 
-                            // ✅ Crear y ejecutar el formulario principal
-                            Form1 principal = new Form1(
-                                noEmpleado,
-                                nomEmpleado,
-                                idUser,
-                                nivel,
-                                connString,
-                                connEmpleadoString
-                            );
 
-                            Application.Run(principal);
+                            if (nivel == "NivelReportes")
+                            {
+                                Application.Run(new ReportesNivelForm(nomEmpleado, idUser, connString));
+                            }
+                            else
+                            {
+                                // ✅ Crear y ejecutar el formulario principal
+                                Form1 principal = new Form1(
+                                    noEmpleado,
+                                    nomEmpleado,
+                                    idUser,
+                                    nivel,
+                                    connString,
+                                    connEmpleadoString
+                                );
+
+                                Application.Run(principal);
+                            }
+                            
                         }
                         // Si DialogResult != OK, el using se encarga de cerrar el login
                     }
