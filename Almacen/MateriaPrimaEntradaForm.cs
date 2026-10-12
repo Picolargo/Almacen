@@ -4057,13 +4057,14 @@ namespace Almacen
                     string logo = dr["logo"].ToString();
                     int cant = Convert.ToInt32(dr["cantidad_cajones"]);
 
+                    // ✅ Usar la MISMA vista que alimenta el grid
                     string qCheck = @"SELECT COALESCE(cajones_disponibles, 0) 
-                              FROM saldos_vacios_industrial 
-                              WHERE id_productor = @id AND logo = @logo";
+                      FROM v_saldos_vacios_industrial 
+                      WHERE id_productor = @id AND logo = @logo";
                     NpgsqlParameter[] pCheck = new NpgsqlParameter[]
                     {
-                new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProd },
-                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
+        new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProd },
+        new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
                     };
                     DataTable dtStock = dbHelper.ExecuteSelectQuery(qCheck, pCheck);
                     int disponible = (dtStock != null && dtStock.Rows.Count > 0)
@@ -4132,14 +4133,14 @@ namespace Almacen
                                     cmd.ExecuteNonQuery();
                                 }
 
-                                // 2) Actualizar saldo
+                                // 2) Actualizar saldo (en la tabla, para persistir el cambio)
                                 string qUpd = @"
-                            UPDATE saldos_vacios_industrial
-                            SET cajones_disponibles = cajones_disponibles - @cant,
-                                total_entregas = total_entregas + @cant,
-                                ultima_entrega = @fecha,
-                                fecha_actualizacion = NOW()
-                            WHERE id_productor = @idProd AND logo = @logo";
+    UPDATE saldos_vacios_industrial
+    SET cajones_disponibles = cajones_disponibles - @cant,
+        total_entregas = total_entregas + @cant,
+        ultima_entrega = @fecha,
+        fecha_actualizacion = NOW()
+    WHERE id_productor = @idProd AND logo = @logo";
 
                                 using (var cmd = new NpgsqlCommand(qUpd, conn, tx))
                                 {

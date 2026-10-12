@@ -303,32 +303,63 @@ namespace Almacen
         {
             string query = @"
                 SELECT 
-                    m.id_entrada,
-                    m.fecha_entrada,
-                    m.lote,
-                    m.logo,
-                    m.peso_promedio,
-                    m.tamanio,
-                    m.sugerencia_produccion,
-                    m.ubicacion,
-                    p.nombre AS productor,
-                    v.nombre AS variedad,
-                    m.entrada_cajones AS total_cajones,
-                    COALESCE(vrec.restante, 0) AS saldo_disponible,
-                    m.semaforo,
-                    m.costo
-                FROM materia_prima_entrada m
-                LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
-                LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
-                LEFT JOIN v_resumen_entradas_completo vrec ON m.id_entrada = vrec.id_entrada
-                WHERE m.eliminado_por IS NULL
-                  AND m.entrada_cajones > 0
-                  AND COALESCE(vrec.restante, 0) > 0
-                ORDER BY m.fecha_entrada DESC, m.lote";
+    m.id_entrada,
+    m.fecha_entrada,
+    m.lote,
+    m.logo,
+    m.peso_promedio,
+    m.tamanio,
+    m.sugerencia_produccion,
+    m.ubicacion,
+    p.nombre AS productor,
+    v.nombre AS variedad,
+    m.entrada_cajones AS total_cajones,   -- ✅ Total bruto de la entrada
+    -- ✅ Saldo SIN considerar la orden actual (excluye @idOrdenSalida)
+    (m.entrada_cajones 
+     - COALESCE((SELECT SUM(rmpd.cantidad_cajones) 
+                 FROM requisiciones_materia_prima_detalle rmpd 
+                 WHERE rmpd.id_entrada_materia_prima = m.id_entrada), 0)
+     - COALESCE((SELECT SUM(sm.cantidad_cajones) 
+                 FROM salidas_merma sm 
+                 WHERE sm.id_entrada_materia_prima = m.id_entrada AND sm.activo = true), 0)
+     - COALESCE((SELECT SUM(osd.cantidad_cajones) 
+                 FROM ordenes_salida_detalle osd 
+                 WHERE osd.id_entrada_materia_prima = m.id_entrada 
+                   AND osd.id_orden_salida <> @idOrdenSalida), 0)
+    ) AS saldo_disponible,               -- ✅ Saldo excluyendo la orden actual
+    m.semaforo,
+    m.costo
+FROM materia_prima_entrada m
+LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+LEFT JOIN cat_variedades v ON m.id_variedad = v.id_variedad
+WHERE m.eliminado_por IS NULL
+  AND m.entrada_cajones > 0
+  AND (m.entrada_cajones 
+       - COALESCE((SELECT SUM(rmpd.cantidad_cajones) 
+                   FROM requisiciones_materia_prima_detalle rmpd 
+                   WHERE rmpd.id_entrada_materia_prima = m.id_entrada), 0)
+       - COALESCE((SELECT SUM(sm.cantidad_cajones) 
+                   FROM salidas_merma sm 
+                   WHERE sm.id_entrada_materia_prima = m.id_entrada AND sm.activo = true), 0)
+       - COALESCE((SELECT SUM(osd.cantidad_cajones) 
+                   FROM ordenes_salida_detalle osd 
+                   WHERE osd.id_entrada_materia_prima = m.id_entrada 
+                     AND osd.id_orden_salida <> @idOrdenSalida), 0)
+      ) > 0
+ORDER BY m.fecha_entrada DESC, m.lote";
 
-            dtEntradasDisponiblesOS = dbHelper.ExecuteSelectQuery(query);
+            dtEntradasDisponiblesOS = dbHelper.ExecuteSelectQuery(query, new NpgsqlParameter[]
+    {
+        new NpgsqlParameter("@idOrdenSalida", NpgsqlTypes.NpgsqlDbType.Integer)
+        {
+            Value = idOrdenSalida
+        }
+    });
+
             gridEntradasDisponibles.DataSource = dtEntradasDisponiblesOS;
             ConfigurarColumnasDisponibles();
+            gridEntradasDisponibles.Columns[0].Visible = false;
+
             if (dtEntradasDisponiblesOS != null)
                 dtEntradasDisponiblesOS_Original = dtEntradasDisponiblesOS.Copy();
         }
@@ -388,8 +419,15 @@ namespace Almacen
                     row["saldo_disponible"] = Math.Max(0, original - desc);
                 }
 
-                // 4) Refrescar el grid
-                gridEntradasDisponibles.Refresh();
+                // 4) Si hay filtro activo, re-aplicar el filtro para refrescar la vista
+                if (!string.IsNullOrEmpty(txtBuscarLote?.Text?.Trim()))
+                {
+                    txtBuscarLote_TextChanged(null, EventArgs.Empty);
+                }
+                else
+                {
+                    gridEntradasDisponibles.Refresh();
+                }
             }
             catch (Exception ex)
             {
@@ -454,19 +492,43 @@ namespace Almacen
                 return;
             }
 
-            // Evitar duplicados
+            string lote = drv["lote"].ToString();
+
+            // ✅ Buscar si el lote ya está en el detalle
+            DataRow filaExistente = null;
             foreach (DataRow r in dtDetalleOrden.Rows)
             {
                 if (Convert.ToInt32(r["id_entrada"]) == idEntrada)
                 {
-                    MetroMessageBox.Show(this,
-                        $"El lote '{drv["lote"]}' ya está en el detalle. Edite la cantidad directamente.",
-                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
+                    filaExistente = r;
+                    break;
                 }
             }
 
-            int cantidad = PedirCantidad(disponible, drv["lote"].ToString());
+            if (filaExistente != null)
+            {
+                // ✅ Ya existe: pedir cuánto sumar (máximo = disponible actual en el grid)
+                int cantActual = Convert.ToInt32(filaExistente["cantidad_cajones"]);
+
+                int cantidadASumar = PedirCantidad(
+                    disponible,
+                    $"{lote} (ya tiene {cantActual} en el detalle)",
+                    "Cantidad a SUMAR");
+
+                if (cantidadASumar <= 0) return;
+
+                // Sumar al registro existente
+                filaExistente["cantidad_cajones"] = cantActual + cantidadASumar;
+
+                // Refrescar el grid del detalle
+                gridDetalleOrden.DataSource = dtDetalleOrden;
+                ActualizarTotales();
+                RecalcularSaldosEnVivo();
+                return;
+            }
+
+            // ✅ No existe: agregar nuevo renglón
+            int cantidad = PedirCantidad(disponible, lote);
             if (cantidad <= 0) return;
 
             DataRow nr = dtDetalleOrden.NewRow();
@@ -510,10 +572,15 @@ namespace Almacen
 
         private int PedirCantidad(int maximo, string lote)
         {
+            return PedirCantidad(maximo, lote, "Cantidad de Cajones");
+        }
+
+        private int PedirCantidad(int maximo, string lote, string titulo)
+        {
             using (var f = new MetroForm())
             {
-                f.Text = "Cantidad de Cajones";
-                f.Size = new Size(400, 220);
+                f.Text = titulo;
+                f.Size = new Size(420, 240);
                 f.StartPosition = FormStartPosition.CenterParent;
                 f.Style = MetroFramework.MetroColorStyle.Orange;
                 f.MaximizeBox = false; f.MinimizeBox = false;
@@ -522,14 +589,14 @@ namespace Almacen
                 {
                     Text = $"Lote: {lote}\nMáximo disponible: {maximo:N0}",
                     Location = new Point(20, 60),
-                    Size = new Size(340, 60),
+                    Size = new Size(360, 80),
                     FontSize = MetroLabelSize.Medium
                 };
                 f.Controls.Add(lbl);
 
                 var nud = new NumericUpDown
                 {
-                    Location = new Point(20, 130),
+                    Location = new Point(20, 150),
                     Size = new Size(120, 25),
                     Minimum = 1,
                     Maximum = maximo,
@@ -539,9 +606,9 @@ namespace Almacen
                 f.Controls.Add(nud);
 
                 var btnOk = new MetroButton
-                { Text = "Aceptar", Location = new Point(200, 130), Size = new Size(90, 35), DialogResult = DialogResult.OK };
+                { Text = "Aceptar", Location = new Point(200, 150), Size = new Size(90, 35), DialogResult = DialogResult.OK };
                 var btnNo = new MetroButton
-                { Text = "Cancelar", Location = new Point(290, 130), Size = new Size(90, 35), DialogResult = DialogResult.Cancel };
+                { Text = "Cancelar", Location = new Point(300, 150), Size = new Size(90, 35), DialogResult = DialogResult.Cancel };
                 f.Controls.Add(btnOk); f.Controls.Add(btnNo);
                 f.AcceptButton = btnOk; f.CancelButton = btnNo;
 
@@ -818,6 +885,46 @@ namespace Almacen
         private void EditarOrdenSalidaForm_Load(object sender, EventArgs e)
         {
             gridEntradasDisponibles.Columns[0].Visible = false;
+        }
+
+        private void txtBuscarLote_TextChanged(object sender, EventArgs e)
+        {
+            if (dtEntradasDisponiblesOS == null) return;
+
+            string filtro = txtBuscarLote.Text.Trim();
+
+            if (string.IsNullOrEmpty(filtro))
+            {
+                // Sin filtro: mostrar todo
+                gridEntradasDisponibles.DataSource = dtEntradasDisponiblesOS;
+            }
+            else
+            {
+                // Escapar comillas simples para el RowFilter
+                string filtroEscapado = filtro.Replace("'", "''");
+
+                // Construir un RowFilter que busque en las columnas relevantes
+                var condiciones = new List<string>
+        {
+            $"Convert(lote, 'System.String') LIKE '%{filtroEscapado}%'",
+            $"Convert(logo, 'System.String') LIKE '%{filtroEscapado}%'",
+            $"Convert(productor, 'System.String') LIKE '%{filtroEscapado}%'",
+            $"Convert(variedad, 'System.String') LIKE '%{filtroEscapado}%'",
+            $"Convert(tamanio, 'System.String') LIKE '%{filtroEscapado}%'",
+            $"Convert(semaforo, 'System.String') LIKE '%{filtroEscapado}%'"
+        };
+
+                DataView dv = new DataView(dtEntradasDisponiblesOS)
+                {
+                    RowFilter = string.Join(" OR ", condiciones)
+                };
+
+                gridEntradasDisponibles.DataSource = dv;
+                gridEntradasDisponibles.Columns[0].Visible = false;
+            }
+
+            // Reconfigurar columnas porque el DataSource cambió
+            ConfigurarColumnasDisponibles();
         }
     }
 }

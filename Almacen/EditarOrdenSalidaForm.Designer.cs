@@ -47,6 +47,8 @@
             this.btnCancelar = new MetroFramework.Controls.MetroButton();
             this.lblLotesDisponibles = new MetroFramework.Controls.MetroLabel();
             this.lblDetalle = new MetroFramework.Controls.MetroLabel();
+            this.lblBuscarLote = new MetroFramework.Controls.MetroLabel();
+            this.txtBuscarLote = new MetroFramework.Controls.MetroTextBox();
             ((System.ComponentModel.ISupportInitialize)(this.nudPesoTaraUnidad)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridEntradasDisponibles)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridDetalleOrden)).BeginInit();
@@ -396,7 +398,7 @@
             this.gridEntradasDisponibles.EnableHeadersVisualStyles = false;
             this.gridEntradasDisponibles.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.gridEntradasDisponibles.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.gridEntradasDisponibles.Location = new System.Drawing.Point(20, 285);
+            this.gridEntradasDisponibles.Location = new System.Drawing.Point(20, 307);
             this.gridEntradasDisponibles.Name = "gridEntradasDisponibles";
             this.gridEntradasDisponibles.ReadOnly = true;
             this.gridEntradasDisponibles.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
@@ -443,7 +445,7 @@
             this.gridDetalleOrden.EnableHeadersVisualStyles = false;
             this.gridDetalleOrden.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
             this.gridDetalleOrden.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.gridDetalleOrden.Location = new System.Drawing.Point(20, 422);
+            this.gridDetalleOrden.Location = new System.Drawing.Point(20, 444);
             this.gridDetalleOrden.Name = "gridDetalleOrden";
             this.gridDetalleOrden.ReadOnly = true;
             this.gridDetalleOrden.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
@@ -473,7 +475,7 @@
             // 
             // btnEliminarLote
             // 
-            this.btnEliminarLote.Location = new System.Drawing.Point(806, 422);
+            this.btnEliminarLote.Location = new System.Drawing.Point(806, 444);
             this.btnEliminarLote.Name = "btnEliminarLote";
             this.btnEliminarLote.Size = new System.Drawing.Size(100, 35);
             this.btnEliminarLote.TabIndex = 26;
@@ -483,7 +485,7 @@
             // 
             // btnGuardar
             // 
-            this.btnGuardar.Location = new System.Drawing.Point(536, 571);
+            this.btnGuardar.Location = new System.Drawing.Point(536, 593);
             this.btnGuardar.Name = "btnGuardar";
             this.btnGuardar.Size = new System.Drawing.Size(120, 40);
             this.btnGuardar.Style = MetroFramework.MetroColorStyle.Green;
@@ -494,7 +496,7 @@
             // 
             // btnCancelar
             // 
-            this.btnCancelar.Location = new System.Drawing.Point(666, 571);
+            this.btnCancelar.Location = new System.Drawing.Point(666, 593);
             this.btnCancelar.Name = "btnCancelar";
             this.btnCancelar.Size = new System.Drawing.Size(120, 40);
             this.btnCancelar.Style = MetroFramework.MetroColorStyle.Red;
@@ -507,7 +509,7 @@
             // 
             this.lblLotesDisponibles.AutoSize = true;
             this.lblLotesDisponibles.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblLotesDisponibles.Location = new System.Drawing.Point(20, 260);
+            this.lblLotesDisponibles.Location = new System.Drawing.Point(20, 282);
             this.lblLotesDisponibles.Name = "lblLotesDisponibles";
             this.lblLotesDisponibles.Size = new System.Drawing.Size(222, 19);
             this.lblLotesDisponibles.TabIndex = 21;
@@ -517,16 +519,58 @@
             // 
             this.lblDetalle.AutoSize = true;
             this.lblDetalle.FontWeight = MetroFramework.MetroLabelWeight.Bold;
-            this.lblDetalle.Location = new System.Drawing.Point(20, 397);
+            this.lblDetalle.Location = new System.Drawing.Point(20, 419);
             this.lblDetalle.Name = "lblDetalle";
             this.lblDetalle.Size = new System.Drawing.Size(141, 19);
             this.lblDetalle.TabIndex = 24;
             this.lblDetalle.Text = "Detalle de la orden:";
             // 
+            // lblBuscarLote
+            // 
+            this.lblBuscarLote.AutoSize = true;
+            this.lblBuscarLote.Location = new System.Drawing.Point(603, 260);
+            this.lblBuscarLote.Name = "lblBuscarLote";
+            this.lblBuscarLote.Size = new System.Drawing.Size(41, 19);
+            this.lblBuscarLote.TabIndex = 29;
+            this.lblBuscarLote.Text = "Folio:";
+            // 
+            // txtBuscarLote
+            // 
+            // 
+            // 
+            // 
+            this.txtBuscarLote.CustomButton.Image = null;
+            this.txtBuscarLote.CustomButton.Location = new System.Drawing.Point(128, 1);
+            this.txtBuscarLote.CustomButton.Name = "";
+            this.txtBuscarLote.CustomButton.Size = new System.Drawing.Size(21, 21);
+            this.txtBuscarLote.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtBuscarLote.CustomButton.TabIndex = 1;
+            this.txtBuscarLote.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtBuscarLote.CustomButton.UseSelectable = true;
+            this.txtBuscarLote.CustomButton.Visible = false;
+            this.txtBuscarLote.Lines = new string[0];
+            this.txtBuscarLote.Location = new System.Drawing.Point(650, 260);
+            this.txtBuscarLote.MaxLength = 32767;
+            this.txtBuscarLote.Name = "txtBuscarLote";
+            this.txtBuscarLote.PasswordChar = '\0';
+            this.txtBuscarLote.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtBuscarLote.SelectedText = "";
+            this.txtBuscarLote.SelectionLength = 0;
+            this.txtBuscarLote.SelectionStart = 0;
+            this.txtBuscarLote.ShortcutsEnabled = true;
+            this.txtBuscarLote.Size = new System.Drawing.Size(150, 23);
+            this.txtBuscarLote.TabIndex = 30;
+            this.txtBuscarLote.UseSelectable = true;
+            this.txtBuscarLote.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtBuscarLote.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtBuscarLote.TextChanged += new System.EventHandler(this.txtBuscarLote_TextChanged);
+            // 
             // EditarOrdenSalidaForm
             // 
             this.AutoScroll = true;
-            this.ClientSize = new System.Drawing.Size(945, 659);
+            this.ClientSize = new System.Drawing.Size(945, 666);
+            this.Controls.Add(this.lblBuscarLote);
+            this.Controls.Add(this.txtBuscarLote);
             this.Controls.Add(this.lblFolioInfo);
             this.Controls.Add(this.lblFolio);
             this.Controls.Add(this.txtFolio);
@@ -597,5 +641,7 @@
         private MetroFramework.Controls.MetroButton btnCancelar;
         private MetroFramework.Controls.MetroLabel lblLotesDisponibles;
         private MetroFramework.Controls.MetroLabel lblDetalle;
+        private MetroFramework.Controls.MetroLabel lblBuscarLote;
+        private MetroFramework.Controls.MetroTextBox txtBuscarLote;
     }
 }
