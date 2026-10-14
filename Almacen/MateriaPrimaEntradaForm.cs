@@ -3815,7 +3815,7 @@ namespace Almacen
         private void btnGuardarOS_Click(object sender, EventArgs e)
         {
             GuardarOrdenSalida();
-            controles_Enebled(false);
+            
         }
         // ================================================================
         // GUARDAR SALIDA DE CAJONES VACÍOS PICOLARGO (PRÉSTAMO A PRODUCTOR)
@@ -4059,12 +4059,12 @@ namespace Almacen
 
                     // ✅ Usar la MISMA vista que alimenta el grid
                     string qCheck = @"SELECT COALESCE(cajones_disponibles, 0) 
-                      FROM v_saldos_vacios_industrial 
-                      WHERE id_productor = @id AND logo = @logo";
+              FROM v_saldos_vacios_industrial 
+              WHERE id_productor = @id AND logo = @logo";
                     NpgsqlParameter[] pCheck = new NpgsqlParameter[]
                     {
-        new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProd },
-        new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
+                new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idProd },
+                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
                     };
                     DataTable dtStock = dbHelper.ExecuteSelectQuery(qCheck, pCheck);
                     int disponible = (dtStock != null && dtStock.Rows.Count > 0)
@@ -4102,19 +4102,23 @@ namespace Almacen
                                 int cant = Convert.ToInt32(dr["cantidad_cajones"]);
                                 totalCajones += cant;
 
-                                // 1) Insertar movimiento
+                                // ✅ ÚNICA OPERACIÓN: Insertar el movimiento.
+                                // La vista v_saldos_vacios_industrial recalcula el saldo
+                                // automáticamente a partir de ordenes_salida (PRODUCCION) y
+                                // salidas_vacios_industrial. NO se debe tocar la tabla física
+                                // saldos_vacios_industrial directamente (causa el error 23514).
                                 string qInsert = @"
-                            INSERT INTO salidas_vacios_industrial (
-                                folio, fecha_salida, id_productor, productor_nombre,
-                                logo, cantidad_cajones, total_cajones_entregados,
-                                entregado_a, observaciones,
-                                id_usuario_registro, nombre_usuario, created_by
-                            ) VALUES (
-                                @folio, @fecha, @idProd, @prod,
-                                @logo, @cant, @total,
-                                @entregado_a, @obs,
-                                @usr, @nomUsr, @created_by
-                            )";
+                    INSERT INTO salidas_vacios_industrial (
+                        folio, fecha_salida, id_productor, productor_nombre,
+                        logo, cantidad_cajones, total_cajones_entregados,
+                        entregado_a, observaciones,
+                        id_usuario_registro, nombre_usuario, created_by
+                    ) VALUES (
+                        @folio, @fecha, @idProd, @prod,
+                        @logo, @cant, @total,
+                        @entregado_a, @obs,
+                        @usr, @nomUsr, @created_by
+                    )";
 
                                 using (var cmd = new NpgsqlCommand(qInsert, conn, tx))
                                 {
@@ -4132,24 +4136,6 @@ namespace Almacen
                                     cmd.Parameters.AddWithValue("@created_by", idUsuario);
                                     cmd.ExecuteNonQuery();
                                 }
-
-                                // 2) Actualizar saldo (en la tabla, para persistir el cambio)
-                                string qUpd = @"
-    UPDATE saldos_vacios_industrial
-    SET cajones_disponibles = cajones_disponibles - @cant,
-        total_entregas = total_entregas + @cant,
-        ultima_entrega = @fecha,
-        fecha_actualizacion = NOW()
-    WHERE id_productor = @idProd AND logo = @logo";
-
-                                using (var cmd = new NpgsqlCommand(qUpd, conn, tx))
-                                {
-                                    cmd.Parameters.AddWithValue("@cant", cant);
-                                    cmd.Parameters.AddWithValue("@fecha", fechaSalida);
-                                    cmd.Parameters.AddWithValue("@idProd", idProd);
-                                    cmd.Parameters.AddWithValue("@logo", logo);
-                                    cmd.ExecuteNonQuery();
-                                }
                             }
 
                             tx.Commit();
@@ -4162,7 +4148,6 @@ namespace Almacen
                                 "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                             LimpiarCamposOS();
-                            //txtFolioOS.Text = GenerarFolioOS();
                             CargarSalidaVacios();
                             CargarOrdenesSalidaRegistradas();
                         }
@@ -4377,6 +4362,7 @@ namespace Almacen
                         CargarSalidaVacios();
                         // 🆕 Refrescar el grid de órdenes registradas
                         CargarOrdenesSalidaRegistradas();
+                        controles_Enebled(false);
                     }
                     else
                     {
