@@ -2024,6 +2024,27 @@ ORDER BY fecha_entrada DESC, lote DESC";
                     lblTotalCalidad.Text = "Total: 0 registros";
                     dtCalidad = null;
                 }
+
+                // ✅ NUEVO: Resetear el estado de selección al recargar
+                currentIdEntradaCalidad = -1;
+                currentIdCalidad = -1;
+
+                // Limpiar controles del detalle
+                if (cmbSemaforoCalidad != null) cmbSemaforoCalidad.SelectedIndex = -1;
+                if (cmbDestinoCalidad != null) cmbDestinoCalidad.SelectedIndex = -1;
+                if (txtSECalidad != null) txtSECalidad.Clear();
+                if (txtResultadoCalidad != null) txtResultadoCalidad.Clear();
+                if (txtObservacionesCalidad != null) txtObservacionesCalidad.Clear();
+                if (chk_llegada_muestra != null) chk_llegada_muestra.Checked = false;
+
+                // Limpiar pesticidas
+                if (gridPesticidasCalidad != null) gridPesticidasCalidad.DataSource = null;
+
+                // Deshabilitar botones
+                HabilitarControlesCalidad(false);
+                if (btnAgregarPesticidaCalidad != null) btnAgregarPesticidaCalidad.Enabled = false;
+                if (btnGuardarPesticidaCalidad != null) btnGuardarPesticidaCalidad.Enabled = false;
+                if (btnEliminarPesticidaCalidad != null) btnEliminarPesticidaCalidad.Enabled = false;
             }
             catch (Exception ex)
             {
@@ -2392,7 +2413,6 @@ ORDER BY fecha_entrada DESC, lote DESC";
 
                 if (idsEntradaLote == null || idsEntradaLote.Length == 0)
                 {
-                    // Fallback: solo la entrada representante
                     idsEntradaLote = new int[] { currentIdEntradaCalidad };
                 }
 
@@ -2404,43 +2424,38 @@ ORDER BY fecha_entrada DESC, lote DESC";
                     : null;
 
                 // ============================================================
-                // 3) Llamar a la función SQL que guarda por lote
+                // 3) Llamar a la función SQL que guarda por lote (vía DatabaseHelper)
                 // ============================================================
-                int entradasGuardadas = 0;
+                string queryGuardar = @"SELECT public.guardar_calidad_por_lote(
+            @ids, @idRef, @semaforo, @destino, @fEnvio, @fLlegada, @se, @resultado, @obs, @usr)";
 
-                using (NpgsqlConnection connection = new NpgsqlConnection(connectionString))
+                var parametersGuardar = new NpgsqlParameter[]
                 {
-                    connection.Open();
-                    using (NpgsqlCommand cmd = new NpgsqlCommand(
-                        "SELECT public.guardar_calidad_por_lote(@ids, @idRef, @semaforo, @destino, @fEnvio, @fLlegada, @se, @resultado, @obs, @usr)",
-                        connection))
-                    {
-                        cmd.Parameters.Add(new NpgsqlParameter("@ids", NpgsqlTypes.NpgsqlDbType.Array | NpgsqlTypes.NpgsqlDbType.Integer) { Value = idsEntradaLote });
-                        cmd.Parameters.Add(new NpgsqlParameter("@idRef", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdCalidad > 0 ? (object)currentIdCalidad : DBNull.Value });
-                        cmd.Parameters.Add(new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo });
-                        cmd.Parameters.Add(new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text });
-                        cmd.Parameters.Add(new NpgsqlParameter("@fEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date });
-                        cmd.Parameters.Add(new NpgsqlParameter("@fLlegada", NpgsqlTypes.NpgsqlDbType.Date)
-                        {
-                            Value = fechaLlegada.HasValue ? (object)fechaLlegada.Value : DBNull.Value
-                        });
-                        cmd.Parameters.Add(new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar)
-                        {
-                            Value = string.IsNullOrEmpty(txtSECalidad.Text) ? (object)DBNull.Value : txtSECalidad.Text
-                        });
-                        cmd.Parameters.Add(new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar)
-                        {
-                            Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? (object)DBNull.Value : txtResultadoCalidad.Text
-                        });
-                        cmd.Parameters.Add(new NpgsqlParameter("@obs", NpgsqlTypes.NpgsqlDbType.Text)
-                        {
-                            Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? (object)DBNull.Value : txtObservacionesCalidad.Text
-                        });
-                        cmd.Parameters.Add(new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var });
+            new NpgsqlParameter("@ids", NpgsqlTypes.NpgsqlDbType.Array | NpgsqlTypes.NpgsqlDbType.Integer)
+                { Value = idsEntradaLote },
+            new NpgsqlParameter("@idRef", NpgsqlTypes.NpgsqlDbType.Integer)
+                { Value = currentIdCalidad > 0 ? (object)currentIdCalidad : DBNull.Value },
+            new NpgsqlParameter("@semaforo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = semaforo },
+            new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbDestinoCalidad.Text },
+            new NpgsqlParameter("@fEnvio", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFechaEnvioCalidad.Value.Date },
+            new NpgsqlParameter("@fLlegada", NpgsqlTypes.NpgsqlDbType.Date)
+                { Value = fechaLlegada.HasValue ? (object)fechaLlegada.Value : DBNull.Value },
+            new NpgsqlParameter("@se", NpgsqlTypes.NpgsqlDbType.Varchar)
+                { Value = string.IsNullOrEmpty(txtSECalidad.Text) ? (object)DBNull.Value : txtSECalidad.Text },
+            new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Varchar)
+                { Value = string.IsNullOrEmpty(txtResultadoCalidad.Text) ? (object)DBNull.Value : txtResultadoCalidad.Text },
+            new NpgsqlParameter("@obs", NpgsqlTypes.NpgsqlDbType.Text)
+                { Value = string.IsNullOrEmpty(txtObservacionesCalidad.Text) ? (object)DBNull.Value : txtObservacionesCalidad.Text },
+            new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var }
+                };
 
-                        object result = cmd.ExecuteScalar();
-                        entradasGuardadas = result != null ? Convert.ToInt32(result) : 0;
-                    }
+                int entradasGuardadas = dbHelper.ExecuteScalarInt(queryGuardar, parametersGuardar);
+
+                if (entradasGuardadas < 0)
+                {
+                    MetroMessageBox.Show(this, "Error al guardar calidad por lote. Revise el log.",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
                 }
 
                 // ============================================================
@@ -2529,39 +2544,56 @@ ORDER BY fecha_entrada DESC, lote DESC";
                     try
                     {
                         string query = @"
-                            INSERT INTO calidad_pesticidas (
-                                id_calidad,
-                                nombre,
-                                limite_mexico,
-                                limite_usa,
-                                resultado,
-                                tipo_pesticida
-                            ) VALUES (
-                                @idCalidad,
-                                @nombre,
-                                @limiteMexico,
-                                @limiteUSA,
-                                @resultado,
-                                @tipoPesticida
-                            )";
+                    INSERT INTO calidad_pesticidas (
+                        id_calidad,
+                        nombre,
+                        limite_mexico,
+                        limite_usa,
+                        resultado,
+                        tipo_pesticida
+                    ) VALUES (
+                        @idCalidad,
+                        @nombre,
+                        @limiteMexico,
+                        @limiteUSA,
+                        @resultado,
+                        @tipoPesticida
+                    )";
 
                         var parameters = new NpgsqlParameter[]
                         {
-                            new NpgsqlParameter("@idCalidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdCalidad },
-                            new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = form.Nombre },
-                            new NpgsqlParameter("@limiteMexico", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = form.LimiteMexico },
-                            new NpgsqlParameter("@limiteUSA", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = form.LimiteUSA },
-                            new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = form.Resultado },
-                            new NpgsqlParameter("@tipoPesticida", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = form.TipoPesticida }
+                    new NpgsqlParameter("@idCalidad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdCalidad },
+                    new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = form.Nombre },
+                    new NpgsqlParameter("@limiteMexico", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = form.LimiteMexico },
+                    new NpgsqlParameter("@limiteUSA", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = form.LimiteUSA },
+                    new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Numeric)
+                        { Value = form.Resultado.HasValue ? (object)form.Resultado.Value : DBNull.Value },
+                    new NpgsqlParameter("@tipoPesticida", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = form.TipoPesticida }
                         };
 
-                        int result = dbHelper.ExecuteNonQuery(query, parameters);
+                        // ✅ Usar sin reintentos: INSERT no idempotente
+                        int result = dbHelper.ExecuteNonQuerySinReintentos(query, parameters);
 
                         if (result > 0)
                         {
                             CargarPesticidasCalidad(currentIdCalidad);
-                            PropagarPesticidasPorLote(); // ← NUEVO
-                            MetroMessageBox.Show(this, "✅ Pesticida agregado y sincronizado por lote.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                            int propagadas = PropagarPesticidasPorLote();
+                            MetroMessageBox.Show(this,
+                                MensajeExitoPesticidas(propagadas),
+                                propagadas < 0 ? "Advertencia" : "Éxito",
+                                MessageBoxButtons.OK,
+                                propagadas < 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                        }
+                        else if (result == 0)
+                        {
+                            MetroMessageBox.Show(this, "No se insertó ningún registro. Verifique los datos.",
+                                "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }
+                        else
+                        {
+                            MetroMessageBox.Show(this, "Error al agregar pesticida. Revise el log.",
+                                "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                     }
                     catch (Exception ex)
@@ -2583,7 +2615,8 @@ ORDER BY fecha_entrada DESC, lote DESC";
             try
             {
                 DataTable dt = (DataTable)gridPesticidasCalidad.DataSource;
-                int registrosActualizados = 0;
+                List<(string query, NpgsqlParameter[] parameters)> comandos =
+                    new List<(string, NpgsqlParameter[])>();
 
                 foreach (DataRow row in dt.Rows)
                 {
@@ -2591,40 +2624,66 @@ ORDER BY fecha_entrada DESC, lote DESC";
                     {
                         int idPesticida = Convert.ToInt32(row["id_pesticida"]);
                         string query = @"
-                            UPDATE calidad_pesticidas
-                            SET 
-                                nombre = @nombre,
-                                limite_mexico = @limiteMexico,
-                                limite_usa = @limiteUSA,
-                                resultado = @resultado,
-                                tipo_pesticida = @tipoPesticida
-                            WHERE id_pesticida = @idPesticida";
+                    UPDATE calidad_pesticidas
+                    SET 
+                        nombre = @nombre,
+                        limite_mexico = @limiteMexico,
+                        limite_usa = @limiteUSA,
+                        resultado = @resultado,
+                        tipo_pesticida = @tipoPesticida
+                    WHERE id_pesticida = @idPesticida";
 
                         var parameters = new NpgsqlParameter[]
                         {
-                            new NpgsqlParameter("@idPesticida", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idPesticida },
-                            new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = row["nombre"] },
-                            new NpgsqlParameter("@limiteMexico", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = row["limite_mexico"] },
-                            new NpgsqlParameter("@limiteUSA", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = row["limite_usa"] },
-                            new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Numeric) { Value = row["resultado"] },
-                            new NpgsqlParameter("@tipoPesticida", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = row["tipo_pesticida"] }
+                    new NpgsqlParameter("@idPesticida", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idPesticida },
+                    new NpgsqlParameter("@nombre", NpgsqlTypes.NpgsqlDbType.Varchar)
+                        { Value = row["nombre"] != DBNull.Value ? row["nombre"] : (object)DBNull.Value },
+                    new NpgsqlParameter("@limiteMexico", NpgsqlTypes.NpgsqlDbType.Varchar)
+                        { Value = row["limite_mexico"] != DBNull.Value ? row["limite_mexico"] : (object)DBNull.Value },
+                    new NpgsqlParameter("@limiteUSA", NpgsqlTypes.NpgsqlDbType.Varchar)
+                        { Value = row["limite_usa"] != DBNull.Value ? row["limite_usa"] : (object)DBNull.Value },
+                    new NpgsqlParameter("@resultado", NpgsqlTypes.NpgsqlDbType.Numeric)
+                        { Value = row["resultado"] != DBNull.Value ? row["resultado"] : (object)DBNull.Value },
+                    new NpgsqlParameter("@tipoPesticida", NpgsqlTypes.NpgsqlDbType.Varchar)
+                        { Value = row["tipo_pesticida"] != DBNull.Value ? row["tipo_pesticida"] : (object)DBNull.Value }
                         };
 
-                        if (dbHelper.ExecuteNonQuery(query, parameters) > 0)
-                            registrosActualizados++;
+                        comandos.Add((query, parameters));
                     }
                 }
 
-                if (registrosActualizados > 0)
-                {
-                    CargarPesticidasCalidad(currentIdCalidad);
-                    PropagarPesticidasPorLote(); // ← NUEVO
-                    MetroMessageBox.Show(this, $"✅ {registrosActualizados} pesticida(s) actualizado(s) y sincronizado(s) por lote.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                else
+                if (comandos.Count == 0)
                 {
                     MetroMessageBox.Show(this, "No se detectaron cambios.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
                 }
+
+                // ✅ Ejecutar todo en una transacción usando DatabaseHelper
+                if (!dbHelper.ExecuteInTransaction(comandos, out string errorTransaccion))
+                {
+                    MetroMessageBox.Show(this,
+                        $"Error al guardar pesticidas:\n\n{errorTransaccion}",
+                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // Recargar pesticidas del registro seleccionado
+                CargarPesticidasCalidad(currentIdCalidad);
+
+                // ✅ Propagar y reportar
+                int propagadas = PropagarPesticidasPorLote();
+
+                string mensaje = $"✅ {comandos.Count} pesticida(s) actualizado(s).\n\n" +
+                                 (propagadas > 0
+                                     ? $"🔗 Sincronizado en {propagadas} entrada(s) adicional(es) del lote."
+                                     : propagadas == 0
+                                         ? "ℹ️ No había otras entradas del mismo lote."
+                                         : "⚠️ Hubo un problema al sincronizar el resto del lote.");
+
+                MetroMessageBox.Show(this, mensaje,
+                    propagadas < 0 ? "Advertencia" : "Éxito",
+                    MessageBoxButtons.OK,
+                    propagadas < 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -2643,7 +2702,11 @@ ORDER BY fecha_entrada DESC, lote DESC";
             int idPesticida = Convert.ToInt32(gridPesticidasCalidad.SelectedRows[0].Cells["id_pesticida"].Value);
             string nombre = gridPesticidasCalidad.SelectedRows[0].Cells["nombre"].Value?.ToString() ?? "";
 
-            var result = MetroMessageBox.Show(this, $"¿Está seguro de eliminar el pesticida '{nombre}'?", "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            var result = MetroMessageBox.Show(this,
+                $"¿Está seguro de eliminar el pesticida '{nombre}'?",
+                "Confirmar eliminación",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
 
             if (result == DialogResult.Yes)
             {
@@ -2652,14 +2715,31 @@ ORDER BY fecha_entrada DESC, lote DESC";
                     string query = "DELETE FROM calidad_pesticidas WHERE id_pesticida = @idPesticida";
                     var parameters = new NpgsqlParameter[]
                     {
-                        new NpgsqlParameter("@idPesticida", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idPesticida }
+                new NpgsqlParameter("@idPesticida", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idPesticida }
                     };
 
-                    if (dbHelper.ExecuteNonQuery(query, parameters) > 0)
+                    int resultDelete = dbHelper.ExecuteNonQuery(query, parameters);
+
+                    if (resultDelete > 0)
                     {
                         CargarPesticidasCalidad(currentIdCalidad);
-                        PropagarPesticidasPorLote(); // ← NUEVO
-                        MetroMessageBox.Show(this, "✅ Pesticida eliminado y sincronizado por lote.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                        int propagadas = PropagarPesticidasPorLote();
+                        MetroMessageBox.Show(this,
+                            MensajeExitoPesticidas(propagadas),
+                            propagadas < 0 ? "Advertencia" : "Éxito",
+                            MessageBoxButtons.OK,
+                            propagadas < 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                    }
+                    else if (resultDelete == 0)
+                    {
+                        MetroMessageBox.Show(this, "El pesticida ya no existía en la base de datos.",
+                            "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        MetroMessageBox.Show(this, "Error al eliminar pesticida. Revise el log.",
+                            "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
                 catch (Exception ex)
@@ -2668,31 +2748,53 @@ ORDER BY fecha_entrada DESC, lote DESC";
                 }
             }
         }
-        private void PropagarPesticidasPorLote()
+        /// <summary>
+        /// Propaga los pesticidas del lote seleccionado a TODAS las entradas del mismo lote.
+        /// Usa la función SQL public.propagar_pesticidas_por_lote() vía DatabaseHelper.
+        /// </summary>
+        /// <returns>
+        /// Número de entradas actualizadas (sin contar la de referencia).
+        /// Devuelve -1 si hubo error.
+        /// </returns>
+        private int PropagarPesticidasPorLote()
         {
-            if (currentIdEntradaCalidad <= 0) return;
+            if (currentIdEntradaCalidad <= 0)
+                return 0;
 
             try
             {
-                using (NpgsqlConnection conn = new NpgsqlConnection(connectionString))
+                string query = "SELECT public.propagar_pesticidas_por_lote(@idEntrada, @usr)";
+
+                var parameters = new NpgsqlParameter[]
                 {
-                    conn.Open();
-                    using (NpgsqlCommand cmd = new NpgsqlCommand(
-                        "SELECT public.propagar_pesticidas_por_lote(@idEntrada, @usr)",
-                        conn))
-                    {
-                        cmd.Parameters.Add(new NpgsqlParameter("@idEntrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = currentIdEntradaCalidad });
-                        cmd.Parameters.Add(new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer) { Value = ID_usuario_var });
-                        cmd.ExecuteScalar();
-                    }
-                }
+            new NpgsqlParameter("@idEntrada", NpgsqlTypes.NpgsqlDbType.Integer)
+                { Value = currentIdEntradaCalidad },
+            new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer)
+                { Value = ID_usuario_var }
+                };
+
+                return dbHelper.ExecuteScalarInt(query, parameters);
             }
             catch (Exception ex)
             {
                 MetroMessageBox.Show(this,
                     $"⚠️ Error al propagar pesticidas por lote: {ex.Message}",
                     "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return -1;
             }
+        }
+        /// <summary>
+        /// Genera el mensaje de éxito según el resultado de la propagación.
+        /// </summary>
+        private string MensajeExitoPesticidas(int propagadas)
+        {
+            if (propagadas < 0)
+                return "⚠️ El pesticida se guardó, pero hubo un problema al sincronizar el resto del lote.\n\nRevise manualmente las otras entradas.";
+
+            if (propagadas == 0)
+                return "✅ Pesticida guardado (no había otras entradas del mismo lote).";
+
+            return $"✅ Pesticida guardado y sincronizado en {propagadas} entrada(s) adicional(es) del lote.";
         }
 
         private void BtnExportarExcelCalidad_Click(object sender, EventArgs e)
