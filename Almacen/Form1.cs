@@ -138,40 +138,28 @@ namespace Almacen
         }
 
         // ===== MÉTODO PARA CARGAR REPORTE POR TIPO DE ALMACENAMIENTO =====
-        // ===== MÉTODO PARA CARGAR REPORTE POR TIPO DE ALMACENAMIENTO =====
         public void CargarResumenStorageType()
         {
             try
             {
-                // ✅ NUEVA CONSULTA: agrupa por productor + tipo_almacenamiento,
-                //    y calcula el saldo real desde inventario_cajones.
-                //    Solo cuenta cajones LLENOS de tipo ENTRADA-SALIDA (no préstamos Picolargo).
+                // ================================================================
+                // ✅ MISMA FUENTE QUE ExportarCamarasEstibado()
+                //    v_entradas_disponibles ya calcula el saldo real (entrada - salida)
+                //    de los cajones LLENOS con saldo > 0.
+                //    Agrupamos por productor + tipo_almacenamiento para el resumen.
+                // ================================================================
                 string query = @"
-            SELECT 
-                p.nombre AS productor,
-                COALESCE(NULLIF(TRIM(ic.tipo_almacenamiento), ''), 'SIN ESPECIFICAR') AS tipo_almacenamiento,
-                SUM(
-                    CASE 
-                        WHEN ic.tipo_movimiento = 'ENTRADA' THEN ic.entrada
-                        WHEN ic.tipo_movimiento = 'SALIDA'  THEN -ic.salida
-                        ELSE 0
-                    END
-                )::integer AS total_cajones
-            FROM inventario_cajones ic
-            INNER JOIN cat_productores p ON ic.id_productor = p.id_productor
-            WHERE p.activo = TRUE
-              AND ic.tipo_carga = 'LLENOS'
-              AND UPPER(COALESCE(ic.logo, '')) NOT LIKE '%PICOLARGO%'
-            GROUP BY p.id_productor, p.nombre, 
-                     COALESCE(NULLIF(TRIM(ic.tipo_almacenamiento), ''), 'SIN ESPECIFICAR')
-            HAVING SUM(
-                    CASE 
-                        WHEN ic.tipo_movimiento = 'ENTRADA' THEN ic.entrada
-                        WHEN ic.tipo_movimiento = 'SALIDA'  THEN -ic.salida
-                        ELSE 0
-                    END
-                ) > 0
-            ORDER BY p.nombre, tipo_almacenamiento";
+            SELECT
+                ve.productor,
+                COALESCE(NULLIF(TRIM(ve.tipo_almacenamiento), ''), 'SIN ESPECIFICAR') AS tipo_almacenamiento,
+                SUM(ve.saldo_disponible)::integer AS total_cajones
+            FROM v_entradas_disponibles ve
+            WHERE ve.saldo_disponible > 0
+            GROUP BY
+                ve.productor,
+                COALESCE(NULLIF(TRIM(ve.tipo_almacenamiento), ''), 'SIN ESPECIFICAR')
+            HAVING SUM(ve.saldo_disponible) > 0
+            ORDER BY ve.productor ASC, tipo_almacenamiento ASC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 

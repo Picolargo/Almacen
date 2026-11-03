@@ -852,12 +852,8 @@ namespace Almacen
                     CargarEntradasDisponibles();
                     LimpiarCamposEntrada();
 
-                    // ✅ Refrescar el Form1 padre (resumen de cajones)
-                    if (this.Owner is Form1 form1)
-                    {
-                        form1.CargarResumenMovimientosCajones();
-                        form1.CargarResumenCajones();
-                    }
+                    // ✅ Refrescar TODOS los grids del Form1 (a través del helper)
+                    RefrescarGridsForm1();
                 }
                 else
                 {
@@ -1036,12 +1032,8 @@ namespace Almacen
                     LimpiarCamposSalida();
                     LimpiarSeleccionEntrada();
 
-                    // ✅ Refrescar el Form1 padre
-                    if (this.Owner is Form1 form1)
-                    {
-                        form1.CargarResumenMovimientosCajones();
-                        form1.CargarResumenCajones();
-                    }
+                    // ✅ Refrescar el Form1 padre (todos los grids)
+                    RefrescarGridsForm1();
                 }
 
                 // ================================================================
@@ -1167,12 +1159,8 @@ namespace Almacen
                         LimpiarCamposSalida();
                         LimpiarSeleccionEntrada();
 
-                        // ✅ Refrescar el Form1 padre
-                        if (this.Owner is Form1 form1)
-                        {
-                            form1.CargarResumenMovimientosCajones();
-                            form1.CargarResumenCajones();
-                        }
+                        // ✅ Refrescar el Form1 padre (todos los grids)
+                        RefrescarGridsForm1();
                     }
                     else
                     {
@@ -1591,19 +1579,15 @@ namespace Almacen
         {
             RegistrarEntrada();
             CargarCombos();
-            if (this.Owner is Form1 form1)
-            {
-                form1.CargarResumenMovimientosCajones();
-            }
+            // ✅ Refrescar TODOS los grids de Form1
+            RefrescarGridsForm1();
         }
 
         private void btnRegistrarSalida_Click(object sender, EventArgs e)
         {
             RegistrarSalida();
-            if (this.Owner is Form1 form1)
-            {
-                form1.CargarResumenMovimientosCajones();
-            }
+            // ✅ Refrescar TODOS los grids de Form1
+            RefrescarGridsForm1();
         }
 
         private void btnLimpiar_Click(object sender, EventArgs e)
@@ -1912,12 +1896,8 @@ namespace Almacen
                         CargarEntradasDisponibles();
                         CargarMultiColumnCombos();
                         dbHelper.RecalcularInventarioSaldos();
-                        if (this.Owner is Form1 form1)
-                        {
-                            form1.CargarResumenMovimientosCajones();
-                            form1.CargarResumenCajones();
-                            form1.CargarResumenStorageType();
-                        }
+                        // ✅ Refrescar el Form1 padre (todos los grids)
+                        RefrescarGridsForm1();
 
                     }
                 }
@@ -2006,12 +1986,8 @@ namespace Almacen
                         CargarEntradasDisponibles();
                         CargarMultiColumnCombos();
                         dbHelper.RecalcularInventarioSaldos();
-                        if (this.Owner is Form1 form1)
-                        {
-                            form1.CargarResumenMovimientosCajones();
-                            form1.CargarResumenCajones();
-                            form1.CargarResumenStorageType();
-                        }
+                        // ✅ Refrescar el Form1 padre (todos los grids)
+                        RefrescarGridsForm1();
                     }
                 }
                 else
@@ -2036,12 +2012,8 @@ namespace Almacen
                         CargarEntradasDisponibles();
                         CargarMultiColumnCombos();
                         dbHelper.RecalcularInventarioSaldos();
-                        if (this.Owner is Form1 form1)
-                        {
-                            form1.CargarResumenMovimientosCajones();
-                            form1.CargarResumenCajones();
-                            form1.CargarResumenStorageType();
-                        }
+                        // ✅ Refrescar el Form1 padre (todos los grids)
+                        RefrescarGridsForm1();
                     }
                 }
                 
@@ -2169,25 +2141,35 @@ namespace Almacen
         {
             try
             {
-                // ===== 1. CONSULTA SQL DE Resumen_Cajones_Productor_Ubicacion 
+                // ============================================================
+                // 1) CONSULTA SQL — MISMA VISTA Y LÓGICA QUE ExportarCamarasEstibado()
+                //    Agrupa por: Productor + Ubicación
+                //    Suma saldo_disponible de v_entradas_disponibles
+                //    Toma MIN/MAX(fecha) para INICIO y FIN
+                // ============================================================
                 string query = @"
-            SELECT 
-                vr.productor,
-                COALESCE(vr.ubicacion, 'SIN UBICACIÓN') AS ubicacion,
-                SUM(vr.restante) AS cajones_totales,
-                MAX(vr.fecha_entrada) AS fecha_ultima_entrada
-            FROM v_resumen_entradas_completo vr
-            WHERE vr.restante > 0
-              AND vr.fecha_entrada IS NOT NULL
-            GROUP BY vr.productor, COALESCE(vr.ubicacion, 'SIN UBICACIÓN')
-            HAVING SUM(vr.restante) > 0
-            ORDER BY vr.productor ASC, cajones_totales DESC";
+            SELECT
+                ve.productor,
+                COALESCE(NULLIF(TRIM(ve.ubicacion), ''), 'SIN UBICACIÓN') AS ubicacion,
+                SUM(ve.saldo_disponible)::integer AS cajones_totales,
+                MIN(ve.fecha) AS fecha_inicio,
+                MAX(ve.fecha) AS fecha_fin
+            FROM v_entradas_disponibles ve
+            WHERE ve.saldo_disponible > 0
+            GROUP BY
+                ve.productor,
+                COALESCE(NULLIF(TRIM(ve.ubicacion), ''), 'SIN UBICACIÓN')
+            HAVING SUM(ve.saldo_disponible) > 0
+            ORDER BY
+                ve.productor ASC,
+                cajones_totales DESC";
 
                 DataTable dtResumen = dbHelper.ExecuteSelectQuery(query);
 
                 if (dtResumen == null || dtResumen.Rows.Count == 0)
                 {
-                    MetroMessageBox.Show(this, "No hay datos con saldo disponible para exportar.",
+                    MetroMessageBox.Show(this,
+                        "No hay datos de cajones LLENOS con saldo disponible para exportar.",
                         "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -2208,25 +2190,33 @@ namespace Almacen
                     var worksheet = package.Workbook.Worksheets.Add("RESUMEN");
 
                     // ===== 3. TÍTULO =====
+                    worksheet.Cells["A1:E1"].Merge = true;
                     worksheet.Cells["A1"].Value = "📊 RESUMEN DE CAJONES POR PRODUCTOR Y UBICACIÓN";
-                    worksheet.Cells["A1:D1"].Merge = true;
                     worksheet.Cells["A1"].Style.Font.Size = 16;
                     worksheet.Cells["A1"].Style.Font.Bold = true;
                     worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    worksheet.Cells["A1"].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
                     worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
                     worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
                     worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
+                    worksheet.Row(1).Height = 30;
 
                     // ===== 4. SUBTÍTULO =====
-                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
-                    worksheet.Cells["A2:D2"].Merge = true;
+                    worksheet.Cells["A2:E2"].Merge = true;
+                    worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Usuario: {nombreUsuarioActual}";
                     worksheet.Cells["A2"].Style.Font.Size = 10;
                     worksheet.Cells["A2"].Style.Font.Italic = true;
                     worksheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
                     // ===== 5. ENCABEZADOS =====
-                    string[] headers = { "Productor", "Ubicación", "Cajones (Saldo Actual)", "Última Entrada" };
                     int rowHeader = 4;
+                    string[] headers = {
+                "PRODUCTOR",
+                "UBICACIÓN",
+                "CANT. DE CAJONES",
+                "INICIO",
+                "FIN"
+            };
 
                     for (int i = 0; i < headers.Length; i++)
                     {
@@ -2247,45 +2237,92 @@ namespace Almacen
                     // ===== 6. DATOS =====
                     int rowData = rowHeader + 1;
                     int totalCajones = 0;
+                    string productorActual = null;
+                    Color[] coloresBloque = new Color[]
+                    {
+                Color.FromArgb(230, 245, 255),  // azul muy claro
+                Color.FromArgb(240, 255, 240),  // verde muy claro
+                Color.FromArgb(255, 250, 230),  // amarillo muy claro
+                Color.FromArgb(250, 240, 255)   // lila muy claro
+                    };
+                    int colorIndex = 0;
+                    Color colorActual = coloresBloque[colorIndex];
 
                     foreach (DataRow row in dtResumen.Rows)
                     {
                         string productor = row["productor"]?.ToString() ?? "";
-                        string ubicacion = row["ubicacion"]?.ToString() ?? "";
-                        int cajones = row["cajones_totales"] != DBNull.Value ? Convert.ToInt32(row["cajones_totales"]) : 0;
-                        DateTime? fechaUltima = row["fecha_ultima_entrada"] != DBNull.Value
-                            ? Convert.ToDateTime(row["fecha_ultima_entrada"])
-                            : (DateTime?)null;
+                        string ubicacion = row["ubicacion"]?.ToString() ?? "SIN UBICACIÓN";
+                        int cajones = row["cajones_totales"] != DBNull.Value
+                            ? Convert.ToInt32(row["cajones_totales"]) : 0;
+                        DateTime? fechaInicio = row["fecha_inicio"] != DBNull.Value
+                            ? Convert.ToDateTime(row["fecha_inicio"]) : (DateTime?)null;
+                        DateTime? fechaFin = row["fecha_fin"] != DBNull.Value
+                            ? Convert.ToDateTime(row["fecha_fin"]) : (DateTime?)null;
+
+                        // Alternar color al cambiar de productor
+                        if (productorActual != null && productor != productorActual)
+                        {
+                            colorIndex = (colorIndex + 1) % coloresBloque.Length;
+                            colorActual = coloresBloque[colorIndex];
+                        }
+                        productorActual = productor;
 
                         totalCajones += cajones;
 
                         // Productor
-                        worksheet.Cells[rowData, 1].Value = productor;
-                        worksheet.Cells[rowData, 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        var cellProd = worksheet.Cells[rowData, 1];
+                        cellProd.Value = productor;
+                        cellProd.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                        cellProd.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellProd.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellProd.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellProd.Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                         // Ubicación
-                        worksheet.Cells[rowData, 2].Value = ubicacion;
-                        worksheet.Cells[rowData, 2].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        var cellUbic = worksheet.Cells[rowData, 2];
+                        cellUbic.Value = ubicacion;
+                        cellUbic.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellUbic.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellUbic.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellUbic.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellUbic.Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                         // Cajones
-                        worksheet.Cells[rowData, 3].Value = cajones;
-                        worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
-                        worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                        worksheet.Cells[rowData, 3].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        var cellCant = worksheet.Cells[rowData, 3];
+                        cellCant.Value = cajones;
+                        cellCant.Style.Numberformat.Format = "#,##0";
+                        cellCant.Style.Font.Bold = true;
+                        cellCant.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellCant.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellCant.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellCant.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellCant.Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
-                        // Última entrada
-                        if (fechaUltima.HasValue)
+                        // INICIO
+                        var cellIni = worksheet.Cells[rowData, 4];
+                        if (fechaInicio.HasValue)
                         {
-                            worksheet.Cells[rowData, 4].Value = fechaUltima.Value;
-                            worksheet.Cells[rowData, 4].Style.Numberformat.Format = "dd/MM/yyyy";
-                            worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            cellIni.Value = fechaInicio.Value;
+                            cellIni.Style.Numberformat.Format = "dd/MM/yyyy";
                         }
-                        else
+                        cellIni.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellIni.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellIni.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellIni.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellIni.Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                        // FIN
+                        var cellFin = worksheet.Cells[rowData, 5];
+                        if (fechaFin.HasValue)
                         {
-                            worksheet.Cells[rowData, 4].Value = "N/A";
-                            worksheet.Cells[rowData, 4].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                            cellFin.Value = fechaFin.Value;
+                            cellFin.Style.Numberformat.Format = "dd/MM/yyyy";
                         }
-                        worksheet.Cells[rowData, 4].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+                        cellFin.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                        cellFin.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                        cellFin.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        cellFin.Style.Fill.BackgroundColor.SetColor(colorActual);
+                        cellFin.Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                         rowData++;
                     }
@@ -2293,39 +2330,44 @@ namespace Almacen
                     // ===== 7. FILA DE TOTALES =====
                     rowData++; // Fila en blanco
 
-                    worksheet.Cells[rowData, 1].Value = "TOTAL";
-                    worksheet.Cells[rowData, 1].Style.Font.Bold = true;
-                    worksheet.Cells[rowData, 1].Style.Font.Size = 12;
+                    worksheet.Cells[rowData, 1].Value = "TOTAL GENERAL";
                     worksheet.Cells[rowData, 2].Value = $"Productores: {dtResumen.Rows.Count}";
-                    worksheet.Cells[rowData, 2].Style.Font.Bold = true;
                     worksheet.Cells[rowData, 3].Value = totalCajones;
-                    worksheet.Cells[rowData, 3].Style.Font.Bold = true;
-                    worksheet.Cells[rowData, 3].Style.Font.Size = 12;
                     worksheet.Cells[rowData, 3].Style.Numberformat.Format = "#,##0";
-                    worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                    worksheet.Cells[rowData, 3].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    worksheet.Cells[rowData, 3].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
 
-                    // Bordes para la fila de totales
-                    for (int col = 1; col <= 4; col++)
+                    for (int col = 1; col <= 5; col++)
                     {
+                        worksheet.Cells[rowData, col].Style.Font.Bold = true;
+                        worksheet.Cells[rowData, col].Style.Font.Color.SetColor(Color.DarkBlue);
+                        worksheet.Cells[rowData, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        worksheet.Cells[rowData, col].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(255, 255, 200));
                         worksheet.Cells[rowData, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
                     }
+                    worksheet.Cells[rowData, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
 
-                    // ===== 8. AJUSTAR COLUMNAS =====
+                    // ===== 8. ANCHOS Y FORMATO =====
                     worksheet.Column(1).Width = 35; // Productor
-                    worksheet.Column(2).Width = 25; // Ubicación
-                    worksheet.Column(3).Width = 22; // Cajones
-                    worksheet.Column(4).Width = 18; // Fecha
+                    worksheet.Column(2).Width = 22; // Ubicación
+                    worksheet.Column(3).Width = 18; // Cajones
+                    worksheet.Column(4).Width = 14; // Inicio
+                    worksheet.Column(5).Width = 14; // Fin
 
-                    // ===== 9. CONGELAR ENCABEZADO =====
                     worksheet.View.FreezePanes(rowHeader + 1, 1);
 
-                    // ===== 10. GUARDAR =====
+                    // Firma al pie
+                    int rowFirma = rowData + 2;
+                    worksheet.Cells[$"A{rowFirma}"].Value =
+                        $"Generado por: {nombreUsuarioActual} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
+                    worksheet.Cells[$"A{rowFirma}:E{rowFirma}"].Merge = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Italic = true;
+                    worksheet.Cells[$"A{rowFirma}"].Style.Font.Size = 9;
+
+                    // ===== 9. GUARDAR =====
                     package.SaveAs(new FileInfo(saveFileDialog.FileName));
                 }
 
-                MetroMessageBox.Show(this, "✅ Resumen exportado correctamente a Excel.",
+                MetroMessageBox.Show(this,
+                    "✅ Resumen exportado correctamente a Excel.",
                     "Exportación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -2414,11 +2456,8 @@ namespace Almacen
                         // Recalcular saldos del productor
                         RecalcularSaldosProductor(idProductor, logo, tipoAlmacenamiento);
 
-                        // Refrescar el Form1 padre
-                        if (this.Owner is Form1 form1)
-                        {
-                            form1.CargarResumenMovimientosCajones();
-                        }
+                        // ✅ Refrescar el Form1 padre (todos los grids)
+                        RefrescarGridsForm1();
                     }
                 }
             }
@@ -2432,6 +2471,59 @@ namespace Almacen
         private void btn_excel_camaras_estibado_Click(object sender, EventArgs e)
         {
             ExportarCamarasEstibado();
+        }
+        /// <summary>
+        /// Busca recursivamente en la cadena de Owners hasta encontrar un Form1.
+        /// MetroFramework envuelve el Owner en MetroFlatDropShadow, por eso no
+        /// basta con 'this.Owner is Form1'.
+        /// </summary>
+        private Form1 ObtenerForm1Owner()
+        {
+            Form owner = this.Owner;
+            int seguridad = 0; // evitar loop infinito
+
+            while (owner != null && seguridad < 10)
+            {
+                if (owner is Form1 f1)
+                    return f1;
+
+                owner = owner.Owner;
+                seguridad++;
+            }
+
+            // Fallback: buscar en Application.OpenForms
+            foreach (Form f in Application.OpenForms)
+            {
+                if (f is Form1 f1b)
+                    return f1b;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Refresca TODOS los grids de cajones en Form1 (los 3 del tap_cajones).
+        /// </summary>
+        private void RefrescarGridsForm1()
+        {
+            try
+            {
+                Form1 form1 = ObtenerForm1Owner();
+                if (form1 == null)
+                {
+                    System.Diagnostics.Debug.WriteLine("⚠️ No se encontró Form1 en la cadena de Owners.");
+                    return;
+                }
+
+                // Los 3 grids del tap_cajones de Form1
+                form1.CargarResumenCajones();         // Grid_resumen_cajones
+                form1.CargarResumenMovimientosCajones(); // Grid_vacios_llenos
+                form1.CargarResumenStorageType();     // grid_storage_type
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"⚠️ Error al refrescar Form1: {ex.Message}");
+            }
         }
         private void ExportarCamarasEstibado()
         {

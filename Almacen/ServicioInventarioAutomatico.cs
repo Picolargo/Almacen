@@ -32,8 +32,23 @@ namespace Almacen
             emailService = new EmailService();
         }
 
+
         private void ServicioInventarioAutomatico_Load(object sender, EventArgs e)
         {
+            // ✅ LOG DE ARRANQUE (Para saber qué versión se está ejecutando)
+            try
+            {
+                string version = Application.ProductVersion;
+                string ruta = Application.ExecutablePath;
+                File.AppendAllText(logPath,
+                    $"==================================================\n" +
+                    $"[ARRANQUE] {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
+                    $"Versión: {version}\n" +
+                    $"Ruta:    {ruta}\n" +
+                    $"==================================================\n");
+            }
+            catch { }
+
             CrearTrayIcon();
             CargarEstado();
             ConfigurarTimer();
@@ -63,7 +78,8 @@ namespace Almacen
                 trayIcon = new NotifyIcon
                 {
                     Icon = appIcon,
-                    Text = "Almacen - Envío Automático de Inventario (6 PM)",
+                    // ✅ Mostrar la versión en el tooltip
+                    Text = $"Almacen v{Application.ProductVersion} - Envío Automático (8 PM)",
                     Visible = true
                 };
 
@@ -90,7 +106,7 @@ namespace Almacen
                 trayIcon = new NotifyIcon
                 {
                     Icon = SystemIcons.Application,
-                    Text = "Almacen - Envío Automático de Inventario (6 PM)",
+                    Text = "Almacen - Envío Automático de Inventario (8 PM)",
                     Visible = true
                 };
             }
@@ -176,6 +192,10 @@ namespace Almacen
         private void ConfigurarInicioAutomatico()
         {
             bool estaHabilitado = VerificarInicioAutomatico();
+
+            // ✅ SIEMPRE actualizamos la ruta en el registro a la ruta actual del ejecutable
+            // Esto garantiza que si el usuario abrió la versión nueva manualmente,
+            // el próximo reinicio de Windows apunte a esta misma versión nueva.
             if (estaHabilitado)
             {
                 try
@@ -186,9 +206,17 @@ namespace Almacen
                         {
                             string appPath = Application.ExecutablePath;
                             string existingValue = key.GetValue("AlmacenAutomatico") as string;
-                            if (string.IsNullOrEmpty(existingValue))
+
+                            // Si la ruta guardada es DIFERENTE a la ruta actual, la actualizamos
+                            if (existingValue != appPath)
                             {
                                 key.SetValue("AlmacenAutomatico", appPath);
+
+                                // ✅ Registrar el cambio en el log para auditoría
+                                File.AppendAllText(logPath,
+                                    $"[INFO] {DateTime.Now:yyyy-MM-dd HH:mm:ss} - Ruta de inicio automático ACTUALIZADA.\n" +
+                                    $"       Ruta anterior: {existingValue}\n" +
+                                    $"       Ruta nueva:    {appPath}\n");
                             }
                         }
                     }
@@ -224,11 +252,11 @@ namespace Almacen
                 if (estado.EnviadoHoy && estado.FechaEnvio == fechaHoy)
                     return;
 
-                // ✅ A PARTIR DE LAS 11 PM: reintentar cada minuto (el checkTimer ya
+                // ✅ A PARTIR DE LAS 8 PM: reintentar cada minuto (el checkTimer ya
                 // corre cada 60 seg) hasta que el envío tenga éxito o termine el día.
                 // Esto cubre el caso en que el servidor pierde luz/energía justo
                 // en el intento y tarda varios minutos en volver.
-                bool esVentanaDeEnvio = ahora.Hour >= 23;
+                bool esVentanaDeEnvio = ahora.Hour >= 20;
 
                 if (esVentanaDeEnvio)
                 {

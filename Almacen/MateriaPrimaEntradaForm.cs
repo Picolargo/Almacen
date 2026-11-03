@@ -1961,24 +1961,79 @@ namespace Almacen
             try
             {
                 string query = @"
-            SELECT 
-                id_saldo,
-                id_productor,
-                productor,
-                logo,
-                cajones_disponibles,
-                total_entregas,
-                ultima_entrega
-            FROM v_saldos_vacios_industrial
-            ORDER BY productor ASC, logo ASC";
+    SELECT 
+        id_saldo,
+        id_productor,
+        productor,
+        logo,
+        cajones_disponibles,
+        total_entregas,
+        ultima_entrega
+    FROM v_saldos_vacios_industrial
+    ORDER BY productor ASC, logo ASC";
 
-                dtSalidaVaciosOriginal = dbHelper.ExecuteSelectQuery(query);
+                DataTable dtOriginal = dbHelper.ExecuteSelectQuery(query);
 
-                if (dtSalidaVaciosOriginal != null)
+                if (dtOriginal != null && dtOriginal.Rows.Count > 0)
                 {
+                    // ✅ AGRUPAR EN MEMORIA PARA EVITAR DUPLICADOS POR MAYÚSCULAS/MINÚSCULAS
+                    dtSalidaVaciosOriginal = new DataTable();
+                    dtSalidaVaciosOriginal.Columns.Add("id_saldo", typeof(int));
+                    dtSalidaVaciosOriginal.Columns.Add("id_productor", typeof(int));
+                    dtSalidaVaciosOriginal.Columns.Add("productor", typeof(string));
+                    dtSalidaVaciosOriginal.Columns.Add("logo", typeof(string));
+                    dtSalidaVaciosOriginal.Columns.Add("cajones_disponibles", typeof(int));
+                    dtSalidaVaciosOriginal.Columns.Add("total_entregas", typeof(int));
+                    dtSalidaVaciosOriginal.Columns.Add("ultima_entrega", typeof(DateTime));
+
+                    // Diccionario para agrupar: Clave = "idProductor|LOGO_EN_MAYUSCULAS"
+                    var agrupados = new Dictionary<string, DataRow>();
+
+                    foreach (DataRow row in dtOriginal.Rows)
+                    {
+                        int idProd = Convert.ToInt32(row["id_productor"]);
+                        string logoStr = row["logo"]?.ToString()?.Trim() ?? "";
+                        string clave = $"{idProd}|{logoStr.ToUpper()}";
+
+                        if (agrupados.ContainsKey(clave))
+                        {
+                            // Si ya existe, sumamos los cajones disponibles
+                            DataRow existente = agrupados[clave];
+                            int disponiblesActual = Convert.ToInt32(existente["cajones_disponibles"]);
+                            int nuevosDisponibles = Convert.ToInt32(row["cajones_disponibles"]);
+                            existente["cajones_disponibles"] = disponiblesActual + nuevosDisponibles;
+
+                            // Sumamos entregas y tomamos la fecha más reciente
+                            existente["total_entregas"] = Convert.ToInt32(existente["total_entregas"]) + Convert.ToInt32(row["total_entregas"]);
+
+                            if (row["ultima_entrega"] != DBNull.Value)
+                            {
+                                DateTime fechaExistente = existente["ultima_entrega"] != DBNull.Value ? Convert.ToDateTime(existente["ultima_entrega"]) : DateTime.MinValue;
+                                DateTime fechaNueva = Convert.ToDateTime(row["ultima_entrega"]);
+                                if (fechaNueva > fechaExistente) existente["ultima_entrega"] = fechaNueva;
+                            }
+                        }
+                        else
+                        {
+                            // Si es la primera vez que vemos esta combinación, la agregamos
+                            DataRow nuevoRow = dtSalidaVaciosOriginal.NewRow();
+                            nuevoRow["id_saldo"] = row["id_saldo"];
+                            nuevoRow["id_productor"] = idProd;
+                            nuevoRow["productor"] = row["productor"];
+                            nuevoRow["logo"] = logoStr; // Guardamos el primer logo que apareció
+                            nuevoRow["cajones_disponibles"] = row["cajones_disponibles"];
+                            nuevoRow["total_entregas"] = row["total_entregas"];
+                            nuevoRow["ultima_entrega"] = row["ultima_entrega"];
+                            dtSalidaVaciosOriginal.Rows.Add(nuevoRow);
+                            agrupados.Add(clave, nuevoRow);
+                        }
+                    }
+
                     grid_salida_vacios.DataSource = dtSalidaVaciosOriginal;
                     ConfigurarColumnasGridSalidaVacios();
                     grid_salida_vacios.Columns[0].Visible = false;
+
+                    // Guardamos la copia original para el recálculo en vivo
                     dtSalidaVaciosOriginal_Original = dtSalidaVaciosOriginal.Copy();
                 }
                 else
@@ -2004,47 +2059,30 @@ namespace Almacen
                 // ============================================================
                 if (dtEntradasDisponiblesOS_Original != null && dtEntradasDisponiblesOS != null)
                 {
-                    // 1a) Restaurar todos los saldos al valor original
                     foreach (DataRow row in dtEntradasDisponiblesOS.Rows)
                     {
                         int idEntrada = Convert.ToInt32(row["id_entrada"]);
-
-                        // Buscar la fila en el respaldo
                         DataRow[] origRows = dtEntradasDisponiblesOS_Original.Select($"id_entrada = {idEntrada}");
-                        if (origRows.Length > 0)
-                        {
-                            row["saldo_disponible"] = origRows[0]["saldo_disponible"];
-                        }
+                        if (origRows.Length > 0) row["saldo_disponible"] = origRows[0]["saldo_disponible"];
                     }
 
-                    // 1b) Descontar lo que está en el detalle
                     if (dtDetalleOrden != null)
                     {
                         foreach (DataRow dr in dtDetalleOrden.Rows)
                         {
-                            // Solo descontar si NO es un vacío industrial
-                            bool esVacio = dr.Table.Columns.Contains("es_vacio_industrial") &&
-                                           dr["es_vacio_industrial"] != DBNull.Value &&
-                                           Convert.ToBoolean(dr["es_vacio_industrial"]);
-
+                            bool esVacio = dr.Table.Columns.Contains("es_vacio_industrial") && dr["es_vacio_industrial"] != DBNull.Value && Convert.ToBoolean(dr["es_vacio_industrial"]);
                             if (esVacio) continue;
 
                             int idEntrada = Convert.ToInt32(dr["id_entrada"]);
                             int cantidad = Convert.ToInt32(dr["cantidad_cajones"]);
-
                             DataRow[] targetRows = dtEntradasDisponiblesOS.Select($"id_entrada = {idEntrada}");
                             if (targetRows.Length > 0)
                             {
-                                int saldoActual = targetRows[0]["saldo_disponible"] != DBNull.Value
-                                    ? Convert.ToInt32(targetRows[0]["saldo_disponible"]) : 0;
-
-                                int nuevoSaldo = Math.Max(0, saldoActual - cantidad);
-                                targetRows[0]["saldo_disponible"] = nuevoSaldo;
+                                int saldoActual = targetRows[0]["saldo_disponible"] != DBNull.Value ? Convert.ToInt32(targetRows[0]["saldo_disponible"]) : 0;
+                                targetRows[0]["saldo_disponible"] = Math.Max(0, saldoActual - cantidad);
                             }
                         }
                     }
-
-                    // 1c) Refrescar el grid (sin reasignar DataSource, solo Refresh)
                     gridOrdenesSalida.Refresh();
                 }
 
@@ -2053,52 +2091,39 @@ namespace Almacen
                 // ============================================================
                 if (dtSalidaVaciosOriginal_Original != null && dtSalidaVaciosOriginal != null)
                 {
-                    // 2a) Restaurar todos los saldos al valor original
+                    // Restaurar saldos originales
                     foreach (DataRow row in dtSalidaVaciosOriginal.Rows)
                     {
                         int idProductor = Convert.ToInt32(row["id_productor"]);
                         string logo = row["logo"]?.ToString() ?? "";
 
-                        DataRow[] origRows = dtSalidaVaciosOriginal_Original.Select(
-                            $"id_productor = {idProductor} AND logo = '{logo.Replace("'", "''")}'");
-
-                        if (origRows.Length > 0)
-                        {
-                            row["cajones_disponibles"] = origRows[0]["cajones_disponibles"];
-                        }
+                        // Como ya agrupamos, el Select buscará la única fila coincidente
+                        DataRow[] origRows = dtSalidaVaciosOriginal_Original.Select($"id_productor = {idProductor} AND logo = '{logo.Replace("'", "''")}'");
+                        if (origRows.Length > 0) row["cajones_disponibles"] = origRows[0]["cajones_disponibles"];
                     }
 
-                    // 2b) Descontar lo que está en el detalle
+                    // Descontar saldos
                     if (dtDetalleOrden != null)
                     {
                         foreach (DataRow dr in dtDetalleOrden.Rows)
                         {
-                            // Solo descontar si ES un vacío industrial
-                            bool esVacio = dr.Table.Columns.Contains("es_vacio_industrial") &&
-                                           dr["es_vacio_industrial"] != DBNull.Value &&
-                                           Convert.ToBoolean(dr["es_vacio_industrial"]);
-
+                            bool esVacio = dr.Table.Columns.Contains("es_vacio_industrial") && dr["es_vacio_industrial"] != DBNull.Value && Convert.ToBoolean(dr["es_vacio_industrial"]);
                             if (!esVacio) continue;
 
                             int idProductor = Convert.ToInt32(dr["id_productor"]);
-                            string logo = dr["logo"]?.ToString() ?? "";
+                            string logoDetalle = dr["logo"]?.ToString() ?? "";
                             int cantidad = Convert.ToInt32(dr["cantidad_cajones"]);
 
-                            DataRow[] targetRows = dtSalidaVaciosOriginal.Select(
-                                $"id_productor = {idProductor} AND logo = '{logo.Replace("'", "''")}'");
+                            // Buscamos la fila exacta (ahora es segura la comparación porque no hay duplicados)
+                            DataRow[] targetRows = dtSalidaVaciosOriginal.Select($"id_productor = {idProductor} AND logo = '{logoDetalle.Replace("'", "''")}'");
 
                             if (targetRows.Length > 0)
                             {
-                                int saldoActual = targetRows[0]["cajones_disponibles"] != DBNull.Value
-                                    ? Convert.ToInt32(targetRows[0]["cajones_disponibles"]) : 0;
-
-                                int nuevoSaldo = Math.Max(0, saldoActual - cantidad);
-                                targetRows[0]["cajones_disponibles"] = nuevoSaldo;
+                                int saldoActual = targetRows[0]["cajones_disponibles"] != DBNull.Value ? Convert.ToInt32(targetRows[0]["cajones_disponibles"]) : 0;
+                                targetRows[0]["cajones_disponibles"] = Math.Max(0, saldoActual - cantidad);
                             }
                         }
                     }
-
-                    // 2c) Refrescar el grid
                     grid_salida_vacios.Refresh();
                 }
             }
@@ -2118,7 +2143,7 @@ namespace Almacen
         ("id_productor",          "ID Productor",   "id_productor",          0,  false),
         ("productor",             "Productor",      "productor",             25, true),
         ("logo",                  "Logo",           "logo",                  15, true),
-        ("cajones_disponibles",   "Cajones Vacíos","cajones_disponibles",   15, true),
+        ("cajones_disponibles",   "Disponibles a Entregar","cajones_disponibles",   15, true),
         ("total_entregas",        "Total Entregas","total_entregas",        15, true),
         ("ultima_entrega",        "Última Entrega","ultima_entrega",        15, true)
             };
@@ -4747,6 +4772,8 @@ namespace Almacen
         private void btnNuevoOS_Click(object sender, EventArgs e)
         {
             LimpiarCamposOS();
+            // ✅ POBLAR EL COMBO DE COLUMNAS SEGÚN LA PESTAÑA
+            CargarColumnasComboFiltro();
             if (radioSalidaProduccion.Checked)
             {
                 // Mostrar campos de producción
@@ -6162,6 +6189,26 @@ namespace Almacen
                         owner = owner.Owner;
                     }
                 }
+            }
+        }
+
+        private void btn_reporte_adeudo_picolargo_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (var frm = new ReporteAdeudoPicolargoForm(
+                    idUsuarioActual,
+                    nombreUsuarioActual,
+                    connectionString))
+                {
+                    frm.ShowDialog(this);
+                }
+            }
+            catch (Exception ex)
+            {
+                MetroMessageBox.Show(this,
+                    $"Error al abrir el reporte de adeudo Picolargo: {ex.Message}",
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

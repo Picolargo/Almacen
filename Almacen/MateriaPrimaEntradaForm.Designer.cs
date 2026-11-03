@@ -175,6 +175,7 @@
             this.lbl_filtro = new MetroFramework.Controls.MetroLabel();
             this.btnExportarExcel = new System.Windows.Forms.Button();
             this.btnLimpiarFiltros = new System.Windows.Forms.Button();
+            this.btn_reporte_adeudo_picolargo = new System.Windows.Forms.Button();
             this.panelPrincipal.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainerPrincipal)).BeginInit();
             this.splitContainerPrincipal.Panel1.SuspendLayout();
@@ -2317,10 +2318,10 @@
             // btn_ver_salidas_vacios
             // 
             this.btn_ver_salidas_vacios.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.btn_ver_salidas_vacios.Image = global::Almacen.Properties.Resources.eye_15487838;
-            this.btn_ver_salidas_vacios.Location = new System.Drawing.Point(597, 352);
+            this.btn_ver_salidas_vacios.Image = global::Almacen.Properties.Resources.pencil_18292298;
+            this.btn_ver_salidas_vacios.Location = new System.Drawing.Point(869, 352);
             this.btn_ver_salidas_vacios.Name = "btn_ver_salidas_vacios";
-            this.btn_ver_salidas_vacios.Size = new System.Drawing.Size(111, 38);
+            this.btn_ver_salidas_vacios.Size = new System.Drawing.Size(125, 38);
             this.btn_ver_salidas_vacios.TabIndex = 76;
             this.btn_ver_salidas_vacios.Text = "Salidas Vacios";
             this.btn_ver_salidas_vacios.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
@@ -2474,7 +2475,7 @@
             this.txtBuscarGrid.CustomButton.UseSelectable = true;
             this.txtBuscarGrid.CustomButton.Visible = false;
             this.txtBuscarGrid.Lines = new string[0];
-            this.txtBuscarGrid.Location = new System.Drawing.Point(836, 31);
+            this.txtBuscarGrid.Location = new System.Drawing.Point(764, 31);
             this.txtBuscarGrid.MaxLength = 32767;
             this.txtBuscarGrid.Name = "txtBuscarGrid";
             this.txtBuscarGrid.PasswordChar = '\0';
@@ -2503,7 +2504,7 @@
             "Polvo",
             "Hojuela",
             "No aplica"});
-            this.cb_columna.Location = new System.Drawing.Point(643, 33);
+            this.cb_columna.Location = new System.Drawing.Point(571, 33);
             this.cb_columna.Name = "cb_columna";
             this.cb_columna.Size = new System.Drawing.Size(168, 21);
             this.cb_columna.TabIndex = 71;
@@ -2512,7 +2513,7 @@
             // lbl_filtro
             // 
             this.lbl_filtro.AutoSize = true;
-            this.lbl_filtro.Location = new System.Drawing.Point(516, 31);
+            this.lbl_filtro.Location = new System.Drawing.Point(444, 31);
             this.lbl_filtro.Name = "lbl_filtro";
             this.lbl_filtro.Size = new System.Drawing.Size(121, 19);
             this.lbl_filtro.TabIndex = 72;
@@ -2523,7 +2524,7 @@
             // 
             this.btnExportarExcel.Image = global::Almacen.Properties.Resources.file_14969617;
             this.btnExportarExcel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnExportarExcel.Location = new System.Drawing.Point(1154, 18);
+            this.btnExportarExcel.Location = new System.Drawing.Point(1082, 18);
             this.btnExportarExcel.Name = "btnExportarExcel";
             this.btnExportarExcel.Size = new System.Drawing.Size(137, 36);
             this.btnExportarExcel.TabIndex = 74;
@@ -2536,7 +2537,7 @@
             // 
             this.btnLimpiarFiltros.Image = global::Almacen.Properties.Resources.funnel_603183;
             this.btnLimpiarFiltros.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnLimpiarFiltros.Location = new System.Drawing.Point(1047, 16);
+            this.btnLimpiarFiltros.Location = new System.Drawing.Point(975, 16);
             this.btnLimpiarFiltros.Name = "btnLimpiarFiltros";
             this.btnLimpiarFiltros.Size = new System.Drawing.Size(88, 38);
             this.btnLimpiarFiltros.TabIndex = 73;
@@ -2545,12 +2546,26 @@
             this.btnLimpiarFiltros.UseVisualStyleBackColor = true;
             this.btnLimpiarFiltros.Click += new System.EventHandler(this.btnLimpiarFiltros_Click);
             // 
+            // btn_reporte_adeudo_picolargo
+            // 
+            this.btn_reporte_adeudo_picolargo.Image = global::Almacen.Properties.Resources.file_14969617;
+            this.btn_reporte_adeudo_picolargo.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btn_reporte_adeudo_picolargo.Location = new System.Drawing.Point(1234, 18);
+            this.btn_reporte_adeudo_picolargo.Name = "btn_reporte_adeudo_picolargo";
+            this.btn_reporte_adeudo_picolargo.Size = new System.Drawing.Size(127, 36);
+            this.btn_reporte_adeudo_picolargo.TabIndex = 75;
+            this.btn_reporte_adeudo_picolargo.Text = "Adeudo Picolargo";
+            this.btn_reporte_adeudo_picolargo.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.btn_reporte_adeudo_picolargo.UseVisualStyleBackColor = true;
+            this.btn_reporte_adeudo_picolargo.Click += new System.EventHandler(this.btn_reporte_adeudo_picolargo_Click);
+            // 
             // MateriaPrimaEntradaForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoScroll = true;
             this.ClientSize = new System.Drawing.Size(1556, 865);
+            this.Controls.Add(this.btn_reporte_adeudo_picolargo);
             this.Controls.Add(this.btnExportarExcel);
             this.Controls.Add(this.btnLimpiarFiltros);
             this.Controls.Add(this.lbl_filtro);
@@ -2775,5 +2790,6 @@
         private System.Windows.Forms.Button btn_ver_salidas_vacios;
         private System.Windows.Forms.Button btnExportarExcel;
         private System.Windows.Forms.Button btnRegistrarEntradaVacios;
+        private System.Windows.Forms.Button btn_reporte_adeudo_picolargo;
     }
 }
