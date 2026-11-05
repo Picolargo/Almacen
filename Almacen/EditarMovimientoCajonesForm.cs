@@ -1,698 +1,484 @@
-﻿using MetroFramework;
-using MetroFramework.Forms;
-using Npgsql;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
+using MetroFramework.Forms;
+using Npgsql;
+using NpgsqlTypes;
 
 namespace Almacen
 {
+    /// <summary>
+    /// Edición de un movimiento existente sin borrar registros.
+    /// Trabaja en una sola transacción: registro, entrada origen, stock de vacíos y saldos.
+    /// DialogResult.OK solamente se asigna después de Commit().
+    /// </summary>
     public partial class EditarMovimientoCajonesForm : MetroForm
     {
-        private DatabaseHelper dbHelper;
-        private string connectionString;
-        private int idUsuarioActual;
-        private int idMovimiento;
+        private readonly int _idUsuario;
+        private readonly int _idMovimiento;
+        private readonly string _cadenaConexion;
+        private Movimiento _original;
+        private bool _tieneSalidas;
+        private bool _inicializando;
 
-        // Datos del registro a editar
-        private DataRowView registroActual;
-        private bool esEntrada;
-        private bool tieneSalidas;
-        private string foliosSalidasAsociadas = "";
-        private int cantidadEntradaOriginal;
-        private int cantidadSalidaOriginal;
-
-        private string logoOriginal = "";
-        private string tipoCargaOriginal = "";
-
-        public EditarMovimientoCajonesForm(int idUsuario, string connString, int idInventario)
+        private sealed class Movimiento
         {
-            InitializeComponent();
-            this.idUsuarioActual = idUsuario;
-            this.connectionString = connString;
-            this.idMovimiento = idInventario;
-            this.dbHelper = new DatabaseHelper(connectionString);
+            public int Id, Productor, Cantidad;
+            public int? Variedad, Chofer, Origen;
+            public DateTime Fecha;
+            public string Folio, Logo, Almacenamiento, NombreChofer,
+                Destino, Procedencia, Observaciones, TipoMovimiento, TipoCarga, Ubicacion;
+            public int SalidaAcumulada;
+        }
 
-            this.StartPosition = FormStartPosition.CenterParent;
-            this.Style = MetroFramework.MetroColorStyle.Orange;
-            this.Text = "✏️ Editar Movimiento de Cajones";
+        public EditarMovimientoCajonesForm(int idUsuario, string cadenaConexion, int idMovimiento)
+        {
+            if (string.IsNullOrWhiteSpace(cadenaConexion))
+                throw new ArgumentException("Falta la cadena de conexión.", nameof(cadenaConexion));
+            if (idMovimiento <= 0) throw new ArgumentOutOfRangeException(nameof(idMovimiento));
+            _idUsuario = idUsuario;
+            _cadenaConexion = cadenaConexion;
+            _idMovimiento = idMovimiento;
+            InitializeComponent();
+        }
+
+        // Mantener alineados los botones al cambiar el tamaño del formulario.
+        // El evento se asigna desde el Designer sin usar expresiones lambda.
+        private void panelPie_Resize(object sender, EventArgs e)
+        {
+            btnCancelar.Left = panelPie.ClientSize.Width - btnCancelar.Width - 20;
+            btnGuardar.Left = btnCancelar.Left - btnGuardar.Width - 12;
         }
 
         private void EditarMovimientoCajonesForm_Load(object sender, EventArgs e)
         {
             try
             {
-                CargarCatalogos();
-                CargarRegistro();
-
-                if (esEntrada)
+                _inicializando = true;
+                using (var cn = new NpgsqlConnection(_cadenaConexion))
                 {
-                    VerificarSalidasAsociadas();
+                    cn.Open();
+                    _original = LeerMovimiento(cn, null, false);
+                    if (_original == null) throw new InvalidOperationException("El movimiento ya no existe.");
+                    if ((_original.TipoMovimiento != "ENTRADA" && _original.TipoMovimiento != "SALIDA") ||
+                        (_original.TipoCarga != "LLENOS" && _original.TipoCarga != "VACIOS"))
+                        throw new InvalidOperationException("Este registro no tiene un tipo de movimiento/carga válido para edición.");
+                    _tieneSalidas = HaySalidas(cn, null, _idMovimiento);
+                    CargarCatalogos(cn);
+                    MostrarDatos();
                 }
-
-                AplicarReglasEdicion();
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al cargar formulario: {ex.Message}",
+                MessageBox.Show(this, "No se pudo cargar la edición: " + ex.Message,
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                this.Close();
+                BeginInvoke((Action)(() => { DialogResult = DialogResult.Cancel; Close(); }));
+            }
+            finally { _inicializando = false; }
+        }
+
+        private static object DbTexto(string texto)
+        {
+            return string.IsNullOrWhiteSpace(texto) ? (object)DBNull.Value : texto.Trim();
+        }
+
+        private static void P(NpgsqlCommand cmd, string nombre, NpgsqlDbType tipo, object valor)
+        {
+            cmd.Parameters.Add(new NpgsqlParameter(nombre, tipo)
+            { Value = valor ?? DBNull.Value });
+        }
+
+        private Movimiento LeerMovimiento(NpgsqlConnection cn, NpgsqlTransaction tx, bool bloquear)
+        {
+            string sql = @"SELECT id_inventario, fecha, folio, id_productor, logo,
+                    tipo_almacenamiento, id_variedad, id_chofer, nombre_chofer,
+                    destino, procedencia, observaciones, tipo_movimiento,
+                    tipo_carga, entrada, salida, id_entrada_origen, ubicacion
+                FROM public.inventario_cajones
+                WHERE id_inventario = @id" + (bloquear ? " FOR UPDATE" : "");
+            using (var cmd = new NpgsqlCommand(sql, cn, tx))
+            {
+                P(cmd, "@id", NpgsqlDbType.Integer, _idMovimiento);
+                using (var dr = cmd.ExecuteReader())
+                {
+                    if (!dr.Read()) return null;
+                    string S(string campo) { int i = dr.GetOrdinal(campo); return dr.IsDBNull(i) ? "" : Convert.ToString(dr.GetValue(i)); }
+                    int I(string campo) { int i = dr.GetOrdinal(campo); return dr.IsDBNull(i) ? 0 : Convert.ToInt32(dr.GetValue(i)); }
+                    int? NI(string campo) { int i = dr.GetOrdinal(campo); return dr.IsDBNull(i) ? (int?)null : Convert.ToInt32(dr.GetValue(i)); }
+                    string tipo = S("tipo_movimiento");
+                    return new Movimiento
+                    {
+                        Id = I("id_inventario"),
+                        Fecha = dr.GetDateTime(dr.GetOrdinal("fecha")),
+                        Folio = S("folio"),
+                        Productor = I("id_productor"),
+                        Logo = S("logo"),
+                        Almacenamiento = S("tipo_almacenamiento"),
+                        Variedad = NI("id_variedad"),
+                        Chofer = NI("id_chofer"),
+                        NombreChofer = S("nombre_chofer"),
+                        Destino = S("destino"),
+                        Procedencia = S("procedencia"),
+                        Observaciones = S("observaciones"),
+                        TipoMovimiento = tipo,
+                        TipoCarga = S("tipo_carga"),
+                        Origen = NI("id_entrada_origen"),
+                        Ubicacion = S("ubicacion"),
+                        SalidaAcumulada = I("salida"),
+                        Cantidad = tipo == "ENTRADA" ? I("entrada") : I("salida")
+                    };
+                }
             }
         }
 
-        // ================================================================
-        // CARGAR CATÁLOGOS
-        // ================================================================
-        private void CargarCatalogos()
+        private static bool HaySalidas(NpgsqlConnection cn, NpgsqlTransaction tx, int id)
         {
-            // Productores
-            string qProd = @"SELECT id_productor, nombre FROM cat_productores WHERE activo = true ORDER BY nombre";
-            DataTable dtProd = dbHelper.ExecuteSelectQuery(qProd);
-            cmbProductor.DataSource = dtProd;
-            cmbProductor.DisplayMember = "nombre";
-            cmbProductor.ValueMember = "id_productor";
-
-            // Variedades
-            string qVar = @"SELECT id_variedad, nombre FROM cat_variedades WHERE activo = true ORDER BY nombre";
-            DataTable dtVar = dbHelper.ExecuteSelectQuery(qVar);
-            cmbVariedad.DataSource = dtVar;
-            cmbVariedad.DisplayMember = "nombre";
-            cmbVariedad.ValueMember = "id_variedad";
-
-            // Choferes
-            string qCho = @"SELECT id_chofer, nombre FROM cat_choferes WHERE activo = true ORDER BY nombre";
-            DataTable dtCho = dbHelper.ExecuteSelectQuery(qCho);
-            cmbChofer.DataSource = dtCho;
-            cmbChofer.DisplayMember = "nombre";
-            cmbChofer.ValueMember = "id_chofer";
-
-            //logos
-            DatabaseHelper dbHelper2 = new DatabaseHelper(connectionString);
-
-            string query2 = @"SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
-            dbHelper2.LoadDataIntoComboBox(query2, CbLogoEntrada, "logo", "id_cajon_vacio");
-
-            CbLogoEntrada.SelectedIndex = -1;
-            CbLogoEntrada.Text = "";
-
-            // Tipo de almacenamiento
-            cmbTipoAlmacenamiento.Items.Clear();
-            cmbTipoAlmacenamiento.Items.Add("ATMOSFERA");
-            cmbTipoAlmacenamiento.Items.Add("CONVENCIONAL");
-
-            // Tipo de carga
-            cmbTipoCarga.Items.Clear();
-            cmbTipoCarga.Items.Add("LLENOS");
-            cmbTipoCarga.Items.Add("VACIOS");
-
-            // Ubicaciones
-            string queryUbicaciones = @"
-                    SELECT u.id_ubicacion, u.nombre, u.tipo, tu.nombre AS tipo_nombre
-                    FROM cat_ubicaciones u
-                    JOIN cat_tipos_ubicacion tu ON u.tipo = tu.id_tipo_ubicacion
-                    WHERE u.activo = true
-                    ORDER BY u.nombre";
-
-            DataTable dtUbicaciones = dbHelper.ExecuteSelectQuery(queryUbicaciones);
-            cmbUbicacion.DataSource = dtUbicaciones;
-            cmbUbicacion.DisplayMember = "nombre";
-            cmbUbicacion.ValueMember = "id_ubicacion";
-            cmbUbicacion.SelectedIndex = -1;
+            using (var cmd = new NpgsqlCommand(@"SELECT EXISTS (
+                SELECT 1 FROM public.inventario_cajones
+                WHERE id_entrada_origen = @id AND tipo_movimiento = 'SALIDA')", cn, tx))
+            {
+                P(cmd, "@id", NpgsqlDbType.Integer, id);
+                return Convert.ToBoolean(cmd.ExecuteScalar());
+            }
         }
 
-        // ================================================================
-        // CARGAR REGISTRO DESDE v_movimientos_cajones
-        // ================================================================
-        private void CargarRegistro()
+        private static DataTable Tabla(NpgsqlConnection cn, string sql, int actual)
         {
-            string query = @"
-        SELECT 
-            mv.id_inventario, mv.fecha, mv.folio, mv.id_productor, mv.productor,
-            mv.id_variedad, mv.variedad, mv.logo, mv.tipo_almacenamiento,
-            mv.tipo_movimiento, mv.entrada, mv.salida, mv.tipo_carga,
-            mv.destino, mv.procedencia, mv.chofer, mv.observaciones,
-            mv.ubicacion, mv.id_entrada_origen, mv.es_prestamo,
-            vc.id_cajon_vacio   -- ✅ NUEVO: buscar el id del logo en el catálogo de vacíos
-        FROM v_movimientos_cajones mv
-        LEFT JOIN inventario_cajones_vacios_picolargo vc 
-               ON vc.logo = mv.logo
-        WHERE mv.id_inventario = @id";
-
-            NpgsqlParameter[] p = { new NpgsqlParameter("@id", idMovimiento) };
-            DataTable dt = dbHelper.ExecuteSelectQuery(query, p);
-
-            if (dt == null || dt.Rows.Count == 0)
+            using (var cmd = new NpgsqlCommand(sql, cn))
             {
-                MetroMessageBox.Show(this, "No se encontró el movimiento.",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                this.Close();
-                return;
+                P(cmd, "@actual", NpgsqlDbType.Integer, actual);
+                using (var da = new NpgsqlDataAdapter(cmd))
+                {
+                    var tabla = new DataTable();
+                    da.Fill(tabla);
+                    return tabla;
+                }
             }
+        }
 
-            DataRow dr = dt.Rows[0];
-            registroActual = dt.DefaultView[0];
+        private static void Vincular(ComboBox combo, DataTable datos, string mostrar, string valor)
+        {
+            combo.DataSource = datos;
+            combo.DisplayMember = mostrar;
+            combo.ValueMember = valor;
+            combo.SelectedIndex = -1;
+        }
 
-            esEntrada = dr["tipo_movimiento"].ToString() == "ENTRADA";
-            cantidadEntradaOriginal = dr["entrada"] != DBNull.Value ? Convert.ToInt32(dr["entrada"]) : 0;
-            cantidadSalidaOriginal = dr["salida"] != DBNull.Value ? Convert.ToInt32(dr["salida"]) : 0;
+        private static void SeleccionarId(ComboBox combo, int? id)
+        {
+            if (id.HasValue && id.Value > 0) combo.SelectedValue = id.Value;
+            else combo.SelectedIndex = -1;
+        }
 
-            logoOriginal = dr["logo"]?.ToString() ?? "";
-            tipoCargaOriginal = dr["tipo_carga"]?.ToString() ?? "";
+        private void CargarCatalogos(NpgsqlConnection cn)
+        {
+            Vincular(cmbProductor, Tabla(cn, @"SELECT id_productor, nombre FROM public.cat_productores
+                WHERE activo = true OR id_productor = @actual ORDER BY nombre", _original.Productor), "nombre", "id_productor");
+            Vincular(cmbVariedad, Tabla(cn, @"SELECT id_variedad, nombre FROM public.cat_variedades
+                WHERE activo = true OR id_variedad = @actual ORDER BY nombre", _original.Variedad ?? -1), "nombre", "id_variedad");
+            Vincular(cmbChofer, Tabla(cn, @"SELECT id_chofer, nombre FROM public.cat_choferes
+                WHERE activo = true OR id_chofer = @actual ORDER BY nombre", _original.Chofer ?? -1), "nombre", "id_chofer");
+            Vincular(cmbUbicacion, Tabla(cn, @"SELECT id_ubicacion, nombre FROM public.cat_ubicaciones
+                WHERE activo = true ORDER BY nombre", -1), "nombre", "nombre");
 
-            // Poblar controles
-            lblTitulo.Text = esEntrada ? "✏️ EDITAR ENTRADA" : "✏️ EDITAR SALIDA";
-            lblTitulo.ForeColor = esEntrada ? Color.DarkGreen : Color.DarkRed;
+            cmbAlmacenamiento.Items.Clear();
+            cmbAlmacenamiento.Items.AddRange(new object[] { "CONVENCIONAL", "ATMOSFERA" });
 
-            dtpFecha.Value = dr["fecha"] != DBNull.Value ? Convert.ToDateTime(dr["fecha"]) : DateTime.Now;
-            txtFolio.Text = dr["folio"]?.ToString() ?? "";
-            cmbProductor.SelectedValue = dr["id_productor"] != DBNull.Value ? Convert.ToInt32(dr["id_productor"]) : (object)null;
-            if (dr["id_cajon_vacio"] != DBNull.Value)
+            string sqlLogos = _original.TipoCarga == "VACIOS"
+                ? @"SELECT DISTINCT logo FROM public.inventario_cajones_vacios_picolargo
+                    WHERE logo IS NOT NULL AND BTRIM(logo) <> '' ORDER BY logo"
+                : @"SELECT DISTINCT logo FROM public.inventario_cajones
+                    WHERE logo IS NOT NULL AND BTRIM(logo) <> '' ORDER BY logo";
+            using (var cmd = new NpgsqlCommand(sqlLogos, cn))
+            using (var reader = cmd.ExecuteReader())
+                while (reader.Read()) cmbLogo.Items.Add(reader.GetString(0));
+            if (!cmbLogo.Items.Contains(_original.Logo) && !string.IsNullOrWhiteSpace(_original.Logo))
+                cmbLogo.Items.Add(_original.Logo);
+        }
+
+        private void MostrarDatos()
+        {
+            var m = _original;
+            lblTitulo.Text = (m.TipoMovimiento == "ENTRADA" ? "EDITAR ENTRADA" : "EDITAR SALIDA");
+            lblDescripcion.Text = "Movimiento #" + m.Id + "  •  " + m.TipoCarga +
+                (m.Origen.HasValue ? "  •  Entrada origen #" + m.Origen.Value : "");
+            dtpFecha.Value = m.Fecha;
+            txtFolio.Text = m.Folio;
+            SeleccionarId(cmbProductor, m.Productor);
+            cmbLogo.Text = m.Logo;
+            if (!string.IsNullOrWhiteSpace(m.Almacenamiento)) cmbAlmacenamiento.SelectedItem = m.Almacenamiento;
+            SeleccionarId(cmbVariedad, m.Variedad);
+            cmbUbicacion.DropDownStyle = ComboBoxStyle.DropDown;
+            if (!string.IsNullOrWhiteSpace(m.Ubicacion)) cmbUbicacion.Text = m.Ubicacion;
+            SeleccionarId(cmbChofer, m.Chofer);
+            if (!m.Chofer.HasValue && !string.IsNullOrWhiteSpace(m.NombreChofer)) cmbChofer.Text = m.NombreChofer;
+            txtTipo.Text = m.TipoMovimiento + " / " + m.TipoCarga;
+            nudCantidad.Value = Math.Max(nudCantidad.Minimum, Math.Min(nudCantidad.Maximum, m.Cantidad));
+            txtDestino.Text = m.Destino;
+            txtProcedencia.Text = m.Procedencia;
+            txtObservaciones.Text = m.Observaciones;
+
+            bool vacios = m.TipoCarga == "VACIOS";
+            bool salidaVinculada = m.TipoMovimiento == "SALIDA" && m.Origen.HasValue;
+            cmbLogo.DropDownStyle = vacios ? ComboBoxStyle.DropDownList : ComboBoxStyle.DropDown;
+            if (!vacios)
             {
-                CbLogoEntrada.SelectedValue = Convert.ToInt32(dr["id_cajon_vacio"]);
+                cmbLogo.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+                cmbLogo.AutoCompleteSource = AutoCompleteSource.ListItems;
             }
+            cmbChofer.DropDownStyle = ComboBoxStyle.DropDown;
+            cmbChofer.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            cmbChofer.AutoCompleteSource = AutoCompleteSource.ListItems;
+            cmbUbicacion.DropDownStyle = ComboBoxStyle.DropDown;
+            cmbUbicacion.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            cmbUbicacion.AutoCompleteSource = AutoCompleteSource.ListItems;
+
+            cmbAlmacenamiento.Enabled = !vacios && !salidaVinculada;
+            cmbVariedad.Enabled = !vacios && !salidaVinculada;
+            cmbUbicacion.Enabled = !vacios && !salidaVinculada;
+            cmbProductor.Enabled = !salidaVinculada;
+            cmbLogo.Enabled = !salidaVinculada;
+            txtFolio.ReadOnly = m.TipoMovimiento == "ENTRADA" && _tieneSalidas;
+            nudCantidad.Enabled = !(m.TipoMovimiento == "ENTRADA" && _tieneSalidas);
+
+            if (_tieneSalidas && m.TipoMovimiento == "ENTRADA")
+            {
+                lblAviso.Text = "Entrada con salidas asociadas: cantidad y folio bloqueados. Los datos de identificación se sincronizarán con sus salidas.";
+                lblAviso.ForeColor = Color.DarkOrange;
+            }
+            else if (salidaVinculada)
+                lblAviso.Text = "Salida de LLENOS: origen, productor, logo, variedad y ubicación están ligados a la entrada original.";
+            else if (vacios)
+                lblAviso.Text = "VACÍOS: cambiar cantidad o logo ajustará las existencias de cajones vacíos de Picolargo.";
             else
-            {
-                // No se encontró el logo en el catálogo de vacíos; mostrar el texto directamente
-                CbLogoEntrada.SelectedIndex = -1;
-                CbLogoEntrada.Text = dr["logo"]?.ToString() ?? "";
-            }
-            cmbTipoAlmacenamiento.SelectedItem = dr["tipo_almacenamiento"]?.ToString();
-            cmbVariedad.SelectedValue = dr["id_variedad"] != DBNull.Value ? Convert.ToInt32(dr["id_variedad"]) : (object)null;
-            cmbUbicacion.Text = dr["ubicacion"]?.ToString() ?? "";
-            cmbChofer.Text = dr["chofer"]?.ToString() ?? "";
-            txtDestino.Text = dr["destino"]?.ToString() ?? "";
-            txtProcedencia.Text = dr["procedencia"]?.ToString() ?? "";
-            cmbTipoCarga.SelectedItem = dr["tipo_carga"]?.ToString();
-            txtObservaciones.Text = dr["observaciones"]?.ToString() ?? "";
-
-            // Cantidades
-            nudEntrada.Value = cantidadEntradaOriginal;
-            nudSalida.Value = cantidadSalidaOriginal;
-
-            // Mostrar solo el que corresponde
-            nudEntrada.Visible = esEntrada;
-            nudSalida.Visible = !esEntrada;
-            lblCantidadEntrada.Visible = esEntrada;
-            lblCantidadSalida.Visible = !esEntrada;
+                lblAviso.Text = "Los cambios se aplican al movimiento seleccionado, no se crea una entrada nueva.";
         }
 
-        /// <summary>
-        /// Ajusta el inventario de cajones vacíos de Picolargo cuando se edita una SALIDA VACIOS.
-        /// Considera los casos:
-        ///  - Solo cambia la cantidad (mismo logo).
-        ///  - Cambia el logo (se regresa al viejo y se resta del nuevo).
-        /// </summary>
-        private void AjustarInventarioVaciosPicolargoSalida()
+        private static int? IdSeleccionado(ComboBox combo)
         {
-            // Solo aplica si es SALIDA de tipo VACIOS
-            if (esEntrada) return;
-            if (tipoCargaOriginal != "VACIOS") return;
-
-            string logoNuevo = CbLogoEntrada.Text?.Trim() ?? "";
-            int cantidadNueva = (int)nudSalida.Value;
-            int cantidadOriginal = cantidadSalidaOriginal;
-
-            if (string.IsNullOrEmpty(logoNuevo))
-            {
-                MetroMessageBox.Show(this,
-                    "No se puede ajustar el inventario porque el logo está vacío.",
-                    "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            // ================================================================
-            // CASO 1: MISMO LOGO → Ajustar solo la diferencia
-            // ================================================================
-            if (string.Equals(logoNuevo, logoOriginal, StringComparison.OrdinalIgnoreCase))
-            {
-                int diferencia = cantidadNueva - cantidadOriginal;
-                if (diferencia == 0) return; // Nada que ajustar
-
-                // Obtener la cantidad disponible actual
-                string qCheck = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
-                NpgsqlParameter[] pCheck = { new NpgsqlParameter("@logo", logoNuevo) };
-                DataTable dt = dbHelper.ExecuteSelectQuery(qCheck, pCheck);
-
-                if (dt == null || dt.Rows.Count == 0)
-                {
-                    MetroMessageBox.Show(this,
-                        $"⚠️ No se encontró el logo '{logoNuevo}' en el inventario de vacíos.",
-                        "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                int cantidadDisponible = Convert.ToInt32(dt.Rows[0]["cantidad"]);
-                int nuevaCantidad = cantidadDisponible - diferencia;
-
-                if (nuevaCantidad < 0)
-                {
-                    MetroMessageBox.Show(this,
-                        $"❌ No hay suficientes cajones vacíos disponibles para aumentar la salida.\n\n" +
-                        $"📦 Disponibles: {cantidadDisponible}\n" +
-                        $"📋 Aumento solicitado: {diferencia}\n" +
-                        $"📊 Faltante: {Math.Abs(nuevaCantidad)}",
-                        "Inventario Insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                string qUpd = @"UPDATE inventario_cajones_vacios_picolargo 
-                        SET cantidad = @cant, 
-                            fecha_actualizacion = NOW(), 
-                            actualizado_por = @usr
-                        WHERE logo = @logo";
-
-                NpgsqlParameter[] pUpd = {
-            new NpgsqlParameter("@cant", NpgsqlTypes.NpgsqlDbType.Integer) { Value = nuevaCantidad },
-            new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoNuevo }
-        };
-                dbHelper.ExecuteNonQuery(qUpd, pUpd);
-            }
-            // ================================================================
-            // CASO 2: CAMBIÓ EL LOGO
-            //   - Regresar la cantidad original al logo viejo
-            //   - Restar la cantidad nueva del logo nuevo
-            // ================================================================
-            else
-            {
-                // 2.a) Verificar que el logo nuevo tenga suficiente disponible
-                string qCheckNuevo = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
-                NpgsqlParameter[] pCheckNuevo = { new NpgsqlParameter("@logo", logoNuevo) };
-                DataTable dtNuevo = dbHelper.ExecuteSelectQuery(qCheckNuevo, pCheckNuevo);
-
-                if (dtNuevo == null || dtNuevo.Rows.Count == 0)
-                {
-                    MetroMessageBox.Show(this,
-                        $"⚠️ El logo '{logoNuevo}' no existe en el inventario de cajones vacíos.\n\n" +
-                        "Verifique que el logo sea correcto o regístrelo primero.",
-                        "Logo no encontrado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                int cantidadDisponibleNuevo = Convert.ToInt32(dtNuevo.Rows[0]["cantidad"]);
-                if (cantidadDisponibleNuevo < cantidadNueva)
-                {
-                    MetroMessageBox.Show(this,
-                        $"❌ No hay suficientes cajones vacíos del logo '{logoNuevo}'.\n\n" +
-                        $"📦 Disponibles: {cantidadDisponibleNuevo}\n" +
-                        $"📋 Solicitados: {cantidadNueva}",
-                        "Inventario Insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                // 2.b) Regresar la cantidad original al logo viejo
-                string qDevolver = @"
-            UPDATE inventario_cajones_vacios_picolargo 
-            SET cantidad = cantidad + @cant, 
-                fecha_actualizacion = NOW(), 
-                actualizado_por = @usr,
-                observaciones = COALESCE(observaciones, '') || 
-                                CASE WHEN observaciones IS NOT NULL THEN E'\n' ELSE '' END ||
-                                'Ajuste por edición de salida. Logo cambiado de ' || @logoViejo || ' a ' || @logoNuevo
-            WHERE logo = @logo";
-
-                NpgsqlParameter[] pDevolver = {
-            new NpgsqlParameter("@cant", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadOriginal },
-            new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoOriginal },
-            new NpgsqlParameter("@logoViejo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoOriginal },
-            new NpgsqlParameter("@logoNuevo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoNuevo }
-        };
-                dbHelper.ExecuteNonQuery(qDevolver, pDevolver);
-
-                // 2.c) Restar la cantidad nueva del logo nuevo
-                string qRestar = @"
-            UPDATE inventario_cajones_vacios_picolargo 
-            SET cantidad = cantidad - @cant, 
-                fecha_actualizacion = NOW(), 
-                actualizado_por = @usr,
-                observaciones = COALESCE(observaciones, '') || 
-                                CASE WHEN observaciones IS NOT NULL THEN E'\n' ELSE '' END ||
-                                'Ajuste por edición de salida. Logo cambiado de ' || @logoViejo || ' a ' || @logoNuevo
-            WHERE logo = @logo";
-
-                NpgsqlParameter[] pRestar = {
-            new NpgsqlParameter("@cant", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadNueva },
-            new NpgsqlParameter("@usr", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoNuevo },
-            new NpgsqlParameter("@logoViejo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoOriginal },
-            new NpgsqlParameter("@logoNuevo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoNuevo }
-        };
-                dbHelper.ExecuteNonQuery(qRestar, pRestar);
-            }
+            if (combo.SelectedValue == null || combo.SelectedValue == DBNull.Value || combo.SelectedValue is DataRowView)
+                return null;
+            if (int.TryParse(Convert.ToString(combo.SelectedValue), out int resultado) && resultado > 0)
+                return resultado;
+            return null;
         }
 
-        // ================================================================
-        // VERIFICAR SI LA ENTRADA TIENE SALIDAS
-        // ================================================================
-        private void VerificarSalidasAsociadas()
-        {
-            string query = @"
-                SELECT 
-                    EXISTS(SELECT 1 FROM inventario_cajones 
-                           WHERE id_entrada_origen = @id AND tipo_movimiento = 'SALIDA') AS tiene,
-                    COALESCE((SELECT string_agg(folio, ', ' ORDER BY folio)
-                              FROM inventario_cajones
-                              WHERE id_entrada_origen = @id AND tipo_movimiento = 'SALIDA'), '') AS folios";
-
-            NpgsqlParameter[] p = { new NpgsqlParameter("@id", idMovimiento) };
-            DataTable dt = dbHelper.ExecuteSelectQuery(query, p);
-
-            if (dt != null && dt.Rows.Count > 0)
-            {
-                tieneSalidas = Convert.ToBoolean(dt.Rows[0]["tiene"]);
-                foliosSalidasAsociadas = dt.Rows[0]["folios"].ToString();
-
-                if (tieneSalidas)
-                {
-                    lblSalidasAsociadas.Text =
-                        $"⚠️ Esta entrada tiene las siguientes salidas asociadas:\n" +
-                        $"{foliosSalidasAsociadas}\n\n" +
-                        "No podrá modificar la CANTIDAD. Si necesita cambiar la cantidad, " +
-                        "elimine o edite primero esas salidas.";
-                    lblSalidasAsociadas.ForeColor = Color.DarkOrange;
-                    lblSalidasAsociadas.Visible = true;
-                }
-                else
-                {
-                    lblSalidasAsociadas.Visible = false;
-                }
-            }
-        }
-
-        // ================================================================
-        // APLICAR REGLAS DE EDICIÓN
-        // ================================================================
-        private void AplicarReglasEdicion()
-        {
-            if (esEntrada)
-            {
-                // Solo bloquear cantidad si tiene salidas
-                nudEntrada.Enabled = !tieneSalidas;
-
-                // El folio de la entrada no se puede editar si tiene salidas
-                // (porque se propaga a las salidas y podría duplicar)
-                txtFolio.Enabled = !tieneSalidas;
-
-                if (tieneSalidas)
-                {
-                    nudEntrada.BackColor = Color.LightGray;
-                    txtFolio.BackColor = Color.LightGray;
-                }
-            }
-            else
-            {
-                // Es una SALIDA
-                // Si es salida VACIOS, ciertos campos no aplican
-                string tipoCarga = cmbTipoCarga.SelectedItem?.ToString() ?? "";
-                if (tipoCarga == "VACIOS")
-                {
-                    cmbVariedad.Enabled = false;
-                    cmbTipoAlmacenamiento.Enabled = false;
-                    cmbUbicacion.Enabled = false;
-                }
-
-                // La cantidad de salida siempre se puede editar
-                // (aunque si tiene id_entrada_origen, hay que actualizar el saldo de la entrada origen)
-            }
-        }
-
-        // ================================================================
-        // GUARDAR
-        // ================================================================
         private void btnGuardar_Click(object sender, EventArgs e)
         {
+            if (_inicializando || _original == null) return;
+            if (string.IsNullOrWhiteSpace(txtFolio.Text) || txtFolio.Text.Trim().Length > 50)
+            {
+                MessageBox.Show(this, "El folio es obligatorio y admite hasta 50 caracteres.", "Validación");
+                txtFolio.Focus(); return;
+            }
+            if (!IdSeleccionado(cmbProductor).HasValue)
+            {
+                MessageBox.Show(this, "Selecciona un productor válido.", "Validación");
+                cmbProductor.Focus(); return;
+            }
+            if (string.IsNullOrWhiteSpace(cmbLogo.Text) || cmbLogo.Text.Trim().Length > 100 || nudCantidad.Value <= 0)
+            {
+                MessageBox.Show(this, "Selecciona un logo válido y una cantidad mayor a cero.", "Validación");
+                return;
+            }
+            if (_original.TipoCarga == "LLENOS" &&
+                _original.TipoMovimiento == "ENTRADA" &&
+                (cmbAlmacenamiento.SelectedIndex < 0 || !IdSeleccionado(cmbVariedad).HasValue))
+            {
+                MessageBox.Show(this, "Selecciona almacenamiento y variedad para la entrada de llenos.", "Validación");
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(cmbChofer.Text))
+            {
+                MessageBox.Show(this, "Selecciona o escribe el chofer.", "Validación");
+                return;
+            }
+
+            btnGuardar.Enabled = false;
             try
             {
-                // Validaciones básicas
-                if (string.IsNullOrWhiteSpace(txtFolio.Text))
+                using (var cn = new NpgsqlConnection(_cadenaConexion))
                 {
-                    MetroMessageBox.Show(this, "El folio es obligatorio.",
-                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                if (cmbProductor.SelectedIndex < 0)
-                {
-                    MetroMessageBox.Show(this, "Seleccione un productor.",
-                        "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                // Validar cambio de cantidad en entrada con salidas
-                if (esEntrada && tieneSalidas && (int)nudEntrada.Value != cantidadEntradaOriginal)
-                {
-                    MetroMessageBox.Show(this,
-                        $"❌ No se puede modificar la cantidad de esta entrada.\n\n" +
-                        $"Tiene las siguientes salidas asociadas:\n{foliosSalidasAsociadas}\n\n" +
-                        $"Elimine o edite primero esas salidas para poder cambiar la cantidad.",
-                        "Operación no permitida",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                // ================================================================
-                // ✅ VALIDACIÓN PREVIA: SALIDA VACIOS (verificar inventario suficiente)
-                // ================================================================
-                if (!esEntrada && tipoCargaOriginal == "VACIOS" && cmbTipoCarga.SelectedItem?.ToString() == "VACIOS")
-                {
-                    string logoNuevo = CbLogoEntrada.Text?.Trim() ?? "";
-                    int cantidadNueva = (int)nudSalida.Value;
-
-                    if (!string.IsNullOrEmpty(logoNuevo))
+                    cn.Open();
+                    using (var tx = cn.BeginTransaction(IsolationLevel.ReadCommitted))
                     {
-                        // Mismo logo: verificar que haya suficientes para el aumento
-                        if (string.Equals(logoNuevo, logoOriginal, StringComparison.OrdinalIgnoreCase))
-                        {
-                            int diferencia = cantidadNueva - cantidadSalidaOriginal;
-                            if (diferencia > 0)
-                            {
-                                string qCheck = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
-                                NpgsqlParameter[] pCheck = { new NpgsqlParameter("@logo", logoNuevo) };
-                                DataTable dt = dbHelper.ExecuteSelectQuery(qCheck, pCheck);
-                                int disponible = (dt != null && dt.Rows.Count > 0) ? Convert.ToInt32(dt.Rows[0]["cantidad"]) : 0;
+                        // Evitar modificar otro movimiento por cambios concurrentes.
+                        // Para salidas LLENOS se bloquea PRIMERO la entrada origen.
+                        Movimiento vistaAntes = LeerMovimiento(cn, tx, false);
+                        if (vistaAntes == null) throw new InvalidOperationException("El registro fue eliminado por otro usuario.");
+                        if (vistaAntes.Origen.HasValue && vistaAntes.TipoMovimiento == "SALIDA")
+                            BloquearEntradaOrigen(cn, tx, vistaAntes.Origen.Value);
+                        Movimiento anterior = LeerMovimiento(cn, tx, true);
+                        if (anterior.Origen != vistaAntes.Origen || anterior.TipoMovimiento != _original.TipoMovimiento ||
+                            anterior.TipoCarga != _original.TipoCarga)
+                            throw new InvalidOperationException("El tipo u origen del movimiento cambió. Abre nuevamente la edición.");
+                        if (anterior.Cantidad != _original.Cantidad || anterior.Folio != _original.Folio ||
+                            anterior.Logo != _original.Logo || anterior.Productor != _original.Productor ||
+                            anterior.SalidaAcumulada != _original.SalidaAcumulada)
+                            throw new InvalidOperationException("Otro usuario modificó este movimiento. Cierra la ventana y vuelve a abrirlo.");
 
-                                if (disponible < diferencia)
+                        int cantidadNueva = (int)nudCantidad.Value;
+                        string logoNuevo = cmbLogo.Text.Trim();
+                        int productorNuevo = IdSeleccionado(cmbProductor).Value;
+                        bool esEntrada = anterior.TipoMovimiento == "ENTRADA";
+                        bool esVacios = anterior.TipoCarga == "VACIOS";
+                        bool vinculada = !esEntrada && anterior.Origen.HasValue;
+
+                        bool vinculadasActualmente = esEntrada && HaySalidas(cn, tx, anterior.Id);
+                        if (vinculadasActualmente &&
+                            (anterior.Cantidad != cantidadNueva || anterior.Folio != txtFolio.Text.Trim()))
+                            throw new InvalidOperationException("Esta entrada ya tiene salidas asociadas: no puedes cambiar folio ni cantidad.");
+                        if (esEntrada && anterior.TipoCarga == "LLENOS" && cantidadNueva < anterior.SalidaAcumulada)
+                            throw new InvalidOperationException("La cantidad de entrada no puede ser menor que las salidas ya registradas.");
+
+                        if (vinculada)
+                        {
+                            // La identidad y origen de una salida LLENOS no se pueden cambiar individualmente.
+                            if (productorNuevo != anterior.Productor || logoNuevo != anterior.Logo)
+                                throw new InvalidOperationException("El productor y logo de esta salida dependen de la entrada de origen.");
+                            int delta = cantidadNueva - anterior.Cantidad;
+                            if (delta != 0)
+                            {
+                                using (var cmd = new NpgsqlCommand(@"UPDATE public.inventario_cajones
+                                   SET salida = salida + @delta
+                                   WHERE id_inventario = @origen AND tipo_movimiento = 'ENTRADA'
+                                     AND entrada >= salida + @delta AND salida + @delta >= 0", cn, tx))
                                 {
-                                    MetroMessageBox.Show(this,
-                                        $"❌ No hay suficientes cajones vacíos disponibles para aumentar la salida.\n\n" +
-                                        $"📦 Disponibles: {disponible}\n" +
-                                        $"📋 Aumento solicitado: {diferencia}",
-                                        "Inventario Insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                    return;
+                                    P(cmd, "@delta", NpgsqlDbType.Integer, delta);
+                                    P(cmd, "@origen", NpgsqlDbType.Integer, anterior.Origen.Value);
+                                    if (cmd.ExecuteNonQuery() != 1)
+                                        throw new InvalidOperationException("La nueva cantidad supera el disponible de la entrada de origen.");
                                 }
                             }
                         }
-                        // Logo diferente: verificar el nuevo logo
-                        else
+                        else if (esVacios)
                         {
-                            string qCheck = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
-                            NpgsqlParameter[] pCheck = { new NpgsqlParameter("@logo", logoNuevo) };
-                            DataTable dt = dbHelper.ExecuteSelectQuery(qCheck, pCheck);
+                            // Cada movimiento VACIOS afecta el inventario por logo.
+                            // Revertimos cantidad anterior y aplicamos la nueva en la misma transacción.
+                            int signo = esEntrada ? +1 : -1;
+                            var cambios = new Dictionary<string, int>(StringComparer.Ordinal);
+                            cambios[anterior.Logo] = -signo * anterior.Cantidad;
+                            if (!cambios.ContainsKey(logoNuevo)) cambios[logoNuevo] = 0;
+                            cambios[logoNuevo] += signo * cantidadNueva;
+                            foreach (var cambio in cambios.Where(x => x.Value != 0).OrderBy(x => x.Key))
+                                AjustarSaldoVacios(cn, tx, cambio.Key, cambio.Value);
+                        }
 
-                            if (dt == null || dt.Rows.Count == 0)
-                            {
-                                MetroMessageBox.Show(this,
-                                    $"⚠️ El logo '{logoNuevo}' no existe en el inventario de cajones vacíos.\n\n" +
-                                    "Verifique el logo o regístrelo primero.",
-                                    "Logo no encontrado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                return;
-                            }
+                        using (var cmd = new NpgsqlCommand(@"UPDATE public.inventario_cajones SET
+                                fecha=@fecha, folio=@folio, id_productor=@productor, logo=@logo,
+                                tipo_almacenamiento=@almacenamiento, id_variedad=@variedad,
+                                id_chofer=@chofer, nombre_chofer=@nombreChofer,
+                                destino=@destino, procedencia=@procedencia, observaciones=@observaciones,
+                                ubicacion=@ubicacion, es_prestamo=@prestamo,
+                                entrada=@entrada, salida=@salida
+                            WHERE id_inventario=@id", cn, tx))
+                        {
+                            P(cmd, "@fecha", NpgsqlDbType.Date, dtpFecha.Value.Date);
+                            P(cmd, "@folio", NpgsqlDbType.Varchar, txtFolio.Text.Trim());
+                            P(cmd, "@productor", NpgsqlDbType.Integer, vinculada ? anterior.Productor : productorNuevo);
+                            P(cmd, "@logo", NpgsqlDbType.Varchar, vinculada ? anterior.Logo : logoNuevo);
+                            P(cmd, "@almacenamiento", NpgsqlDbType.Varchar,
+                                vinculada || esVacios ? DbTexto(anterior.Almacenamiento) : DbTexto(cmbAlmacenamiento.Text));
+                            P(cmd, "@variedad", NpgsqlDbType.Integer,
+                                vinculada || esVacios ? (anterior.Variedad.HasValue ? (object)anterior.Variedad.Value : DBNull.Value) :
+                                (IdSeleccionado(cmbVariedad).HasValue ? (object)IdSeleccionado(cmbVariedad).Value : DBNull.Value));
+                            P(cmd, "@chofer", NpgsqlDbType.Integer,
+                                IdSeleccionado(cmbChofer).HasValue ? (object)IdSeleccionado(cmbChofer).Value : DBNull.Value);
+                            P(cmd, "@nombreChofer", NpgsqlDbType.Varchar, DbTexto(cmbChofer.Text));
+                            P(cmd, "@destino", NpgsqlDbType.Varchar, DbTexto(txtDestino.Text));
+                            P(cmd, "@procedencia", NpgsqlDbType.Varchar, DbTexto(txtProcedencia.Text));
+                            P(cmd, "@observaciones", NpgsqlDbType.Text, DbTexto(txtObservaciones.Text));
+                            P(cmd, "@ubicacion", NpgsqlDbType.Varchar,
+                                vinculada || esVacios ? DbTexto(anterior.Ubicacion) : DbTexto(cmbUbicacion.Text));
+                            P(cmd, "@prestamo", NpgsqlDbType.Boolean,
+                                (vinculada ? anterior.Logo : logoNuevo).IndexOf("PICOLARGO", StringComparison.OrdinalIgnoreCase) >= 0);
+                            P(cmd, "@entrada", NpgsqlDbType.Integer, esEntrada ? cantidadNueva : 0);
+                            P(cmd, "@salida", NpgsqlDbType.Integer, esEntrada ? anterior.SalidaAcumulada : cantidadNueva);
+                            P(cmd, "@id", NpgsqlDbType.Integer, anterior.Id);
+                            if (cmd.ExecuteNonQuery() != 1)
+                                throw new InvalidOperationException("No se logró actualizar el movimiento.");
+                        }
 
-                            int disponible = Convert.ToInt32(dt.Rows[0]["cantidad"]);
-                            if (disponible < cantidadNueva)
+                        // Cambios de identidad en entrada LLENOS se reflejan en sus salidas,
+                        // sin tocar el folio, fecha, chofer, destino ni cantidad propios de cada salida.
+                        if (esEntrada && anterior.TipoCarga == "LLENOS" && vinculadasActualmente)
+                        {
+                            using (var cmd = new NpgsqlCommand(@"UPDATE public.inventario_cajones
+                                SET id_productor=@productor, logo=@logo,
+                                    tipo_almacenamiento=@almacenamiento,
+                                    id_variedad=@variedad, ubicacion=@ubicacion, es_prestamo=@prestamo
+                                WHERE id_entrada_origen=@origen AND tipo_movimiento='SALIDA'", cn, tx))
                             {
-                                MetroMessageBox.Show(this,
-                                    $"❌ No hay suficientes cajones vacíos del logo '{logoNuevo}'.\n\n" +
-                                    $"📦 Disponibles: {disponible}\n" +
-                                    $"📋 Solicitados: {cantidadNueva}",
-                                    "Inventario Insuficiente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                return;
+                                P(cmd, "@productor", NpgsqlDbType.Integer, productorNuevo);
+                                P(cmd, "@logo", NpgsqlDbType.Varchar, logoNuevo);
+                                P(cmd, "@almacenamiento", NpgsqlDbType.Varchar, DbTexto(cmbAlmacenamiento.Text));
+                                P(cmd, "@variedad", NpgsqlDbType.Integer, IdSeleccionado(cmbVariedad).Value);
+                                P(cmd, "@ubicacion", NpgsqlDbType.Varchar, DbTexto(cmbUbicacion.Text));
+                                P(cmd, "@prestamo", NpgsqlDbType.Boolean, logoNuevo.IndexOf("PICOLARGO", StringComparison.OrdinalIgnoreCase) >= 0);
+                                P(cmd, "@origen", NpgsqlDbType.Integer, anterior.Id);
+                                cmd.ExecuteNonQuery();
                             }
                         }
+                        // Igual que los movimientos nuevos: regenerar los saldos derivados.
+                        using (var cmd = new NpgsqlCommand("SELECT public.recalcular_inventario_saldos()", cn, tx))
+                            cmd.ExecuteScalar();
+                        tx.Commit();
                     }
                 }
-                // Confirmación
-                var confirm = MetroMessageBox.Show(this,
-                    "¿Está seguro de guardar los cambios?",
-                    "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                if (confirm != DialogResult.Yes) return;
 
-                // ================================================================
-                // LLAMAR A LA FUNCIÓN actualizar_inventario_cajones
-                // ================================================================
-                string query = @"
-                    SELECT * FROM public.actualizar_inventario_cajones(
-                        @id_inventario,
-                        @fecha,
-                        @folio,
-                        @id_productor,
-                        @logo,
-                        @tipo_almacenamiento,
-                        @id_variedad,
-                        @id_chofer,
-                        @nombre_chofer,
-                        @destino,
-                        @procedencia,
-                        @observaciones,
-                        @entrada,
-                        @salida,
-                        @tipo_carga,
-                        @tipo_movimiento,
-                        @registrado_por,
-                        @es_prestamo,
-                        @ubicacion
-                    )";
-
-                object idVariedad = cmbVariedad.SelectedValue ?? DBNull.Value;
-                object idChofer = cmbChofer.SelectedValue ?? DBNull.Value;
-
-                NpgsqlParameter[] parameters = new NpgsqlParameter[]
-                {
-                    new NpgsqlParameter("@id_inventario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idMovimiento },
-                    new NpgsqlParameter("@fecha", NpgsqlTypes.NpgsqlDbType.Date) { Value = dtpFecha.Value.Date },
-                    new NpgsqlParameter("@folio", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = txtFolio.Text.Trim() },
-                    new NpgsqlParameter("@id_productor", NpgsqlTypes.NpgsqlDbType.Integer) { Value = Convert.ToInt32(cmbProductor.SelectedValue) },
-                    new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(CbLogoEntrada.Text) ? (object)DBNull.Value : CbLogoEntrada.Text.Trim() },
-                    new NpgsqlParameter("@tipo_almacenamiento", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbTipoAlmacenamiento.SelectedItem?.ToString() ?? (object)DBNull.Value },
-                    new NpgsqlParameter("@id_variedad", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idVariedad != null && idVariedad != DBNull.Value ? (object)Convert.ToInt32(idVariedad) : DBNull.Value },
-                    new NpgsqlParameter("@id_chofer", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idChofer != null && idChofer != DBNull.Value ? (object)Convert.ToInt32(idChofer) : DBNull.Value },
-                    new NpgsqlParameter("@nombre_chofer", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(cmbChofer.Text) ? (object)DBNull.Value : cmbChofer.Text.Trim() },
-                    new NpgsqlParameter("@destino", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(txtDestino.Text) ? (object)DBNull.Value : txtDestino.Text.Trim() },
-                    new NpgsqlParameter("@procedencia", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(txtProcedencia.Text) ? (object)DBNull.Value : txtProcedencia.Text.Trim() },
-                    new NpgsqlParameter("@observaciones", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrWhiteSpace(txtObservaciones.Text) ? (object)DBNull.Value : txtObservaciones.Text.Trim() },
-                    new NpgsqlParameter("@entrada", NpgsqlTypes.NpgsqlDbType.Integer) { Value = esEntrada ? (object)(int)nudEntrada.Value : DBNull.Value },
-                    new NpgsqlParameter("@salida", NpgsqlTypes.NpgsqlDbType.Integer) { Value = !esEntrada ? (object)(int)nudSalida.Value : DBNull.Value },
-                    new NpgsqlParameter("@tipo_carga", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = cmbTipoCarga.SelectedItem?.ToString() ?? (object)DBNull.Value },
-                    new NpgsqlParameter("@tipo_movimiento", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = esEntrada ? "ENTRADA" : "SALIDA" },
-                    new NpgsqlParameter("@registrado_por", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
-                    new NpgsqlParameter("@es_prestamo", NpgsqlTypes.NpgsqlDbType.Boolean) { Value = !string.IsNullOrWhiteSpace(CbLogoEntrada.Text) && CbLogoEntrada.Text.ToUpper().Contains("PICOLARGO") },
-                    new NpgsqlParameter("@ubicacion", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = string.IsNullOrWhiteSpace(cmbUbicacion.Text) ? (object)DBNull.Value : cmbUbicacion.Text.Trim() }
-                };
-
-                DataTable dtResult = dbHelper.ExecuteSelectQuery(query, parameters);
-
-                if (dtResult != null && dtResult.Rows.Count > 0)
-                {
-                    int filasActualizadas = Convert.ToInt32(dtResult.Rows[0]["out_filas_actualizadas"]);
-
-                    // Si es una SALIDA con id_entrada_origen, ajustar el saldo de la entrada origen
-                    if (!esEntrada)
-                    {
-                        AjustarSaldoEntradaOrigen();
-
-                        // ✅ NUEVO: Si es SALIDA VACIOS, ajustar inventario_cajones_vacios_picolargo
-                        AjustarInventarioVaciosPicolargoSalida();
-                    }
-
-                    // Si es ENTRADA de tipo VACIOS, actualizar inventario_cajones_vacios_picolargo
-                    if (esEntrada && cmbTipoCarga.SelectedItem?.ToString() == "VACIOS")
-                    {
-                        ActualizarInventarioVaciosPicolargo();
-                    }
-
-                    MetroMessageBox.Show(this,
-                        $"✅ Movimiento actualizado correctamente.\n\n" +
-                        $"Filas afectadas: {filasActualizadas}",
-                        "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    dbHelper.RecalcularInventarioSaldos();
-                    if (this.Owner is Form1 form1)
-                    {
-                        form1.CargarResumenMovimientosCajones();
-                        form1.CargarResumenCajones();
-                        form1.CargarResumenStorageType();
-                    }
-                    this.DialogResult = DialogResult.OK;
-                    this.Close();
-                }
-                else
-                {
-                    MetroMessageBox.Show(this, "No se pudo actualizar el movimiento.",
-                        "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                // Solo al terminar la transacción correctamente.
+                DialogResult = DialogResult.OK;
+                Close();
             }
-            catch (PostgresException ex) when (ex.SqlState == "23505")
+            catch (PostgresException ex)
             {
-                MetroMessageBox.Show(this,
-                    "❌ El folio ya existe. Verifique que no esté duplicado.",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, "No se pudo guardar: " + ex.MessageText + "\nCódigo PostgreSQL: " + ex.SqlState,
+                    "Error de base de datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                btnGuardar.Enabled = true;
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al guardar: {ex.Message}",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, "No se guardó ningún cambio. " + ex.Message,
+                    "Validación / edición", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                btnGuardar.Enabled = true;
             }
         }
 
-        // ================================================================
-        // AJUSTAR SALDO DE LA ENTRADA ORIGEN (cuando se edita una SALIDA LLENOS)
-        // ================================================================
-        private void AjustarSaldoEntradaOrigen()
+        private static void BloquearEntradaOrigen(NpgsqlConnection cn, NpgsqlTransaction tx, int idOrigen)
         {
-            // Solo aplica si la salida tiene id_entrada_origen (LLENOS)
-            object idOrigenObj = registroActual["id_entrada_origen"];
-            if (idOrigenObj == null || idOrigenObj == DBNull.Value) return;
-
-            int idEntradaOrigen = Convert.ToInt32(idOrigenObj);
-            int cantidadNueva = (int)nudSalida.Value;
-            int diferencia = cantidadNueva - cantidadSalidaOriginal;
-
-            if (diferencia == 0) return; // No hubo cambio en la cantidad
-
-            // La entrada origen tiene un campo "salida" que acumula las salidas asociadas.
-            // Hay que ajustarlo con la diferencia.
-            string query = @"
-                UPDATE inventario_cajones 
-                SET salida = salida + @diferencia
-                WHERE id_inventario = @id_origen";
-
-            NpgsqlParameter[] p = new NpgsqlParameter[]
+            using (var cmd = new NpgsqlCommand(@"SELECT id_inventario FROM public.inventario_cajones
+                WHERE id_inventario=@id AND tipo_movimiento='ENTRADA' FOR UPDATE", cn, tx))
             {
-                new NpgsqlParameter("@diferencia", NpgsqlTypes.NpgsqlDbType.Integer) { Value = diferencia },
-                new NpgsqlParameter("@id_origen", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEntradaOrigen }
-            };
-
-            dbHelper.ExecuteNonQuery(query, p);
+                P(cmd, "@id", NpgsqlDbType.Integer, idOrigen);
+                if (cmd.ExecuteScalar() == null)
+                    throw new InvalidOperationException("No se encontró la entrada de origen.");
+            }
         }
 
-        // ================================================================
-        // ACTUALIZAR inventario_cajones_vacios_picolargo (si es entrada VACIOS)
-        // ================================================================
-        private void ActualizarInventarioVaciosPicolargo()
+        private void AjustarSaldoVacios(NpgsqlConnection cn, NpgsqlTransaction tx, string logo, int delta)
         {
-            int diferencia = (int)nudEntrada.Value - cantidadEntradaOriginal;
-            if (diferencia == 0) return;
-
-            string logo = CbLogoEntrada.Text?.Trim() ?? "";
-            if (string.IsNullOrEmpty(logo)) return;
-
-            // Verificar si existe
-            string qCheck = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
-            NpgsqlParameter[] pCheck = { new NpgsqlParameter("@logo", logo) };
-            DataTable dt = dbHelper.ExecuteSelectQuery(qCheck, pCheck);
-
-            if (dt != null && dt.Rows.Count > 0)
+            using (var cmd = new NpgsqlCommand(@"UPDATE public.inventario_cajones_vacios_picolargo
+                SET cantidad=cantidad+@delta, actualizado_por=@usuario,
+                    fecha_actualizacion=NOW()
+                WHERE logo=@logo AND cantidad+@delta>=0", cn, tx))
             {
-                int cantidadActual = Convert.ToInt32(dt.Rows[0]["cantidad"]);
-                int nuevaCantidad = cantidadActual + diferencia;
-                if (nuevaCantidad < 0) nuevaCantidad = 0;
-
-                string qUpd = @"UPDATE inventario_cajones_vacios_picolargo 
-                                SET cantidad = @cant, fecha_actualizacion = NOW(), actualizado_por = @usr
-                                WHERE logo = @logo";
-                NpgsqlParameter[] pUpd = {
-                    new NpgsqlParameter("@cant", nuevaCantidad),
-                    new NpgsqlParameter("@usr", idUsuarioActual),
-                    new NpgsqlParameter("@logo", logo)
-                };
-                dbHelper.ExecuteNonQuery(qUpd, pUpd);
+                P(cmd, "@delta", NpgsqlDbType.Integer, delta);
+                P(cmd, "@logo", NpgsqlDbType.Varchar, logo);
+                P(cmd, "@usuario", NpgsqlDbType.Integer, _idUsuario);
+                int filas = cmd.ExecuteNonQuery();
+                if (filas != 1)
+                    throw new InvalidOperationException("No se pudo ajustar el inventario de vacíos del logo '" +
+                        logo + "'. Verifica que exista una sola fila para ese logo y tenga saldo suficiente.");
             }
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
         {
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
     }
 }

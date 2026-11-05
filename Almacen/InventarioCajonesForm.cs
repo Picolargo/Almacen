@@ -7,6 +7,7 @@ using System;
 using System.Data;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using Telerik.WinControls.UI;
 using Telerik.WinControls.UI.Barcode.Symbology;
@@ -96,9 +97,9 @@ namespace Almacen
             CbLogoEntrada.SelectedIndex = -1;
             CbLogoEntrada.Text = "";
 
-            
+
         }
-        private void CargarCombos() 
+        private void CargarCombos()
         {
             string query = @"
                     SELECT DISTINCT
@@ -2016,7 +2017,7 @@ namespace Almacen
                         RefrescarGridsForm1();
                     }
                 }
-                
+
             }
             catch (Exception ex)
             {
@@ -2381,7 +2382,8 @@ namespace Almacen
 
         private void btnEditar_Click(object sender, EventArgs e)
         {
-            if (gridMovimientos.SelectedRows.Count == 0)
+            if (gridMovimientos.SelectedRows.Count == 0 ||
+                !(gridMovimientos.SelectedRows[0].DataBoundItem is DataRowView drv))
             {
                 MetroMessageBox.Show(this, "Seleccione un movimiento para editar.",
                     "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -2390,82 +2392,76 @@ namespace Almacen
 
             try
             {
-                DataGridViewRow row = gridMovimientos.SelectedRows[0];
-                DataRowView drv = (DataRowView)row.DataBoundItem;
-
                 int idMovimiento = Convert.ToInt32(drv["id_inventario"]);
-                string tipoMovimiento = drv["tipo_movimiento"]?.ToString() ?? "";
-                int idProductor = Convert.ToInt32(drv["id_productor"]);
-                string logo = drv["logo"]?.ToString() ?? "";
-                string tipoAlmacenamiento = drv["tipo_almacenamiento"]?.ToString() ?? "";
 
-                // Si es SALIDA VACIOS, avisar que el inventario se ajustará
-                if (tipoMovimiento == "SALIDA" && drv["tipo_carga"]?.ToString() == "VACIOS")
-                {
-                    var resp = MessageBox.Show(
-                        "ℹ️ Esta salida es de cajones VACÍOS.\n\n" +
-                        "Al modificar la cantidad o el logo, el inventario de cajones vacíos de Picolargo " +
-                        "se ajustará automáticamente.\n\n" +
-                        "¿Desea continuar?",
-                        "Editar Salida de Vacíos",
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Information);
-                    if (resp != DialogResult.Yes) return;
-                }
-
-                // ✅ Si es ENTRADA, verificar si tiene salidas asociadas
-                if (tipoMovimiento == "ENTRADA")
-                {
-                    string queryCheck = @"
-                SELECT 
-                    EXISTS(SELECT 1 FROM inventario_cajones 
-                           WHERE id_entrada_origen = @id AND tipo_movimiento = 'SALIDA') AS tiene,
-                    COALESCE((SELECT string_agg(folio, ', ' ORDER BY folio)
-                              FROM inventario_cajones
-                              WHERE id_entrada_origen = @id AND tipo_movimiento = 'SALIDA'), '') AS folios";
-
-                    NpgsqlParameter[] p = { new NpgsqlParameter("@id", idMovimiento) };
-                    DataTable dtCheck = dbHelper.ExecuteSelectQuery(queryCheck, p);
-
-                    if (dtCheck != null && dtCheck.Rows.Count > 0 && Convert.ToBoolean(dtCheck.Rows[0]["tiene"]))
-                    {
-                        string folios = dtCheck.Rows[0]["folios"].ToString();
-                        var respuesta = MessageBox.Show(
-                            $"⚠️ Esta entrada tiene salidas asociadas:\n\n" +
-                            $"{folios}\n\n" +
-                            "Podrá editar los datos generales (productor, logo, etc.) " +
-                            "pero NO la cantidad ni el folio.\n\n" +
-                            "¿Desea continuar con la edición?",
-                            "Entrada con salidas",
-                            MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-
-                        if (respuesta != DialogResult.Yes) return;
-                    }
-                }
-
-                // Abrir el formulario de edición
+                // El formulario secundario confirma con DialogResult.OK únicamente
+                // cuando la transacción de PostgreSQL terminó correctamente.
                 using (var frmEdit = new EditarMovimientoCajonesForm(
                     idUsuarioActual, connectionString, idMovimiento))
                 {
-                    if (frmEdit.ShowDialog(this) == DialogResult.OK)
-                    {
-                        // Recargar datos
-                        CargarInventario();
-                        CargarEntradasDisponibles();
-                        CargarMultiColumnCombos();
-
-                        // Recalcular saldos del productor
-                        RecalcularSaldosProductor(idProductor, logo, tipoAlmacenamiento);
-
-                        // ✅ Refrescar el Form1 padre (todos los grids)
-                        RefrescarGridsForm1();
-                    }
+                    if (frmEdit.ShowDialog(this) != DialogResult.OK)
+                        return; // Cancelar o error: no refrescar como si se hubiera guardado.
                 }
+
+                // El modal ya se cerró. Mostrar inmediatamente los datos nuevos.
+                CargarInventario();
+                CargarEntradasDisponibles();
+                CargarMultiColumnCombos();
+                CargarCombos(); // recargar destinos, procedencias y ubicaciones.
+
+                // Si el usuario tenía un filtro, aplicarlo otra vez.
+                if (!string.IsNullOrWhiteSpace(txtBuscar.Text))
+                {
+                    txtBuscar_TextChanged(txtBuscar, EventArgs.Empty);
+                }
+
+                // Mantener la selección si la fila sigue visible con el filtro actual.
+                bool seleccionado = SeleccionarMovimientoEditado(idMovimiento);
+                if (!seleccionado && !string.IsNullOrWhiteSpace(txtBuscar.Text))
+                {
+                    // La edición cambió un dato filtrado. Mostrar el registro editado.
+                    txtBuscar.Clear(); // Ya llama al evento para recargar todo.
+                    SeleccionarMovimientoEditado(idMovimiento);
+                }
+
+                // Sincronizar los otros grids abiertos en el formulario principal.
+                RefrescarGridsForm1();
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al abrir edición: {ex.Message}",
-                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MetroMessageBox.Show(this,
+                    "Error al actualizar la vista tras la edición: " + ex.Message,
+                    "Edición de movimiento", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// Busca la fila por la clave del movimiento (no por su posición, que puede cambiar).
+        /// </summary>
+        private bool SeleccionarMovimientoEditado(int idMovimiento)
+        {
+            gridMovimientos.ClearSelection();
+            foreach (DataGridViewRow fila in gridMovimientos.Rows)
+            {
+                var datos = fila.DataBoundItem as DataRowView;
+                if (datos == null || Convert.ToInt32(datos["id_inventario"]) != idMovimiento)
+                    continue;
+
+                var columnaVisible = gridMovimientos.Columns
+                    .Cast<DataGridViewColumn>()
+                    .FirstOrDefault(c => c.Visible);
+
+                if (columnaVisible != null)
+                    gridMovimientos.CurrentCell = fila.Cells[columnaVisible.Index];
+                fila.Selected = true;
+                if (fila.Index >= 0) gridMovimientos.FirstDisplayedScrollingRowIndex = fila.Index;
+                btnEditar.Enabled = true;
+                btnEliminar.Enabled = true;
+                return true;
+            }
+            btnEditar.Enabled = false;
+            btnEliminar.Enabled = false;
+            return false;
         }
 
         private void btn_excel_camaras_estibado_Click(object sender, EventArgs e)
