@@ -93,20 +93,9 @@ namespace Almacen
                     return false;
                 }
 
-                // ================================================================
-                // ✅ LIMITAR FILAS PARA EVITAR EXCEL DEMASIADO GRANDE
-                // ================================================================
+                // Enviar el mismo detalle completo que exporta el botón del reporte.
+                // No limitar a 500 filas: truncar alteraría el Excel y sus totales.
                 DataTable dtDisponiblesFiltrado = dtCajonesDisponibles;
-                if (hayDisponibles && dtCajonesDisponibles.Rows.Count > 500)
-                {
-                    LogMessage($"[INFO] Limitando Disponibles de {dtCajonesDisponibles.Rows.Count} a 500 filas");
-                    dtDisponiblesFiltrado = dtCajonesDisponibles.Clone();
-                    for (int i = 0; i < 500; i++)
-                    {
-                        dtDisponiblesFiltrado.ImportRow(dtCajonesDisponibles.Rows[i]);
-                    }
-                    LogMessage($"[INFO] Disponibles limitados a {dtDisponiblesFiltrado.Rows.Count} filas");
-                }
 
                 // ================================================================
                 // ✅ GENERAR EXCELES COMO BYTE ARRAY
@@ -506,11 +495,57 @@ namespace Almacen
         }
 
         // ================================================================
-        // ✅ GENERAR EXCEL DE CAJONES INDUSTRIAL DISPONIBLES
+        // ✅ GENERAR EXCEL INDUSTRIAL EN MEMORIA
+        //    Mismo diseño y reglas de export_E_S_General() en ReporteResumenFormNuevo.
+        //    NO sumar MERMA al TOTAL y NO limitar el detalle a 500 filas.
         // ================================================================
         private byte[] GenerarExcelDisponiblesEnMemoria(DataTable dt, DateTime fecha)
         {
             ExcelPackage.License.SetNonCommercialPersonal("AlmacenInventario");
+
+            if (dt == null || dt.Rows.Count == 0)
+                return null;
+
+            // La consulta de ServicioInventarioAutomatico debe traer vr.restante
+            // en las ENTRADAS. Con ello se reproduces los SUM(CASE...) de
+            // CargarReporte(), incluso para entradas sin tamaño clasificado.
+            if (!dt.Columns.Contains("restante"))
+                throw new InvalidOperationException(
+                    "El reporte de Inventario Industrial requiere la columna 'restante'. " +
+                    "Actualice también la consulta de ServicioInventarioAutomatico.");
+
+            int pendiente = 0, rojo = 0, amarillo = 0, verde = 0, sinAnalisis = 0;
+            int grande = 0, mixta = 0, chica = 0, canica = 0;
+
+            foreach (DataRow dr in dt.Rows)
+            {
+                if (dr["tipo"].ToString() != "ENTRADA")
+                    continue;
+
+                int restante = dr["restante"] != DBNull.Value
+                    ? Convert.ToInt32(dr["restante"]) : 0;
+
+                // Misma clasificación que querySemaforos de CargarReporte():
+                // comparación exacta y sobre vr.restante, NO sobre la suma de tamaños.
+                switch (dr["semaforo"].ToString())
+                {
+                    case "EN ESPERA DE ANALISIS": pendiente += restante; break;
+                    case "ROJO": rojo += restante; break;
+                    case "AMARILLO": amarillo += restante; break;
+                    case "VERDE": verde += restante; break;
+                    case "SIN ANÁLISIS": sinAnalisis += restante; break;
+                }
+
+                // Mismos SUM(CASE WHEN tamanio = ...) del resumen manual.
+                grande += dr["grande"] != DBNull.Value ? Convert.ToInt32(dr["grande"]) : 0;
+                mixta += dr["mixta"] != DBNull.Value ? Convert.ToInt32(dr["mixta"]) : 0;
+                chica += dr["chica"] != DBNull.Value ? Convert.ToInt32(dr["chica"]) : 0;
+                canica += dr["canica"] != DBNull.Value ? Convert.ToInt32(dr["canica"]) : 0;
+            }
+
+            // NO agregar la merma: TOTAL refleja exclusivamente los cajones
+            // disponibles de tamaños GRANDE, MIXTA, CHICA y CANICA.
+            int totalGeneral = grande + mixta + chica + canica;
 
             using (var package = new ExcelPackage())
             {
@@ -520,12 +555,13 @@ namespace Almacen
                 // 📌 TÍTULO PRINCIPAL
                 // ============================================================
                 worksheet.Cells["A1"].Value = "📦 INVENTARIO DE CAJONES INDUSTRIAL";
+                // ✅ AHORA 16 COLUMNAS (A1:P1)
                 worksheet.Cells["A1:P1"].Merge = true;
                 worksheet.Cells["A1"].Style.Font.Size = 18;
                 worksheet.Cells["A1"].Style.Font.Bold = true;
-                worksheet.Cells["A1"].Style.Font.Color.SetColor(System.Drawing.Color.White);
+                worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
                 worksheet.Cells["A1"].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 83, 141));
+                worksheet.Cells["A1"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 83, 141));
                 worksheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 worksheet.Row(1).Height = 35;
 
@@ -536,64 +572,31 @@ namespace Almacen
                 worksheet.Row(2).Height = 20;
 
                 // ============================================================
-                // 📊 CALCULAR TOTALES DESDE EL DETALLE
+                // 📊 SEMÁFOROS Y TAMAÑOS (solo ENTRADAS)
                 // ============================================================
-                int totalPendiente = 0, totalRojo = 0, totalAmarillo = 0, totalVerde = 0, totalSinAnalisis = 0;
-                int totalGrande = 0, totalMixta = 0, totalChica = 0, totalCanica = 0;
-                int totalMerma = 0;
-                int totalGeneral = 0;
+                worksheet.Cells["A4"].Value = "Totales por Semáforo";
+                worksheet.Cells["A4:E4"].Merge = true;
+                worksheet.Cells["A4"].Style.Font.Bold = true;
+                worksheet.Cells["A4"].Style.Font.Size = 12;
+                worksheet.Cells["A4"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                worksheet.Cells["A4"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
+                worksheet.Cells["A4"].Style.Font.Color.SetColor(Color.White);
+                worksheet.Cells["A4"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                worksheet.Cells["A4:E4"].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
-                foreach (DataRow dr in dt.Rows)
-                {
-                    string tipo = dr["tipo"].ToString();
+                int rowResumen = 5;
 
-                    if (tipo == "ENTRADA")
-                    {
-                        string semaforo = dr["semaforo"]?.ToString()?.ToUpper() ?? "";
-                        int grandeVal = dr["grande"] != DBNull.Value ? Convert.ToInt32(dr["grande"]) : 0;
-                        int mixtaVal = dr["mixta"] != DBNull.Value ? Convert.ToInt32(dr["mixta"]) : 0;
-                        int chicaVal = dr["chica"] != DBNull.Value ? Convert.ToInt32(dr["chica"]) : 0;
-                        int canicaVal = dr["canica"] != DBNull.Value ? Convert.ToInt32(dr["canica"]) : 0;
-                        int mermaVal = dr["merma"] != DBNull.Value ? Convert.ToInt32(dr["merma"]) : 0;
-
-                        // Semáforos (usando los cajones restantes sumados)
-                        int cajones = grandeVal + mixtaVal + chicaVal + canicaVal;
-
-                        if (semaforo.Contains("ROJO")) totalRojo += cajones;
-                        else if (semaforo.Contains("AMARILLO")) totalAmarillo += cajones;
-                        else if (semaforo.Contains("VERDE")) totalVerde += cajones;
-                        else if (semaforo.Contains("SIN ANÁLISIS") || semaforo.Contains("SIN ANALISIS")) totalSinAnalisis += cajones;
-                        else totalPendiente += cajones;
-
-                        totalGrande += grandeVal;
-                        totalMixta += mixtaVal;
-                        totalChica += chicaVal;
-                        totalCanica += canicaVal;
-                        totalMerma += mermaVal;
-                    }
-                    else if (tipo == "MERMA")
-                    {
-                        int mermaVal = dr["merma"] != DBNull.Value ? Convert.ToInt32(dr["merma"]) : 0;
-                        totalMerma += mermaVal;
-                    }
-                }
-
-                totalGeneral = totalGrande + totalMixta + totalChica + totalCanica + totalMerma;
-
-                // ============================================================
-                // 📊 SEMÁFOROS
-                // ============================================================
-                int rowResumen = 4;
-
-                string[] semaforos = { "PENDIENTE", "ROJO", "AMARILLO", "VERDE", "SIN ANÁLISIS" };
-                int[] valoresSemaforos = { totalPendiente, totalRojo, totalAmarillo, totalVerde, totalSinAnalisis };
-                System.Drawing.Color[] coloresSemaforos = {
-            System.Drawing.Color.FromArgb(255, 255, 200),
-            System.Drawing.Color.FromArgb(255, 200, 200),
-            System.Drawing.Color.FromArgb(255, 255, 180),
-            System.Drawing.Color.FromArgb(200, 255, 200),
-            System.Drawing.Color.FromArgb(220, 220, 220)
-        };
+                // Totales calculados de las ENTRADAS y sus saldos reales, igual que CargarReporte().
+                // ✅ SEMÁFOROS - AHORA CON VERDE Y SIN ANÁLISIS
+                string[] semaforos = { "PENDIENTE DE ANÁLISIS", "ROJO", "AMARILLO", "VERDE", "PRODUCTORES SIN ANALIZAR" };
+                int[] valoresSemaforos = { pendiente, rojo, amarillo, verde, sinAnalisis };
+                Color[] coloresSemaforos = {
+                    Color.FromArgb(255, 255, 200),  // PENDIENTE
+                    Color.FromArgb(255, 200, 200),  // ROJO
+                    Color.FromArgb(255, 255, 180),  // AMARILLO
+                    Color.FromArgb(200, 255, 200),  // VERDE
+                    Color.FromArgb(220, 220, 220)   // SIN ANÁLISIS (GRIS)
+                };
 
                 for (int i = 0; i < semaforos.Length; i++)
                 {
@@ -602,8 +605,8 @@ namespace Almacen
                     worksheet.Cells[rowResumen, col].Style.Font.Bold = true;
                     worksheet.Cells[rowResumen, col].Style.Font.Size = 10;
                     worksheet.Cells[rowResumen, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    worksheet.Cells[rowResumen, col].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 174, 219));
-                    worksheet.Cells[rowResumen, col].Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    worksheet.Cells[rowResumen, col].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
+                    worksheet.Cells[rowResumen, col].Style.Font.Color.SetColor(Color.White);
                     worksheet.Cells[rowResumen, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Cells[rowResumen, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
@@ -617,21 +620,29 @@ namespace Almacen
                     worksheet.Cells[rowResumen + 1, col].Style.Numberformat.Format = "#,##0";
                 }
 
-                // ============================================================
-                // 📊 TAMAÑOS
-                // ============================================================
-                string[] tamanios = { "GRANDE", "MIXTA", "CHICA", "CANICA", "MERMA", "TOTAL" };
-                int[] valoresTamanios = { totalGrande, totalMixta, totalChica, totalCanica, totalMerma, totalGeneral };
+                worksheet.Cells["G4"].Value = "Totales por Tamaño";
+                worksheet.Cells["G4:J4"].Merge = true;
+                worksheet.Cells["G4"].Style.Font.Bold = true;
+                worksheet.Cells["G4"].Style.Font.Size = 12;
+                worksheet.Cells["G4"].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                worksheet.Cells["G4"].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
+                worksheet.Cells["G4"].Style.Font.Color.SetColor(Color.White);
+                worksheet.Cells["G4"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                worksheet.Cells["G4:J4"].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+
+                // TAMAÑOS (solo ENTRADAS)
+                string[] tamanios = { "GRANDE", "MIXTA", "CHICA", "CANICA", "TOTAL" };
+                int[] valoresTamanios = { grande, mixta, chica, canica, totalGeneral };
 
                 for (int i = 0; i < tamanios.Length; i++)
                 {
-                    int col = i + 6;
+                    int col = i + 7; // Ahora comienza en la columna 7
                     worksheet.Cells[rowResumen, col].Value = tamanios[i];
                     worksheet.Cells[rowResumen, col].Style.Font.Bold = true;
                     worksheet.Cells[rowResumen, col].Style.Font.Size = 10;
                     worksheet.Cells[rowResumen, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    worksheet.Cells[rowResumen, col].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 174, 219));
-                    worksheet.Cells[rowResumen, col].Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    worksheet.Cells[rowResumen, col].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 174, 219));
+                    worksheet.Cells[rowResumen, col].Style.Font.Color.SetColor(Color.White);
                     worksheet.Cells[rowResumen, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Cells[rowResumen, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
@@ -639,10 +650,10 @@ namespace Almacen
                     worksheet.Cells[rowResumen + 1, col].Style.Font.Bold = true;
                     worksheet.Cells[rowResumen + 1, col].Style.Font.Size = 12;
 
-                    if (tamanios[i] == "MERMA")
-                        worksheet.Cells[rowResumen + 1, col].Style.Font.Color.SetColor(System.Drawing.Color.DarkRed);
-                    else if (tamanios[i] == "TOTAL")
-                        worksheet.Cells[rowResumen + 1, col].Style.Font.Color.SetColor(System.Drawing.Color.DarkBlue);
+                    if (tamanios[i] == "TOTAL")
+                    {
+                        worksheet.Cells[rowResumen + 1, col].Style.Font.Color.SetColor(Color.DarkBlue);
+                    }
 
                     worksheet.Cells[rowResumen + 1, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Cells[rowResumen + 1, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
@@ -650,14 +661,15 @@ namespace Almacen
                 }
 
                 // ============================================================
-                // 📋 TABLA DETALLADA
+                // 📋 TABLA DETALLADA - CON LOGO Y ENTRADA INICIAL
                 // ============================================================
                 int startRow = rowResumen + 4;
 
+                // ✅ AGREGAR LOGO Y ENTRADA INICIAL A LOS HEADERS
                 string[] headers = { "Tipo", "Tiempo en Planta", "Lote", "Fecha Movimiento", "Productor",
-            "Logo", "Entrada Inicial",
-            "GRANDE", "MIXTA", "CHICA", "CANICA", "MERMA",
-            "Semáforo", "Descripción", "Uso", "Costo" };
+                    "Logo", "Entrada Inicial",
+                    "GRANDE", "MIXTA", "CHICA", "CANICA", "MERMA",
+                    "Semáforo", "Descripción", "Uso", "Costo" };
 
                 for (int i = 0; i < headers.Length; i++)
                 {
@@ -665,46 +677,70 @@ namespace Almacen
                     worksheet.Cells[startRow, col].Value = headers[i];
                     worksheet.Cells[startRow, col].Style.Font.Bold = true;
                     worksheet.Cells[startRow, col].Style.Font.Size = 11;
-                    worksheet.Cells[startRow, col].Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    worksheet.Cells[startRow, col].Style.Font.Color.SetColor(Color.White);
                     worksheet.Cells[startRow, col].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    worksheet.Cells[startRow, col].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 102, 178));
+                    worksheet.Cells[startRow, col].Style.Fill.BackgroundColor.SetColor(Color.FromArgb(0, 102, 178));
                     worksheet.Cells[startRow, col].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Cells[startRow, col].Style.Border.BorderAround(ExcelBorderStyle.Thin);
                 }
                 worksheet.Row(startRow).Height = 30;
 
                 int row = startRow + 1;
+                int totalGrandeEntradas = 0;
+                int totalMixtaEntradas = 0;
+                int totalChicaEntradas = 0;
+                int totalCanicaEntradas = 0;
+                int totalMermaCajones = 0;
+                decimal totalCostoGeneral = 0;
+                int totalEntradas = 0;
+                int totalSalidas = 0;
+                int totalMermaRegistros = 0;
 
                 foreach (DataRow dr in dt.Rows)
                 {
                     string tipo = dr["tipo"].ToString();
+                    if (tipo == "MERMA") tipo = "Salida a Merma"; // Compatibilidad con la consulta anterior
                     int entradaInicialVal = 0;
                     int grandeVal = 0, mixtaVal = 0, chicaVal = 0, canicaVal = 0, mermaValRow = 0;
                     decimal costoVal = 0;
 
+                    // ✅ SOLO SUMAR SI ES ENTRADA
                     if (tipo == "ENTRADA")
                     {
+                        totalEntradas++;
                         entradaInicialVal = dr["entrada_inicial"] != DBNull.Value ? Convert.ToInt32(dr["entrada_inicial"]) : 0;
-                        grandeVal = dr["grande"] != DBNull.Value ? Convert.ToInt32(dr["grande"]) : 0;
-                        mixtaVal = dr["mixta"] != DBNull.Value ? Convert.ToInt32(dr["mixta"]) : 0;
-                        chicaVal = dr["chica"] != DBNull.Value ? Convert.ToInt32(dr["chica"]) : 0;
-                        canicaVal = dr["canica"] != DBNull.Value ? Convert.ToInt32(dr["canica"]) : 0;
-                        mermaValRow = dr["merma"] != DBNull.Value ? Convert.ToInt32(dr["merma"]) : 0;
+                        grandeVal = Convert.ToInt32(dr["grande"]);
+                        mixtaVal = Convert.ToInt32(dr["mixta"]);
+                        chicaVal = Convert.ToInt32(dr["chica"]);
+                        canicaVal = Convert.ToInt32(dr["canica"]);
+                        mermaValRow = Convert.ToInt32(dr["merma"]);
                         costoVal = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
+
+                        totalGrandeEntradas += grandeVal;
+                        totalMixtaEntradas += mixtaVal;
+                        totalChicaEntradas += chicaVal;
+                        totalCanicaEntradas += canicaVal;
+                        totalMermaCajones += mermaValRow;
+                        totalCostoGeneral += costoVal;
                     }
                     else if (tipo == "SALIDA")
                     {
+                        totalSalidas++;
                         entradaInicialVal = dr["entrada_inicial"] != DBNull.Value ? Convert.ToInt32(dr["entrada_inicial"]) : 0;
-                        grandeVal = dr["grande"] != DBNull.Value ? Convert.ToInt32(dr["grande"]) : 0;
-                        mixtaVal = dr["mixta"] != DBNull.Value ? Convert.ToInt32(dr["mixta"]) : 0;
-                        chicaVal = dr["chica"] != DBNull.Value ? Convert.ToInt32(dr["chica"]) : 0;
-                        canicaVal = dr["canica"] != DBNull.Value ? Convert.ToInt32(dr["canica"]) : 0;
+                        grandeVal = Convert.ToInt32(dr["grande"]);
+                        mixtaVal = Convert.ToInt32(dr["mixta"]);
+                        chicaVal = Convert.ToInt32(dr["chica"]);
+                        canicaVal = Convert.ToInt32(dr["canica"]);
                         costoVal = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
+                        totalCostoGeneral += costoVal;
                     }
-                    else if (tipo == "MERMA")
+                    else if (tipo == "Salida a Merma")
                     {
-                        mermaValRow = dr["merma"] != DBNull.Value ? Convert.ToInt32(dr["merma"]) : 0;
+                        totalMermaRegistros++;
+                        mermaValRow = Convert.ToInt32(dr["merma"]);
+                        totalMermaCajones += mermaValRow;
                         costoVal = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
+                        totalCostoGeneral += costoVal;
                     }
 
                     // Columna 1: Tipo
@@ -713,11 +749,11 @@ namespace Almacen
                     worksheet.Cells[row, 1].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                     // Columna 2: Tiempo en Planta
-                    worksheet.Cells[row, 2].Value = dr["tiempo_anaquel"]?.ToString() ?? "";
+                    worksheet.Cells[row, 2].Value = dr["tiempo_anaquel"].ToString();
                     worksheet.Cells[row, 2].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                     // Columna 3: Lote
-                    string loteTexto = dr["lote"]?.ToString() ?? "";
+                    string loteTexto = dr["lote"].ToString();
                     if (int.TryParse(loteTexto, out int loteNumero))
                     {
                         worksheet.Cells[row, 3].Value = loteNumero;
@@ -731,7 +767,8 @@ namespace Almacen
                     worksheet.Cells[row, 3].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                     // Columna 4: Fecha Movimiento
-                    if (DateTime.TryParse(dr["fecha_movimiento"]?.ToString(), out DateTime fechaMovimiento))
+                    DateTime fechaMovimiento;
+                    if (DateTime.TryParse(dr["fecha_movimiento"].ToString(), out fechaMovimiento))
                     {
                         worksheet.Cells[row, 4].Value = fechaMovimiento;
                         worksheet.Cells[row, 4].Style.Numberformat.Format = "dd/MM/yyyy";
@@ -739,12 +776,12 @@ namespace Almacen
                     }
                     else
                     {
-                        worksheet.Cells[row, 4].Value = dr["fecha_movimiento"]?.ToString() ?? "";
+                        worksheet.Cells[row, 4].Value = dr["fecha_movimiento"].ToString();
                     }
                     worksheet.Cells[row, 4].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                     // Columna 5: Productor
-                    worksheet.Cells[row, 5].Value = dr["productor"]?.ToString() ?? "";
+                    worksheet.Cells[row, 5].Value = dr["productor"].ToString();
                     worksheet.Cells[row, 5].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                     // Columna 6: Logo
@@ -757,10 +794,10 @@ namespace Almacen
                     worksheet.Cells[row, 7].Style.Numberformat.Format = "#,##0";
                     worksheet.Cells[row, 7].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Cells[row, 7].Style.Font.Bold = true;
-                    worksheet.Cells[row, 7].Style.Font.Color.SetColor(System.Drawing.Color.DarkBlue);
+                    worksheet.Cells[row, 7].Style.Font.Color.SetColor(Color.DarkBlue);
                     worksheet.Cells[row, 7].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
-                    // Columnas 8-12
+                    // Columnas 8-12: GRANDE, MIXTA, CHICA, CANICA, MERMA
                     int[] valores = { grandeVal, mixtaVal, chicaVal, canicaVal, mermaValRow };
                     for (int col = 8; col <= 12; col++)
                     {
@@ -772,13 +809,13 @@ namespace Almacen
 
                         if (col == 12 && valores[idx] > 0)
                         {
-                            worksheet.Cells[row, col].Style.Font.Color.SetColor(System.Drawing.Color.DarkRed);
+                            worksheet.Cells[row, col].Style.Font.Color.SetColor(Color.DarkRed);
                             worksheet.Cells[row, col].Style.Font.Bold = true;
                         }
                     }
 
                     // Columna 13: Semáforo
-                    worksheet.Cells[row, 13].Value = dr["semaforo"]?.ToString() ?? "";
+                    worksheet.Cells[row, 13].Value = dr["semaforo"].ToString();
                     worksheet.Cells[row, 13].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                     worksheet.Cells[row, 13].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
@@ -797,11 +834,9 @@ namespace Almacen
                     worksheet.Cells[row, 16].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                     row++;
-                    
                 }
 
                 worksheet.Cells.AutoFitColumns();
-
                 return package.GetAsByteArray();
             }
         }

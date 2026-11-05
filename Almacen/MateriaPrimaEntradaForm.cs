@@ -1269,7 +1269,7 @@ namespace Almacen
                 string trailer = txtTrailer.Text.Trim();
                 int entradaCajones = (int)nudEntradaCajones.Value;
                 decimal pesoPicoLargo = string.IsNullOrEmpty(txtPesoPicoLargo.Text) ? 0 : decimal.Parse(txtPesoPicoLargo.Text);
-                string tamanio = cbTamanio.SelectedItem?.ToString();
+                string tamanio = cbTamanio.Text.Trim().ToUpperInvariant();
                 int apuro = (int)nudApuro.Value;
                 string semaforo = "EN ESPERA DE ANALISIS";
 
@@ -1822,6 +1822,17 @@ namespace Almacen
                 MetroMessageBox.Show(this, "Seleccione una variedad.",
                     "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 cbVariedad.Focus();
+                return false;
+            }
+
+            // El tamaño es obligatorio. No depender de SelectedItem porque
+            // un ComboBox editable puede mostrar texto sin seleccionar un ítem.
+            string tamanioValidar = cbTamanio.Text.Trim().ToUpperInvariant();
+            if (Array.IndexOf(new[] { "GRANDE", "MIXTA", "CHICA", "CANICA" }, tamanioValidar) < 0)
+            {
+                MetroMessageBox.Show(this, "Seleccione un tamaño válido: GRANDE, MIXTA, CHICA o CANICA.",
+                    "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cbTamanio.Focus();
                 return false;
             }
 
@@ -3385,7 +3396,7 @@ namespace Almacen
                     gridDetalleOrden.Columns[8].Visible = false;
                     return;
                 }
-                else 
+                else
                 {
                     gridDetalleOrden.Columns[1].Visible = true;
                     gridDetalleOrden.Columns[3].Visible = true;
@@ -3840,7 +3851,7 @@ namespace Almacen
         private void btnGuardarOS_Click(object sender, EventArgs e)
         {
             GuardarOrdenSalida();
-            
+
         }
         // ================================================================
         // GUARDAR SALIDA DE CAJONES VACÍOS PICOLARGO (PRÉSTAMO A PRODUCTOR)
@@ -4795,7 +4806,7 @@ namespace Almacen
                 txtEntregadoA.ReadOnly = false;
                 lblEntregadoA.Text = "Entregado a:*";
             }
-            else if(radioSalidaVentas.Checked)
+            else if (radioSalidaVentas.Checked)
             {
                 // Ocultar campos de producción
                 lblEntregadoA.Visible = false;
@@ -4809,13 +4820,13 @@ namespace Almacen
                 txtPesoBrutoOS.Visible = true;
                 lblPesoTaraUnidadOS.Visible = true;
                 nudPesoTaraUnidadOS.Visible = true;
-                gridDetalleOrden.Visible = true;    
+                gridDetalleOrden.Visible = true;
                 ActualizarTotalesOS();
                 tab_grids.SelectedIndex = 2; // Cambiar a la pestaña de Órdenes de Salida
 
                 txtEntregadoA.ReadOnly = false;
             }
-            else if(radioSalidaVaciosAjenos.Checked)
+            else if (radioSalidaVaciosAjenos.Checked)
             {
                 // Ocultar campos de producción y ventas
                 lblEntregadoA.Visible = true;
@@ -4841,7 +4852,7 @@ namespace Almacen
                 // Refrescar visibilidad de botones
                 ActualizarTotalesOS();
             }
-            else if (radioSalidaVaciosPicolargo.Checked) 
+            else if (radioSalidaVaciosPicolargo.Checked)
             {
                 lbl_logo.Visible = true;
                 MultiColumnCbLogoSegundo.Visible = true;
@@ -4858,7 +4869,7 @@ namespace Almacen
                 nudPesoTaraUnidadOS.Value = 0;
             }
 
-                controles_Enebled(true);
+            controles_Enebled(true);
         }
 
         private void btnCancelarOS_Click(object sender, EventArgs e)
@@ -4882,7 +4893,7 @@ namespace Almacen
         {
             this.Close();
         }
-        private void controles_Enebled(bool estado) 
+        private void controles_Enebled(bool estado)
         {
             txtEntregadoA.Enabled = estado;
             cmbAreaDestino.Enabled = estado;

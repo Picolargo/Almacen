@@ -365,7 +365,8 @@ SELECT
     m.observaciones AS descripcion,
     m.sugerencia_produccion AS uso,
     m.costo,
-    m.id_entrada AS id_referencia
+    m.id_entrada AS id_referencia,
+    vr.restante AS restante
 FROM materia_prima_entrada m
 LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
 INNER JOIN v_resumen_entradas_completo vr ON m.id_entrada = vr.id_entrada
@@ -399,7 +400,8 @@ SELECT
     os.observaciones AS descripcion,
     os.tipo_salida AS uso,
     COALESCE(osd.costo_entrada, 0) AS costo,
-    os.id_orden_salida AS id_referencia
+    os.id_orden_salida AS id_referencia,
+    0 AS restante
 FROM ordenes_salida os
 INNER JOIN ordenes_salida_detalle osd ON os.id_orden_salida = osd.id_orden_salida
 LEFT JOIN materia_prima_entrada m ON osd.id_entrada_materia_prima = m.id_entrada
@@ -414,7 +416,7 @@ UNION ALL
 -- 3. MERMA
 -- =============================================
 SELECT 
-    'MERMA' AS tipo,
+    'Salida a Merma' AS tipo,
     COALESCE(sm.tiempo_planta_dias, 0) || ' días' AS tiempo_anaquel,
     sm.lote,
     sm.fecha_salida AS fecha_movimiento,
@@ -430,7 +432,8 @@ SELECT
     sm.disposicion AS descripcion,
     'MERMA' AS uso,
     COALESCE(sm.costo_entrada, 0) AS costo,
-    sm.id_salida_merma AS id_referencia
+    sm.id_salida_merma AS id_referencia,
+    0 AS restante
 FROM salidas_merma sm
 LEFT JOIN materia_prima_entrada m ON sm.id_entrada_materia_prima = m.id_entrada
 LEFT JOIN cat_productores p ON m.id_productor = p.id_productor

@@ -237,10 +237,6 @@ namespace Almacen
                     total += Convert.ToInt32(dtTamanios.Rows[0]["chica"]);
                     total += Convert.ToInt32(dtTamanios.Rows[0]["canica"]);
                 }
-                if (dtMerma != null && dtMerma.Rows.Count > 0)
-                {
-                    total += Convert.ToInt32(dtMerma.Rows[0]["total_merma"]);
-                }
 
                 lblValorTotal.Text = total.ToString("N0");
 
@@ -322,7 +318,7 @@ UNION ALL
 -- 3. MERMA
 -- =============================================
 SELECT 
-    'MERMA' AS tipo,
+    'Salida a Merma' AS tipo,
     COALESCE(sm.tiempo_planta_dias, 0) || ' días' AS tiempo_anaquel,
     sm.lote,
     sm.fecha_salida AS fecha_movimiento,
@@ -460,7 +456,7 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
         // ================================================================
         // 📊 EXPORTAR A EXCEL
         // ================================================================
-        private void export_E_S_General() 
+        private void export_E_S_General()
         {
             try
             {
@@ -579,8 +575,8 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                             worksheet.Cells["G4:J4"].Style.Border.BorderAround(ExcelBorderStyle.Thin);
 
                             // TAMAÑOS (solo ENTRADAS)
-                            string[] tamanios = { "GRANDE", "MIXTA", "CHICA", "CANICA", "MERMA", "TOTAL" };
-                            int[] valoresTamanios = { grande, mixta, chica, canica, mermaVal, totalGeneral };
+                            string[] tamanios = { "GRANDE", "MIXTA", "CHICA", "CANICA", "TOTAL" };
+                            int[] valoresTamanios = { grande, mixta, chica, canica, totalGeneral };
 
                             for (int i = 0; i < tamanios.Length; i++)
                             {
@@ -598,11 +594,7 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                                 worksheet.Cells[rowResumen + 1, col].Style.Font.Bold = true;
                                 worksheet.Cells[rowResumen + 1, col].Style.Font.Size = 12;
 
-                                if (tamanios[i] == "MERMA")
-                                {
-                                    worksheet.Cells[rowResumen + 1, col].Style.Font.Color.SetColor(Color.DarkRed);
-                                }
-                                else if (tamanios[i] == "TOTAL")
+                                if (tamanios[i] == "TOTAL")
                                 {
                                     worksheet.Cells[rowResumen + 1, col].Style.Font.Color.SetColor(Color.DarkBlue);
                                 }
@@ -685,7 +677,7 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
                                     costoVal = dr["costo"] != DBNull.Value ? Convert.ToDecimal(dr["costo"]) : 0;
                                     totalCostoGeneral += costoVal;
                                 }
-                                else if (tipo == "MERMA")
+                                else if (tipo == "Salida a Merma")
                                 {
                                     totalMermaRegistros++;
                                     mermaValRow = Convert.ToInt32(dr["merma"]);
@@ -841,7 +833,7 @@ ORDER BY fecha_movimiento DESC, tipo ASC";
             }
         }
 
-        private void Reporte_Resumen() 
+        private void Reporte_Resumen()
         {
             try
             {
@@ -1355,7 +1347,7 @@ ORDER BY m.lote DESC;";
                             totalEntradas += entradas;
                             totalSalidas += salidas;
                             totalInventarioFinal += inventarioFinal;
-                           // totalCosto = costo;
+                            // totalCosto = costo;
 
                             // Col 1: Lote
                             worksheet.Cells[rowData, 1].Value = lote;
