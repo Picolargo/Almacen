@@ -4,6 +4,7 @@ using Npgsql;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.IO;
@@ -455,7 +456,6 @@ namespace Almacen
         {
             try
             {
-                // ✅ NUEVA CONSULTA CON COLUMNAS ACTUALIZADAS
                 string query = @"
             SELECT 
                 id_entrada,
@@ -465,14 +465,15 @@ namespace Almacen
                 productor,
                 logo,
                 tipo_almacenamiento,
-                id_variedad,          -- ✅ NUEVO
-                variedad,             -- ✅ NUEVO
-                ubicacion,            -- ✅ NUEVO
+                id_variedad,
+                variedad,
+                ubicacion,
                 entrada,
                 saldo_disponible,
                 tipo_cajon,
                 destino,
-                procedencia
+                procedencia,
+                observaciones
             FROM v_entradas_disponibles
             ORDER BY fecha DESC";
 
@@ -480,13 +481,22 @@ namespace Almacen
 
                 if (dtEntradasDisponibles != null && dtEntradasDisponibles.Rows.Count > 0)
                 {
+                    // ✅ Se asigna el DataTable limpio al grid
                     gridEntradasDisponibles.DataSource = dtEntradasDisponibles;
                     ConfigurarColumnasGridEntradas();
                     gridEntradasDisponibles.Visible = true;
                     lblEntradasDisponibles.Visible = true;
                     btnSeleccionarEntrada.Visible = true;
                     gridEntradasDisponibles.Columns[0].Visible = false;
-                    gridEntradasDisponibles.ColumnHeadersHeight = 45; // Altura en píxeles
+                    gridEntradasDisponibles.ColumnHeadersHeight = 45;
+
+                    // ✅ Limpiar el buscador de la salida
+                    if (txtBuscar_entrada != null && !string.IsNullOrEmpty(txtBuscar_entrada.Text))
+                    {
+                        txtBuscar_entrada.TextChanged -= txtBuscar_entrada_TextChanged;
+                        txtBuscar_entrada.Text = string.Empty;
+                        txtBuscar_entrada.TextChanged += txtBuscar_entrada_TextChanged;
+                    }
                 }
                 else
                 {
@@ -524,13 +534,14 @@ namespace Almacen
         ("productor", "Productor", "productor", 12, true),
         ("logo", "Logo", "logo", 10, true),
         ("variedad", "Variedad", "variedad", 10, true),          // ✅ NUEVO
-        ("tipo_almacenamiento", "Tipo", "tipo_almacenamiento", 8, true),
+        ("tipo_almacenamiento", "Tipo", "tipo_almacenamiento", 8, false),
         ("ubicacion", "Ubicación", "ubicacion", 10, true),       // ✅ NUEVO
-        ("entrada", "Entrada", "entrada", 6, true),
+        ("entrada", "Entrada", "entrada", 6, false),
         ("saldo_disponible", "Disponible", "saldo_disponible", 8, true),
-        ("tipo_cajon", "Tipo Cajón", "tipo_cajon", 8, true),
-        ("destino", "Destino (Salida)", "destino", 10, true),
-        ("procedencia", "Procedencia (Salida)", "procedencia", 10, true)
+        ("tipo_cajon", "Tipo Cajón", "tipo_cajon", 8, false),
+        ("destino", "Destino (Salida)", "destino", 10, false),
+        ("procedencia", "Procedencia (Salida)", "procedencia", 10, false),
+        ("observaciones", "Observaciones", "observaciones", 10, true)
    };
 
             foreach (var col in columns)
@@ -2828,6 +2839,55 @@ namespace Almacen
                 MetroMessageBox.Show(this,
                     $"Error al exportar orden por cámaras: {ex.Message}",
                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void txtBuscar_entrada_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (gridEntradasDisponibles.DataSource == null) return;
+
+                string filtro = txtBuscar_entrada.Text.Trim().Replace("'", "''");
+
+                // Obtenemos la tabla que está actualmente en el grid
+                DataTable dtActual = gridEntradasDisponibles.DataSource as DataTable;
+
+                if (dtActual == null) return;
+
+                DataView dv = dtActual.DefaultView;
+
+                if (string.IsNullOrEmpty(filtro))
+                {
+                    dv.RowFilter = string.Empty; // Quitar filtro
+                }
+                else
+                {
+                    List<string> condiciones = new List<string>();
+
+                    // Recorremos todas las columnas de la tabla
+                    foreach (DataColumn col in dtActual.Columns)
+                    {
+                        // Filtramos solo las columnas que son de texto (para evitar errores con fechas o números)
+                        if (col.DataType == typeof(string))
+                        {
+                            condiciones.Add($"{col.ColumnName} LIKE '%{filtro}%'");
+                        }
+                    }
+
+                    if (condiciones.Count > 0)
+                    {
+                        dv.RowFilter = string.Join(" OR ", condiciones);
+                    }
+                    else
+                    {
+                        dv.RowFilter = string.Empty;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al filtrar grid de entradas: {ex.Message}");
             }
         }
     }

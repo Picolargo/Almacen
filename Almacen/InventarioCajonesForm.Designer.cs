@@ -27,6 +27,7 @@ namespace Almacen
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle11 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle12 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panelSuperior = new System.Windows.Forms.Panel();
+            this.btn_excel_camaras_estibado = new MetroFramework.Controls.MetroButton();
             this.btnEditar = new System.Windows.Forms.Button();
             this.btnExportarExcel_resumen = new MetroFramework.Controls.MetroButton();
             this.btn_close = new System.Windows.Forms.Button();
@@ -81,7 +82,7 @@ namespace Almacen
             this.nudCantidadEntrada = new System.Windows.Forms.NumericUpDown();
             this.txtObservacionesEntrada = new MetroFramework.Controls.MetroTextBox();
             this.btnRegistrarEntrada = new System.Windows.Forms.Button();
-            this.btn_excel_camaras_estibado = new MetroFramework.Controls.MetroButton();
+            this.txtBuscar_entrada = new MetroFramework.Controls.MetroTextBox();
             this.panelSuperior.SuspendLayout();
             this.panelGrid.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.gridMovimientos)).BeginInit();
@@ -113,6 +114,16 @@ namespace Almacen
             this.panelSuperior.Padding = new System.Windows.Forms.Padding(10, 5, 10, 5);
             this.panelSuperior.Size = new System.Drawing.Size(1360, 50);
             this.panelSuperior.TabIndex = 2;
+            // 
+            // btn_excel_camaras_estibado
+            // 
+            this.btn_excel_camaras_estibado.Location = new System.Drawing.Point(776, 8);
+            this.btn_excel_camaras_estibado.Name = "btn_excel_camaras_estibado";
+            this.btn_excel_camaras_estibado.Size = new System.Drawing.Size(138, 30);
+            this.btn_excel_camaras_estibado.TabIndex = 10;
+            this.btn_excel_camaras_estibado.Text = "📊 Ord. Prod. x Cámara";
+            this.btn_excel_camaras_estibado.UseSelectable = true;
+            this.btn_excel_camaras_estibado.Click += new System.EventHandler(this.btn_excel_camaras_estibado_Click);
             // 
             // btnEditar
             // 
@@ -286,6 +297,7 @@ namespace Almacen
             // panelSalida
             // 
             this.panelSalida.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(250)))), ((int)(((byte)(240)))));
+            this.panelSalida.Controls.Add(this.txtBuscar_entrada);
             this.panelSalida.Controls.Add(this.lbl_fecha_salida);
             this.panelSalida.Controls.Add(this.dtp_fecha_salida);
             this.panelSalida.Controls.Add(this.lbl_chofer_salida);
@@ -534,11 +546,11 @@ namespace Almacen
             this.btnSeleccionarEntrada.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnSeleccionarEntrada.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold);
             this.btnSeleccionarEntrada.ForeColor = System.Drawing.Color.White;
-            this.btnSeleccionarEntrada.Location = new System.Drawing.Point(520, 29);
+            this.btnSeleccionarEntrada.Location = new System.Drawing.Point(621, 29);
             this.btnSeleccionarEntrada.Name = "btnSeleccionarEntrada";
-            this.btnSeleccionarEntrada.Size = new System.Drawing.Size(200, 30);
+            this.btnSeleccionarEntrada.Size = new System.Drawing.Size(99, 30);
             this.btnSeleccionarEntrada.TabIndex = 3;
-            this.btnSeleccionarEntrada.Text = "✅ Seleccionar Entrada";
+            this.btnSeleccionarEntrada.Text = "Seleccionar";
             this.btnSeleccionarEntrada.UseVisualStyleBackColor = false;
             this.btnSeleccionarEntrada.Visible = false;
             this.btnSeleccionarEntrada.Click += new System.EventHandler(this.btnSeleccionarEntrada_Click);
@@ -993,15 +1005,38 @@ namespace Almacen
             this.btnRegistrarEntrada.UseVisualStyleBackColor = false;
             this.btnRegistrarEntrada.Click += new System.EventHandler(this.btnRegistrarEntrada_Click);
             // 
-            // btn_excel_camaras_estibado
+            // txtBuscar_entrada
             // 
-            this.btn_excel_camaras_estibado.Location = new System.Drawing.Point(776, 8);
-            this.btn_excel_camaras_estibado.Name = "btn_excel_camaras_estibado";
-            this.btn_excel_camaras_estibado.Size = new System.Drawing.Size(138, 30);
-            this.btn_excel_camaras_estibado.TabIndex = 10;
-            this.btn_excel_camaras_estibado.Text = "📊 Ord. Prod. x Cámara";
-            this.btn_excel_camaras_estibado.UseSelectable = true;
-            this.btn_excel_camaras_estibado.Click += new System.EventHandler(this.btn_excel_camaras_estibado_Click);
+            // 
+            // 
+            // 
+            this.txtBuscar_entrada.CustomButton.Image = null;
+            this.txtBuscar_entrada.CustomButton.Location = new System.Drawing.Point(149, 1);
+            this.txtBuscar_entrada.CustomButton.Name = "";
+            this.txtBuscar_entrada.CustomButton.Size = new System.Drawing.Size(21, 21);
+            this.txtBuscar_entrada.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtBuscar_entrada.CustomButton.TabIndex = 1;
+            this.txtBuscar_entrada.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtBuscar_entrada.CustomButton.UseSelectable = true;
+            this.txtBuscar_entrada.CustomButton.Visible = false;
+            this.txtBuscar_entrada.Lines = new string[0];
+            this.txtBuscar_entrada.Location = new System.Drawing.Point(444, 29);
+            this.txtBuscar_entrada.MaxLength = 32767;
+            this.txtBuscar_entrada.Name = "txtBuscar_entrada";
+            this.txtBuscar_entrada.PasswordChar = '\0';
+            this.txtBuscar_entrada.PromptText = "Buscar...";
+            this.txtBuscar_entrada.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtBuscar_entrada.SelectedText = "";
+            this.txtBuscar_entrada.SelectionLength = 0;
+            this.txtBuscar_entrada.SelectionStart = 0;
+            this.txtBuscar_entrada.ShortcutsEnabled = true;
+            this.txtBuscar_entrada.Size = new System.Drawing.Size(171, 23);
+            this.txtBuscar_entrada.TabIndex = 35;
+            this.txtBuscar_entrada.UseSelectable = true;
+            this.txtBuscar_entrada.WaterMark = "Buscar...";
+            this.txtBuscar_entrada.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtBuscar_entrada.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtBuscar_entrada.TextChanged += new System.EventHandler(this.txtBuscar_entrada_TextChanged);
             // 
             // InventarioCajonesForm
             // 
@@ -1099,5 +1134,6 @@ namespace Almacen
         private DateTimePicker dtp_fecha_salida;
         private MetroFramework.Controls.MetroLabel lbl_fecha_salida;
         private MetroFramework.Controls.MetroButton btn_excel_camaras_estibado;
+        private MetroFramework.Controls.MetroTextBox txtBuscar_entrada;
     }
 }
