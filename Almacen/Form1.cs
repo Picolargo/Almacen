@@ -1943,7 +1943,11 @@ lote_resumen AS (
         lote,
         SUM(entrada_cajones) AS entrada_cajones,
         MAX(fecha_entrada) AS fecha_entrada,
-        (ARRAY_AGG(id_entrada ORDER BY prioridad_calidad, id_entrada DESC))[1] AS id_entrada,
+        -- Elegir la entrada asociada al registro de calidad del renglón.
+        (ARRAY_AGG(
+            id_entrada
+            ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST, id_entrada DESC
+        ))[1] AS id_entrada,
         (ARRAY_AGG(id_calidad ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS id_calidad,
         (ARRAY_AGG(productor ORDER BY prioridad_productor, id_entrada DESC))[1] AS productor,
         (ARRAY_AGG(semaforo ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST))[1] AS semaforo,
@@ -2013,11 +2017,11 @@ ORDER BY fecha_entrada DESC, lote DESC";
                     dtCalidad = null;
                 }
 
-                // ✅ NUEVO: Resetear el estado de selección al recargar
+                // Resetear el estado de selección al recargar.
                 currentIdEntradaCalidad = -1;
                 currentIdCalidad = -1;
 
-                // Limpiar controles del detalle
+                // Limpiar controles del detalle.
                 if (cmbSemaforoCalidad != null) cmbSemaforoCalidad.SelectedIndex = -1;
                 if (cmbDestinoCalidad != null) cmbDestinoCalidad.SelectedIndex = -1;
                 if (txtSECalidad != null) txtSECalidad.Clear();
@@ -2025,10 +2029,10 @@ ORDER BY fecha_entrada DESC, lote DESC";
                 if (txtObservacionesCalidad != null) txtObservacionesCalidad.Clear();
                 if (chk_llegada_muestra != null) chk_llegada_muestra.Checked = false;
 
-                // Limpiar pesticidas
+                // Limpiar pesticidas.
                 if (gridPesticidasCalidad != null) gridPesticidasCalidad.DataSource = null;
 
-                // Deshabilitar botones
+                // Deshabilitar botones.
                 HabilitarControlesCalidad(false);
                 if (btnAgregarPesticidaCalidad != null) btnAgregarPesticidaCalidad.Enabled = false;
                 if (btnGuardarPesticidaCalidad != null) btnGuardarPesticidaCalidad.Enabled = false;
