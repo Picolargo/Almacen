@@ -1941,9 +1941,10 @@ WITH entradas_por_lote AS (
 lote_resumen AS (
     SELECT
         lote,
+        -- ✅ Agrupar también por id_productor para no mezclar cajones de productores distintos
+        id_productor,
         SUM(entrada_cajones) AS entrada_cajones,
         MAX(fecha_entrada) AS fecha_entrada,
-        -- Elegir la entrada asociada al registro de calidad del renglón.
         (ARRAY_AGG(
             id_entrada
             ORDER BY prioridad_calidad, id_calidad DESC NULLS LAST, id_entrada DESC
@@ -1963,7 +1964,7 @@ lote_resumen AS (
         ARRAY_AGG(id_entrada) AS ids_entrada_lote,
         COUNT(*) AS num_entradas
     FROM entradas_por_lote
-    GROUP BY lote
+    GROUP BY lote, id_productor  -- ✅ Agrupar por lote Y productor
 )
 SELECT
     lote,
@@ -1985,7 +1986,7 @@ SELECT
     ids_entrada_lote,
     num_entradas
 FROM lote_resumen
-ORDER BY fecha_entrada DESC, lote DESC";
+ORDER BY fecha_entrada DESC, lote DESC;";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
