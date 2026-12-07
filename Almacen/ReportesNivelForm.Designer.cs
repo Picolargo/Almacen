@@ -788,6 +788,7 @@
             this.Controls.Add(this.panelPrincipal);
             this.MinimumSize = new System.Drawing.Size(1200, 700);
             this.Name = "ReportesNivelForm";
+            this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "📊 Reportes del Sistema";
             this.Load += new System.EventHandler(this.ReportesNivelForm_Load);
             this.panelPrincipal.ResumeLayout(false);

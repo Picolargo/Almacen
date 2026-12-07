@@ -63,7 +63,6 @@ namespace Almacen
         // ================================================================
         private void ConfigurarFormulario()
         {
-            this.Style = MetroFramework.MetroColorStyle.Blue;
             this.Text = "📊 Reportes del Sistema";
             this.StartPosition = FormStartPosition.CenterScreen;
             this.WindowState = FormWindowState.Maximized;
@@ -153,14 +152,25 @@ namespace Almacen
                 Nombre = "Reporte Resumen General (Industrial)",
                 Descripcion = "Resumen general con entradas, salidas y merma del año seleccionado.",
                 TieneFiltroFechas = false,
-                TieneFiltroAnio = true,       // ⭐ Sí usa @anioSeleccionado
+                TieneFiltroAnio = true,       // ⭐ Sí usa @anioSeleccionado / @anioSalida / @anioMerma
                 MostrarPanelResumen = true,   // ⭐ Sí muestra el panel resumen
-                ColumnasOcultas = new string[0],
+                // Igual que tabPage1 de ReporteResumenFormNuevo: la columna
+                // id_referencia viaja en la consulta pero NO se muestra en el grid.
+                ColumnasOcultas = new[] { "id_referencia" },
                 ColumnasFiltrables = new[] { "tipo", "lote", "productor", "logo",
                                               "semaforo", "descripcion", "uso" },
                 TipoExportacionEspecial = "E_S_GENERAL",
+                // ⭐ Misma consulta que CargarReporte() -> queryDetalle en
+                //    ReporteResumenFormNuevo (gridDetalle de tabPage1):
+                //    ENTRADA + SALIDA (ordenes de salida) + Salida a Merma,
+                //    ordenado por fecha_movimiento DESC, tipo ASC.
+                //    Antes aquí solo existía el bloque ENTRADA, por eso al
+                //    desplegar este reporte faltaban todas las SALIDAS y
+                //    las mermas del grid. Los parámetros @anioSalida /
+                //    @anioMerma se agregan en CargarReporte() cuando la
+                //    consulta los contiene.
                 Query = @"
-                    SELECT 
+                    SELECT
                         'ENTRADA' AS tipo,
                         (CURRENT_DATE - m.fecha_entrada) || ' días' AS tiempo_anaquel,
                         m.lote,
@@ -172,10 +182,12 @@ namespace Almacen
                         CASE WHEN m.tamanio = 'MIXTA' THEN vr.restante ELSE 0 END AS mixta,
                         CASE WHEN m.tamanio = 'CHICA' THEN vr.restante ELSE 0 END AS chica,
                         CASE WHEN m.tamanio = 'CANICA' THEN vr.restante ELSE 0 END AS canica,
-                        COALESCE((SELECT SUM(sm.cantidad_cajones) 
-                                 FROM salidas_merma sm 
-                                 WHERE sm.id_entrada_materia_prima = m.id_entrada 
-                                   AND sm.activo = true), 0) AS merma,
+                        COALESCE(
+                            (SELECT SUM(sm.cantidad_cajones)
+                             FROM salidas_merma sm
+                             WHERE sm.id_entrada_materia_prima = m.id_entrada
+                               AND sm.activo = true), 0
+                        ) AS merma,
                         m.semaforo,
                         m.observaciones AS descripcion,
                         m.sugerencia_produccion AS uso,
@@ -188,9 +200,65 @@ namespace Almacen
                       AND m.eliminado_por IS NULL
                       AND m.entrada_cajones > 0
                       AND vr.restante > 0
-                    GROUP BY m.id_entrada, m.fecha_entrada, m.lote, p.nombre, m.semaforo, 
-                             m.observaciones, m.sugerencia_produccion, m.costo, m.tamanio, 
-                             vr.restante, m.logo, m.entrada_cajones"
+                    GROUP BY m.id_entrada, m.fecha_entrada, m.lote, p.nombre, m.semaforo,
+                             m.observaciones, m.sugerencia_produccion, m.costo, m.tamanio,
+                             vr.restante, m.logo, m.entrada_cajones
+
+                    UNION ALL
+
+                    SELECT
+                        'SALIDA' AS tipo,
+                        COALESCE(osd.tiempo_planta_dias, 0) || ' días' AS tiempo_anaquel,
+                        osd.lote,
+                        os.fecha_salida AS fecha_movimiento,
+                        p.nombre AS productor,
+                        osd.logo AS logo,
+                        m.entrada_cajones AS entrada_inicial,
+                        CASE WHEN osd.tamanio_entrada = 'GRANDE' THEN osd.cantidad_cajones ELSE 0 END AS grande,
+                        CASE WHEN osd.tamanio_entrada = 'MIXTA' THEN osd.cantidad_cajones ELSE 0 END AS mixta,
+                        CASE WHEN osd.tamanio_entrada = 'CHICA' THEN osd.cantidad_cajones ELSE 0 END AS chica,
+                        CASE WHEN osd.tamanio_entrada = 'CANICA' THEN osd.cantidad_cajones ELSE 0 END AS canica,
+                        0 AS merma,
+                        COALESCE(osd.semaforo_entrada, 'SIN SEMAFORO') AS semaforo,
+                        os.observaciones AS descripcion,
+                        os.tipo_salida AS uso,
+                        COALESCE(osd.costo_entrada, 0) AS costo,
+                        os.id_orden_salida AS id_referencia
+                    FROM ordenes_salida os
+                    INNER JOIN ordenes_salida_detalle osd ON os.id_orden_salida = osd.id_orden_salida
+                    LEFT JOIN materia_prima_entrada m ON osd.id_entrada_materia_prima = m.id_entrada
+                    LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+                    WHERE EXTRACT(YEAR FROM os.fecha_salida) = @anioSalida
+                      AND os.activo = true
+                      AND os.eliminado_por IS NULL
+
+                    UNION ALL
+
+                    SELECT
+                        'Salida a Merma' AS tipo,
+                        COALESCE(sm.tiempo_planta_dias, 0) || ' días' AS tiempo_anaquel,
+                        sm.lote,
+                        sm.fecha_salida AS fecha_movimiento,
+                        p.nombre AS productor,
+                        NULL AS logo,
+                        NULL AS entrada_inicial,
+                        0 AS grande,
+                        0 AS mixta,
+                        0 AS chica,
+                        0 AS canica,
+                        sm.cantidad_cajones AS merma,
+                        COALESCE(sm.semaforo_entrada, 'N/A') AS semaforo,
+                        sm.disposicion AS descripcion,
+                        'MERMA' AS uso,
+                        COALESCE(sm.costo_entrada, 0) AS costo,
+                        sm.id_salida_merma AS id_referencia
+                    FROM salidas_merma sm
+                    LEFT JOIN materia_prima_entrada m ON sm.id_entrada_materia_prima = m.id_entrada
+                    LEFT JOIN cat_productores p ON m.id_productor = p.id_productor
+                    WHERE EXTRACT(YEAR FROM sm.fecha_salida) = @anioMerma
+                      AND sm.activo = true
+
+                    ORDER BY fecha_movimiento DESC, tipo ASC"
             };
 
             // ------------------------------------------------------------
@@ -369,6 +437,26 @@ namespace Almacen
                     {
                         Value = anio
                     });
+
+                    // Reporte Resumen General (Industrial): su consulta UNION ALL
+                    // tiene un bloque por tipo de movimiento con su propio
+                    // parámetro de año. Se agregan solo si la consulta los usa
+                    // (el resto de los reportes no se ve afectado).
+                    if (reporteSeleccionado.Query.Contains("@anioSalida"))
+                    {
+                        parametros.Add(new NpgsqlParameter("@anioSalida", NpgsqlTypes.NpgsqlDbType.Integer)
+                        {
+                            Value = anio
+                        });
+                    }
+
+                    if (reporteSeleccionado.Query.Contains("@anioMerma"))
+                    {
+                        parametros.Add(new NpgsqlParameter("@anioMerma", NpgsqlTypes.NpgsqlDbType.Integer)
+                        {
+                            Value = anio
+                        });
+                    }
                 }
 
                 dtReporteActual = dbHelper.ExecuteSelectQuery(
@@ -629,7 +717,13 @@ namespace Almacen
                 if (dtMerma != null && dtMerma.Rows.Count > 0)
                     lblValorMermaRpt.Text = dtMerma.Rows[0]["total_merma"].ToString();
 
-                // Total
+                // Total: suma SOLO los tamaños del inventario actual
+                // (GRANDE + MIXTA + CHICA + CANICA), igual que en
+                // ReporteResumenFormNuevo.CargarReporte().
+                // La MERMA se muestra arriba solo como dato informativo:
+                // esos cajones ya salieron del inventario (el restante de
+                // v_resumen_entradas_completo ya los descuenta), así que
+                // sumarla inflaba el total (1,116 en vez de 1,104).
                 int total = 0;
                 if (dtTam != null && dtTam.Rows.Count > 0)
                 {
@@ -638,8 +732,6 @@ namespace Almacen
                     total += Convert.ToInt32(dtTam.Rows[0]["chica"]);
                     total += Convert.ToInt32(dtTam.Rows[0]["canica"]);
                 }
-                if (dtMerma != null && dtMerma.Rows.Count > 0)
-                    total += Convert.ToInt32(dtMerma.Rows[0]["total_merma"]);
 
                 lblValorTotalRpt.Text = total.ToString("N0");
             }

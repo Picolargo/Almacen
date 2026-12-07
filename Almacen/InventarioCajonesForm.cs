@@ -467,7 +467,6 @@ namespace Almacen
                 tipo_almacenamiento,
                 id_variedad,
                 variedad,
-                ubicacion,
                 entrada,
                 saldo_disponible,
                 tipo_cajon,
@@ -529,19 +528,18 @@ namespace Almacen
    {
         ("id_entrada", "ID", "id_entrada", 0, false),
         ("id_variedad", "ID Variedad", "id_variedad", 0, false), // ✅ NUEVO (oculto)
-        ("fecha", "Fecha", "fecha", 8, true),
-        ("folio", "Folio", "folio", 8, true),
+        ("fecha", "Fecha", "fecha", 7, true),
+        ("folio", "Folio", "folio", 6, true),
         ("productor", "Productor", "productor", 12, true),
-        ("logo", "Logo", "logo", 10, true),
-        ("variedad", "Variedad", "variedad", 10, true),          // ✅ NUEVO
-        ("tipo_almacenamiento", "Tipo", "tipo_almacenamiento", 8, false),
-        ("ubicacion", "Ubicación", "ubicacion", 10, true),       // ✅ NUEVO
+        ("logo", "Logo", "logo", 18, true),
+        ("variedad", "Variedad", "variedad", 6, true),          // ✅ NUEVO
+        ("tipo_almacenamiento", "Tipo", "tipo_almacenamiento", 7, false),
         ("entrada", "Entrada", "entrada", 6, false),
-        ("saldo_disponible", "Disponible", "saldo_disponible", 8, true),
-        ("tipo_cajon", "Tipo Cajón", "tipo_cajon", 8, false),
-        ("destino", "Destino (Salida)", "destino", 10, false),
-        ("procedencia", "Procedencia (Salida)", "procedencia", 10, false),
-        ("observaciones", "Observaciones", "observaciones", 10, true)
+        ("saldo_disponible", "Disponible", "saldo_disponible", 6, true),
+        ("tipo_cajon", "Tipo Cajón", "tipo_cajon", 7, false),
+        ("destino", "Destino (Salida)", "destino", 8, false),
+        ("procedencia", "Procedencia (Salida)", "procedencia", 8, false),
+        ("observaciones", "Observaciones", "observaciones", 18, true)
    };
 
             foreach (var col in columns)
