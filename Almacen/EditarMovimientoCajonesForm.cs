@@ -188,7 +188,11 @@ namespace Almacen
             cmbAlmacenamiento.Items.AddRange(new object[] { "CONVENCIONAL", "ATMOSFERA" });
 
             string sqlLogos = _original.TipoCarga == "VACIOS"
-                ? @"SELECT DISTINCT logo FROM public.inventario_cajones_vacios_picolargo
+                ? @"SELECT DISTINCT logo FROM (
+                        SELECT logo FROM public.inventario_cajones_vacios_picolargo
+                        UNION ALL
+                        SELECT logo FROM public.inventario_cajones_vacios_ajenos
+                    ) logos_vacios
                     WHERE logo IS NOT NULL AND BTRIM(logo) <> '' ORDER BY logo"
                 : @"SELECT DISTINCT logo FROM public.inventario_cajones
                     WHERE logo IS NOT NULL AND BTRIM(logo) <> '' ORDER BY logo";
@@ -460,7 +464,12 @@ namespace Almacen
 
         private void AjustarSaldoVacios(NpgsqlConnection cn, NpgsqlTransaction tx, string logo, int delta)
         {
-            using (var cmd = new NpgsqlCommand(@"UPDATE public.inventario_cajones_vacios_picolargo
+            // La tabla de saldos depende del logo: PICOLARGO = empresa, resto = ajeno
+            string tablaVacios = !string.IsNullOrEmpty(logo) && logo.ToUpper().Contains("PICOLARGO")
+                ? "inventario_cajones_vacios_picolargo"
+                : "inventario_cajones_vacios_ajenos";
+
+            using (var cmd = new NpgsqlCommand($@"UPDATE public.{tablaVacios}
                 SET cantidad=cantidad+@delta, actualizado_por=@usuario,
                     fecha_actualizacion=NOW()
                 WHERE logo=@logo AND cantidad+@delta>=0", cn, tx))

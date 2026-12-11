@@ -456,7 +456,10 @@ namespace Almacen
 
                 // Logos
                 string queryLogos = @"
-                    SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
+                    SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo
+                    UNION ALL
+                    SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_ajenos
+                    ORDER BY logo ASC, id_cajon_vacio ASC";
 
                 DataTable dtLogos = dbHelper.ExecuteSelectQuery(queryLogos);
                 cmbLogo.DataSource = dtLogos;
@@ -645,7 +648,10 @@ namespace Almacen
             try
             {
                 string query = @"
-                    SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
+                    SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo
+                    UNION ALL
+                    SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_ajenos
+                    ORDER BY logo ASC, id_cajon_vacio ASC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
                 cmbLogo.DataSource = dt;

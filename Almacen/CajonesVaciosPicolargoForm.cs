@@ -1,4 +1,5 @@
 ﻿using MetroFramework;
+using MetroFramework.Controls;
 using MetroFramework.Forms;
 using Npgsql;
 using OfficeOpenXml;
@@ -21,7 +22,12 @@ namespace Almacen
         private string connectionString;
         private int idUsuarioActual;
         private string nombreUsuarioActual;
-        private DataTable dtCajonesVacios;
+        private DataTable dtCajonesPicolargo;
+        private DataTable dtCajonesAjenos;
+        // Grid con la selección actual (gridCajonesVacios = PICOLARGO, gridCajonesAjenos = AJENOS)
+        private MetroGrid gridActual;
+        // Tabla del registro en edición: true = inventario_cajones_vacios_picolargo
+        private bool editandoEsPicolargo = true;
         private bool isEditMode = false;
         private int idEditando = 0;
         private ToolTip toolTip = new ToolTip();
@@ -64,6 +70,17 @@ namespace Almacen
             gridCajonesVacios.MultiSelect = false;
             gridCajonesVacios.RowHeadersVisible = false;
             gridCajonesVacios.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            gridCajonesAjenos.AutoGenerateColumns = false;
+            gridCajonesAjenos.AllowUserToAddRows = false;
+            gridCajonesAjenos.AllowUserToDeleteRows = false;
+            gridCajonesAjenos.ReadOnly = true;
+            gridCajonesAjenos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            gridCajonesAjenos.MultiSelect = false;
+            gridCajonesAjenos.RowHeadersVisible = false;
+            gridCajonesAjenos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            gridActual = gridCajonesVacios;
             nudCantidad.Value = 0;
         }
 
@@ -75,6 +92,7 @@ namespace Almacen
             toolTip.SetToolTip(btnEliminar, "Eliminar el registro seleccionado");
             toolTip.SetToolTip(btnCancelar, "Cancelar la edición");
             toolTip.SetToolTip(btnExportarExcel, "Exportar a Excel");
+            toolTip.SetToolTip(btn_movimientos, "Ver historial de movimientos de cajones vacíos");
             toolTip.SetToolTip(nudCantidad, "Cantidad de cajones vacíos disponibles");
         }
 
@@ -132,10 +150,21 @@ namespace Almacen
                            'SELECT ""ID_User"", ""Usuario"" FROM public.""Usuarios""')
                 AS t(id_user integer, usuario text)
             ),
+            stock_union AS (
+                SELECT id_cajon_vacio, logo, cantidad, fecha_actualizacion,
+                       actualizado_por, observaciones, activo, created_at, created_by,
+                       'PICOLARGO' AS tabla
+                FROM inventario_cajones_vacios_picolargo
+                UNION ALL
+                SELECT id_cajon_vacio, logo, cantidad, fecha_actualizacion,
+                       actualizado_por, observaciones, activo, created_at, created_by,
+                       'AJENOS' AS tabla
+                FROM inventario_cajones_vacios_ajenos
+            ),
             cantidad_por_logo AS (
                 SELECT UPPER(TRIM(logo)) AS logo_key,
                        COALESCE(SUM(cantidad), 0) AS cantidad_logo
-                FROM inventario_cajones_vacios_picolargo
+                FROM stock_union
                 GROUP BY UPPER(TRIM(logo))
             ),
             prestamos_por_logo AS (
@@ -161,6 +190,7 @@ namespace Almacen
                 icv.id_cajon_vacio,
                 icv.logo,
                 icv.cantidad,
+                icv.tabla,
                 CASE
                     WHEN UPPER(TRIM(icv.logo)) LIKE '%PICOLARGO%'
                         THEN COALESCE(cpl.cantidad_logo, 0)
@@ -184,7 +214,7 @@ namespace Almacen
                 ) AS creado_por_nombre,
                 TO_CHAR(icv.fecha_actualizacion, 'DD/MM/YYYY HH24:MI') AS fecha_actualizacion_str,
                 TO_CHAR(icv.created_at, 'DD/MM/YYYY HH24:MI') AS fecha_creacion_str
-            FROM inventario_cajones_vacios_picolargo icv
+            FROM stock_union icv
             LEFT JOIN cantidad_por_logo cpl
                    ON cpl.logo_key = UPPER(TRIM(icv.logo))
             LEFT JOIN prestamos_por_logo ppl
@@ -193,28 +223,40 @@ namespace Almacen
                    ON ipl.logo_key = UPPER(TRIM(icv.logo))
             ORDER BY icv.logo";
 
-                dtCajonesVacios = dbHelper.ExecuteSelectQuery(query);
+                // Misma query base, separada por tabla de origen:
+                // grid superior = PICOLARGO, grid inferior = AJENOS
+                string queryPicolargo = query.Replace("ORDER BY icv.logo",
+                    "WHERE icv.tabla = 'PICOLARGO' ORDER BY icv.logo");
+                string queryAjenos = query.Replace("ORDER BY icv.logo",
+                    "WHERE icv.tabla = 'AJENOS' ORDER BY icv.logo");
 
-                if (dtCajonesVacios != null && dtCajonesVacios.Rows.Count > 0)
-                {
-                    gridCajonesVacios.DataSource = dtCajonesVacios;
-                    ConfigurarColumnasGrid();
-                    OcultarColumnaSiExiste("id_cajon_vacio");
-                    lblTotalRegistros.Text = $"Total: {dtCajonesVacios.Rows.Count} registros";
-                }
-                else
-                {
-                    gridCajonesVacios.DataSource = null;
-                    lblTotalRegistros.Text = "Total: 0 registros";
-                }
+                dtCajonesPicolargo = dbHelper.ExecuteSelectQuery(queryPicolargo);
+                dtCajonesAjenos = dbHelper.ExecuteSelectQuery(queryAjenos);
+
+                int totalPicolargo = dtCajonesPicolargo?.Rows.Count ?? 0;
+                int totalAjenos = dtCajonesAjenos?.Rows.Count ?? 0;
+
+                gridCajonesVacios.DataSource = dtCajonesPicolargo;
+                gridCajonesAjenos.DataSource = dtCajonesAjenos;
+                gridActual = EsTabPicolargoSeleccionado() ? gridCajonesVacios : gridCajonesAjenos;
+
+                ConfigurarColumnasGrid(gridCajonesVacios);
+                ConfigurarColumnasGrid(gridCajonesAjenos);
+                OcultarColumnaSiExiste(gridCajonesVacios, "id_cajon_vacio");
+                OcultarColumnaSiExiste(gridCajonesVacios, "tabla");
+                OcultarColumnaSiExiste(gridCajonesAjenos, "id_cajon_vacio");
+                OcultarColumnaSiExiste(gridCajonesAjenos, "tabla");
+
+                lblTotalRegistros.Text =
+                    $"Total: {totalPicolargo + totalAjenos} registros ({totalPicolargo} Picolargo • {totalAjenos} Ajenos)";
             }
             catch (Exception ex)
             {
                 if (ex.Message.Contains("no existe la relación") || ex.Message.Contains("42P01"))
                 {
                     MetroMessageBox.Show(this,
-                        "❌ La tabla 'inventario_cajones_vacios_picolargo' no existe.\n\n" +
-                        "Debe ejecutar el script SQL de creación de la tabla.\n\n" +
+                        "❌ Falta una tabla de cajones vacíos (picolargo/ajenos).\n\n" +
+                        "Debe ejecutar el script ScriptsBD\\inventario_cajones_vacios_ajenos.sql en la BD Almacen.\n\n" +
                         "Contacte al administrador del sistema.",
                         "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
@@ -253,21 +295,22 @@ namespace Almacen
             return dict;
         }
 
-        private void OcultarColumnaSiExiste(string columna)
+        private void OcultarColumnaSiExiste(MetroGrid grid, string columna)
         {
-            if (gridCajonesVacios.Columns.Contains(columna))
+            if (grid.Columns.Contains(columna))
             {
-                gridCajonesVacios.Columns[columna].Visible = false;
+                grid.Columns[columna].Visible = false;
             }
         }
 
-        private void ConfigurarColumnasGrid()
+        private void ConfigurarColumnasGrid(MetroGrid grid)
         {
-            gridCajonesVacios.Columns.Clear();
+            grid.Columns.Clear();
 
             var columns = new (string name, string header, string property, int fillWeight, bool visible)[]
             {
         ("id_cajon_vacio", "ID", "id_cajon_vacio", 20, false),
+        ("tabla", "Tabla", "tabla", 0, false),
         ("logo", "Logo", "logo", 20, true),
         ("cantidad", "Cantidad", "cantidad", 12, true),
         ("total_cajones", "Total de Cajones", "total_cajones", 14, true),
@@ -283,7 +326,7 @@ namespace Almacen
             {
                 if (!col.visible)
                 {
-                    gridCajonesVacios.Columns.Add(new DataGridViewTextBoxColumn
+                    grid.Columns.Add(new DataGridViewTextBoxColumn
                     {
                         Name = col.name,
                         HeaderText = col.header,
@@ -313,13 +356,57 @@ namespace Almacen
                         column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                     }
 
-                    gridCajonesVacios.Columns.Add(column);
+                    grid.Columns.Add(column);
                 }
             }
 
             // ✅ ESTABLECER ALTURA DEL HEADER
-            gridCajonesVacios.ColumnHeadersHeight = 45; // Altura en píxeles
-            gridCajonesVacios.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+            grid.ColumnHeadersHeight = 45; // Altura en píxeles
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+        }
+
+        // ================================================================
+        // ¿El logo ya está en uso? (tiene entradas/salidas en otras tablas)
+        // Si lo está, no se puede cambiar el nombre en edición.
+        // ================================================================
+        private bool LogoEstaEnUso(string logo, int idCajonVacio, out int totalMovimientos)
+        {
+            totalMovimientos = 0;
+
+            if (string.IsNullOrWhiteSpace(logo))
+                return false;
+
+            string query = @"
+                SELECT
+                    (SELECT COUNT(*) FROM inventario_cajones
+                      WHERE UPPER(TRIM(logo)) = UPPER(TRIM(@logo)))
+                  + (SELECT COUNT(*) FROM prestamos_cajones_picolargo
+                      WHERE UPPER(TRIM(logo)) = UPPER(TRIM(@logo)))
+                  + (SELECT COUNT(*) FROM retornos_ventas_picolargo
+                      WHERE UPPER(TRIM(logo)) = UPPER(TRIM(@logo)))
+                  + (SELECT COUNT(*) FROM ordenes_salida_detalle
+                      WHERE UPPER(TRIM(logo)) = UPPER(TRIM(@logo)))
+                  + (SELECT COUNT(*) FROM materia_prima_entrada
+                      WHERE eliminado_por IS NULL
+                        AND UPPER(TRIM(logo)) = UPPER(TRIM(@logo)))
+                  + (SELECT COUNT(*) FROM entradas_vacios_picolargo_detalle
+                      WHERE UPPER(TRIM(logo)) = UPPER(TRIM(@logo))
+                         OR id_cajon_vacio = @id)
+                  + (SELECT COUNT(*) FROM salidas_vacios_industrial
+                      WHERE UPPER(TRIM(logo)) = UPPER(TRIM(@logo)))
+                    AS total_usos";
+
+            DataTable dt = dbHelper.ExecuteSelectQuery(query, new NpgsqlParameter[]
+            {
+                new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo.Trim() },
+                new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idCajonVacio }
+            });
+
+            if (dt == null || dt.Rows.Count == 0 || dt.Rows[0]["total_usos"] == DBNull.Value)
+                return false;
+
+            totalMovimientos = Convert.ToInt32(dt.Rows[0]["total_usos"]);
+            return totalMovimientos > 0;
         }
 
         // ================================================================
@@ -340,9 +427,93 @@ namespace Almacen
 
                 if (isEditMode && idEditando > 0)
                 {
-                    // UPDATE
-                    string query = @"
-                        UPDATE inventario_cajones_vacios_picolargo
+                    // Tabla según el grid del que viene el registro en edición
+                    string tablaStock = editandoEsPicolargo
+                        ? "inventario_cajones_vacios_picolargo"
+                        : "inventario_cajones_vacios_ajenos";
+
+                    // ============================================================
+                    // Estado actual EN BD (no fiarse solo de lo cargado en pantalla)
+                    // ============================================================
+                    DataTable dtActual = dbHelper.ExecuteSelectQuery($@"
+                        SELECT logo, cantidad
+                        FROM {tablaStock}
+                        WHERE id_cajon_vacio = @id",
+                        new NpgsqlParameter[]
+                        {
+                            new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEditando }
+                        });
+
+                    if (dtActual == null || dtActual.Rows.Count == 0)
+                    {
+                        MetroMessageBox.Show(this,
+                            "El registro ya no existe en la base de datos. Se recargará la lista.",
+                            "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        CargarDatos();
+                        LimpiarCampos();
+                        HabilitarCampos(false);
+                        return;
+                    }
+
+                    string logoActual = dtActual.Rows[0]["logo"]?.ToString() ?? "";
+                    int cantidadActual = Convert.ToInt32(dtActual.Rows[0]["cantidad"]);
+                    bool logoCambio = !string.Equals(logo.Trim(), logoActual.Trim(), StringComparison.OrdinalIgnoreCase);
+                    int diferencia = cantidad - cantidadActual;
+
+                    // ============================================================
+                    // Si el logo ya está en uso (tiene entradas/salidas en otras
+                    // tablas), NO se puede cambiar el nombre.
+                    // ============================================================
+                    if (logoCambio && LogoEstaEnUso(logoActual, idEditando, out int totalUsos))
+                    {
+                        MetroMessageBox.Show(this,
+                            $"❌ No se puede cambiar el nombre del logo '{logoActual}' porque ya está en uso.\n\n" +
+                            $"Tiene {totalUsos} registro(s) de entradas/salidas en otras tablas (inventario_cajones, préstamos, materia prima, órdenes de salida, etc.).\n\n" +
+                            "Restaure el nombre original o cancele la edición.",
+                            "Logo en uso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        nudCantidad.Focus();
+                        return;
+                    }
+
+                    // ============================================================
+                    // Si cambió la cantidad, pedir el motivo y registrar el
+                    // movimiento en movimientos_cajones_vacios_picolargo.
+                    // ============================================================
+                    string motivo = null;
+                    string tipoMovimientoHist = null;
+
+                    if (diferencia != 0)
+                    {
+                        string mensaje = diferencia > 0
+                            ? $"Se detectó que se AGREGARON {diferencia} cajones al logo '{logoActual}'.\n\nCantidad anterior: {cantidadActual}\nCantidad nueva: {cantidad}\n\nDescriba la razón:"
+                            : $"Se detectó que se RESTARON {-diferencia} cajones al logo '{logoActual}'.\n\nCantidad anterior: {cantidadActual}\nCantidad nueva: {cantidad}\n\nDescriba la razón por la que se restan de los cajones disponibles (y por ende del total):";
+                        string ejemplo = diferencia > 0
+                            ? "Ej.: Se compraron más cajones"
+                            : "Ej.: Se desechó un cajón porque ya no tenía reparación";
+
+                        using (var frmMotivo = new FrmMotivoMovimiento(mensaje, ejemplo))
+                        {
+                            if (frmMotivo.ShowDialog(this) != DialogResult.OK)
+                                return; // Canceló: no se guarda nada
+
+                            motivo = frmMotivo.Motivo;
+                        }
+
+                        tipoMovimientoHist = diferencia > 0 ? "AJUSTE_AGREGADO" : "AJUSTE_RESTADO";
+                    }
+                    else if (logoCambio)
+                    {
+                        tipoMovimientoHist = "RENOMBRE";
+                        motivo = "Renombre de logo sin uso previo";
+                    }
+
+                    // ============================================================
+                    // UPDATE (+ INSERT en historial si aplica) en una transacción
+                    // ============================================================
+                    var commands = new List<(string, NpgsqlParameter[])>();
+
+                    string query = $@"
+                        UPDATE {tablaStock}
                         SET logo = @logo,
                             cantidad = @cantidad,
                             observaciones = @observaciones,
@@ -361,9 +532,46 @@ namespace Almacen
                         new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEditando }
                     };
 
-                    int filasAfectadas = dbHelper.ExecuteNonQuery(query, parameters);
+                    commands.Add((query, parameters));
 
-                    if (filasAfectadas > 0)
+                    if (tipoMovimientoHist != null)
+                    {
+                        string qHistorial = @"
+                            INSERT INTO movimientos_cajones_vacios_picolargo (
+                                id_cajon_vacio, logo, logo_anterior,
+                                cantidad_anterior, cantidad_nueva, diferencia,
+                                tipo_movimiento, motivo, id_usuario, nombre_usuario, tabla
+                            ) VALUES (
+                                @id_cajon_vacio, @logo, @logo_anterior,
+                                @cantidad_anterior, @cantidad_nueva, @diferencia,
+                                @tipo_movimiento, @motivo, @id_usuario, @nombre_usuario, @tabla
+                            )";
+
+                        NpgsqlParameter[] histParams = new NpgsqlParameter[]
+                        {
+                            new NpgsqlParameter("@id_cajon_vacio", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEditando },
+                            new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo },
+                            new NpgsqlParameter("@logo_anterior", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logoCambio ? (object)logoActual : DBNull.Value },
+                            new NpgsqlParameter("@cantidad_anterior", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidadActual },
+                            new NpgsqlParameter("@cantidad_nueva", NpgsqlTypes.NpgsqlDbType.Integer) { Value = cantidad },
+                            new NpgsqlParameter("@diferencia", NpgsqlTypes.NpgsqlDbType.Integer) { Value = diferencia },
+                            new NpgsqlParameter("@tipo_movimiento", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = tipoMovimientoHist },
+                            new NpgsqlParameter("@motivo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = motivo },
+                            new NpgsqlParameter("@id_usuario", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idUsuarioActual },
+                            new NpgsqlParameter("@nombre_usuario", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = nombreUsuarioActual ?? "" },
+                            new NpgsqlParameter("@tabla", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = editandoEsPicolargo ? "PICOLARGO" : "AJENOS" }
+                        };
+
+                        commands.Add((qHistorial, histParams));
+                    }
+
+                    if (!dbHelper.ExecuteInTransaction(commands, out string errorTx))
+                    {
+                        MetroMessageBox.Show(this,
+                            $"No se pudo actualizar el registro.\n\n{errorTx}",
+                            "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    else
                     {
                         MetroMessageBox.Show(this, "✅ Registro actualizado correctamente.", "Éxito",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -371,17 +579,17 @@ namespace Almacen
                         LimpiarCampos();
                         HabilitarCampos(false);
                     }
-                    else
-                    {
-                        MetroMessageBox.Show(this, "No se pudo actualizar el registro.", "Error",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
                 }
                 else
                 {
-                    // INSERT
-                    string query = @"
-                        INSERT INTO inventario_cajones_vacios_picolargo (
+                    // INSERT: la tabla destino la define el TAB seleccionado
+                    // (editandoEsPicolargo se fija desde el tab en LimpiarCampos/btnNuevo)
+                    string tablaNueva = editandoEsPicolargo
+                        ? "inventario_cajones_vacios_picolargo"
+                        : "inventario_cajones_vacios_ajenos";
+
+                    string query = $@"
+                        INSERT INTO {tablaNueva} (
                             logo, cantidad, observaciones, activo, created_by
                         ) VALUES (
                             @logo, @cantidad, @observaciones, @activo, @created_by
@@ -451,7 +659,10 @@ namespace Almacen
                 if (confirm != DialogResult.Yes)
                     return;
 
-                string query = "DELETE FROM inventario_cajones_vacios_picolargo WHERE id_cajon_vacio = @id";
+                string tablaEliminar = editandoEsPicolargo
+                    ? "inventario_cajones_vacios_picolargo"
+                    : "inventario_cajones_vacios_ajenos";
+                string query = $"DELETE FROM {tablaEliminar} WHERE id_cajon_vacio = @id";
                 NpgsqlParameter[] parameters = new NpgsqlParameter[]
                 {
                     new NpgsqlParameter("@id", NpgsqlTypes.NpgsqlDbType.Integer) { Value = idEditando }
@@ -488,16 +699,21 @@ namespace Almacen
         {
             try
             {
-                if (gridCajonesVacios.SelectedRows.Count == 0)
+                MetroGrid gridSel = gridActual ?? gridCajonesVacios;
+                if (gridSel.SelectedRows.Count == 0)
                     return;
 
-                DataGridViewRow row = gridCajonesVacios.SelectedRows[0];
+                DataGridViewRow row = gridSel.SelectedRows[0];
                 if (row.DataBoundItem == null)
                     return;
 
                 DataRowView drv = (DataRowView)row.DataBoundItem;
 
                 idEditando = Convert.ToInt32(drv["id_cajon_vacio"]);
+                editandoEsPicolargo = drv.Row.Table.Columns.Contains("tabla")
+                    ? (drv["tabla"]?.ToString() ?? "PICOLARGO") == "PICOLARGO"
+                    : !ReferenceEquals(gridSel, gridCajonesAjenos);
+                ActualizarEtiquetaTabla(editandoEsPicolargo);
                 txtLogo.Text = drv["logo"].ToString();
                 nudCantidad.Value = Convert.ToInt32(drv["cantidad"]);
                 txtObservaciones.Text = drv["observaciones"]?.ToString() ?? "";
@@ -505,6 +721,31 @@ namespace Almacen
 
                 isEditMode = true;
                 HabilitarCampos(true);
+
+                // Si el logo ya está en uso (entradas/salidas en otras tablas)
+                // no se puede cambiar el nombre: se bloquea txtLogo.
+                bool logoEnUso = false;
+                try
+                {
+                    logoEnUso = LogoEstaEnUso(txtLogo.Text.Trim(), idEditando, out _);
+                }
+                catch (Exception exUso)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error al verificar uso de logo: {exUso.Message}");
+                }
+
+                if (logoEnUso)
+                {
+                    txtLogo.Enabled = false;
+                    toolTip.SetToolTip(txtLogo,
+                        "Este logo ya está en uso (tiene entradas/salidas registradas); no se puede cambiar el nombre.");
+                }
+                else
+                {
+                    txtLogo.Enabled = true;
+                    toolTip.SetToolTip(txtLogo, null);
+                }
+
                 btnGuardar.Text = "💾 Actualizar";
                 btnNuevo.Text = "📋 Nuevo";
                 btnEliminar.Enabled = true;
@@ -559,6 +800,59 @@ namespace Almacen
             btnEliminar.Enabled = false;
 
             gridCajonesVacios.ClearSelection();
+            gridCajonesAjenos.ClearSelection();
+
+            // CRUD según el tab seleccionado (PICOLARGO por defecto)
+            bool esPicoTab = EsTabPicolargoSeleccionado();
+            gridActual = esPicoTab ? gridCajonesVacios : gridCajonesAjenos;
+            editandoEsPicolargo = esPicoTab;
+            ActualizarEtiquetaTabla(esPicoTab);
+        }
+
+        // ================================================================
+        // TABLA ACTUAL (tab seleccionado / registro en edición)
+        // ================================================================
+
+        private bool EsTabPicolargoSeleccionado()
+        {
+            return tabTablas == null || tabTablas.SelectedTab == tabPagePicolargo;
+        }
+
+        private void ActualizarEtiquetaTabla(bool esPicolargo)
+        {
+            if (lblTablaActual == null)
+                return;
+
+            if (esPicolargo)
+            {
+                lblTablaActual.Text = "📦 ESTÁ EN LA TABLA DE CAJONES PICOLARGO (Empresa)";
+                lblTablaActual.BackColor = Color.FromArgb(52, 152, 219);
+            }
+            else
+            {
+                lblTablaActual.Text = "📦 ESTÁ EN CAJONES AJENOS (Productores)";
+                lblTablaActual.BackColor = Color.FromArgb(243, 119, 53);
+            }
+
+            lblTablaActual.ForeColor = Color.White;
+        }
+
+        private void tabTablas_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            bool esPico = EsTabPicolargoSeleccionado();
+            gridActual = esPico ? gridCajonesVacios : gridCajonesAjenos;
+
+            if (isEditMode)
+            {
+                // Hay un registro cargado: el label indica su tabla de origen
+                ActualizarEtiquetaTabla(editandoEsPicolargo);
+            }
+            else
+            {
+                // Sin edición: el CRUD (alta) va a la tabla del tab seleccionado
+                editandoEsPicolargo = esPico;
+                ActualizarEtiquetaTabla(esPico);
+            }
         }
 
         private void HabilitarCampos(bool enabled)
@@ -585,13 +879,25 @@ namespace Almacen
                 return;
             }
 
-            if (dtCajonesVacios != null)
+            int totalFiltrado = 0;
+
+            if (dtCajonesPicolargo != null)
             {
-                DataView dv = dtCajonesVacios.DefaultView;
+                DataView dv = dtCajonesPicolargo.DefaultView;
                 dv.RowFilter = $"logo LIKE '%{filtro}%' OR observaciones LIKE '%{filtro}%'";
                 gridCajonesVacios.DataSource = dv;
-                lblTotalRegistros.Text = $"Total: {dv.Count} registros (filtrado)";
+                totalFiltrado += dv.Count;
             }
+
+            if (dtCajonesAjenos != null)
+            {
+                DataView dv = dtCajonesAjenos.DefaultView;
+                dv.RowFilter = $"logo LIKE '%{filtro}%' OR observaciones LIKE '%{filtro}%'";
+                gridCajonesAjenos.DataSource = dv;
+                totalFiltrado += dv.Count;
+            }
+
+            lblTotalRegistros.Text = $"Total: {totalFiltrado} registros (filtrado)";
         }
 
         // ================================================================
@@ -600,7 +906,10 @@ namespace Almacen
 
         private void ExportarExcel()
         {
-            if (gridCajonesVacios.Rows.Count == 0)
+            // Exporta el grid seleccionado (PICOLARGO o AJENOS)
+            MetroGrid gridExportar = gridActual ?? gridCajonesVacios;
+
+            if (gridExportar.Rows.Count == 0)
             {
                 MetroMessageBox.Show(this, "No hay datos para exportar.",
                     "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -623,7 +932,9 @@ namespace Almacen
                         var worksheet = package.Workbook.Worksheets.Add("Cajones Vacíos");
 
                         // Título
-                        worksheet.Cells["A1"].Value = "📦 CAJONES VACÍOS - PICOLARGO";
+                        worksheet.Cells["A1"].Value = ReferenceEquals(gridExportar, gridCajonesAjenos)
+                            ? "📦 CAJONES VACÍOS AJENOS (Productores)"
+                            : "📦 CAJONES VACÍOS - PICOLARGO (Empresa)";
                         worksheet.Cells["A1:G1"].Merge = true;
                         worksheet.Cells["A1"].Style.Font.Size = 16;
                         worksheet.Cells["A1"].Style.Font.Bold = true;
@@ -649,7 +960,8 @@ namespace Almacen
 
                         // Datos
                         int rowData = rowHeader + 1;
-                        DataTable dt = (DataTable)gridCajonesVacios.DataSource;
+                        object dsExportar = gridExportar.DataSource;
+                        DataTable dt = dsExportar as DataTable ?? (dsExportar as DataView)?.ToTable();
 
                         if (dt != null)
                         {
@@ -709,10 +1021,14 @@ namespace Almacen
 
         private void btnEditar_Click(object sender, EventArgs e)
         {
-            if (gridCajonesVacios.SelectedRows.Count > 0)
+            if ((gridActual ?? gridCajonesVacios).SelectedRows.Count > 0)
             {
                 CargarRegistroEnCampos();
-                txtLogo.Focus();
+                // Si el logo está en uso, txtLogo queda deshabilitado: enfocar cantidad
+                if (txtLogo.Enabled)
+                    txtLogo.Focus();
+                else
+                    nudCantidad.Focus();
             }
             else
             {
@@ -742,21 +1058,41 @@ namespace Almacen
         // EVENTOS DE GRID
         // ================================================================
 
+        private void SeleccionarRegistroDesdeGrid(MetroGrid grid, int rowIndex)
+        {
+            if (rowIndex < 0)
+                return;
+
+            gridActual = grid;
+            grid.Rows[rowIndex].Selected = true;
+            btnEditar.Enabled = true;
+            btnEliminar.Enabled = true;
+        }
+
         private void gridCajonesVacios_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0)
-            {
-                gridCajonesVacios.Rows[e.RowIndex].Selected = true;
-                btnEditar.Enabled = true;
-                btnEliminar.Enabled = true;
-            }
+            SeleccionarRegistroDesdeGrid(gridCajonesVacios, e.RowIndex);
         }
 
         private void gridCajonesVacios_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0)
             {
-                gridCajonesVacios.Rows[e.RowIndex].Selected = true;
+                SeleccionarRegistroDesdeGrid(gridCajonesVacios, e.RowIndex);
+                CargarRegistroEnCampos();
+            }
+        }
+
+        private void gridCajonesAjenos_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            SeleccionarRegistroDesdeGrid(gridCajonesAjenos, e.RowIndex);
+        }
+
+        private void gridCajonesAjenos_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                SeleccionarRegistroDesdeGrid(gridCajonesAjenos, e.RowIndex);
                 CargarRegistroEnCampos();
             }
         }
@@ -775,7 +1111,14 @@ namespace Almacen
 
         private void btn_movimientos_Click(object sender, EventArgs e)
         {
+            using (var frm = new HistorialMovimientosCajonesVaciosForm(
+                idUsuarioActual, nombreUsuarioActual, connectionString))
+            {
+                frm.ShowDialog(this);
+            }
 
+            // Refrescar por si hubo ajustes mientras se consultaba el historial
+            CargarDatos();
         }
     }
 }

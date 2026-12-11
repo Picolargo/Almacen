@@ -73,7 +73,11 @@ namespace Almacen
         private void CargarMultiColumnCombos()
         {
             // Cargar ambos MultiColumnComboBox con los mismos datos
-            string query = @"SELECT id_cajon_vacio, logo, cantidad FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
+            string query = @"
+                SELECT id_cajon_vacio, logo, cantidad FROM public.inventario_cajones_vacios_picolargo
+                UNION ALL
+                SELECT id_cajon_vacio, logo, cantidad FROM public.inventario_cajones_vacios_ajenos
+                ORDER BY logo ASC, id_cajon_vacio ASC";
             string[] columnas = { "id_cajon_vacio", "logo", "cantidad" };
             string[] headers = { "ID", "Logo", "Cantidad" };
             bool[] visibilidad = { false, true, true };
@@ -92,7 +96,11 @@ namespace Almacen
 
             DatabaseHelper dbHelper2 = new DatabaseHelper(connectionString);
 
-            string query2 = @"SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
+            string query2 = @"
+                SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo
+                UNION ALL
+                SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_ajenos
+                ORDER BY logo ASC, id_cajon_vacio ASC";
             dbHelper2.LoadDataIntoComboBox(query2, CbLogoEntrada, "logo", "id_cajon_vacio");
 
             CbLogoEntrada.SelectedIndex = -1;
@@ -721,6 +729,16 @@ namespace Almacen
             return logo.ToUpper().Contains("PICOLARGO");
         }
 
+        // Tabla física de saldos de vacíos según el logo:
+        // PICOLARGO = empresa (inventario_cajones_vacios_picolargo),
+        // cualquier otro logo = ajeno del productor (inventario_cajones_vacios_ajenos).
+        private string TablaVaciosSegunLogo(string logo)
+        {
+            return EsPrestamo(logo)
+                ? "inventario_cajones_vacios_picolargo"
+                : "inventario_cajones_vacios_ajenos";
+        }
+
         // ================================================================
         // REGISTRAR ENTRADA (MODIFICADO - SOPORTA VACIOS Y LLENOS)
         // ================================================================
@@ -769,7 +787,8 @@ namespace Almacen
                 // ================================================================
                 if (tipoEntrada == "VACIOS")
                 {
-                    string queryCheck = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
+                    string tablaVacios = TablaVaciosSegunLogo(logo);
+                    string queryCheck = $@"SELECT cantidad FROM {tablaVacios} WHERE logo = @logo";
                     NpgsqlParameter[] checkParams = new NpgsqlParameter[]
                     {
                 new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
@@ -782,7 +801,7 @@ namespace Almacen
                         int cantidadActual = Convert.ToInt32(dtCheck.Rows[0]["cantidad"]);
                         int nuevaCantidad = cantidadActual + cantidad;
 
-                        string queryUpdate = @"UPDATE inventario_cajones_vacios_picolargo 
+                        string queryUpdate = $@"UPDATE {tablaVacios} 
                                       SET cantidad = @cantidad, 
                                           fecha_actualizacion = NOW(), 
                                           actualizado_por = @usuario
@@ -799,7 +818,7 @@ namespace Almacen
                     }
                     else
                     {
-                        string queryInsert = @"INSERT INTO inventario_cajones_vacios_picolargo 
+                        string queryInsert = $@"INSERT INTO {tablaVacios} 
                                       (logo, cantidad, created_at, created_by, activo)
                                       VALUES (@logo, @cantidad, NOW(), @usuario, true)";
 
@@ -976,7 +995,8 @@ namespace Almacen
                     // ================================================================
                     int nuevaCantidad = cantidadDisponible - cantidadSalida;
 
-                    string queryUpdate = @"UPDATE inventario_cajones_vacios_picolargo 
+                    string tablaVaciosSalida = TablaVaciosSegunLogo(logoSeleccionado);
+                    string queryUpdate = $@"UPDATE {tablaVaciosSalida} 
                           SET cantidad = @cantidad, 
                               fecha_actualizacion = NOW(), 
                               actualizado_por = @usuario,
@@ -1940,10 +1960,11 @@ namespace Almacen
                         return;
                     }
 
-                    // ✅ PASO 1: Si la entrada es de VACIOS, actualizar inventario_cajones_vacios_picolargo
+                    // ✅ PASO 1: Si la entrada es de VACIOS, actualizar su tabla de saldos (picolargo/ajenos según logo)
                     if (tipoCarga == "VACIOS" && !string.IsNullOrEmpty(logo))
                     {
-                        string queryCheckLogo = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
+                        string tablaVaciosEliminar = TablaVaciosSegunLogo(logo);
+                        string queryCheckLogo = $@"SELECT cantidad FROM {tablaVaciosEliminar} WHERE logo = @logo";
                         NpgsqlParameter[] checkLogoParams = new NpgsqlParameter[]
                         {
                     new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
@@ -1957,7 +1978,7 @@ namespace Almacen
                             int nuevaCantidad = cantidadActual - cantidad;
                             if (nuevaCantidad < 0) nuevaCantidad = 0;
 
-                            string queryUpdateLogo = @"UPDATE inventario_cajones_vacios_picolargo 
+                            string queryUpdateLogo = $@"UPDATE {tablaVaciosEliminar} 
                                       SET cantidad = @cantidad, 
                                           fecha_actualizacion = NOW(), 
                                           actualizado_por = @usuario
