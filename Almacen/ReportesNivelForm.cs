@@ -63,6 +63,7 @@ namespace Almacen
         // ================================================================
         private void ConfigurarFormulario()
         {
+            this.Style = MetroFramework.MetroColorStyle.Blue;
             this.Text = "📊 Reportes del Sistema";
             this.StartPosition = FormStartPosition.CenterScreen;
             this.WindowState = FormWindowState.Maximized;

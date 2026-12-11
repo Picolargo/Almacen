@@ -467,6 +467,7 @@ namespace Almacen
                 tipo_almacenamiento,
                 id_variedad,
                 variedad,
+                ubicacion,
                 entrada,
                 saldo_disponible,
                 tipo_cajon,
@@ -533,6 +534,7 @@ namespace Almacen
         ("productor", "Productor", "productor", 12, true),
         ("logo", "Logo", "logo", 18, true),
         ("variedad", "Variedad", "variedad", 6, true),          // ✅ NUEVO
+        ("ubicacion", "Ubicación", "ubicacion", 10, false),
         ("tipo_almacenamiento", "Tipo", "tipo_almacenamiento", 7, false),
         ("entrada", "Entrada", "entrada", 6, false),
         ("saldo_disponible", "Disponible", "saldo_disponible", 6, true),

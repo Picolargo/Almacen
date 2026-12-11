@@ -423,17 +423,29 @@ namespace Almacen
 
                 // ✅ PASO 2: Consultar los saldos ya calculados
                 //    Sumamos por productor (porque puede haber varios logos)
+                //    ⚠️ La lista de productores sale de los DISTINCT de
+                //    inventario_cajones (la misma tabla que llena
+                //    gridMovimientos en InventarioCajonesForm), NO de
+                //    inventario_saldos ni filtrada por p.activo: así aparece
+                //    TODO productor con movimientos, aunque su saldo neto
+                //    sea 0 en ambas columnas (ej. GONZALO RIVAS 150-150,
+                //    JOEL ANTILLON -30+30, LUCIA MARQUEZ 15+13-28) y aunque
+                //    este desactivado en el catalogo o aun no tenga fila en
+                //    inventario_saldos. Antes lo ocultaban el HAVING por
+                //    productor de esta query y el HAVING por (productor,logo)
+                //    de recalcular_inventario_saldos().
                 string query = @"
-            SELECT 
-                p.nombre AS productor,
-                SUM(s.cajones_prestados)::integer AS cajones_picolargo,
-                SUM(s.cajones_adeudo)::integer AS cajones_ajenos
-            FROM inventario_saldos s
-            INNER JOIN cat_productores p ON s.id_productor = p.id_productor
-            WHERE p.activo = true
-            GROUP BY p.id_productor, p.nombre
-            HAVING SUM(s.cajones_prestados) <> 0 OR SUM(s.cajones_adeudo) <> 0
-            ORDER BY p.nombre";
+            SELECT
+                COALESCE(NULLIF(TRIM(p.nombre), ''), 'SIN NOMBRE (id ' || mov.id_productor || ')') AS productor,
+                COALESCE(SUM(s.cajones_prestados), 0)::integer AS cajones_picolargo,
+                COALESCE(SUM(s.cajones_adeudo), 0)::integer AS cajones_ajenos
+            FROM (SELECT DISTINCT id_productor
+                  FROM inventario_cajones
+                  WHERE id_productor IS NOT NULL) mov
+            LEFT JOIN cat_productores p ON p.id_productor = mov.id_productor
+            LEFT JOIN inventario_saldos s ON s.id_productor = mov.id_productor
+            GROUP BY mov.id_productor, p.nombre
+            ORDER BY productor";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
@@ -529,42 +541,24 @@ namespace Almacen
             Grid_resumen_cajones.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
         }
 
-        // ===== CARGAR ENTRADAS MATERIA PRIMA (AGRUPADO POR PRODUCTOR + LOTE + RECOMENDACIÓN) =====
+        // ===== CARGAR ENTRADAS MATERIA PRIMA =====
         public void CargarEntradas_MP()
         {
             try
             {
-                // ✅ Agrupamos por productor + lote + recomendación de uso.
-                //    - Cajones   = SUM(restante)        → total del grupo
-                //    - Semáforo  = STRING_AGG DISTINCT  → todos los semáforos del grupo
-                //    - Tamaño    = STRING_AGG DISTINCT  → todos los tamaños del grupo
-                //    - Fecha     = MIN(fecha_entrada)   → primera entrada del grupo
-                //    - Tamaño se trae de materia_prima_entrada vía LEFT JOIN (la vista no lo expone)
                 string query = @"
-            SELECT
-                p.nombre                                                       AS productor,
-                m.lote                                                         AS lote,
-                COALESCE(NULLIF(TRIM(m.sugerencia_produccion), ''), 'SIN RECOMENDACIÓN')
-                                                                               AS sugerencia_produccion,
-                SUM(m.restante)::integer                                       AS restante,
-                STRING_AGG(DISTINCT m.semaforo, ' / ' ORDER BY m.semaforo)     AS semaforo,
-                STRING_AGG(DISTINCT mpe.tamanio, ' / ' ORDER BY mpe.tamanio)   AS tamanio,
-                MIN(m.fecha_entrada)                                           AS fecha_entrada
-            FROM v_resumen_entradas_completo m
-            INNER JOIN cat_productores p
-                    ON m.id_productor = p.id_productor
-            LEFT JOIN public.materia_prima_entrada mpe
-                    ON mpe.id_entrada = m.id_entrada
-            WHERE m.restante > 0
-              AND m.lote IS NOT NULL
-            GROUP BY
-                p.nombre,
-                m.lote,
-                COALESCE(NULLIF(TRIM(m.sugerencia_produccion), ''), 'SIN RECOMENDACIÓN')
-            ORDER BY
-                p.nombre,
-                MIN(m.fecha_entrada) DESC,
-                m.lote DESC";
+                    SELECT 
+                        m.id_entrada,
+                        p.nombre AS productor,
+                        m.lote,
+                        m.restante,
+                        m.semaforo,
+                        m.sugerencia_produccion,
+                        m.fecha_entrada
+                    FROM v_resumen_entradas_completo m
+                    INNER JOIN cat_productores p ON m.id_productor = p.id_productor
+                    WHERE m.restante > 0
+                    ORDER BY p.nombre, m.fecha_entrada DESC, m.id_entrada DESC";
 
                 dtEntradas = dbHelper.ExecuteSelectQuery(query);
 
@@ -576,8 +570,7 @@ namespace Almacen
                     int totalRestante = 0;
                     foreach (DataRow row in dtEntradas.Rows)
                     {
-                        if (row["restante"] != DBNull.Value)
-                            totalRestante += Convert.ToInt32(row["restante"]);
+                        totalRestante += Convert.ToInt32(row["restante"]);
                     }
 
                     lblTotalRegistros.Text = $"📊 Total cajones disponibles: {totalRestante:N0}";
@@ -590,25 +583,24 @@ namespace Almacen
                     DataTable emptyDt = new DataTable();
                     emptyDt.Columns.Add("productor", typeof(string));
                     emptyDt.Columns.Add("lote", typeof(string));
-                    emptyDt.Columns.Add("sugerencia_produccion", typeof(string));
                     emptyDt.Columns.Add("restante", typeof(int));
                     emptyDt.Columns.Add("semaforo", typeof(string));
-                    emptyDt.Columns.Add("tamanio", typeof(string));
+                    emptyDt.Columns.Add("sugerencia_produccion", typeof(string));
                     emptyDt.Columns.Add("fecha_entrada", typeof(DateTime));
 
                     DataRow emptyRow = emptyDt.NewRow();
                     emptyRow["productor"] = "📭 Sin cajones disponibles";
                     emptyRow["lote"] = "";
-                    emptyRow["sugerencia_produccion"] = "";
                     emptyRow["restante"] = 0;
                     emptyRow["semaforo"] = "";
-                    emptyRow["tamanio"] = "";
+                    emptyRow["sugerencia_produccion"] = "";
                     emptyRow["fecha_entrada"] = DBNull.Value;
                     emptyDt.Rows.Add(emptyRow);
 
                     gridEntradas.DataSource = emptyDt;
                     ConfigurarColumnasGrid();
                 }
+                gridEntradas.Columns[0].Visible = false;
             }
             catch (Exception ex)
             {
@@ -620,27 +612,40 @@ namespace Almacen
         {
             gridEntradas.Columns.Clear();
 
-            // (name, header, property, fillWeight)
-            var columns = new (string name, string header, string property, int fillWeight)[]
+            var columns = new (string name, string header, string property, int fillWeight, bool visible)[]
             {
-        ("productor",              "Productor",              "productor",              25),
-        ("lote",                   "Lote",                   "lote",                   12),
-        ("restante",               "Cajones",                "restante",               10),
-        ("semaforo",               "Semáforo",               "semaforo",               18),
-        ("sugerencia_produccion",  "Recomendación de Uso",   "sugerencia_produccion",  18),
-        ("tamanio",                "Tamaño",                 "tamanio",                12),
-        ("fecha_entrada",          "Fecha Entrada",          "fecha_entrada",          14)
+                ("id_entrada", "ID", "id_entrada", 0, false),
+                ("productor", "Productor", "productor", 25, true),
+                ("lote", "Lote", "lote", 12, true),
+                ("restante", "Cajones", "restante", 12, true),
+                ("semaforo", "Semáforo", "semaforo", 18, true),
+                ("sugerencia_produccion", "Recomendación de Uso", "sugerencia_produccion", 18, true),
+                ("fecha_entrada", "Fecha Entrada", "fecha_entrada", 15, true)
             };
 
             foreach (var col in columns)
             {
-                gridEntradas.Columns.Add(new DataGridViewTextBoxColumn
+                if (!col.visible)
                 {
-                    Name = col.name,
-                    HeaderText = col.header,
-                    DataPropertyName = col.property,
-                    FillWeight = col.fillWeight
-                });
+                    gridEntradas.Columns.Add(new DataGridViewTextBoxColumn
+                    {
+                        Name = col.name,
+                        HeaderText = col.header,
+                        DataPropertyName = col.property,
+                        Width = 50,
+                        Visible = false
+                    });
+                }
+                else
+                {
+                    gridEntradas.Columns.Add(new DataGridViewTextBoxColumn
+                    {
+                        Name = col.name,
+                        HeaderText = col.header,
+                        DataPropertyName = col.property,
+                        FillWeight = col.fillWeight
+                    });
+                }
             }
 
             if (gridEntradas.Columns.Contains("restante"))
@@ -658,11 +663,6 @@ namespace Almacen
             if (gridEntradas.Columns.Contains("sugerencia_produccion"))
             {
                 gridEntradas.Columns["sugerencia_produccion"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            }
-
-            if (gridEntradas.Columns.Contains("tamanio"))
-            {
-                gridEntradas.Columns["tamanio"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
 
             if (gridEntradas.Columns.Contains("lote"))
@@ -808,24 +808,18 @@ namespace Almacen
                 string filtroTexto = txtBuscar_MP.Text.Trim();
                 bool filtrarPorFecha = check_rango_fechas_mp.CheckState == CheckState.Checked;
 
-                // ✅ Misma agrupación que CargarEntradas_MP()
                 string query = @"
-            SELECT
-                p.nombre                                                       AS productor,
-                m.lote                                                         AS lote,
-                COALESCE(NULLIF(TRIM(m.sugerencia_produccion), ''), 'SIN RECOMENDACIÓN')
-                                                                               AS sugerencia_produccion,
-                SUM(m.restante)::integer                                       AS restante,
-                STRING_AGG(DISTINCT m.semaforo, ' / ' ORDER BY m.semaforo)     AS semaforo,
-                STRING_AGG(DISTINCT mpe.tamanio, ' / ' ORDER BY mpe.tamanio)   AS tamanio,
-                MIN(m.fecha_entrada)                                           AS fecha_entrada
-            FROM v_resumen_entradas_completo m
-            INNER JOIN cat_productores p
-                    ON m.id_productor = p.id_productor
-            LEFT JOIN public.materia_prima_entrada mpe
-                    ON mpe.id_entrada = m.id_entrada
-            WHERE m.restante > 0
-              AND m.lote IS NOT NULL";
+                    SELECT 
+                        m.id_entrada,
+                        p.nombre AS productor,
+                        m.lote,
+                        m.restante,
+                        m.semaforo,
+                        m.sugerencia_produccion,
+                        m.fecha_entrada
+                    FROM v_resumen_entradas_completo m
+                    INNER JOIN cat_productores p ON m.id_productor = p.id_productor
+                    WHERE m.restante > 0";
 
                 var parameters = new List<Npgsql.NpgsqlParameter>();
 
@@ -848,43 +842,33 @@ namespace Almacen
                 if (!string.IsNullOrEmpty(filtroTexto))
                 {
                     string textoFiltro = $"%{filtroTexto}%";
-                    // ✅ Filtramos sobre las columnas base; el semáforo se agrega con STRING_AGG, así que filtramos por el semáforo de la fila.
                     query += @" AND (
-                p.nombre ILIKE @filtro OR
-                m.lote ILIKE @filtro OR
-                m.semaforo ILIKE @filtro OR
-                m.sugerencia_produccion ILIKE @filtro OR
-                mpe.tamanio ILIKE @filtro
-            )";
+                        p.nombre ILIKE @filtro OR 
+                        m.lote ILIKE @filtro OR 
+                        m.semaforo ILIKE @filtro OR 
+                        m.sugerencia_produccion ILIKE @filtro OR 
+                        CAST(m.restante AS TEXT) ILIKE @filtro
+                    )";
                     parameters.Add(new Npgsql.NpgsqlParameter("@filtro", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = textoFiltro });
                 }
 
-                query += @"
-            GROUP BY
-                p.nombre,
-                m.lote,
-                COALESCE(NULLIF(TRIM(m.sugerencia_produccion), ''), 'SIN RECOMENDACIÓN')
-            ORDER BY
-                p.nombre,
-                MIN(m.fecha_entrada) DESC,
-                m.lote DESC";
+                query += " ORDER BY p.nombre, m.fecha_entrada DESC, m.id_entrada DESC";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query, parameters.ToArray());
 
                 if (dt != null && dt.Rows.Count > 0)
                 {
-                    dtEntradas = dt;
                     gridEntradas.DataSource = dt;
                     ConfigurarColumnasGrid();
 
                     int totalRestante = 0;
                     foreach (DataRow row in dt.Rows)
                     {
-                        if (row["restante"] != DBNull.Value)
-                            totalRestante += Convert.ToInt32(row["restante"]);
+                        totalRestante += Convert.ToInt32(row["restante"]);
                     }
 
                     lblTotalRegistros.Text = $"📊 Total cajones disponibles: {totalRestante:N0} (Filtrado)";
+                    gridEntradas.Columns[0].Visible = false;
                 }
                 else
                 {
@@ -1201,8 +1185,8 @@ namespace Almacen
                     var worksheet = package.Workbook.Worksheets.Add("Inventario de Materia Prima Industrial");
 
                     // ===== TÍTULO =====
-                    worksheet.Cells["A1"].Value = "📦 CAJONES DISPONIBLES POR PRODUCTOR (AGRUPADO)";
-                    worksheet.Cells["A1:G1"].Merge = true;
+                    worksheet.Cells["A1"].Value = "📦 CAJONES DISPONIBLES POR PRODUCTOR";
+                    worksheet.Cells["A1:F1"].Merge = true;
                     worksheet.Cells["A1"].Style.Font.Size = 18;
                     worksheet.Cells["A1"].Style.Font.Bold = true;
                     worksheet.Cells["A1"].Style.Font.Color.SetColor(Color.White);
@@ -1219,15 +1203,15 @@ namespace Almacen
                         filtros += $" | Fechas: {dt_inicio_MP.Value:dd/MM/yyyy} - {dt_final_MP.Value:dd/MM/yyyy}";
 
                     worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss} | Filtros aplicados: {filtros}";
-                    worksheet.Cells["A2:G2"].Merge = true;
+                    worksheet.Cells["A2:F2"].Merge = true;
                     worksheet.Cells["A2"].Style.Font.Size = 10;
                     worksheet.Cells["A2"].Style.Font.Italic = true;
                     worksheet.Row(2).Height = 20;
 
                     // ===== ENCABEZADOS =====
                     int rowHeader = 4;
-                    string[] headers = { "Productor", "Lote", "Cajones Disponibles", "Semáforo", "Recomendación de Uso", "Tamaño", "Fecha Entrada" };
-                    string[] columnNames = { "productor", "lote", "restante", "semaforo", "sugerencia_produccion", "tamanio", "fecha_entrada" };
+                    string[] headers = { "Productor", "Lote", "Cajones Disponibles", "Semáforo", "Recomendación de Uso", "Fecha Entrada" };
+                    string[] columnNames = { "productor", "lote", "restante", "semaforo", "sugerencia_produccion", "fecha_entrada" };
 
                     for (int i = 0; i < headers.Length; i++)
                     {
@@ -1275,10 +1259,17 @@ namespace Almacen
 
                             if (columnNames[i] == "fecha_entrada")
                             {
-                                if (value != DBNull.Value && value != null && DateTime.TryParse(value.ToString(), out DateTime fecha))
+                                if (value != DBNull.Value && value != null)
                                 {
-                                    cell.Value = fecha;
-                                    cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                    if (DateTime.TryParse(value.ToString(), out DateTime fecha))
+                                    {
+                                        cell.Value = fecha;
+                                        cell.Style.Numberformat.Format = "dd/MM/yyyy";
+                                    }
+                                    else
+                                    {
+                                        cell.Value = value.ToString();
+                                    }
                                 }
                                 cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                             }
@@ -1289,14 +1280,13 @@ namespace Almacen
                                     int cajones = Convert.ToInt32(value);
                                     cell.Value = cajones;
                                     cell.Style.Numberformat.Format = "#,##0";
+                                    cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                                     cell.Style.Font.Bold = true;
                                     totalRestante += cajones;
                                 }
-                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                             }
                             else if (columnNames[i] == "semaforo")
                             {
-                                // ✅ El semáforo puede venir como "ROJO / AMARILLO": coloreamos según el "peor" presente.
                                 string semaforo = value?.ToString()?.ToUpper() ?? "";
                                 cell.Value = value?.ToString() ?? "";
                                 cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
@@ -1328,7 +1318,7 @@ namespace Almacen
                                     cell.Style.Font.Color.SetColor(Color.DarkBlue);
                                     cell.Style.Font.Italic = true;
                                 }
-                                else
+                                else // Verde
                                 {
                                     cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
                                     cell.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(200, 255, 200));
@@ -1339,7 +1329,9 @@ namespace Almacen
                             else
                             {
                                 cell.Value = value?.ToString() ?? "";
-                                cell.Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+                                cell.Style.HorizontalAlignment = (i == 2)
+                                    ? ExcelHorizontalAlignment.Center
+                                    : ExcelHorizontalAlignment.Left;
                             }
 
                             cell.Style.Border.BorderAround(ExcelBorderStyle.Thin);
@@ -1350,7 +1342,7 @@ namespace Almacen
                     // ===== RESUMEN =====
                     int rowFooter = rowData + 2;
                     worksheet.Cells[$"A{rowFooter}"].Value = "📊 RESUMEN GENERAL";
-                    worksheet.Cells[$"A{rowFooter}:G{rowFooter}"].Merge = true;
+                    worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
                     worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
                     worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 14;
                     worksheet.Cells[$"A{rowFooter}"].Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -1358,14 +1350,14 @@ namespace Almacen
 
                     rowFooter++;
                     worksheet.Cells[$"A{rowFooter}"].Value = $"Total cajones disponibles: {totalRestante:N0}";
-                    worksheet.Cells[$"A{rowFooter}:G{rowFooter}"].Merge = true;
+                    worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
                     worksheet.Cells[$"A{rowFooter}"].Style.Font.Bold = true;
                     worksheet.Cells[$"A{rowFooter}"].Style.Font.Size = 12;
                     worksheet.Cells[$"A{rowFooter}"].Style.Font.Color.SetColor(Color.DarkGreen);
 
                     rowFooter++;
                     worksheet.Cells[$"A{rowFooter}"].Value = $"Generado por: {nom_empledo} | {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
-                    worksheet.Cells[$"A{rowFooter}:G{rowFooter}"].Merge = true;
+                    worksheet.Cells[$"A{rowFooter}:F{rowFooter}"].Merge = true;
                     worksheet.Cells[$"A{rowFooter}"].Style.Font.Italic = true;
 
                     worksheet.Cells.AutoFitColumns();
@@ -2352,14 +2344,14 @@ ORDER BY fecha_entrada DESC, lote DESC;";
         {
             checkFiltrarLoteCalidad.Checked = false;
             checkFiltrarSemaforoCalidad.Checked = false;
-            checkFiltrarProductorCalidad.Checked = false;  
+            checkFiltrarProductorCalidad.Checked = false;
 
             txtFiltroLoteCalidad.Clear();
-            txtFiltroProductorCalidad.Clear();  
+            txtFiltroProductorCalidad.Clear();
             cmbFiltroSemaforoCalidad.SelectedIndex = -1;
 
             txtFiltroLoteCalidad.Enabled = false;
-            txtFiltroProductorCalidad.Enabled = false; 
+            txtFiltroProductorCalidad.Enabled = false;
             cmbFiltroSemaforoCalidad.Enabled = false;
 
             AplicarFiltrosCalidad();
