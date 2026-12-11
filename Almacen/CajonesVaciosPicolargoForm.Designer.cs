@@ -42,6 +42,7 @@
             this.btnEditar = new System.Windows.Forms.Button();
             this.btnEliminar = new System.Windows.Forms.Button();
             this.btnCancelar = new System.Windows.Forms.Button();
+            this.btn_movimientos = new System.Windows.Forms.Button();
             this.panelPrincipal.SuspendLayout();
             this.panelSuperior.SuspendLayout();
             this.panelGrid.SuspendLayout();
@@ -104,6 +105,7 @@
             this.txtBuscar.MaxLength = 32767;
             this.txtBuscar.Name = "txtBuscar";
             this.txtBuscar.PasswordChar = '\0';
+            this.txtBuscar.PromptText = "Buscar...";
             this.txtBuscar.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtBuscar.SelectedText = "";
             this.txtBuscar.SelectionLength = 0;
@@ -253,6 +255,7 @@
             this.txtLogo.MaxLength = 32767;
             this.txtLogo.Name = "txtLogo";
             this.txtLogo.PasswordChar = '\0';
+            this.txtLogo.PromptText = "Ej: PICOLARGO ROJO";
             this.txtLogo.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtLogo.SelectedText = "";
             this.txtLogo.SelectionLength = 0;
@@ -318,6 +321,7 @@
             this.txtObservaciones.MaxLength = 32767;
             this.txtObservaciones.Name = "txtObservaciones";
             this.txtObservaciones.PasswordChar = '\0';
+            this.txtObservaciones.PromptText = "Observaciones adicionales...";
             this.txtObservaciones.ScrollBars = System.Windows.Forms.ScrollBars.None;
             this.txtObservaciones.SelectedText = "";
             this.txtObservaciones.SelectionLength = 0;
@@ -333,6 +337,7 @@
             // panelBotones
             // 
             this.panelBotones.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(250)))), ((int)(((byte)(240)))));
+            this.panelBotones.Controls.Add(this.btn_movimientos);
             this.panelBotones.Controls.Add(this.btnNuevo);
             this.panelBotones.Controls.Add(this.btnGuardar);
             this.panelBotones.Controls.Add(this.btnEditar);
@@ -399,6 +404,17 @@
             this.btnCancelar.UseVisualStyleBackColor = true;
             this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
             // 
+            // btn_movimientos
+            // 
+            this.btn_movimientos.Enabled = false;
+            this.btn_movimientos.Location = new System.Drawing.Point(13, 186);
+            this.btn_movimientos.Name = "btn_movimientos";
+            this.btn_movimientos.Size = new System.Drawing.Size(220, 30);
+            this.btn_movimientos.TabIndex = 5;
+            this.btn_movimientos.Text = "Ver Movimientos";
+            this.btn_movimientos.UseVisualStyleBackColor = true;
+            this.btn_movimientos.Click += new System.EventHandler(this.btn_movimientos_Click);
+            // 
             // CajonesVaciosPicolargoForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -459,5 +475,6 @@
         private System.Windows.Forms.Button btnEliminar;
         private System.Windows.Forms.Button btnCancelar;
         private MetroFramework.Controls.MetroCheckBox chkActivo;
+        private System.Windows.Forms.Button btn_movimientos;
     }
 }

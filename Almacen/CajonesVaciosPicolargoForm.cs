@@ -30,7 +30,7 @@ namespace Almacen
         // ================================================================
         // CONSTRUCTOR
         // ================================================================
-        public CajonesVaciosPicolargoForm(int idUsuario, string nombreUsuario, string connString,string connStringEmpl)
+        public CajonesVaciosPicolargoForm(int idUsuario, string nombreUsuario, string connString, string connStringEmpl)
         {
             InitializeComponent();
 
@@ -109,17 +109,65 @@ namespace Almacen
                 string dblinkConnString = $"host={host} port={port} dbname=Empleados user={user} password={password}";
 
                 // ✅ QUERY CON DB_LINK DINÁMICO
+                // ⭐ total_cajones (fórmula aprobada = Cantidad + salidas netas en otras tablas):
+                //      suma de cantidad de TODAS las filas del mismo logo en
+                //      inventario_cajones_vacios_picolargo (puede haber logos duplicados)
+                //    + prestamos_cajones_picolargo (préstamos de vacíos de
+                //      MateriaPrimaEntradaForm: salieron del saldo pero siguen siendo nuestros)
+                //    + neto de inventario_cajones tipo_carga='VACIOS'
+                //      (salidas − entradas de InventarioCajonesForm; las entradas ya
+                //       sumaron a Cantidad, por eso se restan aqui para no doble-contear)
+                //    Aplica a todos los logos (PICOLARGO y ajenos). El match por logo
+                //    es UPPER(TRIM(...)) porque en las otras tablas el mismo logo
+                //    puede venir con distinta capitalizacion/espacios.
+                //    ⚠️ Logos AJENOS (sin "PICOLARGO"): el cajón es del productor;
+                //    si entró VACÍO es porque ya está en la empresa (inventario
+                //    positivo que le debemos) y se resta con cada salida hasta
+                //    llegar a 0. Ahí el total en empresa ES la Cantidad actual,
+                //    no se le suma lo salido (eso ya se entregó a su dueño).
                 string query = $@"
             WITH usuarios AS (
                 SELECT * 
                 FROM dblink('{dblinkConnString}',
                            'SELECT ""ID_User"", ""Usuario"" FROM public.""Usuarios""')
                 AS t(id_user integer, usuario text)
+            ),
+            cantidad_por_logo AS (
+                SELECT UPPER(TRIM(logo)) AS logo_key,
+                       COALESCE(SUM(cantidad), 0) AS cantidad_logo
+                FROM inventario_cajones_vacios_picolargo
+                GROUP BY UPPER(TRIM(logo))
+            ),
+            prestamos_por_logo AS (
+                SELECT UPPER(TRIM(logo)) AS logo_key,
+                       COALESCE(SUM(cantidad_cajones), 0) AS total_prestamos
+                FROM prestamos_cajones_picolargo
+                WHERE COALESCE(activo, true) = true
+                  AND logo IS NOT NULL
+                GROUP BY UPPER(TRIM(logo))
+            ),
+            inventario_vacios_por_logo AS (
+                SELECT UPPER(TRIM(logo)) AS logo_key,
+                       COALESCE(SUM(
+                           CASE WHEN tipo_movimiento = 'SALIDA' THEN COALESCE(salida, 0)
+                                WHEN tipo_movimiento = 'ENTRADA' THEN -COALESCE(entrada, 0)
+                                ELSE 0 END), 0) AS neto_fuera_vacios
+                FROM inventario_cajones
+                WHERE tipo_carga = 'VACIOS'
+                  AND logo IS NOT NULL
+                GROUP BY UPPER(TRIM(logo))
             )
             SELECT 
                 icv.id_cajon_vacio,
                 icv.logo,
                 icv.cantidad,
+                CASE
+                    WHEN UPPER(TRIM(icv.logo)) LIKE '%PICOLARGO%'
+                        THEN COALESCE(cpl.cantidad_logo, 0)
+                           + COALESCE(ppl.total_prestamos, 0)
+                           + COALESCE(ipl.neto_fuera_vacios, 0)
+                    ELSE COALESCE(cpl.cantidad_logo, 0)
+                END AS total_cajones,
                 icv.fecha_actualizacion,
                 icv.observaciones,
                 icv.activo,
@@ -137,6 +185,12 @@ namespace Almacen
                 TO_CHAR(icv.fecha_actualizacion, 'DD/MM/YYYY HH24:MI') AS fecha_actualizacion_str,
                 TO_CHAR(icv.created_at, 'DD/MM/YYYY HH24:MI') AS fecha_creacion_str
             FROM inventario_cajones_vacios_picolargo icv
+            LEFT JOIN cantidad_por_logo cpl
+                   ON cpl.logo_key = UPPER(TRIM(icv.logo))
+            LEFT JOIN prestamos_por_logo ppl
+                   ON ppl.logo_key = UPPER(TRIM(icv.logo))
+            LEFT JOIN inventario_vacios_por_logo ipl
+                   ON ipl.logo_key = UPPER(TRIM(icv.logo))
             ORDER BY icv.logo";
 
                 dtCajonesVacios = dbHelper.ExecuteSelectQuery(query);
@@ -216,6 +270,7 @@ namespace Almacen
         ("id_cajon_vacio", "ID", "id_cajon_vacio", 20, false),
         ("logo", "Logo", "logo", 20, true),
         ("cantidad", "Cantidad", "cantidad", 12, true),
+        ("total_cajones", "Total de Cajones", "total_cajones", 14, true),
         ("fecha_actualizacion_str", "Última Actualización", "fecha_actualizacion_str", 15, true),
         ("observaciones", "Observaciones", "observaciones", 25, true),
         ("activo", "Activo", "activo", 8, true),
@@ -247,7 +302,7 @@ namespace Almacen
                         FillWeight = col.fillWeight
                     };
 
-                    if (col.name == "cantidad")
+                    if (col.name == "cantidad" || col.name == "total_cajones")
                     {
                         column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                         column.DefaultCellStyle.Format = "N0";
@@ -569,17 +624,17 @@ namespace Almacen
 
                         // Título
                         worksheet.Cells["A1"].Value = "📦 CAJONES VACÍOS - PICOLARGO";
-                        worksheet.Cells["A1:F1"].Merge = true;
+                        worksheet.Cells["A1:G1"].Merge = true;
                         worksheet.Cells["A1"].Style.Font.Size = 16;
                         worksheet.Cells["A1"].Style.Font.Bold = true;
 
                         // Subtítulo
                         worksheet.Cells["A2"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm:ss}";
-                        worksheet.Cells["A2:F2"].Merge = true;
+                        worksheet.Cells["A2:G2"].Merge = true;
 
                         // Encabezados
-                        string[] headers = { "Logo", "Cantidad", "Última Actualización", "Observaciones", "Activo", "Fecha Creación" };
-                        string[] properties = { "logo", "cantidad", "fecha_actualizacion_str", "observaciones", "activo", "fecha_creacion_str" };
+                        string[] headers = { "Logo", "Cantidad", "Total de Cajones", "Última Actualización", "Observaciones", "Activo", "Fecha Creación" };
+                        string[] properties = { "logo", "cantidad", "total_cajones", "fecha_actualizacion_str", "observaciones", "activo", "fecha_creacion_str" };
 
                         int rowHeader = 4;
                         for (int i = 0; i < headers.Length; i++)
@@ -716,6 +771,11 @@ namespace Almacen
             {
                 e.Handled = true;
             }
+        }
+
+        private void btn_movimientos_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
