@@ -434,16 +434,39 @@ namespace Almacen
                 //    inventario_saldos. Antes lo ocultaban el HAVING por
                 //    productor de esta query y el HAVING por (productor,logo)
                 //    de recalcular_inventario_saldos().
+                // ⭐ Desglose fusionado de Grid_vacios_llenos: entradas/salidas
+                //    por tipo de carga desde inventario_cajones, para que el
+                //    usuario compare salidas vs entradas y valide el saldo.
+                //    Las fórmulas de Cajones Picolargo/Ajenos NO cambian.
                 string query = @"
+            WITH productores_mov AS (
+                SELECT DISTINCT id_productor
+                FROM inventario_cajones
+                WHERE id_productor IS NOT NULL
+            ),
+            desglose AS (
+                SELECT
+                    ic.id_productor,
+                    SUM(CASE WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'LLENOS' THEN ic.entrada ELSE 0 END) AS entradas_llenos,
+                    SUM(CASE WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'VACIOS' THEN ic.entrada ELSE 0 END) AS entradas_vacios,
+                    SUM(CASE WHEN ic.tipo_movimiento = 'SALIDA'  AND ic.tipo_carga = 'LLENOS' THEN ic.salida  ELSE 0 END) AS salidas_llenos,
+                    SUM(CASE WHEN ic.tipo_movimiento = 'SALIDA'  AND ic.tipo_carga = 'VACIOS' THEN ic.salida  ELSE 0 END) AS salidas_vacios
+                FROM inventario_cajones ic
+                WHERE ic.tipo_carga IN ('LLENOS', 'VACIOS')
+                GROUP BY ic.id_productor
+            )
             SELECT
                 COALESCE(NULLIF(TRIM(p.nombre), ''), 'SIN NOMBRE (id ' || mov.id_productor || ')') AS productor,
                 COALESCE(SUM(s.cajones_prestados), 0)::integer AS cajones_picolargo,
-                COALESCE(SUM(s.cajones_adeudo), 0)::integer AS cajones_ajenos
-            FROM (SELECT DISTINCT id_productor
-                  FROM inventario_cajones
-                  WHERE id_productor IS NOT NULL) mov
+                COALESCE(SUM(s.cajones_adeudo), 0)::integer AS cajones_ajenos,
+                COALESCE(MAX(d.entradas_llenos), 0)::integer AS entradas_llenos,
+                COALESCE(MAX(d.entradas_vacios), 0)::integer AS entradas_vacios,
+                COALESCE(MAX(d.salidas_llenos), 0)::integer AS salidas_llenos,
+                COALESCE(MAX(d.salidas_vacios), 0)::integer AS salidas_vacios
+            FROM productores_mov mov
             LEFT JOIN cat_productores p ON p.id_productor = mov.id_productor
             LEFT JOIN inventario_saldos s ON s.id_productor = mov.id_productor
+            LEFT JOIN desglose d ON d.id_productor = mov.id_productor
             GROUP BY mov.id_productor, p.nombre
             ORDER BY productor";
 
@@ -453,9 +476,17 @@ namespace Almacen
                 dtResumen.Columns.Add("Productor", typeof(string));
                 dtResumen.Columns.Add("Cajones Picolargo", typeof(int));
                 dtResumen.Columns.Add("Cajones Ajenos", typeof(int));
+                dtResumen.Columns.Add("Entradas LLENOS", typeof(int));
+                dtResumen.Columns.Add("Entradas VACIOS", typeof(int));
+                dtResumen.Columns.Add("Salidas LLENOS", typeof(int));
+                dtResumen.Columns.Add("Salidas VACIOS", typeof(int));
 
                 int totalPicolargo = 0;
                 int totalAjenos = 0;
+                int totalEntradasLlenos = 0;
+                int totalEntradasVacios = 0;
+                int totalSalidasLlenos = 0;
+                int totalSalidasVacios = 0;
 
                 if (dt != null && dt.Rows.Count > 0)
                 {
@@ -465,21 +496,41 @@ namespace Almacen
                             ? Convert.ToInt32(row["cajones_picolargo"]) : 0;
                         int cajonesAjenos = row["cajones_ajenos"] != DBNull.Value
                             ? Convert.ToInt32(row["cajones_ajenos"]) : 0;
+                        int entradasLlenos = row["entradas_llenos"] != DBNull.Value
+                            ? Convert.ToInt32(row["entradas_llenos"]) : 0;
+                        int entradasVacios = row["entradas_vacios"] != DBNull.Value
+                            ? Convert.ToInt32(row["entradas_vacios"]) : 0;
+                        int salidasLlenos = row["salidas_llenos"] != DBNull.Value
+                            ? Convert.ToInt32(row["salidas_llenos"]) : 0;
+                        int salidasVacios = row["salidas_vacios"] != DBNull.Value
+                            ? Convert.ToInt32(row["salidas_vacios"]) : 0;
 
                         DataRow newRow = dtResumen.NewRow();
                         newRow["Productor"] = row["productor"].ToString();
                         newRow["Cajones Picolargo"] = cajonesPicolargo;
                         newRow["Cajones Ajenos"] = cajonesAjenos;
+                        newRow["Entradas LLENOS"] = entradasLlenos;
+                        newRow["Entradas VACIOS"] = entradasVacios;
+                        newRow["Salidas LLENOS"] = salidasLlenos;
+                        newRow["Salidas VACIOS"] = salidasVacios;
                         dtResumen.Rows.Add(newRow);
 
                         totalPicolargo += cajonesPicolargo;
                         totalAjenos += cajonesAjenos;
+                        totalEntradasLlenos += entradasLlenos;
+                        totalEntradasVacios += entradasVacios;
+                        totalSalidasLlenos += salidasLlenos;
+                        totalSalidasVacios += salidasVacios;
                     }
 
                     DataRow totalRow = dtResumen.NewRow();
                     totalRow["Productor"] = "📊 TOTAL GENERAL";
                     totalRow["Cajones Picolargo"] = totalPicolargo;
                     totalRow["Cajones Ajenos"] = totalAjenos;
+                    totalRow["Entradas LLENOS"] = totalEntradasLlenos;
+                    totalRow["Entradas VACIOS"] = totalEntradasVacios;
+                    totalRow["Salidas LLENOS"] = totalSalidasLlenos;
+                    totalRow["Salidas VACIOS"] = totalSalidasVacios;
                     dtResumen.Rows.Add(totalRow);
                 }
                 else
@@ -488,6 +539,10 @@ namespace Almacen
                     emptyRow["Productor"] = "📭 Sin movimientos de cajones";
                     emptyRow["Cajones Picolargo"] = 0;
                     emptyRow["Cajones Ajenos"] = 0;
+                    emptyRow["Entradas LLENOS"] = 0;
+                    emptyRow["Entradas VACIOS"] = 0;
+                    emptyRow["Salidas LLENOS"] = 0;
+                    emptyRow["Salidas VACIOS"] = 0;
                     dtResumen.Rows.Add(emptyRow);
                 }
 
@@ -524,6 +579,39 @@ namespace Almacen
                 Grid_resumen_cajones.Columns["Cajones Ajenos"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 Grid_resumen_cajones.Columns["Cajones Ajenos"].DefaultCellStyle.Format = "N0";
                 Grid_resumen_cajones.Columns["Cajones Ajenos"].DefaultCellStyle.BackColor = Color.FromArgb(240, 255, 240); // Verde claro
+            }
+
+            // ⭐ Desglose (fusionado de Grid_vacios_llenos): mismos colores
+            if (Grid_resumen_cajones.Columns.Contains("Entradas LLENOS"))
+            {
+                Grid_resumen_cajones.Columns["Entradas LLENOS"].HeaderText = "Entradas LLENOS";
+                Grid_resumen_cajones.Columns["Entradas LLENOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                Grid_resumen_cajones.Columns["Entradas LLENOS"].DefaultCellStyle.Format = "N0";
+                Grid_resumen_cajones.Columns["Entradas LLENOS"].DefaultCellStyle.BackColor = Color.FromArgb(220, 240, 220);
+            }
+
+            if (Grid_resumen_cajones.Columns.Contains("Entradas VACIOS"))
+            {
+                Grid_resumen_cajones.Columns["Entradas VACIOS"].HeaderText = "Entradas VACIOS";
+                Grid_resumen_cajones.Columns["Entradas VACIOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                Grid_resumen_cajones.Columns["Entradas VACIOS"].DefaultCellStyle.Format = "N0";
+                Grid_resumen_cajones.Columns["Entradas VACIOS"].DefaultCellStyle.BackColor = Color.FromArgb(220, 235, 255);
+            }
+
+            if (Grid_resumen_cajones.Columns.Contains("Salidas LLENOS"))
+            {
+                Grid_resumen_cajones.Columns["Salidas LLENOS"].HeaderText = "Salidas LLENOS";
+                Grid_resumen_cajones.Columns["Salidas LLENOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                Grid_resumen_cajones.Columns["Salidas LLENOS"].DefaultCellStyle.Format = "N0";
+                Grid_resumen_cajones.Columns["Salidas LLENOS"].DefaultCellStyle.BackColor = Color.FromArgb(255, 235, 220);
+            }
+
+            if (Grid_resumen_cajones.Columns.Contains("Salidas VACIOS"))
+            {
+                Grid_resumen_cajones.Columns["Salidas VACIOS"].HeaderText = "Salidas VACIOS";
+                Grid_resumen_cajones.Columns["Salidas VACIOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                Grid_resumen_cajones.Columns["Salidas VACIOS"].DefaultCellStyle.Format = "N0";
+                Grid_resumen_cajones.Columns["Salidas VACIOS"].DefaultCellStyle.BackColor = Color.FromArgb(255, 220, 235);
             }
 
             foreach (DataGridViewRow row in Grid_resumen_cajones.Rows)
