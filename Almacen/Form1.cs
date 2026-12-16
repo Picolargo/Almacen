@@ -197,157 +197,119 @@ namespace Almacen
         {
             try
             {
+                // Reporte Manzana Restante: solo se muestra Productor + la
+                // columna calculada (Entradas LLENOS - Salidas LLENOS).
+                // Las entradas/salidas se calculan aqui solo para la resta.
                 string query = @"
-                    SELECT 
-                        p.nombre AS productor,
-                        SUM(CASE 
-                            WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'LLENOS' THEN ic.entrada 
-                            ELSE 0 
-                        END) AS entradas_llenos,
-                        SUM(CASE 
-                            WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'VACIOS' THEN ic.entrada 
-                            ELSE 0 
-                        END) AS entradas_vacios,
-                        SUM(CASE 
-                            WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'LLENOS' THEN ic.salida 
-                            ELSE 0 
-                        END) AS salidas_llenos,
-                        SUM(CASE 
-                            WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'VACIOS' THEN ic.salida 
-                            ELSE 0 
-                        END) AS salidas_vacios
-                    FROM inventario_cajones ic
-                    INNER JOIN cat_productores p ON ic.id_productor = p.id_productor
-                    WHERE p.activo = true
-                      AND (ic.tipo_carga IN ('LLENOS', 'VACIOS'))
-                    GROUP BY p.id_productor, p.nombre
-                    HAVING 
-                        SUM(CASE WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'LLENOS' THEN ic.entrada ELSE 0 END) > 0
-                        OR SUM(CASE WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'VACIOS' THEN ic.entrada ELSE 0 END) > 0
-                        OR SUM(CASE WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'LLENOS' THEN ic.salida ELSE 0 END) > 0
-                        OR SUM(CASE WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'VACIOS' THEN ic.salida ELSE 0 END) > 0
-                    ORDER BY p.nombre";
+                    WITH productores_mov AS (
+                        SELECT DISTINCT id_productor
+                        FROM inventario_cajones
+                        WHERE id_productor IS NOT NULL
+                    )
+                    SELECT
+                        COALESCE(NULLIF(TRIM(p.nombre), ''), 'SIN NOMBRE (id ' || mov.id_productor || ')') AS productor,
+                        COALESCE(SUM(CASE
+                            WHEN ic.tipo_movimiento = 'ENTRADA' AND ic.tipo_carga = 'LLENOS' THEN ic.entrada
+                            ELSE 0
+                        END), 0) AS entradas_llenos,
+                        COALESCE(SUM(CASE
+                            WHEN ic.tipo_movimiento = 'SALIDA' AND ic.tipo_carga = 'LLENOS' THEN ic.salida
+                            ELSE 0
+                        END), 0) AS salidas_llenos
+                    FROM productores_mov mov
+                    LEFT JOIN cat_productores p ON p.id_productor = mov.id_productor
+                    LEFT JOIN inventario_cajones ic
+                           ON ic.id_productor = mov.id_productor
+                          AND ic.tipo_carga = 'LLENOS'
+                    GROUP BY mov.id_productor, p.nombre
+                    ORDER BY productor";
 
                 DatabaseHelper dbHelper = new DatabaseHelper(connectionString);
                 DataTable dt = dbHelper.ExecuteSelectQuery(query);
 
+                // Solo Productor + Manzana Restante
                 DataTable dtResumen = new DataTable();
                 dtResumen.Columns.Add("Productor", typeof(string));
-                dtResumen.Columns.Add("Entradas LLENOS", typeof(int));
-                dtResumen.Columns.Add("Entradas VACIOS", typeof(int));
-                dtResumen.Columns.Add("Salidas LLENOS", typeof(int));
-                dtResumen.Columns.Add("Salidas VACIOS", typeof(int));
+                dtResumen.Columns.Add("Manzana Restante", typeof(int));
 
-                int totalEntradasLlenos = 0;
-                int totalEntradasVacios = 0;
-                int totalSalidasLlenos = 0;
-                int totalSalidasVacios = 0;
+                int totalManzanaRestante = 0;
 
                 if (dt != null && dt.Rows.Count > 0)
                 {
                     foreach (DataRow row in dt.Rows)
                     {
+                        int entradasLlenos = row["entradas_llenos"] != DBNull.Value
+                            ? Convert.ToInt32(row["entradas_llenos"]) : 0;
+                        int salidasLlenos = row["salidas_llenos"] != DBNull.Value
+                            ? Convert.ToInt32(row["salidas_llenos"]) : 0;
+
+                        // Manzana Restante = Entradas LLENOS - Salidas LLENOS
+                        int manzanaRestante = entradasLlenos - salidasLlenos;
+
                         DataRow newRow = dtResumen.NewRow();
                         newRow["Productor"] = row["productor"].ToString();
-                        newRow["Entradas LLENOS"] = Convert.ToInt32(row["entradas_llenos"]);
-                        newRow["Entradas VACIOS"] = Convert.ToInt32(row["entradas_vacios"]);
-                        newRow["Salidas LLENOS"] = Convert.ToInt32(row["salidas_llenos"]);
-                        newRow["Salidas VACIOS"] = Convert.ToInt32(row["salidas_vacios"]);
+                        newRow["Manzana Restante"] = manzanaRestante;
                         dtResumen.Rows.Add(newRow);
 
-                        totalEntradasLlenos += Convert.ToInt32(row["entradas_llenos"]);
-                        totalEntradasVacios += Convert.ToInt32(row["entradas_vacios"]);
-                        totalSalidasLlenos += Convert.ToInt32(row["salidas_llenos"]);
-                        totalSalidasVacios += Convert.ToInt32(row["salidas_vacios"]);
+                        totalManzanaRestante += manzanaRestante;
                     }
 
                     DataRow totalRow = dtResumen.NewRow();
                     totalRow["Productor"] = "📊 TOTAL GENERAL";
-                    totalRow["Entradas LLENOS"] = totalEntradasLlenos;
-                    totalRow["Entradas VACIOS"] = totalEntradasVacios;
-                    totalRow["Salidas LLENOS"] = totalSalidasLlenos;
-                    totalRow["Salidas VACIOS"] = totalSalidasVacios;
+                    totalRow["Manzana Restante"] = totalManzanaRestante;
                     dtResumen.Rows.Add(totalRow);
                 }
                 else
                 {
                     DataRow emptyRow = dtResumen.NewRow();
                     emptyRow["Productor"] = "📭 Sin movimientos de cajones";
-                    emptyRow["Entradas LLENOS"] = 0;
-                    emptyRow["Entradas VACIOS"] = 0;
-                    emptyRow["Salidas LLENOS"] = 0;
-                    emptyRow["Salidas VACIOS"] = 0;
+                    emptyRow["Manzana Restante"] = 0;
                     dtResumen.Rows.Add(emptyRow);
                 }
 
-                Grid_vacios_llenos.DataSource = dtResumen;
+                Grid_manzana_restante.DataSource = dtResumen;
                 ConfigurarGridMovimientosCajones();
-                Grid_vacios_llenos.ClearSelection();
+                Grid_manzana_restante.ClearSelection();
             }
             catch (Exception ex)
             {
-                MetroMessageBox.Show(this, $"Error al cargar resumen de movimientos de cajones: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MetroMessageBox.Show(this, $"Error al cargar el reporte Manzana Restante: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         private void ConfigurarGridMovimientosCajones()
         {
-            if (Grid_vacios_llenos.Columns.Contains("Productor"))
+            // Solo Productor + Manzana Restante en este reporte
+            if (Grid_manzana_restante.Columns.Contains("Productor"))
             {
-                Grid_vacios_llenos.Columns["Productor"].HeaderText = "Productor";
-                Grid_vacios_llenos.Columns["Productor"].DefaultCellStyle.Font = new Font(Grid_vacios_llenos.Font, FontStyle.Regular);
-                Grid_vacios_llenos.Columns["Productor"].FillWeight = 30;
+                Grid_manzana_restante.Columns["Productor"].HeaderText = "Productor";
+                Grid_manzana_restante.Columns["Productor"].DefaultCellStyle.Font = new Font(Grid_manzana_restante.Font, FontStyle.Regular);
+                Grid_manzana_restante.Columns["Productor"].FillWeight = 60;
             }
 
-            if (Grid_vacios_llenos.Columns.Contains("Entradas LLENOS"))
+            if (Grid_manzana_restante.Columns.Contains("Manzana Restante"))
             {
-                Grid_vacios_llenos.Columns["Entradas LLENOS"].HeaderText = "Entradas LLENOS";
-                Grid_vacios_llenos.Columns["Entradas LLENOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                Grid_vacios_llenos.Columns["Entradas LLENOS"].DefaultCellStyle.Format = "N0";
-                Grid_vacios_llenos.Columns["Entradas LLENOS"].FillWeight = 17;
-                Grid_vacios_llenos.Columns["Entradas LLENOS"].DefaultCellStyle.BackColor = Color.FromArgb(220, 240, 220);
+                Grid_manzana_restante.Columns["Manzana Restante"].HeaderText = "Manzana Restante";
+                Grid_manzana_restante.Columns["Manzana Restante"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                Grid_manzana_restante.Columns["Manzana Restante"].DefaultCellStyle.Format = "N0";
+                Grid_manzana_restante.Columns["Manzana Restante"].FillWeight = 40;
+                Grid_manzana_restante.Columns["Manzana Restante"].DefaultCellStyle.Font = new Font(Grid_manzana_restante.Font, FontStyle.Bold);
+                Grid_manzana_restante.Columns["Manzana Restante"].DefaultCellStyle.BackColor = Color.FromArgb(255, 248, 220);
             }
 
-            if (Grid_vacios_llenos.Columns.Contains("Entradas VACIOS"))
-            {
-                Grid_vacios_llenos.Columns["Entradas VACIOS"].HeaderText = "Entradas VACIOS";
-                Grid_vacios_llenos.Columns["Entradas VACIOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                Grid_vacios_llenos.Columns["Entradas VACIOS"].DefaultCellStyle.Format = "N0";
-                Grid_vacios_llenos.Columns["Entradas VACIOS"].FillWeight = 17;
-                Grid_vacios_llenos.Columns["Entradas VACIOS"].DefaultCellStyle.BackColor = Color.FromArgb(220, 235, 255);
-            }
-
-            if (Grid_vacios_llenos.Columns.Contains("Salidas LLENOS"))
-            {
-                Grid_vacios_llenos.Columns["Salidas LLENOS"].HeaderText = "Salidas LLENOS";
-                Grid_vacios_llenos.Columns["Salidas LLENOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                Grid_vacios_llenos.Columns["Salidas LLENOS"].DefaultCellStyle.Format = "N0";
-                Grid_vacios_llenos.Columns["Salidas LLENOS"].FillWeight = 17;
-                Grid_vacios_llenos.Columns["Salidas LLENOS"].DefaultCellStyle.BackColor = Color.FromArgb(255, 235, 220);
-            }
-
-            if (Grid_vacios_llenos.Columns.Contains("Salidas VACIOS"))
-            {
-                Grid_vacios_llenos.Columns["Salidas VACIOS"].HeaderText = "Salidas VACIOS";
-                Grid_vacios_llenos.Columns["Salidas VACIOS"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                Grid_vacios_llenos.Columns["Salidas VACIOS"].DefaultCellStyle.Format = "N0";
-                Grid_vacios_llenos.Columns["Salidas VACIOS"].FillWeight = 17;
-                Grid_vacios_llenos.Columns["Salidas VACIOS"].DefaultCellStyle.BackColor = Color.FromArgb(255, 220, 235);
-            }
-
-            foreach (DataGridViewRow row in Grid_vacios_llenos.Rows)
+            foreach (DataGridViewRow row in Grid_manzana_restante.Rows)
             {
                 if (row.Cells["Productor"].Value?.ToString()?.Contains("TOTAL GENERAL") == true)
                 {
                     row.DefaultCellStyle.BackColor = Color.LightYellow;
-                    row.DefaultCellStyle.Font = new Font(Grid_vacios_llenos.Font, FontStyle.Bold);
+                    row.DefaultCellStyle.Font = new Font(Grid_manzana_restante.Font, FontStyle.Bold);
                     row.DefaultCellStyle.ForeColor = Color.DarkBlue;
                     break;
                 }
             }
 
-            Grid_vacios_llenos.ColumnHeadersHeight = 45;
-            Grid_vacios_llenos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
+            Grid_manzana_restante.ColumnHeadersHeight = 45;
+            Grid_manzana_restante.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
         }
 
         private void ConfigurarTemaPersonalizadoAvanzado()
@@ -434,7 +396,7 @@ namespace Almacen
                 //    inventario_saldos. Antes lo ocultaban el HAVING por
                 //    productor de esta query y el HAVING por (productor,logo)
                 //    de recalcular_inventario_saldos().
-                // ⭐ Desglose fusionado de Grid_vacios_llenos: entradas/salidas
+                // ⭐ Desglose fusionado de Grid_manzana_restante: entradas/salidas
                 //    por tipo de carga desde inventario_cajones, para que el
                 //    usuario compare salidas vs entradas y valide el saldo.
                 //    Las fórmulas de Cajones Picolargo/Ajenos NO cambian.
@@ -581,7 +543,7 @@ namespace Almacen
                 Grid_resumen_cajones.Columns["Cajones Ajenos"].DefaultCellStyle.BackColor = Color.FromArgb(240, 255, 240); // Verde claro
             }
 
-            // ⭐ Desglose (fusionado de Grid_vacios_llenos): mismos colores
+            // ⭐ Desglose (fusionado de Grid_manzana_restante): mismos colores
             if (Grid_resumen_cajones.Columns.Contains("Entradas LLENOS"))
             {
                 Grid_resumen_cajones.Columns["Entradas LLENOS"].HeaderText = "Entradas LLENOS";
@@ -1587,13 +1549,13 @@ namespace Almacen
                 // ===== PESTAÑA 1: MOVIMIENTOS CAJONES =====
                 if (selectedIndex == 1)
                 {
-                    if (Grid_vacios_llenos.Rows.Count == 0 ||
-                        (Grid_vacios_llenos.Rows.Count == 1 && Grid_vacios_llenos.Rows[0].Cells["Productor"].Value?.ToString()?.Contains("Sin movimientos") == true))
+                    if (Grid_manzana_restante.Rows.Count == 0 ||
+                        (Grid_manzana_restante.Rows.Count == 1 && Grid_manzana_restante.Rows[0].Cells["Productor"].Value?.ToString()?.Contains("Sin movimientos") == true))
                     {
-                        MetroMessageBox.Show(this, "No hay datos en 'Cajones vacíos y/o Llenos' para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MetroMessageBox.Show(this, "No hay datos en 'Manzana Restante' para exportar.", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
-                    ExportarGridAExcel(Grid_vacios_llenos, "Movimientos_Cajones", "Movimientos de Cajones");
+                    ExportarGridAExcel(Grid_manzana_restante, "Manzana_Restante", "Manzana Restante");
                     return;
                 }
 

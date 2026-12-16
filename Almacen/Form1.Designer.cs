@@ -64,7 +64,7 @@ namespace Almacen
             this.tabPage2 = new System.Windows.Forms.TabPage();
             this.panel6 = new System.Windows.Forms.Panel();
             this.materialCard8 = new MaterialSkin.Controls.MaterialCard();
-            this.Grid_vacios_llenos = new MetroFramework.Controls.MetroGrid();
+            this.Grid_manzana_restante = new MetroFramework.Controls.MetroGrid();
             this.tabPage3 = new System.Windows.Forms.TabPage();
             this.materialCard9 = new MaterialSkin.Controls.MaterialCard();
             this.grid_storage_type = new MetroFramework.Controls.MetroGrid();
@@ -161,7 +161,7 @@ namespace Almacen
             this.tabPage2.SuspendLayout();
             this.panel6.SuspendLayout();
             this.materialCard8.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.Grid_vacios_llenos)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.Grid_manzana_restante)).BeginInit();
             this.tabPage3.SuspendLayout();
             this.materialCard9.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.grid_storage_type)).BeginInit();
@@ -371,7 +371,7 @@ namespace Almacen
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage2.Size = new System.Drawing.Size(902, 236);
             this.tabPage2.TabIndex = 1;
-            this.tabPage2.Text = "Cajones vacios y/ó Llenos";
+            this.tabPage2.Text = "Manzana Restante";
             // 
             // panel6
             // 
@@ -386,7 +386,7 @@ namespace Almacen
             // materialCard8
             // 
             this.materialCard8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.materialCard8.Controls.Add(this.Grid_vacios_llenos);
+            this.materialCard8.Controls.Add(this.Grid_manzana_restante);
             this.materialCard8.Depth = 0;
             this.materialCard8.Dock = System.Windows.Forms.DockStyle.Fill;
             this.materialCard8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(222)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
@@ -398,16 +398,16 @@ namespace Almacen
             this.materialCard8.Size = new System.Drawing.Size(892, 226);
             this.materialCard8.TabIndex = 10;
             // 
-            // Grid_vacios_llenos
+            // Grid_manzana_restante
             // 
-            this.Grid_vacios_llenos.AllowUserToAddRows = false;
-            this.Grid_vacios_llenos.AllowUserToDeleteRows = false;
-            this.Grid_vacios_llenos.AllowUserToResizeRows = false;
-            this.Grid_vacios_llenos.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.Grid_vacios_llenos.BackgroundColor = System.Drawing.Color.White;
-            this.Grid_vacios_llenos.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.Grid_vacios_llenos.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
-            this.Grid_vacios_llenos.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            this.Grid_manzana_restante.AllowUserToAddRows = false;
+            this.Grid_manzana_restante.AllowUserToDeleteRows = false;
+            this.Grid_manzana_restante.AllowUserToResizeRows = false;
+            this.Grid_manzana_restante.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.Grid_manzana_restante.BackgroundColor = System.Drawing.Color.White;
+            this.Grid_manzana_restante.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.Grid_manzana_restante.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None;
+            this.Grid_manzana_restante.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
             dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -415,7 +415,7 @@ namespace Almacen
             dataGridViewCellStyle4.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
             dataGridViewCellStyle4.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
             dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.Grid_vacios_llenos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            this.Grid_manzana_restante.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
             dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -423,15 +423,15 @@ namespace Almacen
             dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
             dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
             dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.Grid_vacios_llenos.DefaultCellStyle = dataGridViewCellStyle5;
-            this.Grid_vacios_llenos.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.Grid_vacios_llenos.EnableHeadersVisualStyles = false;
-            this.Grid_vacios_llenos.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.Grid_vacios_llenos.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
-            this.Grid_vacios_llenos.Location = new System.Drawing.Point(14, 14);
-            this.Grid_vacios_llenos.Name = "Grid_vacios_llenos";
-            this.Grid_vacios_llenos.ReadOnly = true;
-            this.Grid_vacios_llenos.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            this.Grid_manzana_restante.DefaultCellStyle = dataGridViewCellStyle5;
+            this.Grid_manzana_restante.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Grid_manzana_restante.EnableHeadersVisualStyles = false;
+            this.Grid_manzana_restante.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.Grid_manzana_restante.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(230)))), ((int)(((byte)(230)))), ((int)(((byte)(230)))));
+            this.Grid_manzana_restante.Location = new System.Drawing.Point(14, 14);
+            this.Grid_manzana_restante.Name = "Grid_manzana_restante";
+            this.Grid_manzana_restante.ReadOnly = true;
+            this.Grid_manzana_restante.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
             dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(174)))), ((int)(((byte)(219)))));
             dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
@@ -439,12 +439,12 @@ namespace Almacen
             dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(198)))), ((int)(((byte)(247)))));
             dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(17)))), ((int)(((byte)(17)))));
             dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.Grid_vacios_llenos.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
-            this.Grid_vacios_llenos.RowHeadersVisible = false;
-            this.Grid_vacios_llenos.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            this.Grid_vacios_llenos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.Grid_vacios_llenos.Size = new System.Drawing.Size(864, 198);
-            this.Grid_vacios_llenos.TabIndex = 1;
+            this.Grid_manzana_restante.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            this.Grid_manzana_restante.RowHeadersVisible = false;
+            this.Grid_manzana_restante.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            this.Grid_manzana_restante.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.Grid_manzana_restante.Size = new System.Drawing.Size(864, 198);
+            this.Grid_manzana_restante.TabIndex = 1;
             // 
             // tabPage3
             // 
@@ -1745,7 +1745,7 @@ namespace Almacen
             this.tabPage2.ResumeLayout(false);
             this.panel6.ResumeLayout(false);
             this.materialCard8.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.Grid_vacios_llenos)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.Grid_manzana_restante)).EndInit();
             this.tabPage3.ResumeLayout(false);
             this.materialCard9.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.grid_storage_type)).EndInit();
@@ -1838,7 +1838,7 @@ namespace Almacen
         private MaterialSkin.Controls.MaterialTabSelector materialTabSelector1;
         private System.Windows.Forms.Panel panel6;
         private MaterialSkin.Controls.MaterialCard materialCard8;
-        private MetroFramework.Controls.MetroGrid Grid_vacios_llenos;
+        private MetroFramework.Controls.MetroGrid Grid_manzana_restante;
         private System.Windows.Forms.TabPage tabPage3;
         private MaterialSkin.Controls.MaterialCard materialCard9;
         private MetroFramework.Controls.MetroGrid grid_storage_type;

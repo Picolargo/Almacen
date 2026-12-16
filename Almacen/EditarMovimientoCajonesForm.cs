@@ -69,6 +69,7 @@ namespace Almacen
                     _tieneSalidas = HaySalidas(cn, null, _idMovimiento);
                     CargarCatalogos(cn);
                     MostrarDatos();
+                    CargarSalidasAsociadas(cn);
                 }
             }
             catch (Exception ex)
@@ -250,7 +251,7 @@ namespace Almacen
 
             if (_tieneSalidas && m.TipoMovimiento == "ENTRADA")
             {
-                lblAviso.Text = "Entrada con salidas asociadas: cantidad y folio bloqueados. Los datos de identificación se sincronizarán con sus salidas.";
+                lblAviso.Text = "Entrada con salidas asociadas (ver abajo): cantidad y folio bloqueados. Desde la lista puedes editar o eliminar cada salida; al eliminar, sus cajones regresan a esta entrada.";
                 lblAviso.ForeColor = Color.DarkOrange;
             }
             else if (salidaVinculada)
@@ -259,6 +260,316 @@ namespace Almacen
                 lblAviso.Text = "VACÍOS: cambiar cantidad o logo ajustará las existencias de cajones vacíos de Picolargo.";
             else
                 lblAviso.Text = "Los cambios se aplican al movimiento seleccionado, no se crea una entrada nueva.";
+        }
+
+        // ================================================================
+        // SALIDAS ASOCIADAS (solo visible en ENTRADA)
+        // ================================================================
+
+        private void CargarSalidasAsociadas(NpgsqlConnection cn)
+        {
+            bool mostrar = _original != null && _original.TipoMovimiento == "ENTRADA";
+            pnlSalidasAsociadas.Visible = mostrar;
+            if (!mostrar)
+                return;
+
+            string sql = @"
+                SELECT
+                    id_inventario,
+                    folio,
+                    TO_CHAR(fecha, 'DD/MM/YYYY') AS fecha,
+                    logo,
+                    tipo_carga,
+                    salida AS cantidad,
+                    nombre_chofer,
+                    observaciones,
+                    TO_CHAR(fecha_registro, 'DD/MM/YYYY HH24:MI') AS registro
+                FROM public.inventario_cajones
+                WHERE id_entrada_origen = @id AND tipo_movimiento = 'SALIDA'
+                ORDER BY fecha_registro DESC, id_inventario DESC";
+
+            using (var cmd = new NpgsqlCommand(sql, cn))
+            {
+                P(cmd, "@id", NpgsqlDbType.Integer, _idMovimiento);
+                using (var da = new NpgsqlDataAdapter(cmd))
+                {
+                    var dt = new DataTable();
+                    da.Fill(dt);
+                    gridSalidasAsociadas.DataSource = dt;
+                }
+            }
+
+            ConfigurarColumnasSalidasAsociadas();
+
+            if (_tieneSalidas)
+            {
+                lblTituloSalidas.Text = "Salidas asociadas a esta entrada (doble clic o botones para editar/eliminar):";
+                btnEditarSalidaAsociada.Enabled = true;
+                btnEliminarSalidaAsociada.Enabled = true;
+            }
+            else
+            {
+                lblTituloSalidas.Text = "Esta entrada no tiene salidas asociadas.";
+                btnEditarSalidaAsociada.Enabled = false;
+                btnEliminarSalidaAsociada.Enabled = false;
+            }
+        }
+
+        private void ConfigurarColumnasSalidasAsociadas()
+        {
+            var encabezados = new Dictionary<string, string>
+            {
+                { "id_inventario", "ID" },
+                { "folio", "Folio" },
+                { "fecha", "Fecha" },
+                { "logo", "Logo" },
+                { "tipo_carga", "Carga" },
+                { "cantidad", "Cajones" },
+                { "nombre_chofer", "Chofer" },
+                { "observaciones", "Observaciones" },
+                { "registro", "Registro" }
+            };
+
+            foreach (DataGridViewColumn col in gridSalidasAsociadas.Columns)
+            {
+                if (encabezados.TryGetValue(col.Name, out string header))
+                    col.HeaderText = header;
+
+                if (col.Name == "cantidad" || col.Name == "fecha" || col.Name == "id_inventario" || col.Name == "folio" || col.Name == "tipo_carga")
+                    col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+                if (col.Name == "id_inventario")
+                    col.Visible = false;
+            }
+        }
+
+        private int? IdSalidaAsociadaSeleccionada()
+        {
+            if (gridSalidasAsociadas.SelectedRows.Count == 0)
+                return null;
+
+            var drv = gridSalidasAsociadas.SelectedRows[0].DataBoundItem as DataRowView;
+            if (drv == null || !drv.Row.Table.Columns.Contains("id_inventario") || drv["id_inventario"] == DBNull.Value)
+                return null;
+
+            return Convert.ToInt32(drv["id_inventario"]);
+        }
+
+        private void btnEditarSalidaAsociada_Click(object sender, EventArgs e)
+        {
+            int? idSalida = IdSalidaAsociadaSeleccionada();
+            if (!idSalida.HasValue)
+            {
+                MessageBox.Show(this, "Seleccione una salida asociada para editar.", "Editar salida",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            using (var frmSalida = new EditarMovimientoCajonesForm(_idUsuario, _cadenaConexion, idSalida.Value))
+            {
+                if (frmSalida.ShowDialog(this) == DialogResult.OK)
+                {
+                    // La edición ya impactó el acumulador de la entrada; refrescar lista.
+                    RecargarSalidasAsociadas();
+                }
+            }
+        }
+
+        private void gridSalidasAsociadas_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+                btnEditarSalidaAsociada.PerformClick();
+        }
+
+        private void RecargarSalidasAsociadas()
+        {
+            try
+            {
+                using (var cn = new NpgsqlConnection(_cadenaConexion))
+                {
+                    cn.Open();
+                    using (var tx = cn.BeginTransaction(IsolationLevel.ReadCommitted))
+                    {
+                        var actual = LeerMovimiento(cn, tx, false);
+                        if (actual != null)
+                        {
+                            _original.SalidaAcumulada = actual.SalidaAcumulada;
+                            _original.Cantidad = actual.Cantidad;
+                        }
+                        _tieneSalidas = HaySalidas(cn, tx, _idMovimiento);
+                        tx.Commit();
+                    }
+                    CargarSalidasAsociadas(cn);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "No se pudo refrescar la lista de salidas: " + ex.Message,
+                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnEliminarSalidaAsociada_Click(object sender, EventArgs e)
+        {
+            int? idSalidaSel = IdSalidaAsociadaSeleccionada();
+            if (!idSalidaSel.HasValue)
+            {
+                MessageBox.Show(this, "Seleccione una salida asociada para eliminar.", "Eliminar salida",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            int idSalida = idSalidaSel.Value;
+            int idEntrada = _idMovimiento;
+
+            // Datos de la salida a eliminar (para reversar su efecto completo)
+            string folioSalida = "";
+            string logoSalida = "";
+            string tipoCargaSalida = "";
+            int cantidadSalida = 0;
+            string tipoAlmacenamientoSalida = "";
+
+            try
+            {
+                using (var cn = new NpgsqlConnection(_cadenaConexion))
+                {
+                    cn.Open();
+                    using (var cmd = new NpgsqlCommand(@"
+                        SELECT folio, logo, tipo_carga, salida, tipo_almacenamiento
+                        FROM public.inventario_cajones
+                        WHERE id_inventario = @id AND id_entrada_origen = @origen
+                          AND tipo_movimiento = 'SALIDA'", cn))
+                    {
+                        P(cmd, "@id", NpgsqlDbType.Integer, idSalida);
+                        P(cmd, "@origen", NpgsqlDbType.Integer, idEntrada);
+                        using (var dr = cmd.ExecuteReader())
+                        {
+                            if (!dr.Read())
+                            {
+                                MessageBox.Show(this, "La salida seleccionada ya no existe o no pertenece a esta entrada.",
+                                    "Eliminar salida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                RecargarSalidasAsociadas();
+                                return;
+                            }
+                            folioSalida = Convert.ToString(dr["folio"]);
+                            logoSalida = Convert.ToString(dr["logo"]);
+                            tipoCargaSalida = Convert.ToString(dr["tipo_carga"]);
+                            cantidadSalida = Convert.ToInt32(dr["salida"]);
+                            tipoAlmacenamientoSalida = dr.IsDBNull(dr.GetOrdinal("tipo_almacenamiento")) ? "" : Convert.ToString(dr["tipo_almacenamiento"]);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "No se pudo leer la salida: " + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var confirm = MessageBox.Show(this,
+                $"¿Eliminar la salida folio '{folioSalida}' (logo '{logoSalida}', {cantidadSalida} cajones)?\n\n" +
+                "Sus cajones regresarán a la entrada y se recalcularán los saldos.",
+                "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (confirm != DialogResult.Yes)
+                return;
+
+            try
+            {
+                using (var cn = new NpgsqlConnection(_cadenaConexion))
+                {
+                    cn.Open();
+                    using (var tx = cn.BeginTransaction(IsolationLevel.ReadCommitted))
+                    {
+                        // 1) Bloquear entrada origen y leer su acumulador actual
+                        BloquearEntradaOrigen(cn, tx, idEntrada);
+
+                        int acumuladaAntes;
+                        using (var cmd = new NpgsqlCommand(@"
+                            SELECT COALESCE(salida, 0) FROM public.inventario_cajones
+                            WHERE id_inventario = @id AND tipo_movimiento = 'ENTRADA'", cn, tx))
+                        {
+                            P(cmd, "@id", NpgsqlDbType.Integer, idEntrada);
+                            acumuladaAntes = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+
+                        // 2) Revalidar la salida (puede haber cambiado en paralelo)
+                        int cantidadActual;
+                        string logoActual;
+                        string cargaActual;
+                        using (var cmd = new NpgsqlCommand(@"
+                            SELECT salida, logo, tipo_carga FROM public.inventario_cajones
+                            WHERE id_inventario = @id AND id_entrada_origen = @origen
+                              AND tipo_movimiento = 'SALIDA' FOR UPDATE", cn, tx))
+                        {
+                            P(cmd, "@id", NpgsqlDbType.Integer, idSalida);
+                            P(cmd, "@origen", NpgsqlDbType.Integer, idEntrada);
+                            using (var dr = cmd.ExecuteReader())
+                            {
+                                if (!dr.Read())
+                                    throw new InvalidOperationException("La salida ya no existe o ya no pertenece a esta entrada.");
+                                cantidadActual = Convert.ToInt32(dr["salida"]);
+                                logoActual = Convert.ToString(dr["logo"]);
+                                cargaActual = Convert.ToString(dr["tipo_carga"]);
+                            }
+                        }
+
+                        // 3) Regresar los cajones a la entrada origen
+                        using (var cmd = new NpgsqlCommand(@"
+                            UPDATE public.inventario_cajones
+                            SET salida = salida - @cantidad
+                            WHERE id_inventario = @origen AND tipo_movimiento = 'ENTRADA'
+                              AND salida >= @cantidad", cn, tx))
+                        {
+                            P(cmd, "@cantidad", NpgsqlDbType.Integer, cantidadActual);
+                            P(cmd, "@origen", NpgsqlDbType.Integer, idEntrada);
+                            if (cmd.ExecuteNonQuery() != 1)
+                                throw new InvalidOperationException("El acumulador de la entrada origen no coincide con la salida; no se aplicó ningún cambio.");
+                        }
+
+                        // 4) Borrar la salida
+                        using (var cmd = new NpgsqlCommand(
+                            "DELETE FROM public.inventario_cajones WHERE id_inventario = @id", cn, tx))
+                        {
+                            P(cmd, "@id", NpgsqlDbType.Integer, idSalida);
+                            if (cmd.ExecuteNonQuery() != 1)
+                                throw new InvalidOperationException("No se pudo eliminar la salida.");
+                        }
+
+                        // 5) Si era VACÍOS, devolver los cajones a existencias del logo
+                        if (string.Equals(cargaActual, "VACIOS", StringComparison.OrdinalIgnoreCase))
+                            AjustarSaldoVacios(cn, tx, logoActual, cantidadActual);
+
+                        // 6) Recalcular saldos derivados (igual que al guardar)
+                        using (var cmd = new NpgsqlCommand("SELECT public.recalcular_inventario_saldos()", cn, tx))
+                            cmd.ExecuteScalar();
+
+                        tx.Commit();
+
+                        _original.SalidaAcumulada = Math.Max(0, acumuladaAntes - cantidadActual);
+                        _tieneSalidas = true; // se recalcula abajo al recargar
+                    }
+                }
+
+                MessageBox.Show(this,
+                    $"✅ Salida folio '{folioSalida}' eliminada.\n\n" +
+                    $"Se regresaron {cantidadSalida} cajones a la entrada y se recalcularon los saldos.",
+                    "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                RecargarSalidasAsociadas();
+                MostrarDatos();
+            }
+            catch (PostgresException ex)
+            {
+                MessageBox.Show(this, "No se pudo eliminar la salida: " + ex.MessageText +
+                    "\nCódigo PostgreSQL: " + ex.SqlState, "Error de base de datos",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "No se eliminó ningún cambio. " + ex.Message,
+                    "Validación / eliminación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private static int? IdSeleccionado(ComboBox combo)

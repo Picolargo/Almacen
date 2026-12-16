@@ -61,6 +61,11 @@ namespace Almacen
         private Panel pnlObservaciones;
         private Label lblObservaciones;
         private TextBox txtObservaciones;
+        private Panel pnlSalidasAsociadas;
+        private Label lblTituloSalidas;
+        private DataGridView gridSalidasAsociadas;
+        private Button btnEditarSalidaAsociada;
+        private Button btnEliminarSalidaAsociada;
 
         private void InitializeComponent()
         {
@@ -112,6 +117,11 @@ namespace Almacen
             this.txtObservaciones = new System.Windows.Forms.TextBox();
             this.lblObservaciones = new System.Windows.Forms.Label();
             this.lblAviso = new System.Windows.Forms.Label();
+            this.pnlSalidasAsociadas = new System.Windows.Forms.Panel();
+            this.btnEliminarSalidaAsociada = new System.Windows.Forms.Button();
+            this.btnEditarSalidaAsociada = new System.Windows.Forms.Button();
+            this.gridSalidasAsociadas = new System.Windows.Forms.DataGridView();
+            this.lblTituloSalidas = new System.Windows.Forms.Label();
             this.panelCabecera.SuspendLayout();
             this.panelPie.SuspendLayout();
             this.panelContenido.SuspendLayout();
@@ -130,6 +140,8 @@ namespace Almacen
             this.pnlDestino.SuspendLayout();
             this.pnlProcedencia.SuspendLayout();
             this.pnlObservaciones.SuspendLayout();
+            this.pnlSalidasAsociadas.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.gridSalidasAsociadas)).BeginInit();
             this.SuspendLayout();
             // 
             // panelCabecera
@@ -243,10 +255,11 @@ namespace Almacen
             this.tabla.Controls.Add(this.pnlProcedencia, 1, 5);
             this.tabla.Controls.Add(this.pnlObservaciones, 0, 6);
             this.tabla.Controls.Add(this.lblAviso, 0, 7);
+            this.tabla.Controls.Add(this.pnlSalidasAsociadas, 0, 8);
             this.tabla.Dock = System.Windows.Forms.DockStyle.Top;
             this.tabla.Location = new System.Drawing.Point(15, 18);
             this.tabla.Name = "tabla";
-            this.tabla.RowCount = 8;
+            this.tabla.RowCount = 9;
             this.tabla.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
             this.tabla.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
             this.tabla.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
@@ -255,7 +268,8 @@ namespace Almacen
             this.tabla.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
             this.tabla.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 80F));
             this.tabla.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 34F));
-            this.tabla.Size = new System.Drawing.Size(863, 450);
+            this.tabla.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 190F));
+            this.tabla.Size = new System.Drawing.Size(863, 640);
             this.tabla.TabIndex = 0;
             // 
             // pnlFecha
@@ -714,6 +728,73 @@ namespace Almacen
             this.lblAviso.TabIndex = 13;
             this.lblAviso.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
+            // pnlSalidasAsociadas
+            // 
+            this.pnlSalidasAsociadas.BackColor = System.Drawing.Color.White;
+            this.pnlSalidasAsociadas.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.tabla.SetColumnSpan(this.pnlSalidasAsociadas, 2);
+            this.pnlSalidasAsociadas.Controls.Add(this.btnEliminarSalidaAsociada);
+            this.pnlSalidasAsociadas.Controls.Add(this.btnEditarSalidaAsociada);
+            this.pnlSalidasAsociadas.Controls.Add(this.gridSalidasAsociadas);
+            this.pnlSalidasAsociadas.Controls.Add(this.lblTituloSalidas);
+            this.pnlSalidasAsociadas.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlSalidasAsociadas.Location = new System.Drawing.Point(0, 450);
+            this.pnlSalidasAsociadas.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlSalidasAsociadas.Name = "pnlSalidasAsociadas";
+            this.pnlSalidasAsociadas.Padding = new System.Windows.Forms.Padding(7, 1, 14, 4);
+            this.pnlSalidasAsociadas.Size = new System.Drawing.Size(863, 190);
+            this.pnlSalidasAsociadas.TabIndex = 14;
+            // 
+            // btnEliminarSalidaAsociada
+            // 
+            this.btnEliminarSalidaAsociada.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnEliminarSalidaAsociada.Location = new System.Drawing.Point(580, 84);
+            this.btnEliminarSalidaAsociada.Name = "btnEliminarSalidaAsociada";
+            this.btnEliminarSalidaAsociada.Size = new System.Drawing.Size(260, 34);
+            this.btnEliminarSalidaAsociada.TabIndex = 3;
+            this.btnEliminarSalidaAsociada.Text = "Eliminar salida seleccionada";
+            this.btnEliminarSalidaAsociada.UseVisualStyleBackColor = true;
+            this.btnEliminarSalidaAsociada.Click += new System.EventHandler(this.btnEliminarSalidaAsociada_Click);
+            // 
+            // btnEditarSalidaAsociada
+            // 
+            this.btnEditarSalidaAsociada.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnEditarSalidaAsociada.Location = new System.Drawing.Point(580, 40);
+            this.btnEditarSalidaAsociada.Name = "btnEditarSalidaAsociada";
+            this.btnEditarSalidaAsociada.Size = new System.Drawing.Size(260, 34);
+            this.btnEditarSalidaAsociada.TabIndex = 2;
+            this.btnEditarSalidaAsociada.Text = "Editar salida seleccionada";
+            this.btnEditarSalidaAsociada.UseVisualStyleBackColor = true;
+            this.btnEditarSalidaAsociada.Click += new System.EventHandler(this.btnEditarSalidaAsociada_Click);
+            // 
+            // gridSalidasAsociadas
+            // 
+            this.gridSalidasAsociadas.AllowUserToAddRows = false;
+            this.gridSalidasAsociadas.AllowUserToDeleteRows = false;
+            this.gridSalidasAsociadas.AllowUserToResizeRows = false;
+            this.gridSalidasAsociadas.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.gridSalidasAsociadas.BackgroundColor = System.Drawing.Color.White;
+            this.gridSalidasAsociadas.Location = new System.Drawing.Point(7, 24);
+            this.gridSalidasAsociadas.MultiSelect = false;
+            this.gridSalidasAsociadas.Name = "gridSalidasAsociadas";
+            this.gridSalidasAsociadas.ReadOnly = true;
+            this.gridSalidasAsociadas.RowHeadersVisible = false;
+            this.gridSalidasAsociadas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.gridSalidasAsociadas.Size = new System.Drawing.Size(560, 148);
+            this.gridSalidasAsociadas.TabIndex = 1;
+            this.gridSalidasAsociadas.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridSalidasAsociadas_CellDoubleClick);
+            // 
+            // lblTituloSalidas
+            // 
+            this.lblTituloSalidas.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblTituloSalidas.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.lblTituloSalidas.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(51)))), ((int)(((byte)(65)))), ((int)(((byte)(85)))));
+            this.lblTituloSalidas.Location = new System.Drawing.Point(7, 1);
+            this.lblTituloSalidas.Name = "lblTituloSalidas";
+            this.lblTituloSalidas.Size = new System.Drawing.Size(840, 19);
+            this.lblTituloSalidas.TabIndex = 0;
+            this.lblTituloSalidas.Text = "Salidas asociadas a esta entrada";
+            // 
             // EditarMovimientoCajonesForm
             // 
             this.AcceptButton = this.btnGuardar;
@@ -724,11 +805,12 @@ namespace Almacen
             this.Controls.Add(this.panelContenido);
             this.Controls.Add(this.panelPie);
             this.Controls.Add(this.panelCabecera);
-            this.MaximizeBox = false;
             this.MinimumSize = new System.Drawing.Size(760, 590);
             this.Name = "EditarMovimientoCajonesForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "Editar movimiento de cajones";
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Load += new System.EventHandler(this.EditarMovimientoCajonesForm_Load);
             this.panelCabecera.ResumeLayout(false);
             this.panelPie.ResumeLayout(false);
@@ -753,6 +835,8 @@ namespace Almacen
             this.pnlProcedencia.PerformLayout();
             this.pnlObservaciones.ResumeLayout(false);
             this.pnlObservaciones.PerformLayout();
+            this.pnlSalidasAsociadas.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.gridSalidasAsociadas)).EndInit();
             this.ResumeLayout(false);
 
         }
