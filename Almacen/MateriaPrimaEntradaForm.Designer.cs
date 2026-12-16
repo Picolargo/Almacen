@@ -38,6 +38,9 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle18 = new System.Windows.Forms.DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MateriaPrimaEntradaForm));
             this.panelPrincipal = new System.Windows.Forms.Panel();
+            this.tblLayoutContenido = new System.Windows.Forms.TableLayoutPanel();
+            this.panelTotales = new System.Windows.Forms.Panel();
+            this.lblTotalesGrid = new MetroFramework.Controls.MetroLabel();
             this.splitContainerPrincipal = new System.Windows.Forms.SplitContainer();
             this.tab_grids = new MetroFramework.Controls.MetroTabControl();
             this.metroTabPage1 = new MetroFramework.Controls.MetroTabPage();
@@ -176,7 +179,11 @@
             this.btnExportarExcel = new System.Windows.Forms.Button();
             this.btnLimpiarFiltros = new System.Windows.Forms.Button();
             this.btn_reporte_adeudo_picolargo = new System.Windows.Forms.Button();
+            this.panelFiltro = new System.Windows.Forms.Panel();
+            this.tblLayoutPrincipal = new System.Windows.Forms.TableLayoutPanel();
             this.panelPrincipal.SuspendLayout();
+            this.tblLayoutContenido.SuspendLayout();
+            this.panelTotales.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainerPrincipal)).BeginInit();
             this.splitContainerPrincipal.Panel1.SuspendLayout();
             this.splitContainerPrincipal.Panel2.SuspendLayout();
@@ -208,24 +215,63 @@
             ((System.ComponentModel.ISupportInitialize)(this.gridDetalleOrden)).BeginInit();
             this.card_merma.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_merma)).BeginInit();
+            this.panelFiltro.SuspendLayout();
+            this.tblLayoutPrincipal.SuspendLayout();
             this.SuspendLayout();
             // 
             // panelPrincipal
             // 
-            this.panelPrincipal.AutoScroll = true;
             this.panelPrincipal.BackColor = System.Drawing.Color.White;
-            this.panelPrincipal.Controls.Add(this.splitContainerPrincipal);
+            this.panelPrincipal.Controls.Add(this.tblLayoutContenido);
             this.panelPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelPrincipal.Location = new System.Drawing.Point(20, 60);
+            this.panelPrincipal.Location = new System.Drawing.Point(3, 63);
             this.panelPrincipal.Name = "panelPrincipal";
             this.panelPrincipal.Padding = new System.Windows.Forms.Padding(10);
-            this.panelPrincipal.Size = new System.Drawing.Size(1516, 785);
+            this.panelPrincipal.Size = new System.Drawing.Size(1510, 719);
             this.panelPrincipal.TabIndex = 0;
+            // 
+            // tblLayoutContenido
+            // 
+            this.tblLayoutContenido.BackColor = System.Drawing.Color.White;
+            this.tblLayoutContenido.ColumnCount = 1;
+            this.tblLayoutContenido.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tblLayoutContenido.Controls.Add(this.panelTotales, 0, 0);
+            this.tblLayoutContenido.Controls.Add(this.splitContainerPrincipal, 0, 1);
+            this.tblLayoutContenido.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tblLayoutContenido.Location = new System.Drawing.Point(10, 10);
+            this.tblLayoutContenido.Name = "tblLayoutContenido";
+            this.tblLayoutContenido.RowCount = 2;
+            this.tblLayoutContenido.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            this.tblLayoutContenido.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tblLayoutContenido.Size = new System.Drawing.Size(1490, 699);
+            this.tblLayoutContenido.TabIndex = 2;
+            // 
+            // panelTotales
+            // 
+            this.panelTotales.BackColor = System.Drawing.Color.White;
+            this.panelTotales.Controls.Add(this.lblTotalesGrid);
+            this.panelTotales.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelTotales.Location = new System.Drawing.Point(3, 3);
+            this.panelTotales.Name = "panelTotales";
+            this.panelTotales.Size = new System.Drawing.Size(1484, 26);
+            this.panelTotales.TabIndex = 1;
+            // 
+            // lblTotalesGrid
+            // 
+            this.lblTotalesGrid.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblTotalesGrid.FontSize = MetroFramework.MetroLabelSize.Tall;
+            this.lblTotalesGrid.FontWeight = MetroFramework.MetroLabelWeight.Bold;
+            this.lblTotalesGrid.Location = new System.Drawing.Point(0, 0);
+            this.lblTotalesGrid.Name = "lblTotalesGrid";
+            this.lblTotalesGrid.Size = new System.Drawing.Size(1484, 26);
+            this.lblTotalesGrid.TabIndex = 0;
+            this.lblTotalesGrid.Text = "Totales:";
+            this.lblTotalesGrid.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // splitContainerPrincipal
             // 
             this.splitContainerPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.splitContainerPrincipal.Location = new System.Drawing.Point(10, 10);
+            this.splitContainerPrincipal.Location = new System.Drawing.Point(3, 35);
             this.splitContainerPrincipal.Name = "splitContainerPrincipal";
             this.splitContainerPrincipal.Orientation = System.Windows.Forms.Orientation.Horizontal;
             // 
@@ -238,8 +284,8 @@
             // 
             this.splitContainerPrincipal.Panel2.Controls.Add(this.panelCampos);
             this.splitContainerPrincipal.Panel2MinSize = 180;
-            this.splitContainerPrincipal.Size = new System.Drawing.Size(1496, 765);
-            this.splitContainerPrincipal.SplitterDistance = 300;
+            this.splitContainerPrincipal.Size = new System.Drawing.Size(1484, 661);
+            this.splitContainerPrincipal.SplitterDistance = 286;
             this.splitContainerPrincipal.SplitterWidth = 8;
             this.splitContainerPrincipal.TabIndex = 0;
             // 
@@ -255,7 +301,7 @@
             this.tab_grids.Location = new System.Drawing.Point(0, 0);
             this.tab_grids.Name = "tab_grids";
             this.tab_grids.SelectedIndex = 3;
-            this.tab_grids.Size = new System.Drawing.Size(1496, 300);
+            this.tab_grids.Size = new System.Drawing.Size(1484, 286);
             this.tab_grids.TabIndex = 3;
             this.tab_grids.UseSelectable = true;
             this.tab_grids.SelectedIndexChanged += new System.EventHandler(this.tab_grids_SelectedIndexChanged);
@@ -269,7 +315,7 @@
             this.metroTabPage1.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage1.Name = "metroTabPage1";
             this.metroTabPage1.Padding = new System.Windows.Forms.Padding(2);
-            this.metroTabPage1.Size = new System.Drawing.Size(1488, 258);
+            this.metroTabPage1.Size = new System.Drawing.Size(1522, 281);
             this.metroTabPage1.TabIndex = 0;
             this.metroTabPage1.Text = "Entradas";
             this.metroTabPage1.VerticalScrollbarBarColor = true;
@@ -319,7 +365,7 @@
             this.gridEntradas.RowHeadersVisible = false;
             this.gridEntradas.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridEntradas.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridEntradas.Size = new System.Drawing.Size(1484, 254);
+            this.gridEntradas.Size = new System.Drawing.Size(1518, 277);
             this.gridEntradas.TabIndex = 0;
             this.gridEntradas.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridEntradas_CellClick);
             this.gridEntradas.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.gridEntradas_CellFormatting);
@@ -334,7 +380,7 @@
             this.metroTabPage2.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage2.Name = "metroTabPage2";
             this.metroTabPage2.Padding = new System.Windows.Forms.Padding(2);
-            this.metroTabPage2.Size = new System.Drawing.Size(1488, 258);
+            this.metroTabPage2.Size = new System.Drawing.Size(1522, 281);
             this.metroTabPage2.TabIndex = 1;
             this.metroTabPage2.Text = "Salida Merma";
             this.metroTabPage2.VerticalScrollbarBarColor = true;
@@ -384,7 +430,7 @@
             this.gridSalidasMerma.RowHeadersVisible = false;
             this.gridSalidasMerma.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridSalidasMerma.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridSalidasMerma.Size = new System.Drawing.Size(1484, 254);
+            this.gridSalidasMerma.Size = new System.Drawing.Size(1518, 277);
             this.gridSalidasMerma.TabIndex = 2;
             this.gridSalidasMerma.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridSalidasMerma_CellClick);
             // 
@@ -396,7 +442,7 @@
             this.metroTabPage3.HorizontalScrollbarSize = 10;
             this.metroTabPage3.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage3.Name = "metroTabPage3";
-            this.metroTabPage3.Size = new System.Drawing.Size(1488, 258);
+            this.metroTabPage3.Size = new System.Drawing.Size(1522, 281);
             this.metroTabPage3.TabIndex = 2;
             this.metroTabPage3.Text = "Consulta de Órdenes";
             this.metroTabPage3.VerticalScrollbarBarColor = true;
@@ -446,7 +492,7 @@
             this.gridOrdenesSalida.RowHeadersVisible = false;
             this.gridOrdenesSalida.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridOrdenesSalida.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridOrdenesSalida.Size = new System.Drawing.Size(1488, 258);
+            this.gridOrdenesSalida.Size = new System.Drawing.Size(1522, 281);
             this.gridOrdenesSalida.TabIndex = 3;
             // 
             // tabPage1
@@ -454,7 +500,7 @@
             this.tabPage1.Controls.Add(this.panel1);
             this.tabPage1.Location = new System.Drawing.Point(4, 4);
             this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Size = new System.Drawing.Size(1488, 258);
+            this.tabPage1.Size = new System.Drawing.Size(1476, 244);
             this.tabPage1.TabIndex = 3;
             this.tabPage1.Text = "Ordenes de salida";
             // 
@@ -465,7 +511,7 @@
             this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(1488, 258);
+            this.panel1.Size = new System.Drawing.Size(1476, 244);
             this.panel1.TabIndex = 67;
             // 
             // grid_ordenes_salida
@@ -511,7 +557,7 @@
             this.grid_ordenes_salida.RowHeadersVisible = false;
             this.grid_ordenes_salida.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_ordenes_salida.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid_ordenes_salida.Size = new System.Drawing.Size(1488, 258);
+            this.grid_ordenes_salida.Size = new System.Drawing.Size(1476, 244);
             this.grid_ordenes_salida.TabIndex = 4;
             // 
             // tabPage2
@@ -519,7 +565,7 @@
             this.tabPage2.Controls.Add(this.grid_salida_vacios);
             this.tabPage2.Location = new System.Drawing.Point(4, 4);
             this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Size = new System.Drawing.Size(1488, 258);
+            this.tabPage2.Size = new System.Drawing.Size(1522, 281);
             this.tabPage2.TabIndex = 4;
             this.tabPage2.Text = "Salida Vacios Ajenos";
             // 
@@ -567,7 +613,7 @@
             this.grid_salida_vacios.RowHeadersVisible = false;
             this.grid_salida_vacios.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_salida_vacios.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid_salida_vacios.Size = new System.Drawing.Size(1488, 258);
+            this.grid_salida_vacios.Size = new System.Drawing.Size(1522, 281);
             this.grid_salida_vacios.TabIndex = 5;
             this.grid_salida_vacios.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.grid_salida_vacios_CellClick);
             // 
@@ -581,7 +627,7 @@
             this.panelCampos.Location = new System.Drawing.Point(0, 0);
             this.panelCampos.Name = "panelCampos";
             this.panelCampos.Padding = new System.Windows.Forms.Padding(10);
-            this.panelCampos.Size = new System.Drawing.Size(1496, 457);
+            this.panelCampos.Size = new System.Drawing.Size(1484, 367);
             this.panelCampos.TabIndex = 2;
             // 
             // metroTabControl1
@@ -593,7 +639,7 @@
             this.metroTabControl1.Location = new System.Drawing.Point(10, 10);
             this.metroTabControl1.Name = "metroTabControl1";
             this.metroTabControl1.SelectedIndex = 1;
-            this.metroTabControl1.Size = new System.Drawing.Size(1474, 435);
+            this.metroTabControl1.Size = new System.Drawing.Size(1462, 345);
             this.metroTabControl1.TabIndex = 65;
             this.metroTabControl1.UseSelectable = true;
             this.metroTabControl1.SelectedIndexChanged += new System.EventHandler(this.metroTabControl1_SelectedIndexChanged);
@@ -609,7 +655,7 @@
             this.metroTabPage4.HorizontalScrollbarSize = 10;
             this.metroTabPage4.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage4.Name = "metroTabPage4";
-            this.metroTabPage4.Size = new System.Drawing.Size(1466, 393);
+            this.metroTabPage4.Size = new System.Drawing.Size(1500, 352);
             this.metroTabPage4.TabIndex = 0;
             this.metroTabPage4.Text = "Entradas";
             this.metroTabPage4.VerticalScrollbar = true;
@@ -1615,7 +1661,7 @@
             this.metroTabPage5.HorizontalScrollbarSize = 10;
             this.metroTabPage5.Location = new System.Drawing.Point(4, 4);
             this.metroTabPage5.Name = "metroTabPage5";
-            this.metroTabPage5.Size = new System.Drawing.Size(1466, 393);
+            this.metroTabPage5.Size = new System.Drawing.Size(1454, 303);
             this.metroTabPage5.TabIndex = 1;
             this.metroTabPage5.Text = "Salidas";
             this.metroTabPage5.VerticalScrollbar = true;
@@ -2462,6 +2508,7 @@
             // 
             // txtBuscarGrid
             // 
+            this.txtBuscarGrid.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             // 
             // 
             // 
@@ -2475,7 +2522,7 @@
             this.txtBuscarGrid.CustomButton.UseSelectable = true;
             this.txtBuscarGrid.CustomButton.Visible = false;
             this.txtBuscarGrid.Lines = new string[0];
-            this.txtBuscarGrid.Location = new System.Drawing.Point(764, 31);
+            this.txtBuscarGrid.Location = new System.Drawing.Point(328, 12);
             this.txtBuscarGrid.MaxLength = 32767;
             this.txtBuscarGrid.Name = "txtBuscarGrid";
             this.txtBuscarGrid.PasswordChar = '\0';
@@ -2495,6 +2542,7 @@
             // 
             // cb_columna
             // 
+            this.cb_columna.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.cb_columna.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.SuggestAppend;
             this.cb_columna.AutoCompleteSource = System.Windows.Forms.AutoCompleteSource.ListItems;
             this.cb_columna.FormattingEnabled = true;
@@ -2504,7 +2552,7 @@
             "Polvo",
             "Hojuela",
             "No aplica"});
-            this.cb_columna.Location = new System.Drawing.Point(571, 33);
+            this.cb_columna.Location = new System.Drawing.Point(135, 14);
             this.cb_columna.Name = "cb_columna";
             this.cb_columna.Size = new System.Drawing.Size(168, 21);
             this.cb_columna.TabIndex = 71;
@@ -2512,8 +2560,9 @@
             // 
             // lbl_filtro
             // 
+            this.lbl_filtro.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lbl_filtro.AutoSize = true;
-            this.lbl_filtro.Location = new System.Drawing.Point(444, 31);
+            this.lbl_filtro.Location = new System.Drawing.Point(8, 12);
             this.lbl_filtro.Name = "lbl_filtro";
             this.lbl_filtro.Size = new System.Drawing.Size(121, 19);
             this.lbl_filtro.TabIndex = 72;
@@ -2522,9 +2571,10 @@
             // 
             // btnExportarExcel
             // 
+            this.btnExportarExcel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnExportarExcel.Image = global::Almacen.Properties.Resources.file_14969617;
             this.btnExportarExcel.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnExportarExcel.Location = new System.Drawing.Point(1082, 18);
+            this.btnExportarExcel.Location = new System.Drawing.Point(638, 9);
             this.btnExportarExcel.Name = "btnExportarExcel";
             this.btnExportarExcel.Size = new System.Drawing.Size(137, 36);
             this.btnExportarExcel.TabIndex = 74;
@@ -2535,9 +2585,10 @@
             // 
             // btnLimpiarFiltros
             // 
+            this.btnLimpiarFiltros.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnLimpiarFiltros.Image = global::Almacen.Properties.Resources.funnel_603183;
             this.btnLimpiarFiltros.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnLimpiarFiltros.Location = new System.Drawing.Point(975, 16);
+            this.btnLimpiarFiltros.Location = new System.Drawing.Point(539, 9);
             this.btnLimpiarFiltros.Name = "btnLimpiarFiltros";
             this.btnLimpiarFiltros.Size = new System.Drawing.Size(88, 38);
             this.btnLimpiarFiltros.TabIndex = 73;
@@ -2548,9 +2599,10 @@
             // 
             // btn_reporte_adeudo_picolargo
             // 
+            this.btn_reporte_adeudo_picolargo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btn_reporte_adeudo_picolargo.Image = global::Almacen.Properties.Resources.file_14969617;
             this.btn_reporte_adeudo_picolargo.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btn_reporte_adeudo_picolargo.Location = new System.Drawing.Point(1234, 18);
+            this.btn_reporte_adeudo_picolargo.Location = new System.Drawing.Point(781, 9);
             this.btn_reporte_adeudo_picolargo.Name = "btn_reporte_adeudo_picolargo";
             this.btn_reporte_adeudo_picolargo.Size = new System.Drawing.Size(127, 36);
             this.btn_reporte_adeudo_picolargo.TabIndex = 75;
@@ -2559,20 +2611,45 @@
             this.btn_reporte_adeudo_picolargo.UseVisualStyleBackColor = true;
             this.btn_reporte_adeudo_picolargo.Click += new System.EventHandler(this.btn_reporte_adeudo_picolargo_Click);
             // 
+            // panelFiltro
+            // 
+            this.panelFiltro.BackColor = System.Drawing.Color.White;
+            this.panelFiltro.Controls.Add(this.lbl_filtro);
+            this.panelFiltro.Controls.Add(this.cb_columna);
+            this.panelFiltro.Controls.Add(this.txtBuscarGrid);
+            this.panelFiltro.Controls.Add(this.btnLimpiarFiltros);
+            this.panelFiltro.Controls.Add(this.btnExportarExcel);
+            this.panelFiltro.Controls.Add(this.btn_reporte_adeudo_picolargo);
+            this.panelFiltro.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panelFiltro.Location = new System.Drawing.Point(3, 3);
+            this.panelFiltro.Name = "panelFiltro";
+            this.panelFiltro.Size = new System.Drawing.Size(1510, 54);
+            this.panelFiltro.TabIndex = 1;
+            // 
+            // tblLayoutPrincipal
+            // 
+            this.tblLayoutPrincipal.BackColor = System.Drawing.Color.White;
+            this.tblLayoutPrincipal.ColumnCount = 1;
+            this.tblLayoutPrincipal.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tblLayoutPrincipal.Controls.Add(this.panelFiltro, 0, 0);
+            this.tblLayoutPrincipal.Controls.Add(this.panelPrincipal, 0, 1);
+            this.tblLayoutPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tblLayoutPrincipal.Location = new System.Drawing.Point(20, 60);
+            this.tblLayoutPrincipal.Name = "tblLayoutPrincipal";
+            this.tblLayoutPrincipal.RowCount = 2;
+            this.tblLayoutPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 60F));
+            this.tblLayoutPrincipal.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tblLayoutPrincipal.Size = new System.Drawing.Size(1516, 785);
+            this.tblLayoutPrincipal.TabIndex = 2;
+            // 
             // MateriaPrimaEntradaForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.AutoScroll = true;
             this.ClientSize = new System.Drawing.Size(1556, 865);
-            this.Controls.Add(this.btn_reporte_adeudo_picolargo);
-            this.Controls.Add(this.btnExportarExcel);
-            this.Controls.Add(this.btnLimpiarFiltros);
-            this.Controls.Add(this.lbl_filtro);
-            this.Controls.Add(this.cb_columna);
-            this.Controls.Add(this.txtBuscarGrid);
-            this.Controls.Add(this.panelPrincipal);
+            this.Controls.Add(this.tblLayoutPrincipal);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.MinimumSize = new System.Drawing.Size(1100, 600);
             this.Name = "MateriaPrimaEntradaForm";
             this.Style = MetroFramework.MetroColorStyle.Orange;
             this.Text = "📦 Entrada de Cajones Industrial";
@@ -2581,6 +2658,8 @@
             this.Shown += new System.EventHandler(this.MateriaPrimaEntradaForm_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.MateriaPrimaEntradaForm_KeyDown);
             this.panelPrincipal.ResumeLayout(false);
+            this.tblLayoutContenido.ResumeLayout(false);
+            this.panelTotales.ResumeLayout(false);
             this.splitContainerPrincipal.Panel1.ResumeLayout(false);
             this.splitContainerPrincipal.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.splitContainerPrincipal)).EndInit();
@@ -2616,8 +2695,10 @@
             this.card_merma.ResumeLayout(false);
             this.card_merma.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown_merma)).EndInit();
+            this.panelFiltro.ResumeLayout(false);
+            this.panelFiltro.PerformLayout();
+            this.tblLayoutPrincipal.ResumeLayout(false);
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
@@ -2791,5 +2872,10 @@
         private System.Windows.Forms.Button btnExportarExcel;
         private System.Windows.Forms.Button btnRegistrarEntradaVacios;
         private System.Windows.Forms.Button btn_reporte_adeudo_picolargo;
+        private MetroFramework.Controls.MetroLabel lblTotalesGrid;
+        private System.Windows.Forms.Panel panelTotales;
+        private System.Windows.Forms.Panel panelFiltro;
+        private System.Windows.Forms.TableLayoutPanel tblLayoutPrincipal;
+        private System.Windows.Forms.TableLayoutPanel tblLayoutContenido;
     }
 }

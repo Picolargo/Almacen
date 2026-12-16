@@ -735,6 +735,8 @@ namespace Almacen
                 {
                     gridEntradas.DataSource = null;
                 }
+
+                ActualizarTotalesGrid();
             }
             catch (Exception ex)
             {
@@ -885,6 +887,7 @@ namespace Almacen
                     gridOrdenesSalida.DataSource = null;
                 }
                 gridOrdenesSalida.Columns[0].Visible = false;
+                ActualizarTotalesGrid();
             }
             catch (Exception ex)
             {
@@ -1972,6 +1975,9 @@ namespace Almacen
             {
                 CargarSalidaVacios();
             }
+
+            // Totales de la pestaña activa (refleja el filtro actual)
+            ActualizarTotalesGrid();
         }
         private void CargarSalidaVacios()
         {
@@ -2049,6 +2055,7 @@ namespace Almacen
                     grid_salida_vacios.DataSource = dtSalidaVaciosOriginal;
                     ConfigurarColumnasGridSalidaVacios();
                     grid_salida_vacios.Columns[0].Visible = false;
+                    ActualizarTotalesGrid();
 
                     // Guardamos la copia original para el recálculo en vivo
                     dtSalidaVaciosOriginal_Original = dtSalidaVaciosOriginal.Copy();
@@ -2622,6 +2629,8 @@ namespace Almacen
 
                     gridSalidasMerma.DataSource = emptyDt;
                 }
+
+                ActualizarTotalesGrid();
             }
             catch (Exception ex)
             {
@@ -4845,6 +4854,8 @@ namespace Almacen
                     grid_ordenes_salida.DataSource = null;
                     grid_ordenes_salida.Rows.Clear();
                 }
+
+                ActualizarTotalesGrid();
             }
             catch (Exception ex)
             {
@@ -4962,10 +4973,101 @@ namespace Almacen
                         FiltrarGrid(dtSalidaVaciosOriginal, grid_salida_vacios, filtro, headerSeleccionado);
                         break;
                 }
+
+                ActualizarTotalesGrid();
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error al filtrar: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Suma una columna numérica SOLO sobre las filas visibles del grid
+        /// activo. Como el filtro de txtBuscarGrid usa DataView.RowFilter,
+        /// los totales respetan lo buscado (y la columna elegida en cb_columna).
+        /// </summary>
+        private long SumarColumnaVisible(MetroFramework.Controls.MetroGrid grid, string propiedad)
+        {
+            long total = 0;
+
+            if (grid == null || grid.DataSource == null || string.IsNullOrEmpty(propiedad))
+                return 0;
+
+            foreach (DataGridViewRow fila in grid.Rows)
+            {
+                if (fila.DataBoundItem is DataRowView drv
+                    && drv.Row.Table.Columns.Contains(propiedad)
+                    && drv[propiedad] != DBNull.Value
+                    && long.TryParse(Convert.ToString(drv[propiedad]), out long valor))
+                {
+                    total += valor;
+                }
+            }
+
+            return total;
+        }
+
+        /// <summary>
+        /// Totales por pestaña de tab_grids en lblTotalesGrid:
+        /// 0 Entradas: Cajones (entrada_cajones), Entregas, Restante
+        /// 1 Salida Merma: Total Entrada, Merma Acumulada, Restantes
+        /// 2 Consulta de Órdenes: Total (total_cajones), Disponible (saldo_disponible)
+        /// 3 Órdenes de salida: Cajones (cantidad_cajones)
+        /// 4 Salida Vacíos Ajenos: Disponibles a Entregar, Total Entregas
+        /// </summary>
+        private void ActualizarTotalesGrid()
+        {
+            try
+            {
+                if (lblTotalesGrid == null)
+                    return;
+
+                string texto;
+
+                switch (tab_grids.SelectedIndex)
+                {
+                    case 0:
+                        texto =
+                            $"Totales — Cajones: {SumarColumnaVisible(gridEntradas, "entrada_cajones"):N0}" +
+                            $"  •  Entregas: {SumarColumnaVisible(gridEntradas, "entregas"):N0}" +
+                            $"  •  Restante: {SumarColumnaVisible(gridEntradas, "restante"):N0}";
+                        break;
+
+                    case 1:
+                        texto =
+                            $"Totales — Total Entrada: {SumarColumnaVisible(gridSalidasMerma, "total_cajones_entrada"):N0}" +
+                            $"  •  Merma Acumulada: {SumarColumnaVisible(gridSalidasMerma, "total_merma_acumulada"):N0}" +
+                            $"  •  Restantes: {SumarColumnaVisible(gridSalidasMerma, "cajones_restantes"):N0}";
+                        break;
+
+                    case 2:
+                        texto =
+                            $"Totales — Total: {SumarColumnaVisible(gridOrdenesSalida, "total_cajones"):N0}" +
+                            $"  •  Disponible: {SumarColumnaVisible(gridOrdenesSalida, "saldo_disponible"):N0}";
+                        break;
+
+                    case 3:
+                        texto =
+                            $"Totales — Cajones: {SumarColumnaVisible(grid_ordenes_salida, "cantidad_cajones"):N0}";
+                        break;
+
+                    case 4:
+                        texto =
+                            $"Totales — Disponibles a Entregar: {SumarColumnaVisible(grid_salida_vacios, "cajones_disponibles"):N0}" +
+                            $"  •  Total Entregas: {SumarColumnaVisible(grid_salida_vacios, "total_entregas"):N0}";
+                        break;
+
+                    default:
+                        texto = "Totales:";
+                        break;
+                }
+
+                lblTotalesGrid.Text = texto;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error al calcular totales: {ex.Message}");
             }
         }
 
@@ -4981,6 +5083,7 @@ namespace Almacen
             {
                 grid.DataSource = dt;
                 grid.Refresh();
+                ActualizarTotalesGrid();
                 return;
             }
 
@@ -5041,6 +5144,7 @@ namespace Almacen
 
             grid.DataSource = dv;
             grid.Refresh();
+            ActualizarTotalesGrid();
         }
         private void FiltrarGridEntradas(string filtro)
         {
@@ -5625,6 +5729,9 @@ namespace Almacen
 
                 // ✅ 3) Restaurar el grid activo al DataTable completo (sin filtro)
                 RestaurarGridActivoSinFiltro();
+
+                // ✅ 4) Totales de nuevo sobre el grid completo
+                ActualizarTotalesGrid();
             }
             catch (Exception ex)
             {
