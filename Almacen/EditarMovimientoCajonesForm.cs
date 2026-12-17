@@ -243,7 +243,10 @@ namespace Almacen
 
             cmbAlmacenamiento.Enabled = !vacios && !salidaVinculada;
             cmbVariedad.Enabled = !vacios && !salidaVinculada;
-            cmbUbicacion.Enabled = !vacios && !salidaVinculada;
+            // Ubicación siempre editable (también en VACÍOS y en salidas vinculadas):
+            // al guardar se escribe cmbUbicacion.Text; en una ENTRADA LLENOS con
+            // salidas asociadas el cambio se propaga igual que productor/logo.
+            cmbUbicacion.Enabled = true;
             cmbProductor.Enabled = !salidaVinculada;
             cmbLogo.Enabled = !salidaVinculada;
             txtFolio.ReadOnly = m.TipoMovimiento == "ENTRADA" && _tieneSalidas;
@@ -255,9 +258,9 @@ namespace Almacen
                 lblAviso.ForeColor = Color.DarkOrange;
             }
             else if (salidaVinculada)
-                lblAviso.Text = "Salida de LLENOS: origen, productor, logo, variedad y ubicación están ligados a la entrada original.";
+                lblAviso.Text = "Salida de LLENOS: origen, productor, logo y variedad están ligados a la entrada original. La ubicación sí se puede cambiar en esta salida.";
             else if (vacios)
-                lblAviso.Text = "VACÍOS: cambiar cantidad o logo ajustará las existencias de cajones vacíos de Picolargo.";
+                lblAviso.Text = "VACÍOS: cambiar cantidad o logo ajustará las existencias de cajones vacíos. La ubicación también se puede cambiar.";
             else
                 lblAviso.Text = "Los cambios se aplican al movimiento seleccionado, no se crea una entrada nueva.";
         }
@@ -706,8 +709,7 @@ namespace Almacen
                             P(cmd, "@destino", NpgsqlDbType.Varchar, DbTexto(txtDestino.Text));
                             P(cmd, "@procedencia", NpgsqlDbType.Varchar, DbTexto(txtProcedencia.Text));
                             P(cmd, "@observaciones", NpgsqlDbType.Text, DbTexto(txtObservaciones.Text));
-                            P(cmd, "@ubicacion", NpgsqlDbType.Varchar,
-                                vinculada || esVacios ? DbTexto(anterior.Ubicacion) : DbTexto(cmbUbicacion.Text));
+                            P(cmd, "@ubicacion", NpgsqlDbType.Varchar, DbTexto(cmbUbicacion.Text));
                             P(cmd, "@prestamo", NpgsqlDbType.Boolean,
                                 (vinculada ? anterior.Logo : logoNuevo).IndexOf("PICOLARGO", StringComparison.OrdinalIgnoreCase) >= 0);
                             P(cmd, "@entrada", NpgsqlDbType.Integer, esEntrada ? cantidadNueva : 0);
