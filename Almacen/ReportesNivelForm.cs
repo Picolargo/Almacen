@@ -30,7 +30,7 @@ namespace Almacen
         // ================================================================
         private readonly string[] ORDEN_REPORTES = new[]
         {
-        "Reporte Resumen General (Industrial)",
+        "Inventario Industrial",
         "Entradas / Salidas por Lote y Productor (Industrial)",
         "Orden de Productores por Cámaras y Estibado (Refrigeración Rentada)",
         "Movimientos de cajones (Refrigeración Rentada)"
@@ -148,9 +148,9 @@ namespace Almacen
             // 4) REPORTE RESUMEN GENERAL (con panel superior + panelResumen)
             //    = tabPage1 de ReporteResumenFormNuevo
             // ------------------------------------------------------------
-            reportes["Reporte Resumen General (Industrial)"] = new ReporteDefinicion
+            reportes["Inventario Industrial"] = new ReporteDefinicion
             {
-                Nombre = "Reporte Resumen General (Industrial)",
+                Nombre = "Inventario Industrial",
                 Descripcion = "Resumen general con entradas, salidas y merma del año seleccionado.",
                 TieneFiltroFechas = false,
                 TieneFiltroAnio = true,       // ⭐ Sí usa @anioSeleccionado / @anioSalida / @anioMerma
@@ -439,7 +439,7 @@ namespace Almacen
                         Value = anio
                     });
 
-                    // Reporte Resumen General (Industrial): su consulta UNION ALL
+                    // Inventario_Industrial: su consulta UNION ALL
                     // tiene un bloque por tipo de movimiento con su propio
                     // parámetro de año. Se agregan solo si la consulta los usa
                     // (el resto de los reportes no se ve afectado).

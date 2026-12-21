@@ -596,19 +596,22 @@ namespace Almacen
         {
             try
             {
+                // Agrupado por productor + lote + recomendación de uso:
+                // una fila por grupo, Cajones = SUM(restante) del grupo.
                 string query = @"
-                    SELECT 
-                        m.id_entrada,
+                    SELECT
+                        MIN(m.id_entrada) AS id_entrada,
                         p.nombre AS productor,
                         m.lote,
-                        m.restante,
-                        m.semaforo,
+                        SUM(m.restante) AS restante,
+                        MIN(m.semaforo) AS semaforo,
                         m.sugerencia_produccion,
-                        m.fecha_entrada
+                        MIN(m.fecha_entrada) AS fecha_entrada
                     FROM v_resumen_entradas_completo m
                     INNER JOIN cat_productores p ON m.id_productor = p.id_productor
                     WHERE m.restante > 0
-                    ORDER BY p.nombre, m.fecha_entrada DESC, m.id_entrada DESC";
+                    GROUP BY p.id_productor, p.nombre, m.lote, m.sugerencia_produccion
+                    ORDER BY p.nombre, m.lote, m.sugerencia_produccion";
 
                 dtEntradas = dbHelper.ExecuteSelectQuery(query);
 
@@ -858,15 +861,17 @@ namespace Almacen
                 string filtroTexto = txtBuscar_MP.Text.Trim();
                 bool filtrarPorFecha = check_rango_fechas_mp.CheckState == CheckState.Checked;
 
+                // Agrupado por productor + lote + recomendación de uso
+                // (mismo criterio que CargarEntradas_MP)
                 string query = @"
-                    SELECT 
-                        m.id_entrada,
+                    SELECT
+                        MIN(m.id_entrada) AS id_entrada,
                         p.nombre AS productor,
                         m.lote,
-                        m.restante,
-                        m.semaforo,
+                        SUM(m.restante) AS restante,
+                        MIN(m.semaforo) AS semaforo,
                         m.sugerencia_produccion,
-                        m.fecha_entrada
+                        MIN(m.fecha_entrada) AS fecha_entrada
                     FROM v_resumen_entradas_completo m
                     INNER JOIN cat_productores p ON m.id_productor = p.id_productor
                     WHERE m.restante > 0";
@@ -902,7 +907,9 @@ namespace Almacen
                     parameters.Add(new Npgsql.NpgsqlParameter("@filtro", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = textoFiltro });
                 }
 
-                query += " ORDER BY p.nombre, m.fecha_entrada DESC, m.id_entrada DESC";
+                query += @"
+                    GROUP BY p.id_productor, p.nombre, m.lote, m.sugerencia_produccion
+                    ORDER BY p.nombre, m.lote, m.sugerencia_produccion";
 
                 DataTable dt = dbHelper.ExecuteSelectQuery(query, parameters.ToArray());
 

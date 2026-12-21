@@ -426,7 +426,7 @@
             this.metroTabControl_grids.Dock = System.Windows.Forms.DockStyle.Fill;
             this.metroTabControl_grids.Location = new System.Drawing.Point(0, 5);
             this.metroTabControl_grids.Name = "metroTabControl_grids";
-            this.metroTabControl_grids.SelectedIndex = 1;
+            this.metroTabControl_grids.SelectedIndex = 0;
             this.metroTabControl_grids.Size = new System.Drawing.Size(1160, 538);
             this.metroTabControl_grids.TabIndex = 1;
             this.metroTabControl_grids.UseSelectable = true;
@@ -438,7 +438,7 @@
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Size = new System.Drawing.Size(1152, 496);
             this.tabPage1.TabIndex = 3;
-            this.tabPage1.Text = "Entradas/Salidas General";
+            this.tabPage1.Text = "Inventario Industrial";
             // 
             // panel1
             // 
@@ -568,7 +568,7 @@
             this.tabPage3.Controls.Add(this.panel3);
             this.tabPage3.Location = new System.Drawing.Point(4, 38);
             this.tabPage3.Name = "tabPage3";
-            this.tabPage3.Size = new System.Drawing.Size(1132, 407);
+            this.tabPage3.Size = new System.Drawing.Size(1152, 496);
             this.tabPage3.TabIndex = 5;
             this.tabPage3.Text = "Entradas/Salidas por Lote y Productor";
             // 
@@ -579,7 +579,7 @@
             this.panel3.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel3.Location = new System.Drawing.Point(0, 0);
             this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(1132, 407);
+            this.panel3.Size = new System.Drawing.Size(1152, 496);
             this.panel3.TabIndex = 9;
             // 
             // grid_E_S_Lote_Productor
@@ -626,7 +626,7 @@
             this.grid_E_S_Lote_Productor.RowHeadersVisible = false;
             this.grid_E_S_Lote_Productor.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.grid_E_S_Lote_Productor.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.grid_E_S_Lote_Productor.Size = new System.Drawing.Size(1132, 407);
+            this.grid_E_S_Lote_Productor.Size = new System.Drawing.Size(1152, 496);
             this.grid_E_S_Lote_Productor.TabIndex = 4;
             // 
             // panelBotones

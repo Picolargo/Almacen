@@ -73,11 +73,7 @@ namespace Almacen
         private void CargarMultiColumnCombos()
         {
             // Cargar ambos MultiColumnComboBox con los mismos datos
-            string query = @"
-                SELECT id_cajon_vacio, logo, cantidad FROM public.inventario_cajones_vacios_picolargo
-                UNION ALL
-                SELECT id_cajon_vacio, logo, cantidad FROM public.inventario_cajones_vacios_ajenos
-                ORDER BY logo ASC, id_cajon_vacio ASC";
+            string query = @"SELECT id_cajon_vacio, logo, cantidad FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
             string[] columnas = { "id_cajon_vacio", "logo", "cantidad" };
             string[] headers = { "ID", "Logo", "Cantidad" };
             bool[] visibilidad = { false, true, true };
@@ -96,11 +92,7 @@ namespace Almacen
 
             DatabaseHelper dbHelper2 = new DatabaseHelper(connectionString);
 
-            string query2 = @"
-                SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo
-                UNION ALL
-                SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_ajenos
-                ORDER BY logo ASC, id_cajon_vacio ASC";
+            string query2 = @"SELECT id_cajon_vacio, logo FROM public.inventario_cajones_vacios_picolargo ORDER BY id_cajon_vacio ASC";
             dbHelper2.LoadDataIntoComboBox(query2, CbLogoEntrada, "logo", "id_cajon_vacio");
 
             CbLogoEntrada.SelectedIndex = -1;
@@ -729,16 +721,6 @@ namespace Almacen
             return logo.ToUpper().Contains("PICOLARGO");
         }
 
-        // Tabla física de saldos de vacíos según el logo:
-        // PICOLARGO = empresa (inventario_cajones_vacios_picolargo),
-        // cualquier otro logo = ajeno del productor (inventario_cajones_vacios_ajenos).
-        private string TablaVaciosSegunLogo(string logo)
-        {
-            return EsPrestamo(logo)
-                ? "inventario_cajones_vacios_picolargo"
-                : "inventario_cajones_vacios_ajenos";
-        }
-
         // ================================================================
         // REGISTRAR ENTRADA (MODIFICADO - SOPORTA VACIOS Y LLENOS)
         // ================================================================
@@ -787,8 +769,7 @@ namespace Almacen
                 // ================================================================
                 if (tipoEntrada == "VACIOS")
                 {
-                    string tablaVacios = TablaVaciosSegunLogo(logo);
-                    string queryCheck = $@"SELECT cantidad FROM {tablaVacios} WHERE logo = @logo";
+                    string queryCheck = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
                     NpgsqlParameter[] checkParams = new NpgsqlParameter[]
                     {
                 new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
@@ -801,7 +782,7 @@ namespace Almacen
                         int cantidadActual = Convert.ToInt32(dtCheck.Rows[0]["cantidad"]);
                         int nuevaCantidad = cantidadActual + cantidad;
 
-                        string queryUpdate = $@"UPDATE {tablaVacios} 
+                        string queryUpdate = @"UPDATE inventario_cajones_vacios_picolargo 
                                       SET cantidad = @cantidad, 
                                           fecha_actualizacion = NOW(), 
                                           actualizado_por = @usuario
@@ -818,7 +799,7 @@ namespace Almacen
                     }
                     else
                     {
-                        string queryInsert = $@"INSERT INTO {tablaVacios} 
+                        string queryInsert = @"INSERT INTO inventario_cajones_vacios_picolargo 
                                       (logo, cantidad, created_at, created_by, activo)
                                       VALUES (@logo, @cantidad, NOW(), @usuario, true)";
 
@@ -995,8 +976,7 @@ namespace Almacen
                     // ================================================================
                     int nuevaCantidad = cantidadDisponible - cantidadSalida;
 
-                    string tablaVaciosSalida = TablaVaciosSegunLogo(logoSeleccionado);
-                    string queryUpdate = $@"UPDATE {tablaVaciosSalida} 
+                    string queryUpdate = @"UPDATE inventario_cajones_vacios_picolargo 
                           SET cantidad = @cantidad, 
                               fecha_actualizacion = NOW(), 
                               actualizado_por = @usuario,
@@ -1672,7 +1652,7 @@ namespace Almacen
                 SaveFileDialog saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "Libro de Excel|*.xlsx";
                 saveFileDialog.Title = "Exportar Inventario de Cajones";
-                saveFileDialog.FileName = $"Inventario_Refrigeracion_Rentada_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+                saveFileDialog.FileName = $"Movimientos_de_cajones_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
 
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
@@ -1806,7 +1786,7 @@ namespace Almacen
 
         private void txtBuscar_TextChanged(object sender, EventArgs e)
         {
-            string filtro = txtBuscar.Text.Trim().ToLower();
+            string filtro = txtBuscar.Text.Trim();
 
             if (string.IsNullOrEmpty(filtro))
             {
@@ -1817,12 +1797,40 @@ namespace Almacen
             if (dtInventario != null)
             {
                 DataView dv = dtInventario.DefaultView;
-                dv.RowFilter = $"folio LIKE '%{filtro}%' OR productor LIKE '%{filtro}%' " +
-                               $"OR logo LIKE '%{filtro}%' OR chofer LIKE '%{filtro}%' " +
-                               $"OR destino LIKE '%{filtro}%' OR procedencia LIKE '%{filtro}%'";
+                dv.RowFilter = ConstruirFiltroTodasLasColumnas(dtInventario, filtro);
                 gridMovimientos.DataSource = dv;
                 lblTotalRegistros.Text = $"Total: {dv.Count} registros (filtrado)";
             }
+        }
+
+        /// <summary>
+        /// Arma un RowFilter que busca el texto en TODAS las columnas visibles del grid
+        /// (texto, números y fechas).
+        /// </summary>
+        private string ConstruirFiltroTodasLasColumnas(DataTable tabla, string texto)
+        {
+            // Escapar caracteres especiales de LIKE y comillas
+            string t = texto.Replace("[", "[[]").Replace("*", "[*]").Replace("%", "[%]").Replace("'", "''");
+
+            var condiciones = new List<string>();
+            foreach (DataGridViewColumn gcol in gridMovimientos.Columns)
+            {
+                if (!gcol.Visible || string.IsNullOrEmpty(gcol.DataPropertyName))
+                    continue;
+
+                if (!tabla.Columns.Contains(gcol.DataPropertyName))
+                    continue;
+
+                DataColumn col = tabla.Columns[gcol.DataPropertyName];
+                string nombre = "[" + col.ColumnName.Replace("]", "\\]") + "]";
+                string expr = col.DataType == typeof(string)
+                    ? nombre
+                    : $"Convert({nombre}, 'System.String')";
+
+                condiciones.Add($"{expr} LIKE '%{t}%'");
+            }
+
+            return condiciones.Count > 0 ? string.Join(" OR ", condiciones) : string.Empty;
         }
 
         // ================================================================
@@ -1960,11 +1968,10 @@ namespace Almacen
                         return;
                     }
 
-                    // ✅ PASO 1: Si la entrada es de VACIOS, actualizar su tabla de saldos (picolargo/ajenos según logo)
+                    // ✅ PASO 1: Si la entrada es de VACIOS, actualizar inventario_cajones_vacios_picolargo
                     if (tipoCarga == "VACIOS" && !string.IsNullOrEmpty(logo))
                     {
-                        string tablaVaciosEliminar = TablaVaciosSegunLogo(logo);
-                        string queryCheckLogo = $@"SELECT cantidad FROM {tablaVaciosEliminar} WHERE logo = @logo";
+                        string queryCheckLogo = @"SELECT cantidad FROM inventario_cajones_vacios_picolargo WHERE logo = @logo";
                         NpgsqlParameter[] checkLogoParams = new NpgsqlParameter[]
                         {
                     new NpgsqlParameter("@logo", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = logo }
@@ -1978,7 +1985,7 @@ namespace Almacen
                             int nuevaCantidad = cantidadActual - cantidad;
                             if (nuevaCantidad < 0) nuevaCantidad = 0;
 
-                            string queryUpdateLogo = $@"UPDATE {tablaVaciosEliminar} 
+                            string queryUpdateLogo = @"UPDATE inventario_cajones_vacios_picolargo 
                                       SET cantidad = @cantidad, 
                                           fecha_actualizacion = NOW(), 
                                           actualizado_por = @usuario

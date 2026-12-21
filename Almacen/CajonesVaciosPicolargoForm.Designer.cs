@@ -21,6 +21,10 @@
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panelPrincipal = new System.Windows.Forms.Panel();
+            this.panelSuperior = new System.Windows.Forms.Panel();
+            this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
+            this.txtBuscar = new MetroFramework.Controls.MetroTextBox();
+            this.btnExportarExcel = new MetroFramework.Controls.MetroButton();
             this.panelGrid = new System.Windows.Forms.Panel();
             this.tabTablas = new MetroFramework.Controls.MetroTabControl();
             this.tabPagePicolargo = new System.Windows.Forms.TabPage();
@@ -44,11 +48,8 @@
             this.btnEditar = new System.Windows.Forms.Button();
             this.btnEliminar = new System.Windows.Forms.Button();
             this.btnCancelar = new System.Windows.Forms.Button();
-            this.btnExportarExcel = new MetroFramework.Controls.MetroButton();
-            this.txtBuscar = new MetroFramework.Controls.MetroTextBox();
-            this.lblTotalRegistros = new MetroFramework.Controls.MetroLabel();
-            this.panelSuperior = new System.Windows.Forms.Panel();
             this.panelPrincipal.SuspendLayout();
+            this.panelSuperior.SuspendLayout();
             this.panelGrid.SuspendLayout();
             this.tabTablas.SuspendLayout();
             this.tabPagePicolargo.SuspendLayout();
@@ -59,7 +60,6 @@
             this.panelDatos.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidad)).BeginInit();
             this.panelBotones.SuspendLayout();
-            this.panelSuperior.SuspendLayout();
             this.SuspendLayout();
             // 
             // panelPrincipal
@@ -73,6 +73,70 @@
             this.panelPrincipal.Padding = new System.Windows.Forms.Padding(10);
             this.panelPrincipal.Size = new System.Drawing.Size(960, 620);
             this.panelPrincipal.TabIndex = 0;
+            // 
+            // panelSuperior
+            // 
+            this.panelSuperior.Controls.Add(this.lblTotalRegistros);
+            this.panelSuperior.Controls.Add(this.txtBuscar);
+            this.panelSuperior.Controls.Add(this.btnExportarExcel);
+            this.panelSuperior.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panelSuperior.Location = new System.Drawing.Point(10, 10);
+            this.panelSuperior.Name = "panelSuperior";
+            this.panelSuperior.Padding = new System.Windows.Forms.Padding(5);
+            this.panelSuperior.Size = new System.Drawing.Size(940, 45);
+            this.panelSuperior.TabIndex = 0;
+            // 
+            // lblTotalRegistros
+            // 
+            this.lblTotalRegistros.AutoSize = true;
+            this.lblTotalRegistros.Location = new System.Drawing.Point(15, 17);
+            this.lblTotalRegistros.Name = "lblTotalRegistros";
+            this.lblTotalRegistros.Size = new System.Drawing.Size(104, 19);
+            this.lblTotalRegistros.TabIndex = 0;
+            this.lblTotalRegistros.Text = "Total: 0 registros";
+            // 
+            // txtBuscar
+            // 
+            // 
+            // 
+            // 
+            this.txtBuscar.CustomButton.Image = null;
+            this.txtBuscar.CustomButton.Location = new System.Drawing.Point(228, 1);
+            this.txtBuscar.CustomButton.Name = "";
+            this.txtBuscar.CustomButton.Size = new System.Drawing.Size(21, 21);
+            this.txtBuscar.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
+            this.txtBuscar.CustomButton.TabIndex = 1;
+            this.txtBuscar.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
+            this.txtBuscar.CustomButton.UseSelectable = true;
+            this.txtBuscar.CustomButton.Visible = false;
+            this.txtBuscar.Lines = new string[0];
+            this.txtBuscar.Location = new System.Drawing.Point(400, 8);
+            this.txtBuscar.MaxLength = 32767;
+            this.txtBuscar.Name = "txtBuscar";
+            this.txtBuscar.PasswordChar = '\0';
+            this.txtBuscar.PromptText = "Buscar...";
+            this.txtBuscar.ScrollBars = System.Windows.Forms.ScrollBars.None;
+            this.txtBuscar.SelectedText = "";
+            this.txtBuscar.SelectionLength = 0;
+            this.txtBuscar.SelectionStart = 0;
+            this.txtBuscar.ShortcutsEnabled = true;
+            this.txtBuscar.Size = new System.Drawing.Size(250, 23);
+            this.txtBuscar.TabIndex = 1;
+            this.txtBuscar.UseSelectable = true;
+            this.txtBuscar.WaterMark = "Buscar...";
+            this.txtBuscar.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
+            this.txtBuscar.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
+            this.txtBuscar.TextChanged += new System.EventHandler(this.txtBuscar_TextChanged);
+            // 
+            // btnExportarExcel
+            // 
+            this.btnExportarExcel.Location = new System.Drawing.Point(670, 6);
+            this.btnExportarExcel.Name = "btnExportarExcel";
+            this.btnExportarExcel.Size = new System.Drawing.Size(100, 30);
+            this.btnExportarExcel.TabIndex = 2;
+            this.btnExportarExcel.Text = "📊 Excel";
+            this.btnExportarExcel.UseSelectable = true;
+            this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
             // 
             // panelGrid
             // 
@@ -162,7 +226,7 @@
             this.tabPageAjenos.Location = new System.Drawing.Point(4, 38);
             this.tabPageAjenos.Name = "tabPageAjenos";
             this.tabPageAjenos.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageAjenos.Size = new System.Drawing.Size(922, 313);
+            this.tabPageAjenos.Size = new System.Drawing.Size(922, 267);
             this.tabPageAjenos.TabIndex = 1;
             this.tabPageAjenos.Text = "CAJONES VACÍOS AJENOS (Productores)";
             this.tabPageAjenos.UseVisualStyleBackColor = true;
@@ -189,7 +253,7 @@
             this.gridCajonesAjenos.RowHeadersVisible = false;
             this.gridCajonesAjenos.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             this.gridCajonesAjenos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.gridCajonesAjenos.Size = new System.Drawing.Size(916, 307);
+            this.gridCajonesAjenos.Size = new System.Drawing.Size(916, 261);
             this.gridCajonesAjenos.TabIndex = 0;
             this.gridCajonesAjenos.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridCajonesAjenos_CellClick);
             this.gridCajonesAjenos.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.gridCajonesAjenos_CellDoubleClick);
@@ -435,70 +499,6 @@
             this.btnCancelar.UseVisualStyleBackColor = true;
             this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
             // 
-            // btnExportarExcel
-            // 
-            this.btnExportarExcel.Location = new System.Drawing.Point(670, 6);
-            this.btnExportarExcel.Name = "btnExportarExcel";
-            this.btnExportarExcel.Size = new System.Drawing.Size(100, 30);
-            this.btnExportarExcel.TabIndex = 2;
-            this.btnExportarExcel.Text = "📊 Excel";
-            this.btnExportarExcel.UseSelectable = true;
-            this.btnExportarExcel.Click += new System.EventHandler(this.btnExportarExcel_Click);
-            // 
-            // txtBuscar
-            // 
-            // 
-            // 
-            // 
-            this.txtBuscar.CustomButton.Image = null;
-            this.txtBuscar.CustomButton.Location = new System.Drawing.Point(228, 1);
-            this.txtBuscar.CustomButton.Name = "";
-            this.txtBuscar.CustomButton.Size = new System.Drawing.Size(21, 21);
-            this.txtBuscar.CustomButton.Style = MetroFramework.MetroColorStyle.Blue;
-            this.txtBuscar.CustomButton.TabIndex = 1;
-            this.txtBuscar.CustomButton.Theme = MetroFramework.MetroThemeStyle.Light;
-            this.txtBuscar.CustomButton.UseSelectable = true;
-            this.txtBuscar.CustomButton.Visible = false;
-            this.txtBuscar.Lines = new string[0];
-            this.txtBuscar.Location = new System.Drawing.Point(400, 8);
-            this.txtBuscar.MaxLength = 32767;
-            this.txtBuscar.Name = "txtBuscar";
-            this.txtBuscar.PasswordChar = '\0';
-            this.txtBuscar.PromptText = "Buscar...";
-            this.txtBuscar.ScrollBars = System.Windows.Forms.ScrollBars.None;
-            this.txtBuscar.SelectedText = "";
-            this.txtBuscar.SelectionLength = 0;
-            this.txtBuscar.SelectionStart = 0;
-            this.txtBuscar.ShortcutsEnabled = true;
-            this.txtBuscar.Size = new System.Drawing.Size(250, 23);
-            this.txtBuscar.TabIndex = 1;
-            this.txtBuscar.UseSelectable = true;
-            this.txtBuscar.WaterMark = "Buscar...";
-            this.txtBuscar.WaterMarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(109)))));
-            this.txtBuscar.WaterMarkFont = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Pixel);
-            this.txtBuscar.TextChanged += new System.EventHandler(this.txtBuscar_TextChanged);
-            // 
-            // lblTotalRegistros
-            // 
-            this.lblTotalRegistros.AutoSize = true;
-            this.lblTotalRegistros.Location = new System.Drawing.Point(15, 17);
-            this.lblTotalRegistros.Name = "lblTotalRegistros";
-            this.lblTotalRegistros.Size = new System.Drawing.Size(104, 19);
-            this.lblTotalRegistros.TabIndex = 0;
-            this.lblTotalRegistros.Text = "Total: 0 registros";
-            // 
-            // panelSuperior
-            // 
-            this.panelSuperior.Controls.Add(this.lblTotalRegistros);
-            this.panelSuperior.Controls.Add(this.txtBuscar);
-            this.panelSuperior.Controls.Add(this.btnExportarExcel);
-            this.panelSuperior.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panelSuperior.Location = new System.Drawing.Point(10, 10);
-            this.panelSuperior.Name = "panelSuperior";
-            this.panelSuperior.Padding = new System.Windows.Forms.Padding(5);
-            this.panelSuperior.Size = new System.Drawing.Size(940, 45);
-            this.panelSuperior.TabIndex = 0;
-            // 
             // CajonesVaciosPicolargoForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -507,8 +507,10 @@
             this.Controls.Add(this.panelPrincipal);
             this.Name = "CajonesVaciosPicolargoForm";
             this.Style = MetroFramework.MetroColorStyle.Orange;
-            this.Text = "📦 Cajones Vacíos - Picolargo";
+            this.Text = "📦 Cajones Vacíos";
             this.panelPrincipal.ResumeLayout(false);
+            this.panelSuperior.ResumeLayout(false);
+            this.panelSuperior.PerformLayout();
             this.panelGrid.ResumeLayout(false);
             this.tabTablas.ResumeLayout(false);
             this.tabPagePicolargo.ResumeLayout(false);
@@ -520,8 +522,6 @@
             this.panelDatos.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.nudCantidad)).EndInit();
             this.panelBotones.ResumeLayout(false);
-            this.panelSuperior.ResumeLayout(false);
-            this.panelSuperior.PerformLayout();
             this.ResumeLayout(false);
 
         }

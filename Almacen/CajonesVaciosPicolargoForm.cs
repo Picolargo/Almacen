@@ -312,7 +312,7 @@ namespace Almacen
         ("id_cajon_vacio", "ID", "id_cajon_vacio", 20, false),
         ("tabla", "Tabla", "tabla", 0, false),
         ("logo", "Logo", "logo", 20, true),
-        ("cantidad", "Cantidad", "cantidad", 12, true),
+        ("cantidad", "Disponible", "cantidad", 12, true),
         ("total_cajones", "Total de Cajones", "total_cajones", 14, true),
         ("fecha_actualizacion_str", "Última Actualización", "fecha_actualizacion_str", 15, true),
         ("observaciones", "Observaciones", "observaciones", 25, true),

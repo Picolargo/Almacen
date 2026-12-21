@@ -99,6 +99,7 @@ namespace Almacen
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "FrmMotivoMovimiento";
+            this.Style = MetroFramework.MetroColorStyle.Orange;
             this.ResumeLayout(false);
             this.PerformLayout();
 
