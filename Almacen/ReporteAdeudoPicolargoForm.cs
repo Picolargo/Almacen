@@ -41,14 +41,58 @@ namespace Almacen
         {
             try
             {
+                // Adeudo Picolargo por productor, calculado en vivo solo con las
+                // tablas que usa MateriaPrimaEntradaForm (antes consultaba la
+                // vista public.v_adeudo_picolargo_por_productor, que nunca se
+                // creo en la BD y tronaba con 42P01; el script equivalente esta
+                // en ScriptsBD\v_adeudo_picolargo_por_productor.sql):
+                //   Salidas: prestamos_cajones_picolargo (salidas de vacios
+                //            Picolargo, GuardarSalidaVaciosPicolargo).
+                //   Entradas: materia_prima_entrada con logo PICOLARGO, sean
+                //            cajones llenos o vacios (esa tabla no distingue;
+                //            es el mismo criterio de retorno que ya aplica
+                //            DescontarCajonesVaciosPicolargoPorRetorno).
+                //   Nos Debe = Salidas - Entradas, por productor.
+                // Sin HAVING: el productor aparece aunque su adeudo sea 0
+                // (o negativo si entrego mas de lo que se le presto).
                 string query = @"
-                    SELECT 
-                        id_productor,
-                        productor,
-                        total_entradas,
-                        total_salidas,
-                        nos_debe
-                    FROM v_adeudo_picolargo_por_productor
+                    WITH salidas_picolargo AS (
+                        SELECT
+                            id_productor,
+                            SUM(cantidad_cajones)::integer AS total_salidas
+                        FROM public.prestamos_cajones_picolargo
+                        WHERE id_productor IS NOT NULL
+                          AND COALESCE(activo, true) = true
+                        GROUP BY id_productor
+                    ),
+                    entradas_picolargo AS (
+                        SELECT
+                            m.id_productor,
+                            SUM(m.entrada_cajones)::integer AS total_entradas
+                        FROM public.materia_prima_entrada m
+                        WHERE m.id_productor IS NOT NULL
+                          AND m.eliminado_por IS NULL
+                          AND UPPER(TRIM(COALESCE(m.logo, ''))) LIKE '%PICOLARGO%'
+                        GROUP BY m.id_productor
+                    ),
+                    productores_con_movimiento AS (
+                        SELECT id_productor FROM salidas_picolargo
+                        UNION
+                        SELECT id_productor FROM entradas_picolargo
+                    )
+                    SELECT
+                        pcm.id_productor,
+                        COALESCE(p.nombre, 'S/N') AS productor,
+                        COALESCE(e.total_entradas, 0) AS total_entradas,
+                        COALESCE(s.total_salidas, 0) AS total_salidas,
+                        COALESCE(s.total_salidas, 0) - COALESCE(e.total_entradas, 0) AS nos_debe
+                    FROM productores_con_movimiento pcm
+                    LEFT JOIN public.cat_productores p
+                        ON p.id_productor = pcm.id_productor
+                    LEFT JOIN entradas_picolargo e
+                        ON e.id_productor = pcm.id_productor
+                    LEFT JOIN salidas_picolargo s
+                        ON s.id_productor = pcm.id_productor
                     ORDER BY productor ASC";
 
                 dtReporte = dbHelper.ExecuteSelectQuery(query);
